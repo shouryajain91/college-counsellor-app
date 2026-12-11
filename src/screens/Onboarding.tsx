@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Sparkles, Wallet } from 'lucide-react';
 import { Progress, Why } from '../components/ui';
-import { data } from '../lib/data';
+import { cutoffsByCollege, data } from '../lib/data';
+import { routeInStream, streamOf } from '../lib/streams';
 import { setState, useStore } from '../lib/store';
 import type { Profile } from '../lib/types';
 import { emptyProfile, useQuestions } from './questions';
@@ -27,7 +28,7 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
       <div className="finding">
         <div className="pulse"><GraduationCap size={40} /></div>
         <h2>Finding colleges for you</h2>
-        <p className="muted">Checking {data.colleges.length} colleges against last year's cutoffs…</p>
+        <p className="muted">Checking {data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, streamOf(draft)))).length} {streamOf(draft).toLowerCase()} colleges against last year's cutoffs…</p>
       </div>
     );
   }

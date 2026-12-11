@@ -1,5 +1,6 @@
 import { collegeById, cutoffsByCollege, data, EXAM_INPUTS, routeByName, ROUTE_EXAM } from './data';
 import { isExpected, rankFor } from './scores';
+import { routeInStream, streamOf } from './streams';
 import type { Chance, College, Cutoff, Profile, Unit } from './types';
 
 export const CHANCE_ORDER: Chance[] = ['Safe', 'Good', 'Reach', 'Unlikely'];
@@ -9,6 +10,8 @@ const MARGINS: Record<Exclude<Unit, 'rank'>, [number, number, number]> = {
   pct: [1, 0, -1],
   mark: [4, 0, -3],
   score390: [10, 0, -8],
+  score250: [8, 0, -6],
+  score400: [12, 0, -10],
 };
 
 export function chanceFor(unit: Unit, mine: number, closing: number): Chance {
@@ -54,7 +57,7 @@ export interface Prediction {
   unit: Unit;
   /** Typical-branch closing, which sets the chance. */
   closing: number;
-  /** Most lenient branch closing and the chance of getting some branch. */
+  /** Most lenient course closing and the chance of getting some course. */
   anyClosing: number;
   anyChance: Chance;
   cseClosing: number | null;
@@ -67,13 +70,15 @@ export interface Prediction {
   exam: string;
 }
 
-/** Best chance at one college across every route and category the student can use. */
+/** Best chance at one college across every route and category the student can use, within their stream. */
 export function predictCollege(profile: Profile, collegeId: number): Prediction | null {
   const college = collegeById.get(collegeId);
   const rows = cutoffsByCollege.get(collegeId);
   if (!college || !rows) return null;
+  const stream = streamOf(profile);
   let best: Prediction | null = null;
   for (const row of rows) {
+    if (!routeInStream(row.r, stream)) continue;
     if (!quotaApplies(row.q, profile.homeState, college)) continue;
     const isMine = row.k === profile.category;
     if (!isMine && row.k !== 'OPEN') continue;
@@ -108,7 +113,9 @@ export function predictAll(profile: Profile): Prediction[] {
 
 export function hasAnyScore(profile: Profile | null): boolean {
   if (!profile) return false;
+  const stream = streamOf(profile);
   return EXAM_INPUTS.some((e) => {
+    if (!e.routes.some((r) => routeInStream(r, stream))) return false;
     const s = profile.scores[e.exam];
     return !!s && !!(s.rank || s.percentile || s.score);
   });

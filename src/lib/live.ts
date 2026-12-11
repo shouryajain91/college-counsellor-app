@@ -3,11 +3,12 @@
 // public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
 import { useSyncExternalStore } from 'react';
 import { bundled, data, EXAM_INPUTS, reindex } from './data';
+import { headlinePattern, routeInStream, streamOf } from './streams';
 import type { CalEvent, Category, College, Cond, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
-const CACHE_KEY = 'cc-live-v2';
+const CACHE_KEY = 'cc-live-v3';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
@@ -41,11 +42,12 @@ export function useLiveStatus(): LiveStatus {
 
 // ---- small helpers ----------------------------------------------------------------------------
 
-/** Counselling routes that the student's exams feed. */
+/** Counselling routes that the student's exams feed, within their stream. */
 export function routesFor(profile: Profile | null): string[] {
   if (!profile) return [];
+  const stream = streamOf(profile);
   const out = new Set<string>();
-  for (const e of EXAM_INPUTS) if (profile.scores[e.exam]) e.routes.forEach((r) => out.add(r));
+  for (const e of EXAM_INPUTS) if (profile.scores[e.exam]) e.routes.filter((r) => routeInStream(r, stream)).forEach((r) => out.add(r));
   return [...out].sort();
 }
 export const routesKeyFor = (profile: Profile | null) => `${routesFor(profile).join(';')}#${profile?.category ?? 'OPEN'}`;
@@ -53,6 +55,8 @@ export const routesKeyFor = (profile: Profile | null) => `${routesFor(profile).j
 function unitOf(u: string): Unit | null {
   if (u === 'rank' || u === 'pct' || u === 'mark') return u;
   if (u === 'score390' || u === 'score:390') return 'score390';
+  if (u === 'score250' || u === 'score:250') return 'score250';
+  if (u === 'score400' || u === 'score:400') return 'score400';
   return null;
 }
 
@@ -92,7 +96,8 @@ const inList = (vals: (string | number)[]) => `in.(${vals.map((v) => (typeof v =
 
 export interface CutoffRow { route: string; college_id: number; program: string | null; quota: string | null; category: string; closing: number | string | null; unit: string }
 
-/** Rolls up program-level rows into one row per college, route, category and quota. */
+/** Rolls up program-level rows into one row per college, route, category and quota.
+ *  The headline closing (s) is the stream's headline programme: Computer Science, BA LLB, B.Com (Hons)… */
 export function aggregateCutoffs(rows: CutoffRow[]): Cutoff[] {
   const groups = new Map<string, { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; unit: Unit; all: number[]; cse: number[] }>();
   for (const row of rows) {
@@ -105,7 +110,7 @@ export function aggregateCutoffs(rows: CutoffRow[]): Cutoff[] {
     let g = groups.get(key);
     if (!g) { g = { c: row.college_id, r: row.route, k, q: quota, unit, all: [], cse: [] }; groups.set(key, g); }
     g.all.push(v);
-    if (/computer science/i.test(row.program ?? '')) g.cse.push(v);
+    if (headlinePattern(row.route)?.test(row.program ?? '')) g.cse.push(v);
   }
   return [...groups.values()].map((g) => {
     // For ranks a bigger closing is easier to get; for percentiles, marks and scores a smaller one is.

@@ -39,7 +39,7 @@ describe('aggregateCutoffs', () => {
 
   it('drops rows the app cannot use', () => {
     const out = aggregateCutoffs([
-      row({ category: 'BC-A' }), row({ unit: 'score:250' }), row({ closing: null }), row({ closing: 0 }), row({ quota: 'X' }),
+      row({ category: 'BC-A' }), row({ unit: 'score:999' }), row({ closing: null }), row({ closing: 0 }), row({ quota: 'X' }),
     ]);
     expect(out).toEqual([]);
   });

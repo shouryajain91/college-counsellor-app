@@ -4,7 +4,7 @@ import { Badge, Card, Chip, Empty, LockCard, TopBar, useNav } from '../component
 import { collegeById, data } from '../lib/data';
 import { predictAll } from '../lib/predict';
 import { canUse } from '../lib/plan';
-import { describeTier, evalAll, type Verdict } from '../lib/scholarships';
+import { describeTier, evalAll, fitsStream, type Verdict } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Scholarship } from '../lib/types';
 import { EditSheet, EXTRA_QUESTIONS } from './Profile';
@@ -24,6 +24,7 @@ export function Scholarships() {
   const [level, setLevel] = useState<'all' | Scholarship['level']>('all');
   const [open, setOpen] = useState<number | null>(null);
   const unlocked = canUse(s, 'scholarshipPredictor');
+  const fits = (x: Scholarship) => fitsStream(x, p);
   const results = useMemo(() => evalAll(p), [p]);
   // A college's own scheme only counts for the student when that college is on their list or within reach.
   const myColleges = useMemo(() => new Set([
@@ -96,7 +97,7 @@ export function Scholarships() {
             <div className="chips scroll">
               {(['all', 'central', 'state', 'college'] as const).map((l) => <Chip key={l} label={l === 'all' ? 'All' : LEVEL[l]} active={level === l} onClick={() => setLevel(l)} />)}
             </div>
-            {data.scholarships.filter((x) => level === 'all' || x.level === level).map((x) => (
+            {data.scholarships.filter(fits).filter((x) => level === 'all' || x.level === level).map((x) => (
               <Card key={x.id} className="sch" onClick={() => setOpen(open === x.id ? null : x.id)}>
                 <div className="sch-head">
                   <span className={`sch-ic l-${x.level}`}>{LEVEL_IC[x.level]}</span>

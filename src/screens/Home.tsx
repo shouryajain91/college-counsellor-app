@@ -10,6 +10,7 @@ import { hasAnyScore } from '../lib/predict';
 import { anyExpected } from '../lib/scores';
 import { evalAll } from '../lib/scholarships';
 import { useStore } from '../lib/store';
+import { streamInfo, streamOf } from '../lib/streams';
 import { matches } from '../lib/why';
 
 export function Home() {
@@ -18,7 +19,7 @@ export function Home() {
   const s = useStore((x) => x);
   const p = s.profile!;
   const following = s.follows.exams.length + s.follows.colleges.length;
-  const firstExam = Object.keys(p.scores)[0] ?? 'JEE Main';
+  const firstExam = streamInfo(streamOf(p)).main[0];
   const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 3);
   const unread = s.inbox.filter((i) => !i.read).length;
   const top = hasAnyScore(p) ? matches(p) : [];

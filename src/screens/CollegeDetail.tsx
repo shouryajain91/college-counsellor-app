@@ -9,9 +9,12 @@ import { chanceFor, predictCollege, quotaApplies, scoreForRoute } from '../lib/p
 import { describeTier } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
-import { whyFits } from '../lib/why';
+import { examsOf, routeInStream, streamInfo, streamOf } from '../lib/streams';
+import { courseWord, whyFits } from '../lib/why';
 
-const UNIT_LABEL: Record<Unit, string> = { rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score' };
+const UNIT_LABEL: Record<Unit, string> = {
+  rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score', score250: 'Closing score', score400: 'Closing score',
+};
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
 
 export function CollegeDetail({ id }: { id: number }) {
@@ -24,12 +27,19 @@ export function CollegeDetail({ id }: { id: number }) {
   const pred = predictCollege(p, id);
   const following = s.follows.colleges.includes(id);
   const listed = s.shortlist.includes(id);
-  const rows = (cutoffsByCollege.get(id) ?? [])
+  const stream = streamOf(p);
+  const head = streamInfo(stream).headline;
+  const word = courseWord(p);
+  const allExams = examsForCollege(id);
+  const streamExams = allExams.filter((e) => examsOf(stream).includes(e));
+  const exams = streamExams.length ? streamExams : allExams;
+  const mineRows = (cutoffsByCollege.get(id) ?? []).filter((r) => routeInStream(r.r, stream));
+  // Only this stream's admissions, unless the college has none in it (then show what there is).
+  const rows = (mineRows.length ? mineRows : cutoffsByCollege.get(id) ?? [])
     .filter((r) => r.k === p.category || r.k === 'OPEN')
     .filter((r) => quotaApplies(r.q, p.homeState, c))
     .sort((a, b) => a.r.localeCompare(b.r) || (a.k === 'OPEN' ? 1 : -1));
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
-  const exams = examsForCollege(id);
 
   const follow = () => {
     const r = toggleFollow('colleges', id);
@@ -50,7 +60,7 @@ export function CollegeDetail({ id }: { id: number }) {
           <h2 className="detail-title">{c.name}</h2>
           <p className="muted"><MapPin size={14} /> {c.city}, {c.state}</p>
           <div className="kpis">
-            <div><IndianRupee size={16} /><strong>{c.fee4yLakh != null ? `${fmtNum(c.fee4yLakh)}L` : '—'}</strong><small>4-year fees</small></div>
+            <div><IndianRupee size={16} /><strong>{c.fee4yLakh != null ? `${fmtNum(c.fee4yLakh)}L` : '—'}</strong><small>{stream === 'Engineering' || stream === 'Design' ? '4-year fees' : 'Total fees'}</small></div>
             <div><TrendingUp size={16} /><strong>{c.salaryLpa != null ? `${fmtNum(c.salaryLpa)}` : '—'}</strong><small>Median LPA</small></div>
             <div><Briefcase size={16} /><strong>{c.placementPct != null ? `${fmtNum(c.placementPct)}%` : '—'}</strong><small>Placed</small></div>
           </div>
@@ -79,7 +89,7 @@ export function CollegeDetail({ id }: { id: number }) {
           {rows.length === 0 && <p className="empty">No cutoffs for your category in the sample data.</p>}
           {rows.length > 0 && (
             <div className="table">
-              <div className="tr th"><span>Route</span><span>Seats</span><span>Typical</span><span>CSE</span></div>
+              <div className="tr th"><span>Route</span><span>Seats</span><span>Typical</span><span>{head.short}</span></div>
               {rows.map((r, i) => {
                 const route = routeByName.get(r.r);
                 const unit = route?.unit ?? 'rank';
@@ -89,14 +99,14 @@ export function CollegeDetail({ id }: { id: number }) {
                   <div className="tr" key={i}>
                     <span>{r.r}<small>{route?.year} · {UNIT_LABEL[unit].toLowerCase()}</small></span>
                     <span>{r.k}<small>{QUOTA[r.q]}</small></span>
-                    <span>{fmtNum(r.m)}<small>any branch {fmtNum(r.a)}</small>{ch && <ChanceBadge chance={ch} />}</span>
+                    <span>{fmtNum(r.m)}<small>any {word} {fmtNum(r.a)}</small>{ch && <ChanceBadge chance={ch} />}</span>
                     <span>{r.s != null ? fmtNum(r.s) : '—'}</span>
                   </div>
                 );
               })}
             </div>
           )}
-          <p className="fine">Typical is the middle closing across branches. For rank cutoffs a lower number is harder. For percentile, mark and score cutoffs a higher number is harder.</p>
+          <p className="fine">{`Typical is the middle closing across ${word === 'branch' ? 'branches' : 'courses'}.${head.short !== head.label ? ` ${head.short} is ${head.label}.` : ''}`} For rank cutoffs a lower number is harder. For percentile, mark and score cutoffs a higher number is harder.</p>
         </Section>
 
         {exams.length > 0 && (

@@ -3,11 +3,14 @@ import { fmtDate, fmtNum, todayISO } from './format';
 import { examTimeline } from './notify';
 import { predictAll, type Prediction } from './predict';
 import { describeTier, evalAll } from './scholarships';
+import { examStreams, streamInfo, streamOf, withStream, type Stream } from './streams';
 import type { Category, Profile } from './types';
 
 export interface Parsed {
   exam?: string; rank?: number; percentile?: number; score?: number; category?: Category;
-  homeState?: string; locationState?: string; budgetLakh?: number; cse?: boolean;
+  homeState?: string; locationState?: string; budgetLakh?: number;
+  /** Asked for the stream's headline programme (CSE, BA LLB, B.Com…), or said any course. */
+  headline?: boolean;
   intent: 'recommend' | 'scholarship' | 'dates' | 'help' | 'greet';
 }
 
@@ -15,10 +18,13 @@ const EXAM_ALIASES: [RegExp, string][] = [
   [/jee\s*adv(anced)?|\badvanced\b/, 'JEE Advanced'],
   [/jee\s*main(s)?|\bmains?\b|\bjee\b/, 'JEE Main'],
   [/mht[\s-]*cet|\bmhtcet\b|\bmht\b/, 'MHT CET'],
+  [/\bap\s*ea[mp]?cet\b|\bapeapcet\b/, 'AP EAPCET'],
   [/ea[mp]cet|\btseamcet\b/, 'TG EAPCET'],
   [/\bcomedk\b/, 'COMEDK'], [/\bkcet\b/, 'KCET'], [/\bbitsat\b/, 'BITSAT'], [/\bwbjee\b/, 'WBJEE'],
   [/\bkeam\b/, 'KEAM'], [/\btnea\b/, 'TNEA'], [/\bmet\b|manipal/, 'MET'], [/srm/, 'SRMJEEE'],
-  [/aeee|amrita/, 'AEEE'], [/uceed/, 'UCEED'],
+  [/aeee|amrita/, 'AEEE'], [/viteee|\bvit\b/, 'VITEEE'], [/gujcet|acpc/, 'GUJCET'], [/uceed/, 'UCEED'],
+  [/\bnid\b/, 'NID DAT'], [/\bnift\b/, 'NIFT'], [/\bclat\b/, 'CLAT'], [/\bailet\b/, 'AILET'],
+  [/iiser|\biat\b/, 'IISER IAT'], [/jipmat/, 'JIPMAT'], [/\bcuet\b|\bdu\b|delhi university/, 'CUET UG'],
 ];
 
 function parseNumber(t: string): number | undefined {
@@ -62,7 +68,8 @@ export function parse(text: string): Parsed {
     if (re.test(t)) p.homeState = s;
     else if (t.includes(name)) p.locationState = s;
   }
-  if (/\bcse\b|computer|\bcs\b|software|\bai\b/.test(t)) p.cse = true;
+  if (/\bany (branch|course)\b/.test(t)) p.headline = false;
+  else if (/\bcse\b|computer|\bcs\b|software|\bai\b|\bba\s*llb\b|\bb\.?\s?com\b|communication|\bonly\b/.test(t)) p.headline = true;
 
   if (/scholarship|fee waiver|financial aid|free education/.test(t)) p.intent = 'scholarship';
   else if (/when|date|deadline|last date|schedule|admit card|result/.test(t) && !p.rank && !p.percentile) p.intent = 'dates';
@@ -73,33 +80,45 @@ export function parse(text: string): Parsed {
 
 export interface BotReply { text: string; colleges?: number[]; chips?: string[]; learned?: Partial<Profile> }
 
-const HELP = 'Tell me your exam, rank and category, and I will suggest colleges. For example: "JEE Main rank 25000, OBC, from Rajasthan, CSE under 15 lakh". You can also ask about scholarships or exam dates.';
+const help = (stream: Stream) =>
+  `Tell me your exam, rank or score and category, and I will suggest colleges. For example: "${streamInfo(stream).example}". You can also ask about scholarships or exam dates.`;
+
+/** Starter questions for the chat, in the student's stream. */
+export function starters(profile: Profile | null): string[] {
+  return ['Suggest colleges for me', 'Scholarships for me', 'Upcoming deadlines', streamInfo(streamOf(profile)).example];
+}
 
 /** State exams mostly fill home-state seats, so assume that state when the student hasn't said. */
 const STATE_EXAM: Record<string, string> = {
   'MHT CET': 'Maharashtra', KCET: 'Karnataka', 'TG EAPCET': 'Telangana', KEAM: 'Kerala', WBJEE: 'West Bengal', TNEA: 'Tamil Nadu',
 };
 
-function pick(preds: Prediction[], cse: boolean): Prediction[] {
-  const key = (p: Prediction) => (cse ? p.cseChance ?? 'Unlikely' : p.chance);
+function pick(preds: Prediction[], headline: boolean): Prediction[] {
+  const key = (p: Prediction) => (headline ? p.cseChance ?? 'Unlikely' : p.chance);
   const by = (c: string) => preds.filter((p) => key(p) === c);
   return [...by('Reach').slice(0, 2), ...by('Good').slice(0, 2), ...by('Safe').slice(0, 2)];
 }
 
 export function reply(text: string, profile: Profile | null): BotReply {
   const p = parse(text);
+  // An exam from another stream switches the answer to that stream (CUET UG keeps Sciences or Commerce).
+  const own = streamOf(profile);
+  const stream: Stream = p.exam && !examStreams(p.exam).includes(own) ? examStreams(p.exam)[0] : own;
+  const info = streamInfo(stream);
+  const HELP = help(stream);
   if (p.intent === 'greet') return { text: `Hi${profile?.name ? ` ${profile.name.split(' ')[0]}` : ''}! ${HELP}`, chips: ['Suggest colleges for me', 'Scholarships for me', 'Upcoming deadlines'] };
   if (p.intent === 'help') return { text: HELP, chips: ['Suggest colleges for me', 'Scholarships for me'] };
 
   if (p.intent === 'dates') {
-    const exam = p.exam ?? Object.keys(profile?.scores ?? {})[0] ?? 'JEE Main';
+    const exam = p.exam ?? info.main[0];
     const items = examTimeline(exam).filter((i) => i.date >= todayISO()).slice(0, 5);
     if (!items.length) return { text: `I don't have upcoming dates for ${exam} yet.` };
     const lines = items.map((i) => `• ${fmtDate(i.date)}: ${i.title}${i.conf !== 'exact' ? ' (expected)' : ''}`).join('\n');
     return { text: `Next dates for ${exam}:\n${lines}`, chips: [`Alert me for ${exam}`] };
   }
 
-  const base: Profile = profile ?? { name: '', classLevel: '12', homeState: '', category: 'OPEN', gender: 'other', scores: {}, branches: [] };
+  const start: Profile = profile ?? { name: '', classLevel: '12', homeState: '', category: 'OPEN', gender: 'other', scores: {}, branches: [] };
+  const base: Profile = stream === own ? start : withStream(start, stream);
   if (p.intent === 'scholarship') {
     const merged = { ...base, category: p.category ?? base.category, homeState: p.homeState ?? base.homeState };
     const res = evalAll(merged).filter((r) => r.verdict !== 'Not eligible').slice(0, 5);
@@ -108,7 +127,7 @@ export function reply(text: string, profile: Profile | null): BotReply {
     return { text: `Scholarships that may fit you:\n${lines}`, chips: ['See all scholarships'] };
   }
 
-  const exam = p.exam ?? (p.rank || p.percentile || p.score ? Object.keys(base.scores)[0] ?? 'JEE Main' : undefined);
+  const exam = p.exam ?? (p.rank || p.percentile || p.score ? info.main[0] : undefined);
   const scores = { ...base.scores };
   if (exam && (p.rank || p.percentile || p.score)) {
     const kind = EXAM_INPUTS.find((e) => e.exam === exam)?.kind;
@@ -134,11 +153,11 @@ export function reply(text: string, profile: Profile | null): BotReply {
   }
   if (p.locationState) preds = preds.filter((x) => x.college.state === p.locationState);
   if (merged.budgetLakh) preds = preds.filter((x) => x.college.fee4yLakh == null || x.college.fee4yLakh <= merged.budgetLakh!);
-  const cse = p.cse ?? base.branches.includes('Computer Science');
-  const chosen = pick(preds, !!cse);
+  const headline = p.headline ?? base.branches.includes(info.headline.key);
+  const chosen = pick(preds, headline);
 
   if (!exam && !Object.keys(base.scores).length) {
-    return { text: `Which exam did you take, and what was your rank? ${HELP}`, chips: ['JEE Main rank 20000', 'MHT CET 95 percentile', 'KCET rank 15000'] };
+    return { text: `Which exam did you take, and what was your rank or score? ${HELP}`, chips: [info.example] };
   }
   if (!chosen.length) {
     return { text: 'I could not find a college in my sample data that matches all of that. Try a bigger budget or remove the state filter.', chips: ['Suggest colleges for me'] };
@@ -151,10 +170,12 @@ export function reply(text: string, profile: Profile | null): BotReply {
   if (p.category) learned.category = p.category;
   if (p.homeState) learned.homeState = p.homeState;
   if (p.budgetLakh) learned.budgetLakh = p.budgetLakh;
-  const chips = [cse ? 'Any branch' : 'Only CSE', 'Scholarships for me'];
+  if (stream !== own) { learned.stream = stream; learned.branches = []; learned.scores = scores; }
+  const word = stream === 'Engineering' ? 'branch' : 'course';
+  const chips = [headline ? `Any ${word}` : `Only ${info.headline.short}`, 'Scholarships for me'];
   if (Object.keys(learned).length) chips.unshift('Save these details');
   return {
-    text: `With ${what} (${who}${cse ? ', CSE' : ''}), here are reach, good and safe options from last year's closing ranks:`,
+    text: `With ${what} (${who}${headline ? `, ${info.headline.label}` : ''}), here are reach, good and safe options from last year's cutoffs:`,
     colleges: chosen.map((c) => c.college.id),
     chips,
     learned,

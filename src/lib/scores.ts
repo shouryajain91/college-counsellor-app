@@ -33,10 +33,14 @@ export function rankFor(exam: string, s: ExamScore | undefined): number | undefi
 
 /** Range and step for the expected-score slider of each kind of exam. */
 export function sliderSpec(exam: string): { kind: InputKind; min: number; max: number; step: number; log?: boolean; unit: string } {
-  const k = examInput(exam)?.kind ?? 'rank';
+  const input = examInput(exam);
+  const k = input?.kind ?? 'rank';
   if (k === 'percentile') return { kind: k, min: 50, max: 100, step: 0.01, unit: 'percentile' };
   if (k === 'mark') return { kind: k, min: 100, max: 200, step: 0.25, unit: 'marks out of 200' };
-  if (k === 'score') return { kind: k, min: 100, max: 390, step: 1, unit: 'out of 390' };
+  if (k === 'score') {
+    const max = input?.max ?? 390;
+    return { kind: k, min: Math.round(max / 4), max, step: max <= 250 ? 0.5 : 1, unit: `out of ${max}` };
+  }
   const pool = examByName.get(exam)?.pool ?? 200000;
   return { kind: 'rank', min: 1, max: Math.max(1000, pool), step: 1, log: true, unit: 'rank' };
 }

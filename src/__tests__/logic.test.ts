@@ -13,8 +13,8 @@ const student = (over: Partial<Profile> = {}): Profile => ({
 
 describe('data snapshot', () => {
   it('has the reference data', () => {
-    expect(data.colleges.length).toBe(193);
-    expect(data.cutoffs.length).toBe(745);
+    expect(data.colleges.length).toBe(322);
+    expect(data.cutoffs.length).toBe(1356);
     expect(data.exams.length).toBe(49);
     expect(data.scholarships.length).toBe(37);
     for (const c of data.cutoffs) expect(data.colleges.some((x) => x.id === c.c)).toBe(true);
@@ -86,7 +86,7 @@ describe('scholarships', () => {
 describe('chat', () => {
   it('reads exam, rank, category, state and budget', () => {
     const p = parse('JEE Main rank 25k OBC from Rajasthan, CSE under 15 lakh');
-    expect(p).toMatchObject({ exam: 'JEE Main', rank: 25000, category: 'OBC', homeState: 'Rajasthan', budgetLakh: 15, cse: true, intent: 'recommend' });
+    expect(p).toMatchObject({ exam: 'JEE Main', rank: 25000, category: 'OBC', homeState: 'Rajasthan', budgetLakh: 15, headline: true, intent: 'recommend' });
   });
   it('reads a percentile', () => {
     expect(parse('MHT CET 96.5 percentile')).toMatchObject({ exam: 'MHT CET', percentile: 96.5 });

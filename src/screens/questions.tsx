@@ -4,6 +4,7 @@ import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
 import { fmtDate, todayISO } from '../lib/format';
 import { defaultStatus, examInput, rankFromPercentile, sliderSpec } from '../lib/scores';
+import { STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
 import type { Category, ExamScore, Profile } from '../lib/types';
 
 export const emptyProfile = (): Profile => ({
@@ -49,12 +50,6 @@ function StatePicker({ value, onChange }: { value: string; onChange: (s: string)
     </div>
   );
 }
-
-const EXAM_GROUPS: [string, string[]][] = [
-  ['National exams', ['JEE Main', 'JEE Advanced', 'BITSAT', 'UCEED']],
-  ['State exams', ['MHT CET', 'KCET', 'COMEDK', 'TG EAPCET', 'KEAM', 'WBJEE', 'TNEA']],
-  ['University exams', ['MET', 'SRMJEEE', 'AEEE']],
-];
 
 function examSub(exam: string) {
   const e = examByName.get(exam);
@@ -146,7 +141,6 @@ const CATS: { value: Category; label: string; sub: string }[] = [
   { value: 'SC', label: 'SC', sub: 'Scheduled Caste' },
   { value: 'ST', label: 'ST', sub: 'Scheduled Tribe' },
 ];
-const BRANCHES = ['Computer Science', 'Electronics', 'Electrical', 'Mechanical', 'Civil', 'Chemical', 'Design', 'Not sure yet'];
 const CLASSES = [
   { value: '11', label: 'Class 11', sub: 'Plenty of time to plan' },
   { value: '12', label: 'Class 12', sub: 'Exams this year' },
@@ -172,6 +166,19 @@ export const CORE_QUESTIONS: Question[] = [
     summary: (p) => CLASSES.find((c) => c.value === p.classLevel)?.label ?? '',
   },
   {
+    id: 'stream',
+    title: () => 'What do you want to study after school?',
+    why: (p) => p.stream
+      ? 'Your exams, colleges, dates and scholarships all follow this. Changing it resets your exams and specialisation to the new stream.'
+      : 'Your exams, colleges, dates and scholarships all follow this, so you only see what fits you.',
+    valid: (p) => !!p.stream,
+    render: (p, set) => (
+      <Choice options={STREAMS.map((x) => ({ value: x.id, label: x.label, sub: x.sub }))} value={p.stream}
+        onChange={(v) => set(withStream(p, v as Stream))} />
+    ),
+    summary: (p) => streamOf(p),
+  },
+  {
     id: 'state',
     title: () => 'Which state are you from?',
     why: () => 'Many colleges keep half or more of their seats for students of their own state. Your home state opens those seats to you, often with easier cutoffs.',
@@ -189,17 +196,22 @@ export const CORE_QUESTIONS: Question[] = [
   },
   {
     id: 'exams',
-    title: () => 'Which entrance exams are you taking?',
-    why: () => 'Colleges admit only through certain exams. Pick all of yours, and we will match you only with colleges you can actually reach.',
+    title: (p) => `Which ${streamOf(p).toLowerCase()} entrance exams are you taking?`,
+    why: (p) => {
+      const main = streamInfo(streamOf(p)).main;
+      return `${main.join(', ').replace(/, ([^,]*)$/, ' and $1')} ${main.length > 1 ? 'are' : 'is'} the main ${main.length > 1 ? 'exams' : 'exam'} for ${streamOf(p).toLowerCase()}, so we've added ${main.length > 1 ? 'them' : 'it'}. Pick any others you're taking, and we'll match you only with colleges you can actually reach.`;
+    },
     valid: (p) => Object.keys(p.scores).length > 0,
     render: (p, set) => (
       <div className="exam-groups">
-        {EXAM_GROUPS.map(([g, list]) => (
+        {streamInfo(streamOf(p)).groups.map(([g, list]) => (
           <div key={g}>
             <h3 className="group-label">{g}</h3>
             <div className="chips">
               {list.map((exam) => {
                 const on = exam in p.scores;
+                const main = streamInfo(streamOf(p)).main.includes(exam);
+                if (main) return <Chip key={exam} label={exam} sub="Main exam, always added" active onClick={() => undefined} />;
                 return (
                   <Chip key={exam} label={exam} sub={examSub(exam)} active={on} onClick={() => {
                     const scores = { ...p.scores };
@@ -237,20 +249,22 @@ export function scoreQuestion(exam: string): Question {
 export const TAIL_QUESTIONS: Question[] = [
   {
     id: 'branch',
-    title: () => 'What would you like to study?',
-    why: () => 'Computer Science closes at much better ranks than other branches. Telling us lets us show your chances for the branch you want, not just any seat.',
+    title: (p) => (streamOf(p) === 'Engineering' ? 'Which branch would you like?' : `Which area of ${streamOf(p).toLowerCase()} interests you?`),
+    why: (p) => streamInfo(streamOf(p)).specWhy,
     optional: true,
     valid: () => true,
     render: (p, set) => (
       <div className="chips">
-        {BRANCHES.map((b) => {
-          const key = b === 'Not sure yet' ? 'Any' : b;
+        {streamInfo(streamOf(p)).specialisations.map(({ key, label }) => {
           const on = p.branches.includes(key);
-          return <Chip key={b} label={b} active={on} onClick={() => set({ ...p, branches: on ? p.branches.filter((x) => x !== key) : [...p.branches, key] })} />;
+          return <Chip key={key} label={label} active={on} onClick={() => set({ ...p, branches: on ? p.branches.filter((x) => x !== key) : [...p.branches, key] })} />;
         })}
       </div>
     ),
-    summary: (p) => p.branches.map((b) => (b === 'Any' ? 'Not sure yet' : b)).join(', ') || 'Not added',
+    summary: (p) => {
+      const specs = streamInfo(streamOf(p)).specialisations;
+      return p.branches.map((b) => specs.find((x) => x.key === b)?.label).filter(Boolean).join(', ') || 'Not added';
+    },
   },
   {
     id: 'budget',
@@ -263,12 +277,12 @@ export const TAIL_QUESTIONS: Question[] = [
   },
 ];
 
-/** The questions for this student, with one score question for each exam they picked. */
+/** The questions for this student, with one score question for each picked exam that has cutoffs to compare with. */
 export function questionsFor(p: Profile): Question[] {
-  return [...CORE_QUESTIONS, ...Object.keys(p.scores).map(scoreQuestion), ...TAIL_QUESTIONS];
+  return [...CORE_QUESTIONS, ...Object.keys(p.scores).filter((e) => examInput(e)).map(scoreQuestion), ...TAIL_QUESTIONS];
 }
 
 export function useQuestions(p: Profile) {
-  const key = Object.keys(p.scores).join('|');
+  const key = `${streamOf(p)}#${Object.keys(p.scores).join('|')}`;
   return useMemo(() => questionsFor(p), [key]); // eslint-disable-line react-hooks/exhaustive-deps
 }

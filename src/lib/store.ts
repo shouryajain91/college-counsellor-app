@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { todayISO } from './format';
+import { ensureMainExams, streamOf } from './streams';
 import type { AppState, PlanSettings } from './types';
 
 const KEY = 'college-counsellor:v1';
@@ -25,7 +26,9 @@ function load(): AppState {
     const s = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
     if (s) {
       const parsed = JSON.parse(s) as AppState;
-      return { ...freshState(), ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
+      // Profiles saved before streams existed were engineering ones; give them a stream and its main exam.
+      const profile = parsed.profile ? ensureMainExams({ ...parsed.profile, stream: streamOf(parsed.profile) }) : null;
+      return { ...freshState(), ...parsed, profile, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
     }
   } catch {
     /* start fresh if storage is unreadable */

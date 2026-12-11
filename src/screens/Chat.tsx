@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, GraduationCap, SendHorizontal, Sparkles } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
-import { reply } from '../lib/chat';
+import { reply, starters } from '../lib/chat';
 import { fmtNum, uid } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { predictCollege } from '../lib/predict';
 import { getState, setState, useStore } from '../lib/store';
 import type { Profile } from '../lib/types';
 
-const STARTERS = ['Suggest colleges for me', 'Scholarships for me', 'Upcoming deadlines', 'JEE Main rank 20000, OBC, CSE under 15 lakh'];
 
 export function Chat({ prompt }: { prompt?: string }) {
   const nav = useNav();
@@ -20,6 +19,7 @@ export function Chat({ prompt }: { prompt?: string }) {
   const end = useRef<HTMLDivElement>(null);
   const allowed = canUse(s, 'chat');
   const showChances = canUse(s, 'predictor');
+  const STARTERS = starters(s.profile);
 
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.chat.length]);
 

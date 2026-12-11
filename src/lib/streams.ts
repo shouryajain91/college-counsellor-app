@@ -1,0 +1,162 @@
+// Streams: what a student wants to study broadly. The stream decides which exams, colleges,
+// counselling routes and specialisations the app shows.
+import { defaultStatus } from './scores';
+import type { Profile } from './types';
+
+export type Stream = 'Engineering' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
+
+export interface StreamInfo {
+  id: Stream;
+  label: string;
+  sub: string;
+  /** The exams every student of this stream should take. They are always added and can't be removed. */
+  main: string[];
+  /** Exams shown in the profile's exam question, grouped. */
+  groups: [string, string[]][];
+  /** Counselling routes whose cutoffs belong to this stream. Engineering takes every route not listed elsewhere. */
+  routes: string[];
+  /** Specialisations, keyed as stored in profile.branches. */
+  specialisations: { key: string; label: string; sub?: string }[];
+  /** The programme we show its own closing for, and which specialisation key asks for it. */
+  headline: { key: string; label: string; short: string };
+  specWhy: string;
+  /** Example line for the chat. */
+  example: string;
+}
+
+export const STREAMS: StreamInfo[] = [
+  {
+    id: 'Engineering', label: 'Engineering', sub: 'B.Tech and B.E. through JEE and state exams',
+    main: ['JEE Main'],
+    groups: [
+      ['National exams', ['JEE Main', 'JEE Advanced', 'BITSAT']],
+      ['State exams', ['MHT CET', 'KCET', 'COMEDK', 'TG EAPCET', 'AP EAPCET', 'KEAM', 'WBJEE', 'TNEA', 'GUJCET']],
+      ['University exams', ['MET', 'SRMJEEE', 'AEEE', 'VITEEE']],
+    ],
+    routes: [],
+    specialisations: [
+      { key: 'Computer Science', label: 'Computer Science' }, { key: 'Electronics', label: 'Electronics' },
+      { key: 'Electrical', label: 'Electrical' }, { key: 'Mechanical', label: 'Mechanical' },
+      { key: 'Civil', label: 'Civil' }, { key: 'Chemical', label: 'Chemical' }, { key: 'Any', label: 'Not sure yet' },
+    ],
+    headline: { key: 'Computer Science', label: 'Computer Science', short: 'CSE' },
+    specWhy: 'Computer Science closes at much better ranks than other branches. Telling us lets us show your chances for the branch you want, not just any seat.',
+    example: 'JEE Main rank 20000, OBC, CSE under 15 lakh',
+  },
+  {
+    id: 'Design', label: 'Design', sub: 'B.Des at NID, NIFT and the IITs',
+    main: ['UCEED', 'NID DAT', 'NIFT'],
+    groups: [
+      ['Main design exams', ['UCEED', 'NID DAT', 'NIFT']],
+      ['Other design exams', ['SEED', 'MITID DAT', 'NMIMS DAT', 'UID DAT', 'FDDI AIST', 'MAH B.Design CET']],
+    ],
+    routes: ['UCEED', 'NID DAT', 'NIFT'],
+    specialisations: [
+      { key: 'Communication', label: 'Communication design' }, { key: 'Product', label: 'Product or industrial design' },
+      { key: 'Fashion', label: 'Fashion design' }, { key: 'Interior', label: 'Interior or space design' },
+      { key: 'UX', label: 'UX and interaction design' }, { key: 'Any', label: 'Not sure yet' },
+    ],
+    headline: { key: 'Communication', label: 'Communication Design', short: 'Comm.' },
+    specWhy: 'Each design school is strong in different areas, and some courses close at much better ranks. This lets us point you to the right ones.',
+    example: 'NIFT rank 800, General, fashion design',
+  },
+  {
+    id: 'Law', label: 'Law', sub: 'Five-year law at the National Law Universities',
+    main: ['CLAT'],
+    groups: [
+      ['National exams', ['CLAT', 'AILET']],
+      ['University and state exams', ['SLAT', 'NMIMS LAT', 'LNAT (JGLS)', 'KLEE', 'MH CET Law', 'AP LAWCET', 'TS LAWCET']],
+    ],
+    routes: ['CLAT', 'AILET'],
+    specialisations: [
+      { key: 'BA LLB', label: 'BA LLB' }, { key: 'BBA LLB', label: 'BBA LLB' }, { key: 'Any', label: 'Not sure yet' },
+    ],
+    headline: { key: 'BA LLB', label: 'BA LLB', short: 'BA LLB' },
+    specWhy: 'Most National Law Universities admit to BA LLB, and a few also have BBA LLB seats. Telling us lets us show the right closing ranks.',
+    example: 'CLAT rank 1500, OBC, from Bihar',
+  },
+  {
+    id: 'Sciences', label: 'Sciences', sub: 'B.Sc and BS-MS at IISERs, IISc and Delhi University',
+    main: ['CUET UG', 'IISER IAT'],
+    groups: [
+      ['Main exams', ['CUET UG', 'IISER IAT']],
+      ['Institute exams', ['NEST', 'CMI Entrance', 'ISI Admission Test']],
+    ],
+    routes: ['IISER IAT', 'IISc BS (IAT)', 'DU CSAS (CUET UG)'],
+    specialisations: [
+      { key: 'Physics', label: 'Physics' }, { key: 'Chemistry', label: 'Chemistry' }, { key: 'Maths', label: 'Maths' },
+      { key: 'Biology', label: 'Biology' }, { key: 'Computer Science', label: 'Computer or data science' }, { key: 'Any', label: 'Not sure yet' },
+    ],
+    headline: { key: 'Computer Science', label: 'Computer Science', short: 'CS' },
+    specWhy: 'Popular subjects like Computer Science and Physics close much higher than others at Delhi University. This lets us show your chances for the subject you want.',
+    example: 'CUET score 180, General, Physics',
+  },
+  {
+    id: 'Commerce', label: 'Commerce', sub: 'B.Com, BBA, Economics and IPM',
+    main: ['CUET UG'],
+    groups: [
+      ['Main exam', ['CUET UG']],
+      ['Management (IPM) exams', ['IPMAT Indore', 'IPMAT Rohtak', 'JIPMAT']],
+      ['University exams', ['NPAT', 'SET', 'Christ University Entrance', 'IPU CET BBA', 'MAH BBA CET', 'BUMAT', 'IIMB DBE Test', 'IIMK BMS AT']],
+    ],
+    routes: ['DU CSAS B.Com (CUET UG)', 'JIPMAT'],
+    specialisations: [
+      { key: 'B.Com', label: 'B.Com' }, { key: 'BBA', label: 'BBA or BMS' }, { key: 'Economics', label: 'Economics' },
+      { key: 'IPM', label: 'Integrated management (IPM)' }, { key: 'Any', label: 'Not sure yet' },
+    ],
+    headline: { key: 'B.Com', label: 'B.Com (Hons)', short: 'B.Com' },
+    specWhy: 'B.Com (Hons) and Economics close much higher than other courses at Delhi University. This lets us show your chances for the course you want.',
+    example: 'CUET score 210, General, B.Com',
+  },
+];
+
+export const STREAM_IDS = STREAMS.map((s) => s.id);
+export const streamInfo = (s: Stream | undefined): StreamInfo => STREAMS.find((x) => x.id === s) ?? STREAMS[0];
+/** Profiles saved before streams existed were all engineering. */
+export const streamOf = (p: Profile | null | undefined): Stream => p?.stream ?? 'Engineering';
+
+const ROUTE_STREAM = new Map<string, Stream>();
+for (const s of STREAMS) for (const r of s.routes) ROUTE_STREAM.set(r, s.id);
+/** Which stream a counselling route belongs to. */
+export const routeStream = (route: string): Stream => ROUTE_STREAM.get(route) ?? 'Engineering';
+export const routeInStream = (route: string, stream: Stream) => routeStream(route) === stream;
+
+/** Every stream an exam belongs to (CUET UG serves both Sciences and Commerce). */
+export function examStreams(exam: string): Stream[] {
+  const out = STREAMS.filter((s) => s.groups.some(([, list]) => list.includes(exam))).map((s) => s.id);
+  return out.length ? out : ['Engineering'];
+}
+export const examsOf = (stream: Stream) => streamInfo(stream).groups.flatMap(([, list]) => list);
+
+/** Whether the student asked for the stream's headline programme (e.g. Computer Science, BA LLB). */
+export const wantsHeadline = (p: Profile) => p.branches.includes(streamInfo(streamOf(p)).headline.key);
+
+/** The profile after picking a stream: main exams added, other streams' exams and specialisations removed. */
+export function withStream(p: Profile, stream: Stream): Profile {
+  if (stream === streamOf(p)) return ensureMainExams({ ...p, stream });
+  const keep = new Set(examsOf(stream));
+  const scores = Object.fromEntries(Object.entries(p.scores).filter(([e]) => keep.has(e)));
+  return ensureMainExams({ ...p, stream, scores, branches: [] });
+}
+
+/** Adds the stream's main exams if they are missing. */
+export function ensureMainExams(p: Profile): Profile {
+  const info = streamInfo(streamOf(p));
+  const missing = info.main.filter((e) => !(e in p.scores));
+  if (!missing.length) return p;
+  const scores = { ...p.scores };
+  for (const e of missing) scores[e] = { status: defaultStatus(e) };
+  return { ...p, scores };
+}
+
+/** Headline programme matcher for live cutoff rows, by route. */
+export function headlinePattern(route: string): RegExp | null {
+  switch (route) {
+    case 'NIFT': return /communication/i;
+    case 'CLAT': case 'AILET': return /(^|[^B])B\.?\s?A\.?,?\s*LL\.?\s?B/i;
+    case 'IISER IAT': case 'IISc BS (IAT)': return /computer|data/i;
+    case 'DU CSAS B.Com (CUET UG)': return /B\.\s?Com\.?\s*\(Hons?\.?\)/i;
+    case 'UCEED': case 'NID DAT': case 'JIPMAT': return null;
+    default: return /computer science/i;
+  }
+}

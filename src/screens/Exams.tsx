@@ -6,18 +6,14 @@ import { toggleFollow } from '../lib/follow';
 import { EVENT_KIND, fmtDate, fmtShort, relDays, todayISO } from '../lib/format';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
+import { examsOf, examStreams, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
 
-const GROUPS: Record<string, string[]> = {
-  Law: ['CLAT', 'AILET', 'SLAT', 'LNAT', 'MH CET Law', 'NMIMS LAT', 'AP LAWCET', 'TS LAWCET', 'KLEE'],
-  Design: ['NID DAT', 'UID DAT', 'SEED', 'NIFT', 'UCEED', 'NMIMS DAT', 'MITID DAT', 'MAH B.Design CET', 'FDDI AIST'],
-  Management: ['NPAT', 'IPMAT Indore', 'IPMAT Rohtak', 'IPU CET BBA', 'MAH BBA CET', 'SET', 'JIPMAT', 'IIMK BMS AT', 'BUMAT', 'IIMB DBE Test', 'Christ University Entrance'],
-  Science: ['ISI', 'CMI', 'NEST', 'IISER IAT', 'CUET UG'],
-};
-export function examGroup(name: string): string {
-  for (const [g, list] of Object.entries(GROUPS)) if (list.includes(name)) return g;
-  return 'Engineering';
+/** Which stream an exam belongs to, preferring the student's own when an exam serves several (CUET UG). */
+export function examGroup(name: string, mine?: Stream): string {
+  const all = examStreams(name);
+  return mine && all.includes(mine) ? mine : all[0];
 }
-const TABS = ['All', 'Engineering', 'Design', 'Management', 'Law', 'Science'];
+const TABS: string[] = ['All', ...STREAM_IDS];
 
 function nextDate(name: string) {
   const today = todayISO();
@@ -27,23 +23,27 @@ function nextDate(name: string) {
 export function Exams() {
   const nav = useNav();
   const following = useStore((x) => x.follows.exams);
+  const mine = useStore((x) => streamOf(x.profile));
   const [q, setQ] = useState('');
-  const [tab, setTab] = useState('All');
+  // Open on the student's own stream; the other streams stay one tap away.
+  const [tab, setTab] = useState<string>(mine);
+  const tabs = [mine, ...TABS.filter((t) => t !== mine)];
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return data.exams
       .filter((e) => !needle || e.name.toLowerCase().includes(needle))
-      .filter((e) => tab === 'All' || examGroup(e.name) === tab)
+      .filter((e) => tab === 'All' || examStreams(e.name).includes(tab as Stream))
       .map((e) => ({ e, next: nextDate(e.name) }))
       .sort((a, b) => (a.next?.date ?? '9999').localeCompare(b.next?.date ?? '9999'));
   }, [q, tab]);
+  const label = (t: string) => (t === mine ? `My stream: ${t}` : t);
 
   return (
     <>
       <TopBar title="Exams" />
       <div className="page">
         <div className="search-box"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exams" /></div>
-        <div className="chips scroll">{TABS.map((t) => <Chip key={t} label={t} active={tab === t} onClick={() => setTab(t)} />)}</div>
+        <div className="chips scroll">{tabs.map((t) => <Chip key={t} label={label(t)} active={tab === t} onClick={() => setTab(t)} />)}</div>
         {rows.length === 0 && <Empty icon={<Search size={28} />}>No exams match.</Empty>}
         {rows.map(({ e, next }) => (
           <button className="card card-btn exam-row" key={e.name} onClick={() => nav.push({ name: 'exam', exam: e.name })}>
@@ -51,7 +51,7 @@ export function Exams() {
               {next ? <><strong>{fmtShort(next.date).split(' ')[0]}</strong><small>{fmtShort(next.date).split(' ').slice(1).join(' ')}</small></> : <CalendarDays size={20} />}
             </div>
             <div className="exam-text">
-              <div className="college-top"><strong>{e.name}</strong>{following.includes(e.name) ? <span className="following"><BellRing size={14} /> Following</span> : <Badge>{examGroup(e.name)}</Badge>}</div>
+              <div className="college-top"><strong>{e.name}</strong>{following.includes(e.name) ? <span className="following"><BellRing size={14} /> Following</span> : <Badge>{examGroup(e.name, mine)}</Badge>}</div>
               {next ? (
                 <small className="muted">{EVENT_KIND[next.kind] ?? next.title} · {relDays(next.date).toLowerCase()}{next.conf !== 'exact' ? ' · expected' : ''}</small>
               ) : (
@@ -68,6 +68,7 @@ export function Exams() {
 export function ExamDetail({ exam }: { exam: string }) {
   const nav = useNav();
   const following = useStore((x) => x.follows.exams.includes(exam));
+  const mine = useStore((x) => streamOf(x.profile));
   const e = examByName.get(exam);
   const items = examTimeline(exam);
   const today = todayISO();
@@ -81,7 +82,7 @@ export function ExamDetail({ exam }: { exam: string }) {
       <TopBar title={exam} back />
       <div className="page">
         <div className="hero-card">
-          <div className="stats"><Badge tone="blue">{examGroup(exam)}</Badge>{e?.conf && e.conf !== 'exact' && <Badge tone="amber">Dates expected</Badge>}</div>
+          <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.conf && e.conf !== 'exact' && <Badge tone="amber">Dates expected</Badge>}</div>
           <h2 className="detail-title">{exam}</h2>
           {e?.note && <p className="muted">{e.note}</p>}
           <div className="kpis">
@@ -91,7 +92,7 @@ export function ExamDetail({ exam }: { exam: string }) {
           </div>
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
-            {EXAM_INPUTS.some((x) => x.exam === exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
+            {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
           </div>
         </div>
         <Section title="Dates">

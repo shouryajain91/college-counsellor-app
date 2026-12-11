@@ -3,6 +3,7 @@ import { Bell, ChevronRight, Crown, Settings2, Trash2 } from 'lucide-react';
 import { Section, Sheet, TopBar, useNav, Why } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore } from '../lib/scores';
+import { streamOf } from '../lib/streams';
 import { resetState, setState, useStore } from '../lib/store';
 import type { Profile as P } from '../lib/types';
 import { PlanBanner } from './Home';
@@ -95,7 +96,7 @@ export function Profile() {
 
   const row = (q: Question) => {
     const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
-    const label = exam ? exam : { name: 'Name', class: 'Class', state: 'Home state', category: 'Category', exams: 'Exams', branch: 'Branch', budget: 'Budget', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate' }[q.id] ?? q.id;
+    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate' }[q.id] ?? q.id;
     const value = exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
     return (
       <button key={q.id} className="prow" onClick={() => setEditing(q)}>
@@ -111,7 +112,7 @@ export function Profile() {
       <div className="page">
         <div className="profile-head">
           <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
-          <div><h2>{p.name}</h2><small className="muted">{p.homeState} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
+          <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {p.homeState} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
         </div>
         <PlanBanner />
         <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>

@@ -9,6 +9,7 @@ import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../l
 import { anyExpected, describeScore, hasNumber } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
 import type { Chance, College, Profile } from '../lib/types';
+import { examsOf, routeInStream, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 
 export function Colleges({ mode = 'foryou', exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
@@ -80,9 +81,16 @@ function ForYou({ fresh }: { fresh?: boolean }) {
   );
 }
 
-const KINDS = ['All', 'IIT', 'NIT', 'IIIT', 'Government', 'Private'];
+const NOUN: Record<string, string> = { Engineering: 'engineering', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
+const KIND_ORDER = ['IIT', 'NIT', 'IIIT', 'Government', 'Private'];
 type Sort = 'nirf' | 'fee' | 'salary' | 'chance';
 const SORTS: { v: Sort; label: string }[] = [{ v: 'chance', label: 'My chances' }, { v: 'nirf', label: 'NIRF rank' }, { v: 'fee', label: 'Lowest fees' }, { v: 'salary', label: 'Highest salary' }];
+
+function kindMatch(c: College, kind: string) {
+  if (kind === 'Government') return c.kind === 'Government' || c.ownership === 'Public/Government';
+  if (kind === 'Private') return c.kind === 'Private' || c.ownership === 'Private';
+  return c.kind === kind;
+}
 
 function Explore({ exam: examFilter }: { exam?: string }) {
   const nav = useNav();
@@ -99,6 +107,15 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const lastKey = useRef<string | null>(null);
   const [blocked, setBlocked] = useState(false);
   const predictorOn = canUse(s, 'predictor');
+  const stream = streamOf(profile);
+  // Only colleges that admit through this stream's counselling routes.
+  const pool = useMemo(
+    () => data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream))),
+    [stream, profile], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const KINDS = useMemo(() => ['All', ...KIND_ORDER.filter((k) => pool.some((c) => kindMatch(c, k)))], [pool]);
+  const examChips = EXAM_INPUTS.filter((x) => examsOf(stream).includes(x.exam));
+  const states = useMemo(() => STATES.filter((st) => pool.some((c) => c.state === st)), [pool]);
 
   // A "search" counts once per new set of filters, after the student stops typing.
   const key = JSON.stringify([q.trim().toLowerCase(), kind, state, sort, withinBudget, exam]);
@@ -117,9 +134,9 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const rows = useMemo(() => {
     const routes = exam ? EXAM_INPUTS.find((e) => e.exam === exam)?.routes ?? [] : null;
     const needle = q.trim().toLowerCase();
-    let list: { c: College; p: Prediction | null }[] = data.colleges
+    let list: { c: College; p: Prediction | null }[] = pool
       .filter((c) => !needle || `${c.name} ${c.city} ${c.state}`.toLowerCase().includes(needle))
-      .filter((c) => kind === 'All' || (kind === 'Government' ? c.kind === 'Government' || c.ownership === 'Public/Government' : kind === 'Private' ? c.kind === 'Private' || c.ownership === 'Private' : c.kind === kind))
+      .filter((c) => kind === 'All' || kindMatch(c, kind))
       .filter((c) => !state || c.state === state)
       .filter((c) => !withinBudget || !profile.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh)
       .map((c) => ({ c, p: predictCollege(profile, c.id) }));
@@ -136,7 +153,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       return nirf(a.c) - nirf(b.c);
     });
     return list;
-  }, [q, kind, state, sort, withinBudget, exam, profile, predictorOn]);
+  }, [q, kind, state, sort, withinBudget, exam, profile, predictorOn, pool]);
 
   const activeFilters = [state, exam, withinBudget && profile.budgetLakh ? 'budget' : ''].filter(Boolean).length;
 
@@ -150,7 +167,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       </div>
       <div className="chips scroll">{KINDS.map((k) => <Chip key={k} label={k} active={kind === k} onClick={() => setKind(k)} />)}</div>
       <div className="list-meta">
-        <span className="muted small">{rows.length} colleges · {SORTS.find((x) => x.v === sort)?.label}</span>
+        <span className="muted small">{rows.length} {NOUN[stream]} colleges · {SORTS.find((x) => x.v === sort)?.label}</span>
         {st.tier === 'free' && <span className="muted small">{st.searchesLeft} free searches left today</span>}
       </div>
 
@@ -183,12 +200,12 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         <h3 className="group-label">State</h3>
         <select className="select" value={state} onChange={(e) => setStateF(e.target.value)} aria-label="State">
           <option value="">All states</option>
-          {STATES.map((x) => <option key={x}>{x}</option>)}
+          {states.map((x) => <option key={x}>{x}</option>)}
         </select>
         <h3 className="group-label">Admits through</h3>
         <div className="chips">
           <Chip label="Any exam" active={!exam} onClick={() => setExam('')} />
-          {EXAM_INPUTS.map((x) => <Chip key={x.exam} label={x.exam} active={exam === x.exam} onClick={() => setExam(x.exam)} />)}
+          {examChips.map((x) => <Chip key={x.exam} label={x.exam} active={exam === x.exam} onClick={() => setExam(x.exam)} />)}
         </div>
         {profile.budgetLakh ? (
           <label className="toggle"><span>Only within my ₹{profile.budgetLakh} lakh budget</span><input type="checkbox" checked={withinBudget} onChange={(e) => setWithinBudget(e.target.checked)} /></label>

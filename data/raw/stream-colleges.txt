@@ -1,0 +1,129 @@
+23|Indian Institute of Science, Bangalore|Bengaluru|Karnataka|Tier 2||||10.68|Public/Government|Government
+394|Indian Institute of Science Education & Research Bhopal|Bhopal|Madhya Pradesh|Tier 3||10.67|15.0||Public/Government|Government
+2639|National Institute of Design Ahmedabad|Ahmedabad|Gujarat|||||22.38|Public/Government|Government
+2640|National Institute of Fashion Technology, Delhi|New Delhi|Delhi|||||17.97|Public/Government|Government
+2641|National Institute of Fashion Technology, Mumbai|Navi Mumbai|Maharashtra|||||17.97|Public/Government|Government
+2642|National Institute of Fashion Technology, Hyderabad|Hyderabad|Telangana|||||17.97|Public/Government|Government
+2643|National Institute of Fashion Technology, Bangalore|Bangalore|Karnataka|||||17.97|Public/Government|Government
+2644|National Institute of Fashion Technology, Gandhinagar|Gandhinagar|Gujarat|||||17.97|Public/Government|Government
+2645|National Institute of Design Madhya Pradesh Bhopal|Bhopal|Madhya Pradesh|||||17.96|Public/Government|Government
+2646|National Institute of Design Haryana Kurukshetra|Kurukshetra|Haryana|||||16.58|Public/Government|Government
+2647|National Institute of Design Assam Jorhat|Jorhat|Assam|||||15.65|Public/Government|Government
+2648|National Institute of Design Andhra Pradesh Vijayawada|Vijayawada|Andhra Pradesh|||||13.19|Public/Government|Government
+2649|National Institute of Fashion Technology, Chennai|Chennai|Tamil Nadu|||||17.97|Public/Government|Government
+2650|National Institute of Fashion Technology, Jodhpur|Jodhpur|Rajasthan|||||17.97|Public/Government|Government
+2651|National Institute of Fashion Technology, Kolkata|Kolkata|West Bengal|||||17.97|Public/Government|Government
+2652|National Institute of Fashion Technology, Bhopal|Bhopal|Madhya Pradesh|||||17.97|Public/Government|Government
+2653|National Institute of Fashion Technology, Kannur|Mangattuparamba|Kerala|||||17.97|Public/Government|Government
+2654|National Institute of Fashion Technology, Kangra|Kangra|Himachal Pradesh|||||17.97|Public/Government|Government
+2655|National Institute of Fashion Technology, Panchkula|Panchkula|Haryana|||||17.97|Public/Government|Government
+2656|National Institute of Fashion Technology, Bhubaneswar|Bhubaneswar|Odisha|||||17.97|Public/Government|Government
+2657|National Institute of Fashion Technology, Patna|Patna|Bihar|||||17.97|Public/Government|Government
+2658|National Institute of Fashion Technology, Varanasi|Varanasi|Uttar Pradesh|||||17.97|Public/Government|Government
+2659|National Institute of Fashion Technology, Shillong|Shillong|Meghalaya|||||17.97|Public/Government|Government
+2660|National Institute of Fashion Technology, Raebareli|Raebareli|Uttar Pradesh|||||17.97|Public/Government|Government
+2661|National Institute of Fashion Technology, Daman|Daman|Daman and Diu|||||17.97|Public/Government|Government
+2662|National Institute of Fashion Technology, Srinagar|Srinagar|Jammu and Kashmir|||||17.97|Public/Government|Government
+2663|NIFT Raipur|Raipur|Chhattisgarh|||||17.97|Public/Government|Government
+3021|National Law University, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+3022|National Law School of India University, Bangalore|Bangalore|Karnataka||||||Public/Government|Government
+3023|NALSAR University of Law, Hyderabad|Hyderabad|Telangana||||||Public/Government|Government
+3024|The West Bengal National University of Juridical Sciences, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+3025|National Law University, Jodhpur|Jodhpur|Rajasthan||||||Public/Government|Government
+3026|Gujarat National Law University, Gandhinagar|Gandhinagar|Gujarat||||||Public/Government|Government
+3027|National Law Institute University, Bhopal|Bhopal|Madhya Pradesh||||||Public/Government|Government
+3028|Maharashtra National Law University, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+3033|Dr Ram Manohar Lohiya National Law University, Lucknow|Lucknow|Uttar Pradesh||||||Public/Government|Government
+3034|Hidayatullah National Law University, Raipur|Naya Raipur|Chhattisgarh||||||Public/Government|Government
+3035|National Law University, Cuttack|Cuttack|Odisha||||||Public/Government|Government
+3036|Rajiv Gandhi National University of Law, Patiala|Patiala|Punjab||||||Public/Government|Government
+3037|National University of Advanced Legal Studies, Kochi|Kochi|Kerala||||||Public/Government|Government
+3038|Chanakya National Law University, Patna|Patna|Bihar||||||Public/Government|Government
+3039|Damodaram Sanjivayya National Law University, Visakhapatnam|Visakhapatnam|Andhra Pradesh||||||Public/Government|Government
+3040|Maharashtra National Law University, Nagpur|Nagpur|Maharashtra||||||Public/Government|Government
+3041|National University of Study and Research in Law, Ranchi|Ranchi|Jharkhand||||||Public/Government|Government
+3042|Gujarat National Law University, Silvassa Campus|Silvassa|Gujarat||||||Public/Government|Government
+3043|Tamil Nadu National Law University, Tiruchirappalli|Tiruchirappalli|Tamil Nadu||||||Public/Government|Government
+3044|Maharashtra National Law University, Aurangabad|Aurangabad|Maharashtra||||||Public/Government|Government
+3045|Dr BR Ambedkar National Law University, Sonipat|Sonipat|Haryana||||||Public/Government|Government
+3046|Dharmashastra National Law University, Jabalpur|Jabalpur|Madhya Pradesh||||||Public/Government|Government
+3047|National Law University and Judicial Academy, Guwahati|Guwahati|Assam||||||Public/Government|Government
+3048|Himachal Pradesh National Law University, Shimla|Shimla|Himachal Pradesh||||||Public/Government|Government
+3049|Dr Rajendra Prasad National Law University, Prayagraj|Allahabad|Uttar Pradesh||||||Public/Government|Government
+3050|National Law University, Tripura|Agartala|Tripura||||||Public/Government|Government
+3051|India International University of Legal Education and Research, Goa|Goa|Goa||||||Public/Government|Government
+5000|Indian Institute of Science Education and Research Tirupati|Tirupati|Andhra Pradesh|||||9.02|Public/Government|Government
+5001|Atma Ram Sanatan Dharma College, New Delhi|New Delhi|Delhi|||||4.83|Public/Government|Government
+5003|Hansraj College, Delhi|New Delhi|Delhi|||||5.43|Public/Government|Government
+5004|Hindu College, Delhi|New Delhi|Delhi|||||5.25|Public/Government|Government
+5006|Kirori Mal College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+5009|Sri Venkateswara College, Delhi|New Delhi|Delhi|||||5.11|Public/Government|Government
+5010|St Stephens College, Delhi|New Delhi|Delhi|||||5.23|Public/Government|Government
+5012|Indian Institute of Science Education and Research Thiruvananthapuram|Thiruvananthapuram|Kerala|||||8.74|Public/Government|Government
+5013|Indian Institute of Science Education and Research Pune|Pune|Maharashtra|||||8.76|Public/Government|Government
+5015|Indian Institute of Science Education and Research Berhampur|Berhampur|Odisha||||||Public/Government|Government
+5017|Indian Institute of Science Education and Research Mohali|Mohali|Punjab|||||8.74|Public/Government|Government
+5021|Indian Institute of Science Education and Research Kolkata|Kolkata|West Bengal|||||8.46|Public/Government|Government
+5024|Acharya Narendra Dev College, New Delhi|New Delhi|Delhi|||||4.78|Public/Government|Government
+5025|Bhaskaracharya College of Applied Sciences, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5026|Deen Dayal Upadhyaya College, New Delhi|New Delhi|Delhi|||||4.96|Public/Government|Government
+5027|Deshbandhu College, New Delhi|New Delhi|Delhi|||||4.89|Public/Government|Government
+5028|Dyal Singh College, New Delhi|New Delhi|Delhi|||||4.78|Public/Government|Government
+5035|Ram Lal Anand College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5036|Ramanujan College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5037|Ramjas College, Delhi|New Delhi|Delhi|||||4.81|Public/Government|Government
+5039|Shaheed Sukhdev College Business Studies, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5040|Shivaji College, Delhi|New Delhi|Delhi|||||4.97|Public/Government|Government
+5041|Shyam Lal College, Delhi|New Delhi|Delhi|||||5.24|Public/Government|Government
+5042|Sri Aurobindo College, New Delhi|New Delhi|Delhi|||||4.51|Public/Government|Government
+5043|Sri Guru Tegh Bahadur Khalsa College, New Delhi|New Delhi|Delhi|||||5.27|Public/Government|Government
+5044|Swami Shraddhanand College, Delhi|New Delhi|Delhi|||||4.63|Public/Government|Government
+5046|Zakir Husain Delhi College, Delhi|New Delhi|Delhi|||||4.79|Public/Government|Government
+5079|Aryabhatta College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5082|College of Vocational Studies, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5087|Keshav Mahavidyalaya, Delhi|New Delhi|Delhi|||||4.59|Public/Government|Government
+5089|Maharaja Agrasen College, Delhi|New Delhi|Delhi|||||4.97|Public/Government|Government
+5091|Motilal Nehru College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5092|P.G.D.A.V. College (Evening), University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5093|P.G.D.A.V. College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5095|Rajdhani College, New Delhi|New Delhi|Delhi|||||4.61|Public/Government|Government
+5096|Satyawati College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5097|Shaheed Bhagat Singh College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5099|Sri Guru Gobind Singh College of Commerce, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+5100|Sri Guru Nanak Dev Khalsa College, University of Delhi|New Delhi|Delhi||||||Public/Government|Government
+6000|Atma Ram Sanatan Dharma College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6001|Acharya Narendra Dev College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6002|Deshbandhu College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6003|Hansraj College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6004|Hindu College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6005|Kirori Mal College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6007|Ramjas College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6008|Shri Ram College of Commerce, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6009|Shaheed Sukhdev College of Business Studies, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6010|Sri Venkateswara College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6011|St. Stephen's College (University of Delhi)|New Delhi|Delhi||||||Public/Government|Government
+6023|Indian Institute of Management Bodh Gaya (IPM)|Bodh Gaya|Bihar||||||Public/Government|Government
+6027|Aryabhatta College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6028|College of Vocational Studies (University of Delhi)|New Delhi|Delhi||||||Public/Government|Government
+6030|Delhi College of Arts and Commerce, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6032|Deen Dayal Upadhyaya College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6033|Dyal Singh College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6037|Keshav Mahavidyalaya, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6039|Motilal Nehru College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6040|PGDAV College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6041|Ram Lal Anand College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6042|Ramanujan College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6043|Sri Guru Gobind Singh College of Commerce, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6044|Sri Guru Tegh Bahadur Khalsa College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6045|Shaheed Bhagat Singh College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6046|Shivaji College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6047|Shyam Lal College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6144|Bhim Rao Ambedkar College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6155|Maharaja Agrasen College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6160|PGDAV Evening College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6163|Rajdhani College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6164|Sri Guru Nanak Dev Khalsa College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6165|Satyawati College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6167|Sri Aurobindo College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+6168|Swami Shraddhanand College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+6172|Zakir Husain Delhi College, Delhi|New Delhi|Delhi||||||Public/Government|Government

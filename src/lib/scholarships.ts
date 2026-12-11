@@ -1,4 +1,5 @@
-import { data } from './data';
+import { cutoffsByCollege, data } from './data';
+import { examsOf, routeInStream, streamOf } from './streams';
 import type { Cond, Profile, Scholarship, Tier } from './types';
 
 export type Verdict = 'Eligible' | 'Possibly' | 'Not eligible';
@@ -85,8 +86,21 @@ export function evalScholarship(s: Scholarship, p: Profile): SchResult {
   return { s, verdict: best?.verdict ?? 'Not eligible', best, tiers };
 }
 
+/** Whether a scheme fits the student's stream: it needs no exam from another stream, and a college's own
+ *  scheme is at a college that admits through this stream. */
+export function fitsStream(x: Scholarship, p: Profile | null): boolean {
+  const stream = streamOf(p);
+  const exams = examsOf(stream);
+  const examOk = x.tiers.length === 0 || x.tiers.some((t) => t.conds.every((c) => !c[1] || exams.includes(c[1])));
+  if (!examOk) return false;
+  if (x.level !== 'college' || !x.college_ids?.length) return true;
+  return x.college_ids.some((id) => (cutoffsByCollege.get(id) ?? []).some((k) => routeInStream(k.r, stream)));
+}
+
+/** Every scheme in the student's stream, best verdict first. */
 export function evalAll(p: Profile): SchResult[] {
   return data.scholarships
+    .filter((s) => fitsStream(s, p))
     .map((s) => evalScholarship(s, p))
     .sort((a, b) => rankVerdict(a.verdict) - rankVerdict(b.verdict) || a.s.name.localeCompare(b.s.name));
 }

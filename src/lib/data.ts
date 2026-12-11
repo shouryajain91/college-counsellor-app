@@ -36,24 +36,34 @@ export const ALL_STATES = [
   'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ];
 
-/** Exams a student can enter a score for, what kind of score, and which counselling routes it feeds. */
-export const EXAM_INPUTS: { exam: string; kind: 'rank' | 'percentile' | 'mark' | 'score'; hint: string; routes: string[] }[] = [
-  { exam: 'JEE Main', kind: 'rank', hint: 'CRL rank (add percentile too for Maharashtra seats)', routes: ['JoSAA (NIT/IIIT/GFTI)', 'JAC Delhi', 'GGSIPU', 'UPTAC', 'MMMUT', 'JAC Chandigarh', 'Maharashtra CAP (AI, JEE Main)'] },
+/** Exams a student can enter a score for, what kind of score, and which counselling routes it feeds.
+ *  Exams not listed here can still be picked, for dates and reminders, but have no cutoffs to compare with. */
+export const EXAM_INPUTS: { exam: string; kind: 'rank' | 'percentile' | 'mark' | 'score'; hint: string; routes: string[]; max?: number }[] = [
+  { exam: 'JEE Main', kind: 'rank', hint: 'CRL rank (add percentile too for Maharashtra seats)', routes: ['JoSAA (NIT/IIIT/GFTI)', 'JAC Delhi', 'GGSIPU', 'UPTAC', 'MMMUT', 'HBTU', 'JAC Chandigarh', 'MP DTE', 'WBJEE (JEE Main seats)', 'Maharashtra CAP (AI, JEE Main)'] },
   { exam: 'JEE Advanced', kind: 'rank', hint: 'CRL rank', routes: ['JoSAA (IIT)'] },
-  { exam: 'BITSAT', kind: 'score', hint: 'Score out of 390', routes: ['BITSAT (own test)'] },
+  { exam: 'BITSAT', kind: 'score', hint: 'Score out of 390', routes: ['BITSAT (own test)'], max: 390 },
   { exam: 'MHT CET', kind: 'percentile', hint: 'Percentile', routes: ['Maharashtra CAP'] },
   { exam: 'KCET', kind: 'rank', hint: 'Rank', routes: ['KCET (KEA)'] },
   { exam: 'COMEDK', kind: 'rank', hint: 'Rank', routes: ['COMEDK'] },
   { exam: 'TG EAPCET', kind: 'rank', hint: 'Rank', routes: ['TG EAPCET'] },
+  { exam: 'AP EAPCET', kind: 'rank', hint: 'Rank', routes: ['AP EAPCET'] },
   { exam: 'KEAM', kind: 'rank', hint: 'Rank', routes: ['KEAM'] },
   { exam: 'WBJEE', kind: 'rank', hint: 'Rank', routes: ['WBJEE'] },
   { exam: 'TNEA', kind: 'mark', hint: 'Cutoff mark out of 200', routes: ['TNEA'] },
-  { exam: 'UCEED', kind: 'rank', hint: 'Rank', routes: ['UCEED'] },
+  { exam: 'GUJCET', kind: 'rank', hint: 'ACPC merit rank', routes: ['Gujarat ACPC'] },
   { exam: 'MET', kind: 'rank', hint: 'Manipal MET rank', routes: ['MET (own test)'] },
   { exam: 'SRMJEEE', kind: 'rank', hint: 'Rank', routes: ['SRMJEEE (own test)'] },
   { exam: 'AEEE', kind: 'rank', hint: 'Amrita AEEE rank', routes: ['AEEE (own test)'] },
+  { exam: 'VITEEE', kind: 'rank', hint: 'Rank', routes: ['VITEEE (own test)'] },
+  { exam: 'UCEED', kind: 'rank', hint: 'Rank', routes: ['UCEED'] },
+  { exam: 'NID DAT', kind: 'rank', hint: 'Rank', routes: ['NID DAT'] },
+  { exam: 'NIFT', kind: 'rank', hint: 'Rank', routes: ['NIFT'] },
+  { exam: 'CLAT', kind: 'rank', hint: 'All-India rank', routes: ['CLAT'] },
+  { exam: 'AILET', kind: 'rank', hint: 'Rank', routes: ['AILET'] },
+  { exam: 'IISER IAT', kind: 'rank', hint: 'Rank', routes: ['IISER IAT', 'IISc BS (IAT)'] },
+  { exam: 'CUET UG', kind: 'score', hint: 'Delhi University merit score out of 250', routes: ['DU CSAS (CUET UG)', 'DU CSAS B.Com (CUET UG)'], max: 250 },
+  { exam: 'JIPMAT', kind: 'score', hint: 'Score out of 400', routes: ['JIPMAT'], max: 400 },
 ];
 export const ROUTE_EXAM = new Map<string, string>();
 for (const e of EXAM_INPUTS) for (const r of e.routes) ROUTE_EXAM.set(r, e.exam);
 
-export const BRANCHES = ['Computer Science', 'Electronics', 'Electrical', 'Mechanical', 'Civil', 'Chemical', 'Design', 'Any'];

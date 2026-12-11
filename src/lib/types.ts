@@ -1,6 +1,6 @@
 export type Category = 'OPEN' | 'OBC' | 'SC' | 'ST' | 'EWS';
 export type Gender = 'male' | 'female' | 'other';
-export type Unit = 'rank' | 'pct' | 'mark' | 'score390';
+export type Unit = 'rank' | 'pct' | 'mark' | 'score390' | 'score250' | 'score400';
 export type Chance = 'Safe' | 'Good' | 'Reach' | 'Unlikely';
 
 export interface College {
@@ -9,8 +9,7 @@ export interface College {
   fee4yLakh: number | null; ownership: string | null; kind: string;
 }
 export interface Route { name: string; unit: Unit; year: number }
-/** One cutoff summary: college, route, category, quota, most lenient closing (any branch), closing for CSE. */
-/** a = most lenient branch closing, m = typical (median) branch closing, s = Computer Science closing. */
+/** a = most lenient branch closing, m = typical (median) branch closing, s = closing for the stream's headline programme (e.g. Computer Science). */
 export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null }
 export interface Exam {
   name: string; apply: [string, string][]; examDate: string | null; resultDate: string | null;
@@ -32,6 +31,8 @@ export interface Dataset {
 export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categoryRank?: number; percentile?: number; score?: number }
 export interface Profile {
   name: string;
+  /** Broad stream: Engineering, Design, Law, Sciences or Commerce. Older profiles have none and count as Engineering. */
+  stream?: 'Engineering' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
   phone?: string;
   classLevel: '11' | '12' | 'dropper' | 'other';
   homeState: string;

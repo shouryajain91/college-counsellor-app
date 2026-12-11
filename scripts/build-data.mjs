@@ -20,7 +20,7 @@ function kindOf(name, type) {
   return 'Other';
 }
 
-const colleges = raw('colleges.txt').map((l) => {
+const colleges = [...raw('colleges.txt'), ...raw('stream-colleges.txt')].map((l) => {
   const [id, name, city, state, tier, nirf, salary, placement, fee, own, type] = l.split('|');
   return {
     id: Number(id), name: name.replace(/\s+/g, ' ').replace(/`/g, "'").trim(), city, state, tier,
@@ -32,6 +32,7 @@ const colleges = raw('colleges.txt').map((l) => {
 
 const units = {
   'BITSAT (own test)': 'score390', 'Maharashtra CAP': 'pct', 'Maharashtra CAP (AI, JEE Main)': 'pct', TNEA: 'mark',
+  'DU CSAS (CUET UG)': 'score250', 'DU CSAS B.Com (CUET UG)': 'score250', JIPMAT: 'score400',
 };
 const years = { 'AEEE (own test)': 2025, 'KCET (KEA)': 2025, MMMUT: 2025, 'SRMJEEE (own test)': 2025, 'TG EAPCET': 2025 };
 // Typical-branch (median) closing per row, in the same order as cutoffs.txt, grouped by college id.
@@ -52,6 +53,11 @@ const cutoffs = raw('cutoffs.txt').map((l) => {
   return { c, r: route, k: cat, q: quota, a: Number(any), m, s: num(cse) };
 });
 for (const [c, vals] of medians) if (vals.length !== (seen.get(c) ?? 0)) throw new Error(`median count mismatch for college ${c}`);
+// Design, Law, Sciences and Commerce cutoffs, already aggregated (latest year, all-India quota, five categories).
+const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
+cutoffs.push(...JSON.parse(readFileSync(new URL('../data/raw/stream-cutoffs.json', import.meta.url), 'utf8')).map((c) => ({ ...c, a: r2(c.a), m: r2(c.m), s: r2(c.s) })));
+const known = new Set(colleges.map((c) => c.id));
+for (const c of cutoffs) if (!known.has(c.c)) throw new Error(`cutoff for unknown college ${c.c}`);
 const routes = [...new Set(cutoffs.map((c) => c.r))].map((r) => ({ name: r, unit: units[r] || 'rank', year: years[r] || 2026 }));
 
 const exams = raw('exams.txt').map((l) => {
