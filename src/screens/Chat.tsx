@@ -56,7 +56,7 @@ export function Chat({ prompt }: { prompt?: string }) {
     if (alertFor) { nav.push({ name: 'exam', exam: alertFor[1] }); return; }
     if (!canUse(getState(), 'chat') || busy) return;
     const local = (): ChatMsg => {
-      const r = reply(msg, getState().profile);
+      const r = reply(msg, getState().profile, { shown: getState().chat.slice(-12).flatMap((m) => m.colleges ?? []) });
       if (r.learned && Object.keys(r.learned).length) setPending(r.learned);
       return { id: uid(), from: 'bot', text: r.text, colleges: r.colleges, chips: r.chips };
     };

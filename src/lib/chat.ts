@@ -14,7 +14,27 @@ export interface Parsed {
   /** Asked for the stream's headline programme (CSE, BA LLB, B.Com…), or said any course. */
   headline?: boolean;
   intent: 'recommend' | 'scholarship' | 'dates' | 'help' | 'greet';
+  /** Asked for more, other or next-best colleges, after the ones already shown. */
+  more?: boolean;
+  /** A group of colleges the student wants left out ("I may not get an NLU"). */
+  exclude?: Group;
 }
+
+/** Well-known groups of colleges students name, matched on the college's name. */
+export type Group = 'NLU' | 'IIT' | 'NIT' | 'IIIT' | 'NID' | 'NIFT' | 'IIM' | 'IISER';
+const GROUPS: [Group, RegExp, RegExp, string][] = [
+  ['NLU', /\bnlus?\b|national law/, /national law|nalsar|juridical sciences|national university of (study and research in )?law|dharmashastra/i, 'the NLUs'],
+  ['IIIT', /\biiits?\b/, /indian institute of information technology|\biiit/i, 'the IIITs'],
+  ['IIT', /\biits?\b/, /^indian institute of technology/i, 'the IITs'],
+  ['NIT', /\bnits?\b/, /^national institute of technology/i, 'the NITs'],
+  ['NID', /\bnids?\b/, /national institute of design/i, 'the NIDs'],
+  ['NIFT', /\bnifts?\b/, /fashion technology/i, 'the NIFTs'],
+  ['IIM', /\biims?\b/, /indian institute of management/i, 'the IIMs'],
+  ['IISER', /\biisers?\b/, /indian institute of science education/i, 'the IISERs'],
+];
+export const inGroup = (name: string, g: Group) => GROUPS.find((x) => x[0] === g)![2].test(name);
+const groupLabel = (g: Group) => GROUPS.find((x) => x[0] === g)![3];
+const MORE = /\b(more|next|other|others|another|else|apart from|other than|besides|beyond|except|excluding|instead|backup|back-up|alternatives?|options? (?:below|after)|lower|after (?:the )?top|second|below (?:the )?top|(?:may|might|will|won'?t|wont|can'?t|cant|could not|couldn'?t|do not|don'?t|not) (?:not )?(?:get|make|clear|crack)|no chance)\b/;
 
 const EXAM_ALIASES: [RegExp, string][] = [
   [/jee\s*adv(anced)?|\badvanced\b/, 'JEE Advanced'],
@@ -77,6 +97,10 @@ export function parse(text: string): Parsed {
   else if (/when|date|deadline|last date|schedule|admit card|result/.test(t) && !p.rank && !p.percentile) p.intent = 'dates';
   else if (/^(hi|hello|hey|namaste)\b/.test(t.trim()) && !p.exam) p.intent = 'greet';
   else if (/help|what can you/.test(t)) p.intent = 'help';
+  if (MORE.test(t)) {
+    p.more = true;
+    p.exclude = GROUPS.find(([, said]) => said.test(t))?.[0];
+  }
   return p;
 }
 
@@ -101,8 +125,14 @@ function pick(preds: Prediction[], headline: boolean): Prediction[] {
   return [...by('Reach').slice(0, 2), ...by('Good').slice(0, 2), ...by('Safe').slice(0, 2)];
 }
 
-export function reply(text: string, profile: Profile | null): BotReply {
+/**
+ * The app's own answer, from last year's data on the phone.
+ * `shown` is the colleges the chat already listed, so "next best" and "other than the top ones" move on to new ones.
+ */
+export function reply(text: string, profile: Profile | null, ctx: { shown?: number[] } = {}): BotReply {
   const p = parse(text);
+  const seen = new Set(p.more ? ctx.shown ?? [] : []);
+  const keep = (c: { id: number; name: string }) => !seen.has(c.id) && !(p.exclude && inGroup(c.name, p.exclude));
   // An exam from another stream switches the answer to that stream (CUET UG keeps Sciences or Commerce).
   const own = streamOf(profile);
   const stream: Stream = p.exam && !examStreams(p.exam).includes(own) ? examStreams(p.exam)[0] : own;
@@ -156,24 +186,39 @@ export function reply(text: string, profile: Profile | null): BotReply {
   const before = preds.length;
   if (p.locationState) preds = preds.filter((x) => x.college.state === p.locationState);
   if (merged.budgetLakh) preds = preds.filter((x) => x.college.fee4yLakh == null || x.college.fee4yLakh <= merged.budgetLakh!);
+  const beforeMore = preds.length;
+  preds = preds.filter((x) => keep(x.college));
   const headline = p.headline ?? base.branches.includes(info.headline.key);
   const chosen = pick(preds, headline);
 
   // The stream's best-known colleges, within the place and budget asked for when any fit.
   const top = () => {
-    const all = streamTop(stream);
+    const all = streamTop(stream).filter(keep);
     const fit = all.filter((c) => (!p.locationState || c.state === p.locationState) && (!merged.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= merged.budgetLakh));
     return (fit.length ? fit : all).slice(0, 6).map((c) => c.id);
   };
   const noun = NOUN[stream] ?? stream.toLowerCase();
+  const leaving = p.exclude ? `, leaving out ${groupLabel(p.exclude)}` : '';
   if (!Object.values(merged.scores).some(hasNumber)) {
     // No rank or score yet (often because results aren't out): show good colleges instead of asking first.
     const next = nextResult(merged);
+    if (p.more || p.exclude) {
+      const ids = top();
+      if (!ids.length) return { text: `That's every ${noun} college in my data${leaving}. Tell me a rank, even an expected one, and I'll show which you can get into.`, chips: [info.example] };
+      return {
+        text: `Here are the next ${noun} colleges by NIRF rank${leaving}. Tell me a rank, even an expected one, like "${info.example}", to see which of these you can get into.`,
+        colleges: ids,
+        chips: ['Show more colleges', info.example],
+      };
+    }
     return {
       text: `Here are the top ${noun} colleges by NIRF rank.${next ? ` ${next.exam} results come out around ${fmtDate(next.date)}.` : ''} Tell me a rank, even an expected one, like "${info.example}", and I'll show where you can get in.`,
       colleges: top(),
       chips: [info.example, 'Upcoming deadlines', 'Scholarships for me'],
     };
+  }
+  if (!chosen.length && beforeMore > 0 && (p.more || p.exclude)) {
+    return { text: `That's every option your score reaches in my data${leaving}. Here are other good ${noun} colleges by NIRF rank:`, colleges: top(), chips: ['Scholarships for me'] };
   }
   if (!chosen.length) {
     if (before > 0 && !preds.length && (p.locationState || merged.budgetLakh)) {
@@ -194,7 +239,7 @@ export function reply(text: string, profile: Profile | null): BotReply {
   const chips = [headline ? `Any ${word}` : `Only ${info.headline.short}`, 'Scholarships for me'];
   if (Object.keys(learned).length) chips.unshift('Save these details');
   return {
-    text: `With ${what} (${who}${headline ? `, ${info.headline.label}` : ''}), here are reach, good and safe options from last year's cutoffs:`,
+    text: `With ${what} (${who}${headline ? `, ${info.headline.label}` : ''}), here are ${p.more ? 'more ' : ''}reach, good and safe options from last year's cutoffs${leaving}:`,
     colleges: chosen.map((c) => c.college.id),
     chips,
     learned,
