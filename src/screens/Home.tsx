@@ -8,7 +8,7 @@ import { EVENT_KIND, fmtShort, relDays, todayISO } from '../lib/format';
 import { examTimeline, followedTimeline } from '../lib/notify';
 import { canUse, planStatus } from '../lib/plan';
 import { hasAnyScore } from '../lib/predict';
-import { anyExpected } from '../lib/scores';
+import { anyExpected, awaitingScore, nextResult } from '../lib/scores';
 import { evalAll } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import { streamInfo, streamOf } from '../lib/streams';
@@ -25,6 +25,7 @@ export function Home() {
   const unread = s.inbox.filter((i) => !i.read).length;
   const top = hasAnyScore(p) ? matches(p) : [];
   const pool = top.length ? [] : streamPool(streamOf(p)).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
+  const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
   const schemes = evalAll(p).filter((r) => r.verdict === 'Eligible').length;
 
@@ -49,11 +50,18 @@ export function Home() {
             </div>
             <ArrowRight size={22} />
           </div>
-        ) : (
+        ) : hasAnyScore(p) || awaitingScore(p).length > 0 ? (
           <button className="hero-stat" onClick={() => nav.push({ name: 'profile' })}>
             {hasAnyScore(p)
               ? <div><small>No matches for this score yet</small><strong className="sm">Add more exams</strong><span>Another rank or score can open more colleges.</span></div>
-              : <div><small>See where you can get in</small><strong className="sm">Add your score</strong><span>Even an expected score works.</span></div>}
+              : <div><small>{awaitingScore(p)[0]} result is out</small><strong className="sm">Add your rank</strong><span>See where you can get in.</span></div>}
+            <ArrowRight size={22} />
+          </button>
+        ) : (
+          <button className="hero-stat" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>
+            {next
+              ? <div><small>{next.exam} results around {fmtShort(next.date)}</small><strong className="sm">No score needed yet</strong><span>Explore colleges now. We'll ask for your rank once results are out.</span></div>
+              : <div><small>Explore while you wait</small><strong className="sm">No score needed yet</strong><span>We'll ask for your rank once results are out.</span></div>}
             <ArrowRight size={22} />
           </button>
         )}

@@ -58,3 +58,23 @@ export function describeScore(exam: string, s: ExamScore | undefined): string {
 
 export const hasNumber = (s: ExamScore | undefined) => !!(s && (s.rank || s.percentile || s.score));
 export const anyExpected = (p: Profile) => Object.values(p.scores).some((s) => isExpected(s) && hasNumber(s));
+
+/** Whether an exam's result is out: the student said so, or its result date has passed (a stored 'upcoming' goes stale). */
+export const resultOut = (exam: string, s?: ExamScore, today = todayISO()) => s?.status === 'taken' || defaultStatus(exam, today) === 'taken';
+
+/** Picked exams with cutoffs whose results are out but that have no rank or score yet: the only ones worth asking about. */
+export function awaitingScore(p: Profile, today = todayISO()): string[] {
+  return Object.keys(p.scores).filter((e) => examInput(e) && resultOut(e, p.scores[e], today) && !hasNumber(p.scores[e]));
+}
+
+/** The next result among picked exams with cutoffs that are still to come, earliest first. */
+export function nextResult(p: Profile, today = todayISO()): { exam: string; date: string } | undefined {
+  return Object.keys(p.scores)
+    .filter((e) => examInput(e) && !resultOut(e, p.scores[e], today))
+    .map((exam) => {
+      const x = examByName.get(exam);
+      return { exam, date: (x?.resultDate ?? x?.examDate) as string };
+    })
+    .filter((x) => x.date && x.date > today)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+}

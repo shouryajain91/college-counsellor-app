@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
 import { fmtDate, todayISO } from '../lib/format';
-import { defaultStatus, examInput, rankFromPercentile, sliderSpec } from '../lib/scores';
+import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
 import { STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
 import type { Category, ExamScore, Profile } from '../lib/types';
 
@@ -199,7 +199,7 @@ export const CORE_QUESTIONS: Question[] = [
     title: (p) => `Which ${streamOf(p).toLowerCase()} entrance exams are you taking?`,
     why: (p) => {
       const main = streamInfo(streamOf(p)).main;
-      return `${main.join(', ').replace(/, ([^,]*)$/, ' and $1')} ${main.length > 1 ? 'are' : 'is'} the main ${main.length > 1 ? 'exams' : 'exam'} for ${streamOf(p).toLowerCase()}, so we've added ${main.length > 1 ? 'them' : 'it'}. Pick any others you're taking, and we'll match you only with colleges you can actually reach.`;
+      return `${main.join(', ').replace(/, ([^,]*)$/, ' and $1')} ${main.length > 1 ? 'are' : 'is'} the main ${main.length > 1 ? 'exams' : 'exam'} for ${streamOf(p).toLowerCase()}, so we've added ${main.length > 1 ? 'them' : 'it'}. Pick any others you're taking, and we'll match you only with colleges you can actually reach.${Object.keys(p.scores).some((e) => examInput(e) && !resultOut(e, p.scores[e])) ? " You don't need a score now. We'll ask for it once results are out." : ''}`;
     },
     valid: (p) => Object.keys(p.scores).length > 0,
     render: (p, set) => (
@@ -277,12 +277,16 @@ export const TAIL_QUESTIONS: Question[] = [
   },
 ];
 
-/** The questions for this student, with one score question for each picked exam that has cutoffs to compare with. */
-export function questionsFor(p: Profile): Question[] {
-  return [...CORE_QUESTIONS, ...Object.keys(p.scores).filter((e) => examInput(e)).map(scoreQuestion), ...TAIL_QUESTIONS];
+/**
+ * The questions for this student, with one score question for each picked exam that has cutoffs to compare with.
+ * In onboarding we don't ask for a score until that exam's results are out; the profile still lets students add one.
+ */
+export function questionsFor(p: Profile, opts: { onboarding?: boolean } = {}): Question[] {
+  const exams = Object.keys(p.scores).filter((e) => examInput(e) && (!opts.onboarding || resultOut(e, p.scores[e])));
+  return [...CORE_QUESTIONS, ...exams.map(scoreQuestion), ...TAIL_QUESTIONS];
 }
 
-export function useQuestions(p: Profile) {
-  const key = `${streamOf(p)}#${Object.keys(p.scores).join('|')}`;
-  return useMemo(() => questionsFor(p), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+export function useQuestions(p: Profile, opts: { onboarding?: boolean } = {}) {
+  const key = `${streamOf(p)}#${Object.entries(p.scores).map(([e, s]) => `${e}:${s.status ?? ''}`).join('|')}#${!!opts.onboarding}`;
+  return useMemo(() => questionsFor(p, opts), [key]); // eslint-disable-line react-hooks/exhaustive-deps
 }

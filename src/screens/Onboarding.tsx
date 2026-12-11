@@ -12,7 +12,7 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
   const [draft, setDraft] = useState<Profile>(emptyProfile());
   const [finding, setFinding] = useState(false);
   const trialDays = useStore((x) => x.settings.trialDays);
-  const qs = useQuestions(draft);
+  const qs = useQuestions(draft, { onboarding: true });
 
   useEffect(() => {
     if (!finding) return;

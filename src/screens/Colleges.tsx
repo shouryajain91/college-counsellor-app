@@ -3,10 +3,10 @@ import { Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
 import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { cutoffsByCollege, data, EXAM_INPUTS, STATES } from '../lib/data';
-import { fmtNum } from '../lib/format';
+import { fmtDate, fmtNum } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
-import { anyExpected, describeScore, hasNumber } from '../lib/scores';
+import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
 import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, routeInStream, streamOf } from '../lib/streams';
@@ -71,6 +71,8 @@ function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => voi
 }
 
 /** Why a score found no college: how far last year's seats went for each exam the student scored. */
+const list3 = (xs: string[]) => xs.join(', ').replace(/, ([^,]*)$/, ' and $1');
+
 export function noMatchReason(p: Profile): string {
   const stream = streamOf(p);
   const parts: string[] = [];
@@ -102,15 +104,23 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const list = f === 'all' ? all : all.filter((x) => x.chance === f);
 
   if (!hasAnyScore(p)) {
-    // No rank or score yet: still show this stream's colleges, best known first, and ask for a score for chances.
+    // No rank or score yet: show this stream's colleges, best known first. Ask for a score only once a result is out.
     const stream = streamOf(p);
-    const main = examsOf(stream).filter((e) => e in p.scores).slice(0, 3).join(', ');
+    const out = awaitingScore(p).slice(0, 3);
+    const next = nextResult(p);
     return (
       <>
-        <div className="note">
-          Add your {main || 'exam'} rank or score, or an expected one, to see your chances and the reasons each college fits.
-          <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
-        </div>
+        {out.length > 0 ? (
+          <div className="note">
+            {list3(out)} {out.length > 1 ? 'results are' : 'result is'} out. Add your rank or score to see your chances and the reasons each college fits.
+            <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
+          </div>
+        ) : (
+          <div className="note">
+            No score needed yet. {next ? `${next.exam} results come out around ${fmtDate(next.date)}, and we'll ask for your rank then.` : "We'll ask for your rank once results are out."} Until then, here are the top {NOUN[stream] ?? ''} colleges.
+            <br /><button className="link mt" onClick={() => nav.push({ name: 'profile' })}>Have an expected score? Add it</button>
+          </div>
+        )}
         <StreamTop stream={stream} onExplore={onExplore} />
       </>
     );
