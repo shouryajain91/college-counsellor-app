@@ -61,6 +61,11 @@ function unitOf(u: string): Unit | null {
 }
 
 export function kindOf(name: string): string {
+  if (/National Institute of Design/i.test(name)) return 'NID';
+  if (/National Institute of Fashion Technology|^NIFT\b/i.test(name)) return 'NIFT';
+  if (/National Law (University|School)|NALSAR|Law University|University of Law/i.test(name)) return 'NLU';
+  if (/Indian Institute of Science Education/i.test(name)) return 'IISER';
+  if (/^Indian Institute of Science\b/i.test(name)) return 'IISc';
   if (/Indian Institute of Technology/.test(name)) return 'IIT';
   if (/National Institute of Technology/.test(name)) return 'NIT';
   if (/Indian Institute of Information Technology|Information Technology Design/.test(name)) return 'IIIT';

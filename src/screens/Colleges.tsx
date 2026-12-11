@@ -57,6 +57,39 @@ function CollegeRow({ c, p, showChance }: { c: College; p: Prediction | null; sh
   );
 }
 
+/** The stream's best-known colleges, for when there are no matches to show yet. */
+function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => void }) {
+  const pool = streamPool(stream).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
+  return (
+    <>
+      <div className="list-meta"><span className="muted small">Top {Math.min(12, pool.length)} of {pool.length} {NOUN[stream] ?? ''} colleges</span></div>
+      {pool.length === 0 && <Empty>No {NOUN[stream] ?? ''} colleges in our data yet.</Empty>}
+      {pool.slice(0, 12).map((c) => <CollegeRow key={c.id} c={c} p={null} showChance={false} />)}
+      {pool.length > 12 && <button className="btn btn-soft btn-block" onClick={onExplore}>Explore all {pool.length} colleges</button>}
+    </>
+  );
+}
+
+/** Why a score found no college: how far last year's seats went for each exam the student scored. */
+export function noMatchReason(p: Profile): string {
+  const stream = streamOf(p);
+  const parts: string[] = [];
+  const missing: string[] = [];
+  for (const x of EXAM_INPUTS) {
+    if (!examsOf(stream).includes(x.exam)) continue;
+    const sc = p.scores[x.exam];
+    if (!sc) continue;
+    if (!hasNumber(sc)) { missing.push(x.exam); continue; }
+    const rows = data.cutoffs.filter((k) => x.routes.includes(k.r) && routeInStream(k.r, stream) && k.q === 'A' && (k.k === p.category || k.k === 'OPEN'));
+    if (!rows.length) continue;
+    if (x.kind === 'rank') parts.push(`${x.exam} seats closed by rank ${fmtNum(Math.max(...rows.map((k) => k.a)))} last year`);
+    else parts.push(`${x.exam} seats needed at least ${fmtNum(Math.min(...rows.map((k) => k.a)))} last year`);
+  }
+  const first = parts.length ? `${parts.join('; ')}.` : 'No college in our data fits this score yet.';
+  const more = missing.length ? ` Add your ${missing.join(' or ')} ${missing.length > 1 ? 'ranks' : 'rank'} to see more options.` : '';
+  return first + more;
+}
+
 function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }) {
   const nav = useNav();
   const s = useStore((x) => x);
@@ -71,7 +104,6 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   if (!hasAnyScore(p)) {
     // No rank or score yet: still show this stream's colleges, best known first, and ask for a score for chances.
     const stream = streamOf(p);
-    const pool = streamPool(stream).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
     const main = examsOf(stream).filter((e) => e in p.scores).slice(0, 3).join(', ');
     return (
       <>
@@ -79,10 +111,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
           Add your {main || 'exam'} rank or score, or an expected one, to see your chances and the reasons each college fits.
           <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
         </div>
-        <div className="list-meta"><span className="muted small">Top {Math.min(12, pool.length)} of {pool.length} {NOUN[stream] ?? ''} colleges</span></div>
-        {pool.length === 0 && <Empty>No {NOUN[stream] ?? ''} colleges in our data yet.</Empty>}
-        {pool.slice(0, 12).map((c) => <CollegeRow key={c.id} c={c} p={null} showChance={false} />)}
-        {pool.length > 12 && <button className="btn btn-soft btn-block" onClick={onExplore}>Explore all {pool.length} colleges</button>}
+        <StreamTop stream={stream} onExplore={onExplore} />
       </>
     );
   }
@@ -105,7 +134,15 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
         <Chip label={`All ${all.length}`} active={f === 'all'} onClick={() => setF('all')} />
         {(['Safe', 'Good', 'Reach'] as Chance[]).map((c) => <Chip key={c} label={`${CHANCE_LABEL[c]} ${count(c)}`} active={f === c} onClick={() => setF(c)} />)}
       </div>
-      {all.length === 0 && <Empty>No college in our data fits this score yet. Try the chat or explore all colleges.</Empty>}
+      {all.length === 0 && (
+        <>
+          <div className="note">
+            None of these colleges is within reach of this score. {noMatchReason(p)}
+            <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Update my scores</button>
+          </div>
+          <StreamTop stream={streamOf(p)} onExplore={onExplore} />
+        </>
+      )}
       {visible.map((m) => <MatchCard key={m.college.id} pred={m} />)}
       {unlocked && list.length > shown && <button className="btn btn-soft btn-block" onClick={() => setShown(shown + 12)}>Show more ({list.length - shown} left)</button>}
       {!unlocked && list.length > freeLimit && (
@@ -116,7 +153,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
 }
 
 export const NOUN: Record<string, string> = { Engineering: 'engineering', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
-const KIND_ORDER = ['IIT', 'NIT', 'IIIT', 'Government', 'Private'];
+const KIND_ORDER = ['NID', 'NIFT', 'NLU', 'IISER', 'IISc', 'IIT', 'NIT', 'IIIT', 'Government', 'Private'];
 type Sort = 'nirf' | 'fee' | 'salary' | 'chance';
 const SORTS: { v: Sort; label: string }[] = [{ v: 'chance', label: 'My chances' }, { v: 'nirf', label: 'NIRF rank' }, { v: 'fee', label: 'Lowest fees' }, { v: 'salary', label: 'Highest salary' }];
 
@@ -178,8 +215,10 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       if (sort === 'fee') return (a.c.fee4yLakh ?? 999) - (b.c.fee4yLakh ?? 999);
       if (sort === 'salary') return (b.c.salaryLpa ?? 0) - (a.c.salaryLpa ?? 0);
       if (sort === 'chance' && predictorOn) {
-        const ca = a.p ? CHANCE_ORDER.indexOf(a.p.chance) : 9;
-        const cb = b.p ? CHANCE_ORDER.indexOf(b.p.chance) : 9;
+        // A college with no chance yet (no score for its exam) goes before an unlikely one.
+        const unknown = CHANCE_ORDER.indexOf('Unlikely') - 0.5;
+        const ca = a.p ? CHANCE_ORDER.indexOf(a.p.chance) : unknown;
+        const cb = b.p ? CHANCE_ORDER.indexOf(b.p.chance) : unknown;
         return ca - cb || nirf(a.c) - nirf(b.c);
       }
       return nirf(a.c) - nirf(b.c);

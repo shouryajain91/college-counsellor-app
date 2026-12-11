@@ -51,7 +51,10 @@ export function Home() {
           </div>
         ) : (
           <button className="hero-stat" onClick={() => nav.push({ name: 'profile' })}>
-            <div><small>See where you can get in</small><strong className="sm">Add your score</strong><span>Even an expected score works.</span></div><ArrowRight size={22} />
+            {hasAnyScore(p)
+              ? <div><small>No matches for this score yet</small><strong className="sm">Add more exams</strong><span>Another rank or score can open more colleges.</span></div>
+              : <div><small>See where you can get in</small><strong className="sm">Add your score</strong><span>Even an expected score works.</span></div>}
+            <ArrowRight size={22} />
           </button>
         )}
 

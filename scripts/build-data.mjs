@@ -6,6 +6,11 @@ const raw = (f) => readFileSync(new URL(`../data/raw/${f}`, import.meta.url), 'u
 const num = (s) => (s === '' || s == null ? null : Number(s));
 
 function kindOf(name, type) {
+  if (/National Institute of Design/i.test(name)) return 'NID';
+  if (/National Institute of Fashion Technology|^NIFT\b/i.test(name)) return 'NIFT';
+  if (/National Law (University|School)|NALSAR|Law University|University of Law/i.test(name)) return 'NLU';
+  if (/Indian Institute of Science Education/i.test(name)) return 'IISER';
+  if (/^Indian Institute of Science\b/i.test(name)) return 'IISc';
   if (type) {
     if (type.startsWith('IIT')) return 'IIT';
     if (type.startsWith('NIT')) return 'NIT';
