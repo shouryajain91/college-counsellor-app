@@ -30,8 +30,9 @@ export const STREAMS: StreamInfo[] = [
     main: ['JEE Main'],
     groups: [
       ['National exams', ['JEE Main', 'JEE Advanced', 'BITSAT']],
-      ['State exams', ['MHT CET', 'KCET', 'COMEDK', 'TG EAPCET', 'AP EAPCET', 'KEAM', 'WBJEE', 'TNEA', 'GUJCET']],
+      ['State exams', ['MHT CET', 'KCET', 'COMEDK', 'TG EAPCET', 'AP EAPCET', 'KEAM', 'WBJEE', 'TNEA', 'GUJCET', 'Assam CEE', 'CG PET', 'JKCET', 'HPCET', 'TJEE']],
       ['University exams', ['MET', 'SRMJEEE', 'AEEE', 'VITEEE']],
+      ['More university exams', ['LPU NEST', 'KIITEE', 'CUCET', 'UPESEAT', 'NMIMS-CET', 'SITEEE', 'HITSEEE', 'SAEEE', 'Karunya KEE', 'GITAM GAT', 'AMU Entrance Test', 'BVP CET', 'SUAT', 'JET', 'GLAET', 'MRNAT', 'CUEE']],
     ],
     routes: [],
     specialisations: [
@@ -48,7 +49,7 @@ export const STREAMS: StreamInfo[] = [
     main: ['UCEED', 'NID DAT', 'NIFT'],
     groups: [
       ['Main design exams', ['UCEED', 'NID DAT', 'NIFT']],
-      ['Other design exams', ['SEED', 'MITID DAT', 'NMIMS DAT', 'UID DAT', 'FDDI AIST', 'MAH B.Design CET']],
+      ['Other design exams', ['SEED', 'MITID DAT', 'NMIMS DAT', 'UID DAT', 'FDDI AIST', 'MAH B.Design CET', 'Pearl Academy Entrance Exam', 'SMEAT', 'WUDAT', 'AIEED', 'KS DAT']],
     ],
     routes: ['UCEED', 'NID DAT', 'NIFT'],
     specialisations: [
@@ -65,7 +66,7 @@ export const STREAMS: StreamInfo[] = [
     main: ['CLAT'],
     groups: [
       ['National exams', ['CLAT', 'AILET']],
-      ['University and state exams', ['SLAT', 'NMIMS LAT', 'LNAT (JGLS)', 'KLEE', 'MH CET Law', 'AP LAWCET', 'TS LAWCET']],
+      ['University and state exams', ['SLAT', 'NMIMS LAT', 'LNAT (JGLS)', 'KLEE', 'MH CET Law', 'AP LAWCET', 'TS LAWCET', 'ILSAT', 'CULET', 'SAGE SEE']],
     ],
     routes: ['CLAT', 'AILET'],
     specialisations: [
@@ -97,7 +98,7 @@ export const STREAMS: StreamInfo[] = [
     groups: [
       ['Main exam', ['CUET UG']],
       ['Management (IPM) exams', ['IPMAT Indore', 'IPMAT Rohtak', 'JIPMAT']],
-      ['University exams', ['NPAT', 'SET', 'Christ University Entrance', 'IPU CET BBA', 'MAH BBA CET', 'BUMAT', 'IIMB DBE Test', 'IIMK BMS AT']],
+      ['University exams', ['NPAT', 'SET', 'Christ University Entrance', 'IPU CET BBA', 'MAH BBA CET', 'BUMAT', 'IIMB DBE Test', 'IIMK BMS AT', 'UGAT', 'MAKAUT CET', 'SRMHCAT', 'Banasthali Vidyapith Aptitude Test']],
     ],
     routes: ['DU CSAS B.Com (CUET UG)', 'JIPMAT'],
     specialisations: [
@@ -120,6 +121,18 @@ for (const s of STREAMS) for (const r of s.routes) ROUTE_STREAM.set(r, s.id);
 /** Which stream a counselling route belongs to. */
 export const routeStream = (route: string): Stream => ROUTE_STREAM.get(route) ?? 'Engineering';
 export const routeInStream = (route: string, stream: Stream) => routeStream(route) === stream;
+
+/** Exams outside the five streams, shown on the Exams screen under Other with their own field. */
+export const OTHER_EXAMS: [string, string[]][] = [
+  ['Medical', ['NEET UG', 'AIIMS B.Sc Nursing']],
+  ['Architecture', ['JEE Main Paper 2', 'NATA']],
+  ['Hotel management', ['NCHM JEE']],
+  ['Merchant navy', ['IMU CET']],
+  ['Defence', ['NDA']],
+];
+const OTHER_FIELD = new Map(OTHER_EXAMS.flatMap(([field, list]) => list.map((e) => [e, field] as const)));
+/** The field of an exam outside the five streams (Medical for NEET UG), or null. */
+export const otherField = (exam: string): string | null => OTHER_FIELD.get(exam) ?? null;
 
 /** Every stream an exam belongs to (CUET UG serves both Sciences and Commerce). */
 export function examStreams(exam: string): Stream[] {

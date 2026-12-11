@@ -6,14 +6,16 @@ import { toggleFollow } from '../lib/follow';
 import { EVENT_KIND, fmtDate, fmtShort, relDays, todayISO } from '../lib/format';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
-import { examsOf, examStreams, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
+import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
 
 /** Which stream an exam belongs to, preferring the student's own when an exam serves several (CUET UG). */
 export function examGroup(name: string, mine?: Stream): string {
+  const other = otherField(name);
+  if (other) return other;
   const all = examStreams(name);
   return mine && all.includes(mine) ? mine : all[0];
 }
-const TABS: string[] = ['All', ...STREAM_IDS];
+const TABS: string[] = ['All', ...STREAM_IDS, 'Other'];
 
 function nextDate(name: string) {
   const today = todayISO();
@@ -27,12 +29,14 @@ export function Exams() {
   const [q, setQ] = useState('');
   // Open on the student's own stream; the other streams stay one tap away.
   const [tab, setTab] = useState<string>(mine);
-  const tabs = [mine, ...TABS.filter((t) => t !== mine)];
+  // Other (NEET, NATA, NDA...) shows only once such exams are in the data.
+  const hasOther = data.exams.some((e) => otherField(e.name));
+  const tabs = [mine, ...TABS.filter((t) => t !== mine && (t !== 'Other' || hasOther))];
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return data.exams
       .filter((e) => !needle || e.name.toLowerCase().includes(needle))
-      .filter((e) => tab === 'All' || examStreams(e.name).includes(tab as Stream))
+      .filter((e) => tab === 'All' || (tab === 'Other' ? !!otherField(e.name) : !otherField(e.name) && examStreams(e.name).includes(tab as Stream)))
       .map((e) => ({ e, next: nextDate(e.name) }))
       .sort((a, b) => (a.next?.date ?? '9999').localeCompare(b.next?.date ?? '9999'));
   }, [q, tab]);
