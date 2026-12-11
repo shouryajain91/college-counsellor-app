@@ -35,15 +35,25 @@ jobs:
           ./gradlew assembleDebug --no-daemon
       - name: Name the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk College-Counsellor.apk
+      - name: Package the web app as an over-the-air update
+        run: |
+          NATIVE=$(sed -n 's/^ *versionName "\(.*\)"/\1/p' android/app/build.gradle)
+          ZIP="web-${GITHUB_RUN_NUMBER}.zip"
+          (cd dist && zip -qr "../${ZIP}" .)
+          SUM=$(sha256sum "${ZIP}" | cut -d' ' -f1)
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/${ZIP}"
+          printf '{"build":%s,"native":"%s","url":"%s","checksum":"%s"}\n' "${GITHUB_RUN_NUMBER}" "${NATIVE}" "${URL}" "${SUM}" > update.json
+          cat update.json
+          echo "ZIP=${ZIP}" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: College-Counsellor-apk
           path: College-Counsellor.apk
           retention-days: 30
-      - name: Attach the APK to the "latest" release, for easy download on a phone
+      - name: Attach the APK and the update to the "latest" release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest College-Counsellor.apk --title "College Counsellor (latest build)" \
-            --notes "Debug build from commit ${GITHUB_SHA::7}. Download College-Counsellor.apk on your Android phone and open it to install."
+          gh release create latest College-Counsellor.apk "${ZIP}" update.json --title "College Counsellor (latest build)" \
+            --notes "Debug build ${GITHUB_RUN_NUMBER} from commit ${GITHUB_SHA::7}. Download College-Counsellor.apk on your Android phone and open it to install. Installed apps pick up this build by themselves from update.json."

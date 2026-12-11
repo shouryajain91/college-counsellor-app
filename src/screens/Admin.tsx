@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, Field, Section, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
+import { APP_BUILD, checkForUpdate } from '../lib/updates';
 import { dataSourceLine, getLiveStatus, refreshLive, useLiveStatus } from '../lib/live';
 import { uid } from '../lib/format';
 import { showNow } from '../lib/notify';
@@ -65,6 +66,12 @@ export function Admin() {
               nav.toast(getLiveStatus().at !== before ? 'Live data updated' : 'Could not reach college-finder');
             });
           }}>{live.loading ? 'Getting live data' : 'Refresh live data'}</button>
+          <p className="muted small">App build {APP_BUILD || 'dev'}. New builds install themselves the next time the app is opened.</p>
+          <button className="btn btn-soft btn-block" onClick={() => {
+            void checkForUpdate().then((r) => nav.toast(
+              r === 'queued' ? 'Update downloaded. It applies the next time the app opens' : r === 'none' ? 'This is the newest build' : r === 'web' ? 'Updates apply in the Android app' : 'Could not check for updates',
+            ));
+          }}>Check for app update</button>
         </Section>
 
         <Section title="Freemium settings">
