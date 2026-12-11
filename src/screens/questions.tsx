@@ -199,7 +199,7 @@ export const CORE_QUESTIONS: Question[] = [
     title: (p) => `Which ${streamOf(p).toLowerCase()} entrance exams are you taking?`,
     why: (p) => {
       const main = streamInfo(streamOf(p)).main;
-      return `${main.join(', ').replace(/, ([^,]*)$/, ' and $1')} ${main.length > 1 ? 'are' : 'is'} the main ${main.length > 1 ? 'exams' : 'exam'} for ${streamOf(p).toLowerCase()}, so we've added ${main.length > 1 ? 'them' : 'it'}. Pick any others you're taking, and we'll match you only with colleges you can actually reach.${Object.keys(p.scores).some((e) => examInput(e) && !resultOut(e, p.scores[e])) ? " You don't need a score now. We'll ask for it once results are out." : ''}`;
+      return `${main.join(', ').replace(/, ([^,]*)$/, ' and $1')} ${main.length > 1 ? 'are' : 'is'} the main ${main.length > 1 ? 'exams' : 'exam'} for ${streamOf(p).toLowerCase()}, so we've added ${main.length > 1 ? 'them' : 'it'}. Tap to remove any you're not taking, and pick any others, so we match you only with colleges you can actually reach.${Object.keys(p.scores).some((e) => examInput(e) && !resultOut(e, p.scores[e])) ? " You don't need a score now. We'll ask for it once results are out." : ''}`;
     },
     valid: (p) => Object.keys(p.scores).length > 0,
     render: (p, set) => (
@@ -211,9 +211,8 @@ export const CORE_QUESTIONS: Question[] = [
               {list.map((exam) => {
                 const on = exam in p.scores;
                 const main = streamInfo(streamOf(p)).main.includes(exam);
-                if (main) return <Chip key={exam} label={exam} sub="Main exam, always added" active onClick={() => undefined} />;
                 return (
-                  <Chip key={exam} label={exam} sub={examSub(exam)} active={on} onClick={() => {
+                  <Chip key={exam} label={exam} sub={main ? 'Main exam, added for you' : examSub(exam)} active={on} onClick={() => {
                     const scores = { ...p.scores };
                     if (on) delete scores[exam]; else scores[exam] = { status: defaultStatus(exam) };
                     set({ ...p, scores });
@@ -277,13 +276,87 @@ export const TAIL_QUESTIONS: Question[] = [
   },
 ];
 
+/** Picked exams, in picker order, for the alerts step. */
+const pickedExams = (p: Profile) => Object.keys(p.scores);
+
+export const PHONE_QUESTION: Question = {
+  id: 'phone',
+  title: () => 'Your mobile number',
+  why: () => "We'll use it to send exam and college alerts on WhatsApp, if you turn that on. It's saved on College Finder's server for alerts only.",
+  valid: (p) => validPhone(p.phone),
+  render: (p, set) => <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />,
+  summary: (p) => (validPhone(p.phone) ? `+91 ${digits(p.phone)}` : 'Not added'),
+};
+
+export const WHATSAPP_QUESTION: Question = {
+  id: 'whatsapp',
+  title: () => 'Alerts on WhatsApp?',
+  why: () => 'Reminders before application deadlines, exam days, results and counselling rounds for the exams and colleges you follow. Reply STOP on WhatsApp any time to stop them.',
+  optional: true,
+  valid: () => true,
+  render: (p, set) => <WhatsAppConsent p={p} set={set} />,
+  summary: (p) => (p.whatsapp ? 'On' : 'Off'),
+};
+
+/** Onboarding's last step: mobile number, which exams to get alerts for (all ticked), and WhatsApp consent (not ticked). */
+export const ALERTS_QUESTION: Question = {
+  id: 'alerts',
+  title: () => 'Where should we send your alerts?',
+  why: () => "We'll remind you before application deadlines, exam days and results. Your picked exams are on; tap any you don't want alerts for.",
+  valid: (p) => validPhone(p.phone),
+  render: (p, set) => {
+    const off = p.alertsOff ?? [];
+    return (
+      <div className="alerts-step">
+        <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />
+        <h3 className="group-label">Alerts for</h3>
+        <div className="chips">
+          {pickedExams(p).map((e) => {
+            const active = !off.includes(e);
+            return <Chip key={e} label={e} active={active} onClick={() => set({ ...p, alertsOff: active ? [...off, e] : off.filter((x) => x !== e) })} />;
+          })}
+        </div>
+        <p className="muted small">You'll get these as notifications on this phone. You can change them any time in Alerts.</p>
+        <WhatsAppConsent p={p} set={set} />
+      </div>
+    );
+  },
+  summary: () => '',
+};
+
+const digits = (x: string | undefined) => String(x ?? '').replace(/\D/g, '').replace(/^(91|0)(?=[6-9]\d{9}$)/, '');
+export const validPhone = (x: string | undefined) => /^[6-9]\d{9}$/.test(digits(x));
+
+function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const bad = value.replace(/\D/g, '').length >= 10 && !validPhone(value);
+  return (
+    <>
+      <div className="phone-input"><span>+91</span>
+        <input className="big-input" inputMode="tel" autoComplete="tel-national" maxLength={14} value={value} placeholder="10-digit mobile number"
+          onChange={(e) => onChange(e.target.value.replace(/[^\d +-]/g, ''))} />
+      </div>
+      {bad && <p className="err">Enter a 10-digit Indian mobile number.</p>}
+    </>
+  );
+}
+
+function WhatsAppConsent({ p, set }: { p: Profile; set: (p: Profile) => void }) {
+  return (
+    <label className="consent">
+      <input type="checkbox" checked={!!p.whatsapp}
+        onChange={(e) => set({ ...p, whatsapp: e.target.checked, whatsappAt: e.target.checked ? new Date().toISOString() : undefined })} />
+      <span>Yes, send me exam and college alerts on WhatsApp at this number. I can stop them any time by replying STOP.</span>
+    </label>
+  );
+}
+
 /**
  * The questions for this student, with one score question for each picked exam that has cutoffs to compare with.
  * In onboarding we don't ask for a score until that exam's results are out; the profile still lets students add one.
  */
 export function questionsFor(p: Profile, opts: { onboarding?: boolean } = {}): Question[] {
   const exams = Object.keys(p.scores).filter((e) => examInput(e) && (!opts.onboarding || resultOut(e, p.scores[e])));
-  return [...CORE_QUESTIONS, ...exams.map(scoreQuestion), ...TAIL_QUESTIONS];
+  return [...CORE_QUESTIONS, ...exams.map(scoreQuestion), ...TAIL_QUESTIONS, ...(opts.onboarding ? [ALERTS_QUESTION] : [])];
 }
 
 export function useQuestions(p: Profile, opts: { onboarding?: boolean } = {}) {

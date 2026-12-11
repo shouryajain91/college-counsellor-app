@@ -7,6 +7,7 @@ import { EVENT_KIND, fmtShort, relDays } from '../lib/format';
 import { followedTimeline, isNative, plannedReminders } from '../lib/notify';
 import { planStatus } from '../lib/plan';
 import { setState, useStore } from '../lib/store';
+import { validPhone } from './questions';
 
 export function Alerts() {
   const nav = useNav();
@@ -34,17 +35,37 @@ export function Alerts() {
           <>
             <Section title="Following">
               {s.follows.exams.length + s.follows.colleges.length === 0 && <Empty icon={<BellRing size={28} />}>Tap "Get alerts" on any exam or college to follow it.</Empty>}
-              <div className="chips">
-                {s.follows.exams.map((e) => <button key={e} className="chip chip-on" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}
-                {s.follows.colleges.map((id) => {
-                  const c = data.colleges.find((x) => x.id === id);
-                  return c ? <button key={id} className="chip chip-on" onClick={() => nav.push({ name: 'college', id })}>{c.name}</button> : null;
-                })}
-              </div>
+              {s.follows.exams.length + s.follows.colleges.length > 0 && (
+                <div className="card">
+                  {s.follows.exams.map((e) => (
+                    <div className="follow-row" key={e}>
+                      <button className="link" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => { toggleFollow('exams', e); nav.toast(`Alerts off for ${e}`); }}>Stop alerts</button>
+                    </div>
+                  ))}
+                  {s.follows.colleges.map((id) => {
+                    const c = data.colleges.find((x) => x.id === id);
+                    return c ? (
+                      <div className="follow-row" key={id}>
+                        <button className="link" onClick={() => nav.push({ name: 'college', id })}>{c.name}</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => { toggleFollow('colleges', id); nav.toast(`Alerts off for ${c.name}`); }}>Stop alerts</button>
+                      </div>
+                    ) : null;
+                  })}
+                </div>
+              )}
               {st.tier === 'free' && <p className="muted small">Free plan: {s.settings.freeAlerts} follows. {st.alertsLeft} left.</p>}
               <p className="muted small">
                 {isNative() ? `${reminders} phone reminders set, at 9 AM the day before and on the day.` : 'Phone reminders work in the Android app. Here you see them in this list.'}
               </p>
+              <label className="toggle">
+                <span>WhatsApp alerts{s.profile?.phone && validPhone(s.profile.phone) ? ` to +91 ${s.profile.phone.replace(/\D/g, '').slice(-10)}` : ''}</span>
+                <input type="checkbox" checked={!!s.profile?.whatsapp} onChange={(e) => {
+                  if (e.target.checked && !validPhone(s.profile?.phone)) { nav.push({ name: 'profile' }); nav.toast('Add your mobile number first'); return; }
+                  setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, whatsapp: e.target.checked, whatsappAt: e.target.checked ? new Date().toISOString() : undefined } : x.profile }));
+                }} />
+              </label>
+              {s.profile?.whatsapp && <p className="muted small">By turning this on you agree to get these alerts on WhatsApp. Reply STOP there any time to stop them.</p>}
             </Section>
             <Section title="Coming up">
               {items.length === 0 && <Empty icon={<CalendarDays size={28} />}>Nothing coming up for what you follow.</Empty>}

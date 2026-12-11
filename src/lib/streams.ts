@@ -133,15 +133,18 @@ export const wantsHeadline = (p: Profile) => p.branches.includes(streamInfo(stre
 
 /** The profile after picking a stream: main exams added, other streams' exams and specialisations removed. */
 export function withStream(p: Profile, stream: Stream): Profile {
-  if (stream === streamOf(p)) return ensureMainExams({ ...p, stream });
+  // Re-picking the stream the student already chose leaves their exams alone, so a main exam they removed stays removed.
+  if (p.stream === stream) return ensureMainExams(p);
   const keep = new Set(examsOf(stream));
   const scores = Object.fromEntries(Object.entries(p.scores).filter(([e]) => keep.has(e)));
-  return ensureMainExams({ ...p, stream, scores, branches: [] });
+  for (const e of streamInfo(stream).main) if (!(e in scores)) scores[e] = { status: defaultStatus(e) };
+  return { ...p, stream, scores, branches: stream === streamOf(p) ? p.branches : [] };
 }
 
-/** Adds the stream's main exams if they are missing. */
+/** Adds the stream's main exams when the student has none of the stream's exams yet. Students can remove them later. */
 export function ensureMainExams(p: Profile): Profile {
   const info = streamInfo(streamOf(p));
+  if (Object.keys(p.scores).some((e) => examsOf(streamOf(p)).includes(e))) return p;
   const missing = info.main.filter((e) => !(e in p.scores));
   if (!missing.length) return p;
   const scores = { ...p.scores };

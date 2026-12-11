@@ -7,7 +7,7 @@ import { streamOf } from '../lib/streams';
 import { resetState, setState, useStore } from '../lib/store';
 import type { Profile as P } from '../lib/types';
 import { PlanBanner } from './Home';
-import { questionsFor, type Question } from './questions';
+import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
 
 const INCOME = [
   { v: 100000, label: 'Under ₹1 lakh' }, { v: 250000, label: '₹1 to 2.5 lakh' }, { v: 450000, label: '₹2.5 to 4.5 lakh' },
@@ -96,7 +96,7 @@ export function Profile() {
 
   const row = (q: Question) => {
     const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
-    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate' }[q.id] ?? q.id;
+    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
     const value = exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
     return (
       <button key={q.id} className="prow" onClick={() => setEditing(q)}>
@@ -116,6 +116,7 @@ export function Profile() {
         </div>
         <PlanBanner />
         <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
+        <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
         <Section title="For scholarships"><div className="plist">{EXTRA_QUESTIONS.map(row)}</div></Section>
         <Section title="More">
           <div className="plist">

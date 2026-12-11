@@ -33,7 +33,13 @@ export interface Profile {
   name: string;
   /** Broad stream: Engineering, Design, Law, Sciences or Commerce. Older profiles have none and count as Engineering. */
   stream?: 'Engineering' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
+  /** 10-digit Indian mobile number, for alerts. */
   phone?: string;
+  /** The student ticked the WhatsApp consent box; the time they did. Unticking clears both. */
+  whatsapp?: boolean;
+  whatsappAt?: string;
+  /** Onboarding only: picked exams the student unticked for alerts. Every other picked exam becomes a follow when onboarding ends. */
+  alertsOff?: string[];
   classLevel: '11' | '12' | 'dropper' | 'other';
   homeState: string;
   category: Category;
@@ -70,4 +76,8 @@ export interface AppState {
   chat: ChatMsg[];
   /** AI answers in the Counsellor chat: the account on the college-finder server, or 'skip' if the student said no for now. */
   ai?: { id: string; token: string; phone: string } | 'skip';
+  /** The student's record on the college-finder server, which sends WhatsApp alerts for what they follow. */
+  account?: { id: string; token: string; phone: string };
+  /** What was last sent to the server (phone, WhatsApp choice, follows), so unchanged settings aren't sent again. */
+  alertsSynced?: string;
 }

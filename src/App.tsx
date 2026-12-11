@@ -4,7 +4,8 @@ import { GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide
 import { NavContext, type Nav, type Screen } from './components/ui';
 import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
 import { syncReminders } from './lib/notify';
-import { getState, useStore } from './lib/store';
+import { alertsKey, syncAlerts } from './lib/alerts';
+import { getState, setState, useStore } from './lib/store';
 import { Admin } from './screens/Admin';
 import { Alerts } from './screens/Alerts';
 import { Chat } from './screens/Chat';
@@ -88,6 +89,20 @@ export default function App() {
     if (!hasProfile) return;
     syncReminders({ ...getState(), follows }).catch(() => showToast('Could not set phone reminders'));
   }, [follows, hasProfile, showToast, dataVersion]);
+
+  // Tell the server the student's number, WhatsApp choice and follows, for WhatsApp alerts. Quietly retried on the next change or launch.
+  const alertsKeyNow = useStore((x) => (x.profile ? alertsKey(x) : ''));
+  const alertsSynced = useStore((x) => x.alertsSynced);
+  useEffect(() => {
+    if (!alertsKeyNow || alertsKeyNow === alertsSynced) return;
+    const t = setTimeout(() => {
+      const key = alertsKeyNow;
+      void syncAlerts(getState()).then((r) => {
+        if (r.ok) setState((x) => ({ ...x, account: r.account, alertsSynced: key }));
+      });
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [alertsKeyNow, alertsSynced]);
 
   const top = stack[stack.length - 1];
   const rootTab = stack[0].name;

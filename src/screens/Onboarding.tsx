@@ -17,7 +17,10 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
   useEffect(() => {
     if (!finding) return;
     const t = setTimeout(() => {
-      setState((s) => ({ ...s, profile: { ...draft, name: draft.name.trim() } }));
+      // Every picked exam becomes a follow, except any the student unticked in the alerts step.
+      const { alertsOff, ...profile } = draft;
+      const follows = Object.keys(draft.scores).filter((e) => !(alertsOff ?? []).includes(e));
+      setState((s) => ({ ...s, profile: { ...profile, name: draft.name.trim() }, follows: { ...s.follows, exams: [...new Set([...s.follows.exams, ...follows])] } }));
       onDone();
     }, 1400);
     return () => clearTimeout(t);

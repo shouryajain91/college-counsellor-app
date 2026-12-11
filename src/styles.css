@@ -506,3 +506,15 @@ p { margin: 0; }
 .ai-offer { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 12px; }
 .ai-offer p { margin: 0; font-size: 13px; line-height: 1.45; }
 .ai-offer .err { color: var(--red); font-size: 12.5px; }
+
+/* Alerts step: phone number and WhatsApp consent */
+.phone-input { display: flex; align-items: center; gap: 8px; }
+.phone-input span { font-weight: 650; color: var(--muted); }
+.phone-input .big-input { flex: 1; }
+.alerts-step .group-label { margin-top: 18px; }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.4; }
+.consent input { width: 20px; height: 20px; margin-top: 1px; flex-shrink: 0; accent-color: var(--brand); }
+.follow-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.follow-row:last-child { border-bottom: 0; }
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+.follow-row .link { text-align: left; flex: 1; min-width: 0; }
