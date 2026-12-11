@@ -22,7 +22,7 @@ export function Colleges({ mode = 'foryou', exam, fresh }: { mode?: 'foryou' | '
           <button className={tab === 'foryou' ? 'on' : ''} onClick={() => setTab('foryou')}><Sparkles size={15} /> For you</button>
           <button className={tab === 'explore' ? 'on' : ''} onClick={() => setTab('explore')}><Search size={15} /> Explore all</button>
         </div>
-        {tab === 'foryou' ? <ForYou fresh={fresh} /> : <Explore exam={exam} />}
+        {tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => setTab('explore')} /> : <Explore exam={exam} />}
       </div>
     </>
   );
@@ -33,7 +33,31 @@ function whoLine(p: Profile) {
   return [exams.join(' · '), p.category !== 'OPEN' ? p.category : 'General', p.homeState].filter(Boolean).join(' · ');
 }
 
-function ForYou({ fresh }: { fresh?: boolean }) {
+/** Colleges that admit through this stream's counselling routes. */
+export function streamPool(stream: string): College[] {
+  return data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream as never)));
+}
+
+function CollegeRow({ c, p, showChance }: { c: College; p: Prediction | null; showChance: boolean }) {
+  const nav = useNav();
+  return (
+    <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
+      <div className="college-top">
+        <strong>{c.name}</strong>
+        {showChance && p && <ChanceBadge chance={p.chance} />}
+      </div>
+      <small className="muted">{c.city}, {c.state}</small>
+      <div className="match-stats">
+        {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
+        {c.kind !== 'Other' && <Badge>{c.kind}</Badge>}
+        {c.fee4yLakh != null && <span className="stat">₹{fmtNum(c.fee4yLakh)}L fees</span>}
+        {c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
+      </div>
+    </button>
+  );
+}
+
+function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }) {
   const nav = useNav();
   const s = useStore((x) => x);
   const p = s.profile!;
@@ -45,11 +69,21 @@ function ForYou({ fresh }: { fresh?: boolean }) {
   const list = f === 'all' ? all : all.filter((x) => x.chance === f);
 
   if (!hasAnyScore(p)) {
+    // No rank or score yet: still show this stream's colleges, best known first, and ask for a score for chances.
+    const stream = streamOf(p);
+    const pool = streamPool(stream).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
+    const main = examsOf(stream).filter((e) => e in p.scores).slice(0, 3).join(', ');
     return (
-      <Empty icon={<Sparkles size={28} />}>
-        Add your rank, score or an expected score, and we'll show colleges you can get into, with reasons.
-        <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
-      </Empty>
+      <>
+        <div className="note">
+          Add your {main || 'exam'} rank or score, or an expected one, to see your chances and the reasons each college fits.
+          <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
+        </div>
+        <div className="list-meta"><span className="muted small">Top {Math.min(12, pool.length)} of {pool.length} {NOUN[stream] ?? ''} colleges</span></div>
+        {pool.length === 0 && <Empty>No {NOUN[stream] ?? ''} colleges in our data yet.</Empty>}
+        {pool.slice(0, 12).map((c) => <CollegeRow key={c.id} c={c} p={null} showChance={false} />)}
+        {pool.length > 12 && <button className="btn btn-soft btn-block" onClick={onExplore}>Explore all {pool.length} colleges</button>}
+      </>
     );
   }
   const freeLimit = 3;
@@ -81,7 +115,7 @@ function ForYou({ fresh }: { fresh?: boolean }) {
   );
 }
 
-const NOUN: Record<string, string> = { Engineering: 'engineering', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
+export const NOUN: Record<string, string> = { Engineering: 'engineering', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
 const KIND_ORDER = ['IIT', 'NIT', 'IIIT', 'Government', 'Private'];
 type Sort = 'nirf' | 'fee' | 'salary' | 'chance';
 const SORTS: { v: Sort; label: string }[] = [{ v: 'chance', label: 'My chances' }, { v: 'nirf', label: 'NIRF rank' }, { v: 'fee', label: 'Lowest fees' }, { v: 'salary', label: 'Highest salary' }];
@@ -93,7 +127,6 @@ function kindMatch(c: College, kind: string) {
 }
 
 function Explore({ exam: examFilter }: { exam?: string }) {
-  const nav = useNav();
   const s = useStore((x) => x);
   const st = planStatus(s);
   const profile = s.profile!;
@@ -101,7 +134,9 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const [kind, setKind] = useState('All');
   const [state, setStateF] = useState('');
   const [sort, setSort] = useState<Sort>(hasAnyScore(profile) ? 'chance' : 'nirf');
-  const [withinBudget, setWithinBudget] = useState(!!profile.budgetLakh);
+  const [withinBudget, setWithinBudget] = useState(
+    () => !!profile.budgetLakh && streamPool(streamOf(profile)).some((c) => c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh!),
+  );
   const [exam, setExam] = useState(examFilter ?? '');
   const [sheet, setSheet] = useState(false);
   const lastKey = useRef<string | null>(null);
@@ -109,10 +144,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const predictorOn = canUse(s, 'predictor');
   const stream = streamOf(profile);
   // Only colleges that admit through this stream's counselling routes.
-  const pool = useMemo(
-    () => data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream))),
-    [stream, profile], // eslint-disable-line react-hooks/exhaustive-deps
-  );
+  const pool = useMemo(() => streamPool(stream), [stream, profile]); // eslint-disable-line react-hooks/exhaustive-deps
   const KINDS = useMemo(() => ['All', ...KIND_ORDER.filter((k) => pool.some((c) => kindMatch(c, k)))], [pool]);
   const examChips = EXAM_INPUTS.filter((x) => examsOf(stream).includes(x.exam));
   const states = useMemo(() => STATES.filter((st) => pool.some((c) => c.state === st)), [pool]);
@@ -175,22 +207,13 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         <LockCard title="That's today's free searches" body={`The free plan includes ${s.settings.freeSearchesPerDay} searches a day. Premium gives unlimited searches.`} reason="search" />
       ) : (
         <>
-          {rows.length === 0 && <Empty>No colleges match these filters.</Empty>}
-          {rows.slice(0, 60).map(({ c, p }) => (
-            <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>
-              <div className="college-top">
-                <strong>{c.name}</strong>
-                {predictorOn && p && <ChanceBadge chance={p.chance} />}
-              </div>
-              <small className="muted">{c.city}, {c.state}</small>
-              <div className="match-stats">
-                {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
-                {c.kind !== 'Other' && <Badge>{c.kind}</Badge>}
-                {c.fee4yLakh != null && <span className="stat">₹{fmtNum(c.fee4yLakh)}L fees</span>}
-                {c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
-              </div>
-            </button>
-          ))}
+          {rows.length === 0 && withinBudget && profile.budgetLakh ? (
+            <Empty>
+              None of these colleges is within your ₹{profile.budgetLakh} lakh budget.
+              <br /><button className="btn btn-soft mt" onClick={() => setWithinBudget(false)}>Show colleges above my budget</button>
+            </Empty>
+          ) : rows.length === 0 && <Empty>No colleges match these filters.</Empty>}
+          {rows.slice(0, 60).map(({ c, p }) => <CollegeRow key={c.id} c={c} p={p} showChance={predictorOn} />)}
         </>
       )}
 

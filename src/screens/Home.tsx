@@ -1,4 +1,5 @@
 import { ArrowRight, Bell, CalendarDays, Crown, MessageCircle, Sparkles, Wallet } from 'lucide-react';
+import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
 import { Badge, Section, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
@@ -23,6 +24,7 @@ export function Home() {
   const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 3);
   const unread = s.inbox.filter((i) => !i.read).length;
   const top = hasAnyScore(p) ? matches(p) : [];
+  const pool = top.length ? [] : streamPool(streamOf(p)).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
   const predictorOn = canUse(s, 'predictor');
   const schemes = evalAll(p).filter((r) => r.verdict === 'Eligible').length;
 
@@ -51,6 +53,17 @@ export function Home() {
           <button className="hero-stat" onClick={() => nav.push({ name: 'profile' })}>
             <div><small>See where you can get in</small><strong className="sm">Add your score</strong><span>Even an expected score works.</span></div><ArrowRight size={22} />
           </button>
+        )}
+
+        {top.length === 0 && pool.length > 0 && (
+          <Section title={`Top ${NOUN[streamOf(p)] ?? ''} colleges`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>See all {pool.length}</button>}>
+            {pool.slice(0, 3).map((c) => (
+              <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>
+                <div className="college-top"><strong>{c.name}</strong></div>
+                <small className="muted">{c.city}, {c.state}{c.nirf ? ` · NIRF ${c.nirfBand ?? `#${c.nirf}`}` : ''}</small>
+              </button>
+            ))}
+          </Section>
         )}
 
         {top.length > 0 && (
