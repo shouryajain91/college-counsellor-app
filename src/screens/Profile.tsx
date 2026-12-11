@@ -125,7 +125,7 @@ export function Profile() {
             <button className="prow danger" onClick={() => (confirmReset ? resetState() : setConfirmReset(true))}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
           </div>
         </Section>
-        <p className="fine">Your profile stays on this phone. Nothing is sent to a server in this version.</p>
+        <p className="fine">{typeof s.ai === 'object' ? 'You turned on AI answers in Counsellor, so your name, mobile, profile and chat questions go to the College Finder server. The rest stays on this phone.' : 'Your profile stays on this phone. If you turn on AI answers in Counsellor, your name, mobile, profile and chat questions go to the College Finder server.'}</p>
       </div>
       <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {
         if (editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing)) {

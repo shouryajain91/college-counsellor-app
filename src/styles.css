@@ -501,3 +501,8 @@ p { margin: 0; }
 .celebrate strong { font-size: 17px; } .celebrate small { opacity: .92; }
 .based-on small { display: block; font-size: 11px; color: var(--faint); font-weight: 600; }
 .based-on > span { color: var(--text); font-weight: 600; }
+
+/* AI answers offer in the Counsellor chat */
+.ai-offer { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 12px; }
+.ai-offer p { margin: 0; font-size: 13px; line-height: 1.45; }
+.ai-offer .err { color: var(--red); font-size: 12.5px; }

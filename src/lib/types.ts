@@ -68,4 +68,6 @@ export interface AppState {
   plan: PlanState;
   settings: PlanSettings;
   chat: ChatMsg[];
+  /** AI answers in the Counsellor chat: the account on the college-finder server, or 'skip' if the student said no for now. */
+  ai?: { id: string; token: string; phone: string } | 'skip';
 }
