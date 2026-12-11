@@ -1,9 +1,9 @@
-import { ALL_STATES, EXAM_INPUTS } from './data';
+import { ALL_STATES, cutoffsByCollege, data, EXAM_INPUTS } from './data';
 import { fmtDate, fmtNum, todayISO } from './format';
 import { examTimeline } from './notify';
-import { predictAll, type Prediction } from './predict';
+import { hasAnyScore, predictAll, type Prediction } from './predict';
 import { describeTier, evalAll } from './scholarships';
-import { examStreams, streamInfo, streamOf, withStream, type Stream } from './streams';
+import { examStreams, routeInStream, streamInfo, streamOf, withStream, type Stream } from './streams';
 import type { Category, Profile } from './types';
 
 export interface Parsed {
@@ -99,6 +99,8 @@ function pick(preds: Prediction[], headline: boolean): Prediction[] {
   return [...by('Reach').slice(0, 2), ...by('Good').slice(0, 2), ...by('Safe').slice(0, 2)];
 }
 
+const NOUN: Record<Stream, string> = { Engineering: 'engineering', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
+
 export function reply(text: string, profile: Profile | null): BotReply {
   const p = parse(text);
   // An exam from another stream switches the answer to that stream (CUET UG keeps Sciences or Commerce).
@@ -156,8 +158,21 @@ export function reply(text: string, profile: Profile | null): BotReply {
   const headline = p.headline ?? base.branches.includes(info.headline.key);
   const chosen = pick(preds, headline);
 
-  if (!exam && !Object.keys(base.scores).length) {
-    return { text: `Which exam did you take, and what was your rank or score? ${HELP}`, chips: [info.example] };
+  // No rank or score yet (onboarding skips them until results are out): show the stream's top colleges instead of nothing.
+  if (!hasAnyScore(merged)) {
+    let top = data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream)));
+    if (p.locationState) top = top.filter((c) => c.state === p.locationState);
+    if (merged.budgetLakh) {
+      const fits = top.filter((c) => c.fee4yLakh == null || c.fee4yLakh <= merged.budgetLakh!);
+      if (fits.length) top = fits;
+    }
+    top = top.sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999)).slice(0, 5);
+    if (!top.length) return { text: `Which exam did you take, and what was your rank or score? ${HELP}`, chips: [info.example] };
+    return {
+      text: `You haven't added a rank or score yet, so here are top ${NOUN[stream]} colleges by NIRF rank. Once your results are out, tell me your rank or score and I'll show your chances.`,
+      colleges: top.map((c) => c.id),
+      chips: [info.example, 'Scholarships for me'],
+    };
   }
   if (!chosen.length) {
     return { text: 'I could not find a college in my sample data that matches all of that. Try a bigger budget or remove the state filter.', chips: ['Suggest colleges for me'] };

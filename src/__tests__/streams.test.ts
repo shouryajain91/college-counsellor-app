@@ -110,4 +110,14 @@ describe('streams', () => {
     const eng = withStream(base(), 'Engineering');
     expect(evalAll(eng).length).toBeGreaterThan(evalAll(d).length);
   });
+
+  it('suggests the stream\'s top colleges in chat before any score is saved', () => {
+    for (const stream of ['Design', 'Engineering'] as const) {
+      const r = reply('Suggest colleges for me', base({ stream, scores: { [stream === 'Design' ? 'UCEED' : 'JEE Main']: { status: 'upcoming' } } }));
+      expect(r.text).toMatch(/haven't added a rank or score yet/);
+      expect(r.colleges?.length).toBeGreaterThan(0);
+    }
+    // a rank in the message still gives chances
+    expect(reply('JEE Main rank 15000', base({ stream: 'Engineering', scores: { 'JEE Main': { status: 'upcoming' } } })).text).not.toMatch(/haven't added/);
+  });
 });
