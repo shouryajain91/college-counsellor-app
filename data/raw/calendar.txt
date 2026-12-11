@@ -1,0 +1,152 @@
+135|answer_key|2026-12-09|exact|CLAT 2027 provisional answer key (objections till 11 Dec)|CLAT
+120|admit_card|2026-12-10|exact|NID DAT Prelims admit card|NID DAT
+144|admit_card|2026-12-11|tentative|SLAT 2027 phase 1 admit card|SLAT
+143|answer_key|2026-12-14|estimated|AILET 2027 provisional answer key|AILET
+136|counselling_open|2026-12-17|estimated|CLAT 2027 counselling registration opens|CLAT
+145|admit_card|2026-12-18|tentative|SLAT 2027 phase 2 admit card|SLAT
+71|college_apply_close|2026-12-20|tentative|Plaksha round 1 application deadline|
+169|college_result|2026-12-21|tentative|Christ University round 1 result (BBA/B.Com 2027)|Christ University Entrance
+72|college_result|2026-12-23|tentative|Plaksha round 1 decisions|
+137|choice_close|2026-12-28|estimated|CLAT 2027 counselling registration closes|CLAT
+77|college_apply_close|2026-12-31|tentative|Shiv Nadar phase 1 application deadline|
+123|admit_card|2027-01-01|exact|UCEED 2027 admit card|UCEED
+133|admit_card|2027-01-04|tentative|NIFT 2027 admit card|NIFT
+138|allotment|2027-01-05|estimated|CLAT 2027 allotment list 1|CLAT
+122|admit_card|2027-01-06|tentative|SEED 2027 admit card|SEED
+78|college_exam|2027-01-10|tentative|Shiv Nadar SNUSAT phase 1|
+1|admit_card|2027-01-16|estimated|JEE Main session 1 admit card|JEE Main
+134|answer_key|2027-01-17|estimated|NIFT 2027 answer key|NIFT
+124|answer_key|2027-01-19|exact|UCEED Part A draft answer key|UCEED
+139|allotment|2027-01-25|estimated|CLAT 2027 allotment list 2|CLAT
+125|answer_key|2027-01-26|exact|UCEED Part A final answer key|UCEED
+79|college_result|2027-01-30|tentative|Shiv Nadar phase 1 offers|
+80|college_apply_close|2027-01-31|tentative|Shiv Nadar phase 2 application deadline|
+2|answer_key|2027-02-05|estimated|JEE Main session 1 answer key|JEE Main
+81|college_exam|2027-02-07|tentative|Shiv Nadar SNUSAT phase 2|
+82|fee_close|2027-02-09|tentative|Shiv Nadar phase 1 fee deadline|
+73|college_apply_close|2027-02-15|tentative|Plaksha round 2 application deadline|
+83|college_result|2027-02-24|tentative|Shiv Nadar phase 2 offers|
+140|allotment|2027-02-24|estimated|CLAT 2027 allotment list 3|CLAT
+126|counselling_open|2027-03-15|exact|B.Des application opens (IITs + IIITDM Jabalpur)|UCEED
+121|answer_key|2027-03-17|exact|NID DAT Prelims re-totalling window closes|NID DAT
+22|admit_card|2027-03-20|estimated|GUJCET hall ticket|GUJCET
+172|college_exam|2027-03-22|tentative|NPAT 2027 phase 1 test day 2|NPAT
+74|college_apply_close|2027-03-24|tentative|Plaksha round 3 application deadline|
+173|college_exam|2027-03-26|tentative|NPAT 2027 phase 1 test day 3|NPAT
+3|admit_card|2027-03-29|estimated|JEE Main session 2 admit card|JEE Main
+23|admit_card|2027-03-29|estimated|MET admit card (after slot booking)|MET
+84|college_apply_close|2027-03-31|tentative|Shiv Nadar phase 3 application deadline|
+86|counselling_open|2027-04-05|estimated|IIIT Hyderabad JEE Main mode application opens|
+4|answer_key|2027-04-11|estimated|JEE Main session 2 answer key|JEE Main
+17|admit_card|2027-04-11|estimated|KEAM admit card|KEAM
+85|college_exam|2027-04-11|tentative|Shiv Nadar SNUSAT phase 3|
+7|admit_card|2027-04-12|estimated|MHT CET admit card|MHT CET
+9|admit_card|2027-04-13|estimated|KCET admit card|KCET
+25|admit_card|2027-04-13|estimated|AEEE admit card|AEEE
+170|admit_card|2027-04-15|estimated|IPMAT Indore 2027 admit card|IPMAT Indore
+174|college_result|2027-04-16|tentative|NMIMS phase 1 merit lists (from 16 Apr)|NPAT
+24|admit_card|2027-04-17|estimated|SRMJEEE phase 1 admit card|SRMJEEE
+127|allotment|2027-04-21|exact|UCEED seat allotment round 1|UCEED
+176|admit_card|2027-04-22|estimated|SET 2027 admit card|SET
+21|admit_card|2027-04-25|estimated|VITEEE hall ticket|VITEEE
+156|admit_card|2027-04-25|estimated|ISI Admission Test 2027 admit card (expected)|ISI Admission Test
+11|admit_card|2027-04-29|estimated|COMEDK UGET admit card|COMEDK
+128|fee_close|2027-04-29|exact|UCEED round 1 seat acceptance fee deadline|UCEED
+13|admit_card|2027-04-30|estimated|TG EAPCET hall ticket|TG EAPCET
+10|answer_key|2027-05-01|estimated|KCET provisional answer key|KCET
+157|admit_card|2027-05-01|estimated|CMI Entrance 2027 hall ticket (expected)|CMI Entrance
+75|college_apply_close|2027-05-02|tentative|Plaksha round 4 application deadline|
+147|admit_card|2027-05-04|estimated|CUET UG 2027 admit cards (expected)|CUET UG
+141|allotment|2027-05-05|estimated|CLAT 2027 allotment list 4|CLAT
+8|answer_key|2027-05-06|estimated|MHT CET PCM answer key|MHT CET
+64|counselling_open|2027-05-06|estimated|SRMJEEE phase 1 counselling opens|SRMJEEE
+15|admit_card|2027-05-08|estimated|AP EAPCET hall ticket|AP EAPCET
+65|choice_close|2027-05-09|estimated|SRMJEEE phase 1 choice filling closes|SRMJEEE
+5|admit_card|2027-05-10|estimated|JEE Advanced admit card|JEE Advanced
+12|answer_key|2027-05-12|estimated|COMEDK UGET answer key|COMEDK
+66|fee_close|2027-05-13|estimated|SRMJEEE phase 1 fee deadline|SRMJEEE
+18|admit_card|2027-05-14|estimated|WBJEE admit card|WBJEE
+20|admit_card|2027-05-15|estimated|BITSAT session 1 admit card|BITSAT
+14|answer_key|2027-05-18|estimated|TG EAPCET answer key|TG EAPCET
+87|college_apply_close|2027-05-18|estimated|IIIT Hyderabad JEE Main mode application closes|
+129|allotment|2027-05-19|exact|UCEED seat allotment round 2|UCEED
+154|admit_card|2027-05-20|estimated|NEST 2027 admit card (expected)|NEST
+171|college_exam|2027-05-20|estimated|IIM Indore IPM personal interviews (shortlisted)|IPMAT Indore
+6|answer_key|2027-05-24|estimated|JEE Advanced provisional answer key|JEE Advanced
+142|allotment|2027-05-24|estimated|CLAT 2027 allotment list 5 (final)|CLAT
+16|answer_key|2027-05-25|estimated|AP EAPCET answer key|AP EAPCET
+152|admit_card|2027-05-25|estimated|IISER IAT 2027 admit card (expected)|IISER IAT
+70|counselling_open|2027-05-27|estimated|JAC Delhi (DTU/NSUT/IIIT Delhi) registration opens|
+67|choice_close|2027-05-30|estimated|ACPC Gujarat BE/BTech registration closes|GUJCET;JEE Main
+177|admit_card|2027-05-30|estimated|JIPMAT 2027 admit card|JIPMAT
+26|counselling_open|2027-06-01|estimated|JoSAA registration and choice filling opens|JEE Main;JEE Advanced
+59|counselling_open|2027-06-02|estimated|Manipal (MET) round 1 counselling opens|MET
+175|college_result|2027-06-02|tentative|NMIMS phase 2 merit lists (from 2 Jun)|NPAT
+60|choice_close|2027-06-05|estimated|Manipal (MET) round 1 choice filling closes|MET
+19|answer_key|2027-06-06|estimated|WBJEE provisional answer key|WBJEE
+76|college_apply_close|2027-06-06|tentative|Plaksha round 5 application deadline|
+61|allotment|2027-06-07|estimated|Manipal (MET) round 1 seat allotment|MET
+27|choice_close|2027-06-10|estimated|JoSAA choice filling closes|JEE Main;JEE Advanced
+148|answer_key|2027-06-10|estimated|CUET UG 2027 provisional answer key (expected)|CUET UG
+179|counselling_open|2027-06-10|estimated|GGSIPU BBA counselling opens|IPU CET BBA
+88|allotment|2027-06-11|estimated|IIIT Hyderabad JEE Main mode round 1 results|
+28|allotment|2027-06-12|estimated|JoSAA round 1 seat allotment|JEE Main;JEE Advanced
+130|allotment|2027-06-14|exact|UCEED seat allotment round 3|UCEED
+29|fee_close|2027-06-18|estimated|JoSAA round 1 fee and document upload deadline|JEE Main;JEE Advanced
+45|counselling_open|2027-06-18|estimated|TG EAPCET counselling registration opens|TG EAPCET
+39|counselling_open|2027-06-19|estimated|KCET (KEA) option entry opens|KCET
+62|allotment|2027-06-19|estimated|Manipal (MET) round 2 seat allotment|MET
+30|allotment|2027-06-22|estimated|JoSAA round 2 seat allotment|JEE Main;JEE Advanced
+68|allotment|2027-06-24|estimated|ACPC Gujarat round 1 allotment|GUJCET;JEE Main
+131|allotment|2027-06-25|exact|UCEED seat allotment round 4|UCEED
+149|counselling_open|2027-06-25|estimated|Delhi University CSAS UG 2027 phase 2 (expected)|CUET UG
+155|counselling_open|2027-06-25|estimated|NEST 2027: NISER / CEBS expression of interest (expected)|NEST
+31|allotment|2027-06-29|estimated|JoSAA round 3 seat allotment|JEE Main;JEE Advanced
+40|choice_close|2027-06-29|estimated|KCET option entry closes|KCET
+51|counselling_open|2027-06-29|estimated|WBJEE counselling registration opens|WBJEE
+56|counselling_open|2027-06-29|estimated|KEAM option registration opens|KEAM
+63|allotment|2027-06-29|estimated|Manipal (MET) round 3 seat allotment|MET
+153|counselling_open|2027-07-01|estimated|IISER IAT 2027 counselling round 1 offers (expected)|IISER IAT
+57|choice_close|2027-07-03|estimated|KEAM option registration closes|KEAM
+32|allotment|2027-07-04|estimated|JoSAA round 4 seat allotment|JEE Main;JEE Advanced
+52|choice_close|2027-07-04|estimated|WBJEE choice filling closes|WBJEE
+46|choice_close|2027-07-06|estimated|TG EAPCET web options freeze|TG EAPCET
+53|allotment|2027-07-06|estimated|WBJEE round 1 seat allotment|WBJEE
+178|counselling_open|2027-07-06|estimated|Maharashtra BBA/BMS CAP registration|MAH BBA CET
+58|allotment|2027-07-07|estimated|KEAM first allotment|KEAM
+33|allotment|2027-07-09|estimated|JoSAA round 5 seat allotment|JEE Main;JEE Advanced
+47|allotment|2027-07-09|estimated|TG EAPCET phase 1 seat allotment|TG EAPCET
+132|allotment|2027-07-09|exact|UCEED seat allotment round 5|UCEED
+41|allotment|2027-07-14|estimated|KCET round 1 seat allotment|KCET
+34|allotment|2027-07-15|estimated|JoSAA round 6 (final) seat allotment|JEE Main;JEE Advanced
+150|allotment|2027-07-16|estimated|Delhi University CSAS UG 2027 round 1 allocation (expected)|CUET UG
+48|counselling_open|2027-07-19|estimated|AP EAPCET counselling registration opens|AP EAPCET
+54|allotment|2027-07-20|estimated|WBJEE round 2 seat allotment|WBJEE
+89|counselling_open|2027-07-20|estimated|JAC Delhi spot round: vacant seats out|
+42|choice_close|2027-07-23|estimated|COMEDK round 1 choice editing closes|COMEDK
+151|allotment|2027-07-24|estimated|Delhi University CSAS UG 2027 round 2 allocation (expected)|CUET UG
+35|counselling_open|2027-07-27|estimated|CSAB special rounds (NIT/IIIT vacancies) open|JEE Main
+43|allotment|2027-07-27|estimated|COMEDK round 1 seat allotment|COMEDK
+55|allotment|2027-07-27|estimated|WBJEE round 3 seat allotment|WBJEE
+69|counselling_open|2027-07-27|estimated|MHT CET CAP round 1 option form opens|MHT CET
+90|fee_close|2027-07-29|estimated|JAC Delhi spot round: physical reporting closes|
+44|fee_close|2027-07-30|estimated|COMEDK round 1 seat acceptance and fee deadline|COMEDK
+49|choice_close|2027-08-02|estimated|AP EAPCET web options close|AP EAPCET
+91|counselling_open|2027-08-03|estimated|UPTAC special (spot) round registration|
+100|counselling_open|2027-08-03|estimated|IPU (GGSIPU) BTech spot round registration|
+36|choice_close|2027-08-04|estimated|CSAB choice filling closes|JEE Main
+37|allotment|2027-08-05|estimated|CSAB special round 1 allotment|JEE Main
+50|allotment|2027-08-08|estimated|AP EAPCET phase 1 seat allotment|AP EAPCET
+38|allotment|2027-08-11|estimated|CSAB special round 2 allotment|JEE Main
+99|counselling_open|2027-08-12|estimated|KEAM centralised spot admission (govt and aided colleges)|KEAM
+103|counselling_open|2027-08-16|estimated|TNEA supplementary (spot) round registration|
+101|counselling_open|2027-08-18|estimated|TG EAPCET spot admissions at colleges|TG EAPCET
+102|fee_close|2027-08-19|estimated|TG EAPCET spot admissions close|TG EAPCET
+104|choice_close|2027-08-30|estimated|TNEA supplementary round registration closes|
+92|fee_close|2027-09-02|estimated|COMEDK final round: seat decision and fee deadline|COMEDK
+94|choice_close|2027-09-02|estimated|KCET round 3 (final) option entry closes|KCET
+95|counselling_open|2027-09-06|estimated|WBJEE spot (decentralised) round phase 1 registration|WBJEE
+93|fee_close|2027-09-07|estimated|COMEDK final round: report to allotted college|COMEDK
+96|choice_close|2027-09-07|estimated|WBJEE spot round phase 1 registration closes|WBJEE
+97|counselling_open|2027-09-15|estimated|WBJEE spot round phase 2 registration|WBJEE
+98|choice_close|2027-09-17|estimated|WBJEE spot round phase 2 registration closes|WBJEE

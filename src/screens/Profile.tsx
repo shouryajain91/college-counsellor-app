@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { Bell, ChevronRight, Crown, Settings2, Trash2 } from 'lucide-react';
+import { Section, Sheet, TopBar, useNav, Why } from '../components/ui';
+import { planStatus } from '../lib/plan';
+import { describeScore } from '../lib/scores';
+import { resetState, setState, useStore } from '../lib/store';
+import type { Profile as P } from '../lib/types';
+import { PlanBanner } from './Home';
+import { questionsFor, type Question } from './questions';
+
+const INCOME = [
+  { v: 100000, label: 'Under ₹1 lakh' }, { v: 250000, label: '₹1 to 2.5 lakh' }, { v: 450000, label: '₹2.5 to 4.5 lakh' },
+  { v: 800000, label: '₹4.5 to 8 lakh' }, { v: 1500000, label: 'Above ₹8 lakh' },
+];
+
+/** Extra details used only for scholarships, each with why it is asked. */
+export const EXTRA_QUESTIONS: Question[] = [
+  {
+    id: 'income', title: () => "What is your family's yearly income?",
+    why: () => 'Most scholarships have an income limit, often ₹2.5 lakh or ₹8 lakh a year. This only checks your eligibility and stays on your phone.',
+    optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="choices">{INCOME.map((o) => (
+        <button key={o.v} className={`choice ${p.incomeInr === o.v ? 'on' : ''}`} onClick={() => set({ ...p, incomeInr: o.v })}><span className="choice-dot" /><span className="choice-text"><strong>{o.label}</strong></span></button>
+      ))}</div>
+    ),
+    summary: (p) => INCOME.find((o) => o.v === p.incomeInr)?.label ?? 'Not added',
+  },
+  {
+    id: 'marks', title: (p) => (p.classLevel === '11' ? 'What did you score in Class 10?' : 'What did you score (or expect) in Class 12?'),
+    why: () => 'Merit scholarships like the Central Sector Scheme pick students by their board marks.',
+    optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="big-number">
+        <small>Percentage</small>
+        <input inputMode="decimal" value={p.class12Pct ?? ''} placeholder="85" onChange={(e) => set({ ...p, class12Pct: e.target.value.trim() === '' ? undefined : Number(e.target.value) })} />
+        <input type="range" className="slider" min={40} max={100} step={0.5} value={p.class12Pct ?? 80} onChange={(e) => set({ ...p, class12Pct: Number(e.target.value) })} aria-label="Class 12 percentage slider" />
+      </div>
+    ),
+    summary: (p) => (p.class12Pct != null ? `${p.class12Pct}%` : 'Not added'),
+  },
+  {
+    id: 'gender', title: () => 'How do you identify?',
+    why: () => 'Some scholarships, like AICTE Pragati, are only for girls. Some colleges also have extra seats for women.',
+    optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="choices">{([['female', 'Female'], ['male', 'Male'], ['other', 'Prefer not to say']] as const).map(([v, l]) => (
+        <button key={v} className={`choice ${p.gender === v ? 'on' : ''}`} onClick={() => set({ ...p, gender: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>
+      ))}</div>
+    ),
+    summary: (p) => ({ female: 'Female', male: 'Male', other: 'Not shared' })[p.gender],
+  },
+  {
+    id: 'first', title: () => 'Will you be the first in your family to go to college?',
+    why: () => 'Some state and college scholarships are set aside for first-generation students.',
+    optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="choices">{([[true, 'Yes'], [false, 'No']] as const).map(([v, l]) => (
+        <button key={l} className={`choice ${p.firstGraduate === v ? 'on' : ''}`} onClick={() => set({ ...p, firstGraduate: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>
+      ))}</div>
+    ),
+    summary: (p) => (p.firstGraduate == null ? 'Not added' : p.firstGraduate ? 'Yes' : 'No'),
+  },
+];
+
+/** Edits one question in a sheet. Saving updates the profile and calls onSaved. */
+export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose: () => void; onSaved?: () => void }) {
+  const profile = useStore((x) => x.profile)!;
+  const [draft, setDraft] = useState<P>(profile);
+  const [qid, setQid] = useState<string | null>(null);
+  if (q && q.id !== qid) { setQid(q.id); setDraft(profile); }
+  if (!q) return null;
+  return (
+    <Sheet open onClose={onClose} title={q.title(draft)}>
+      <Why>{q.why(draft)}</Why>
+      <div className="q-input">{q.render(draft, setDraft)}</div>
+      <button className="btn btn-primary btn-block btn-lg" disabled={!q.valid(draft)} onClick={() => {
+        setState((x) => ({ ...x, profile: { ...draft, name: draft.name.trim() } }));
+        onClose();
+        onSaved?.();
+      }}>Save</button>
+    </Sheet>
+  );
+}
+
+export function Profile() {
+  const nav = useNav();
+  const s = useStore((x) => x);
+  const st = planStatus(s);
+  const p = s.profile!;
+  const [editing, setEditing] = useState<Question | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const qs = questionsFor(p);
+  const changesMatches = (id: string) => !['name', 'class'].includes(id);
+
+  const row = (q: Question) => {
+    const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
+    const label = exam ? exam : { name: 'Name', class: 'Class', state: 'Home state', category: 'Category', exams: 'Exams', branch: 'Branch', budget: 'Budget', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate' }[q.id] ?? q.id;
+    const value = exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
+    return (
+      <button key={q.id} className="prow" onClick={() => setEditing(q)}>
+        <span><small>{label}</small><strong className={value === 'Not added' || value === 'not added' ? 'muted' : ''}>{value}</strong></span>
+        <ChevronRight size={18} />
+      </button>
+    );
+  };
+
+  return (
+    <>
+      <TopBar title="My profile" back />
+      <div className="page">
+        <div className="profile-head">
+          <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
+          <div><h2>{p.name}</h2><small className="muted">{p.homeState} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
+        </div>
+        <PlanBanner />
+        <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
+        <Section title="For scholarships"><div className="plist">{EXTRA_QUESTIONS.map(row)}</div></Section>
+        <Section title="More">
+          <div className="plist">
+            {st.tier !== 'premium' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
+            <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
+            <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>
+            <button className="prow danger" onClick={() => (confirmReset ? resetState() : setConfirmReset(true))}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
+          </div>
+        </Section>
+        <p className="fine">Your profile stays on this phone. Nothing is sent to a server in this version.</p>
+      </div>
+      <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {
+        if (editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing)) {
+          nav.toast('Updated your college matches');
+          nav.tab({ name: 'colleges', mode: 'foryou' });
+        } else nav.toast('Saved');
+      }} />
+    </>
+  );
+}

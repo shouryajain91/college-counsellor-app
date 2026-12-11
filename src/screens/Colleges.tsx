@@ -1,0 +1,200 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { MatchCard } from '../components/MatchCard';
+import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
+import { cutoffsByCollege, data, EXAM_INPUTS, STATES } from '../lib/data';
+import { fmtNum } from '../lib/format';
+import { canUse, consume, planStatus } from '../lib/plan';
+import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
+import { anyExpected, describeScore, hasNumber } from '../lib/scores';
+import { setState, useStore } from '../lib/store';
+import type { Chance, College, Profile } from '../lib/types';
+import { CHANCE_LABEL, matches } from '../lib/why';
+
+export function Colleges({ mode = 'foryou', exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
+  const [tab, setTab] = useState(exam ? 'explore' : mode);
+  return (
+    <>
+      <TopBar title="Colleges" />
+      <div className="page">
+        <div className="seg">
+          <button className={tab === 'foryou' ? 'on' : ''} onClick={() => setTab('foryou')}><Sparkles size={15} /> For you</button>
+          <button className={tab === 'explore' ? 'on' : ''} onClick={() => setTab('explore')}><Search size={15} /> Explore all</button>
+        </div>
+        {tab === 'foryou' ? <ForYou fresh={fresh} /> : <Explore exam={exam} />}
+      </div>
+    </>
+  );
+}
+
+function whoLine(p: Profile) {
+  const exams = Object.entries(p.scores).filter(([, s]) => hasNumber(s)).map(([e, s]) => `${e} ${describeScore(e, s)}`);
+  return [exams.join(' · '), p.category !== 'OPEN' ? p.category : 'General', p.homeState].filter(Boolean).join(' · ');
+}
+
+function ForYou({ fresh }: { fresh?: boolean }) {
+  const nav = useNav();
+  const s = useStore((x) => x);
+  const p = s.profile!;
+  const unlocked = canUse(s, 'predictor');
+  const all = useMemo(() => matches(p), [p]);
+  const [f, setF] = useState<'all' | Chance>('all');
+  const [shown, setShown] = useState(12);
+  const count = (c: Chance) => all.filter((x) => x.chance === c).length;
+  const list = f === 'all' ? all : all.filter((x) => x.chance === f);
+
+  if (!hasAnyScore(p)) {
+    return (
+      <Empty icon={<Sparkles size={28} />}>
+        Add your rank, score or an expected score, and we'll show colleges you can get into, with reasons.
+        <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
+      </Empty>
+    );
+  }
+  const freeLimit = 3;
+  const visible = unlocked ? list.slice(0, shown) : list.slice(0, freeLimit);
+
+  return (
+    <>
+      {fresh && all.length > 0 && (
+        <div className="celebrate">
+          <Sparkles size={22} />
+          <div><strong>We found {all.length} colleges for you</strong><small>Sorted by your chances and how well each one fits you.</small></div>
+        </div>
+      )}
+      <button className="based-on" onClick={() => nav.push({ name: 'profile' })}>
+        <span><small>Based on</small>{whoLine(p)}</span><Pencil size={16} />
+      </button>
+      {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
+      <div className="chips scroll">
+        <Chip label={`All ${all.length}`} active={f === 'all'} onClick={() => setF('all')} />
+        {(['Safe', 'Good', 'Reach'] as Chance[]).map((c) => <Chip key={c} label={`${CHANCE_LABEL[c]} ${count(c)}`} active={f === c} onClick={() => setF(c)} />)}
+      </div>
+      {all.length === 0 && <Empty>No college in our data fits this score yet. Try the chat or explore all colleges.</Empty>}
+      {visible.map((m) => <MatchCard key={m.college.id} pred={m} />)}
+      {unlocked && list.length > shown && <button className="btn btn-soft btn-block" onClick={() => setShown(shown + 12)}>Show more ({list.length - shown} left)</button>}
+      {!unlocked && list.length > freeLimit && (
+        <LockCard title={`${list.length - freeLimit} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />
+      )}
+    </>
+  );
+}
+
+const KINDS = ['All', 'IIT', 'NIT', 'IIIT', 'Government', 'Private'];
+type Sort = 'nirf' | 'fee' | 'salary' | 'chance';
+const SORTS: { v: Sort; label: string }[] = [{ v: 'chance', label: 'My chances' }, { v: 'nirf', label: 'NIRF rank' }, { v: 'fee', label: 'Lowest fees' }, { v: 'salary', label: 'Highest salary' }];
+
+function Explore({ exam: examFilter }: { exam?: string }) {
+  const nav = useNav();
+  const s = useStore((x) => x);
+  const st = planStatus(s);
+  const profile = s.profile!;
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState('All');
+  const [state, setStateF] = useState('');
+  const [sort, setSort] = useState<Sort>(hasAnyScore(profile) ? 'chance' : 'nirf');
+  const [withinBudget, setWithinBudget] = useState(!!profile.budgetLakh);
+  const [exam, setExam] = useState(examFilter ?? '');
+  const [sheet, setSheet] = useState(false);
+  const lastKey = useRef<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
+  const predictorOn = canUse(s, 'predictor');
+
+  // A "search" counts once per new set of filters, after the student stops typing.
+  const key = JSON.stringify([q.trim().toLowerCase(), kind, state, sort, withinBudget, exam]);
+  useEffect(() => {
+    if (lastKey.current === null) { lastKey.current = key; return; }
+    const t = setTimeout(() => {
+      if (key === lastKey.current) return;
+      if (!canUse(s, 'search')) { setBlocked(true); return; }
+      lastKey.current = key;
+      setBlocked(false);
+      setState((x) => consume(x, 'searches'));
+    }, 900);
+    return () => clearTimeout(t);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const rows = useMemo(() => {
+    const routes = exam ? EXAM_INPUTS.find((e) => e.exam === exam)?.routes ?? [] : null;
+    const needle = q.trim().toLowerCase();
+    let list: { c: College; p: Prediction | null }[] = data.colleges
+      .filter((c) => !needle || `${c.name} ${c.city} ${c.state}`.toLowerCase().includes(needle))
+      .filter((c) => kind === 'All' || (kind === 'Government' ? c.kind === 'Government' || c.ownership === 'Public/Government' : kind === 'Private' ? c.kind === 'Private' || c.ownership === 'Private' : c.kind === kind))
+      .filter((c) => !state || c.state === state)
+      .filter((c) => !withinBudget || !profile.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh)
+      .map((c) => ({ c, p: predictCollege(profile, c.id) }));
+    if (routes) list = list.filter((x) => (cutoffsByCollege.get(x.c.id) ?? []).some((k) => routes.includes(k.r)));
+    const nirf = (c: College) => c.nirf ?? 999;
+    list.sort((a, b) => {
+      if (sort === 'fee') return (a.c.fee4yLakh ?? 999) - (b.c.fee4yLakh ?? 999);
+      if (sort === 'salary') return (b.c.salaryLpa ?? 0) - (a.c.salaryLpa ?? 0);
+      if (sort === 'chance' && predictorOn) {
+        const ca = a.p ? CHANCE_ORDER.indexOf(a.p.chance) : 9;
+        const cb = b.p ? CHANCE_ORDER.indexOf(b.p.chance) : 9;
+        return ca - cb || nirf(a.c) - nirf(b.c);
+      }
+      return nirf(a.c) - nirf(b.c);
+    });
+    return list;
+  }, [q, kind, state, sort, withinBudget, exam, profile, predictorOn]);
+
+  const activeFilters = [state, exam, withinBudget && profile.budgetLakh ? 'budget' : ''].filter(Boolean).length;
+
+  return (
+    <>
+      <div className="search-row">
+        <div className="search-box"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, city or state" /></div>
+        <button className="icon-btn filter-btn" aria-label="Filters" onClick={() => setSheet(true)}>
+          <SlidersHorizontal size={20} />{activeFilters > 0 && <span className="dot">{activeFilters}</span>}
+        </button>
+      </div>
+      <div className="chips scroll">{KINDS.map((k) => <Chip key={k} label={k} active={kind === k} onClick={() => setKind(k)} />)}</div>
+      <div className="list-meta">
+        <span className="muted small">{rows.length} colleges · {SORTS.find((x) => x.v === sort)?.label}</span>
+        {st.tier === 'free' && <span className="muted small">{st.searchesLeft} free searches left today</span>}
+      </div>
+
+      {blocked ? (
+        <LockCard title="That's today's free searches" body={`The free plan includes ${s.settings.freeSearchesPerDay} searches a day. Premium gives unlimited searches.`} reason="search" />
+      ) : (
+        <>
+          {rows.length === 0 && <Empty>No colleges match these filters.</Empty>}
+          {rows.slice(0, 60).map(({ c, p }) => (
+            <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>
+              <div className="college-top">
+                <strong>{c.name}</strong>
+                {predictorOn && p && <ChanceBadge chance={p.chance} />}
+              </div>
+              <small className="muted">{c.city}, {c.state}</small>
+              <div className="match-stats">
+                {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
+                {c.kind !== 'Other' && <Badge>{c.kind}</Badge>}
+                {c.fee4yLakh != null && <span className="stat">₹{fmtNum(c.fee4yLakh)}L fees</span>}
+                {c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
+              </div>
+            </button>
+          ))}
+        </>
+      )}
+
+      <Sheet open={sheet} onClose={() => setSheet(false)} title="Filter and sort">
+        <h3 className="group-label">Sort by</h3>
+        <div className="chips">{SORTS.map((x) => <Chip key={x.v} label={x.label} active={sort === x.v} onClick={() => setSort(x.v)} />)}</div>
+        <h3 className="group-label">State</h3>
+        <select className="select" value={state} onChange={(e) => setStateF(e.target.value)} aria-label="State">
+          <option value="">All states</option>
+          {STATES.map((x) => <option key={x}>{x}</option>)}
+        </select>
+        <h3 className="group-label">Admits through</h3>
+        <div className="chips">
+          <Chip label="Any exam" active={!exam} onClick={() => setExam('')} />
+          {EXAM_INPUTS.map((x) => <Chip key={x.exam} label={x.exam} active={exam === x.exam} onClick={() => setExam(x.exam)} />)}
+        </div>
+        {profile.budgetLakh ? (
+          <label className="toggle"><span>Only within my ₹{profile.budgetLakh} lakh budget</span><input type="checkbox" checked={withinBudget} onChange={(e) => setWithinBudget(e.target.checked)} /></label>
+        ) : null}
+        <button className="btn btn-primary btn-block" onClick={() => setSheet(false)}>Show {rows.length} colleges</button>
+      </Sheet>
+    </>
+  );
+}

@@ -1,0 +1,115 @@
+import { collegeById, cutoffsByCollege, data, EXAM_INPUTS, routeByName, ROUTE_EXAM } from './data';
+import { isExpected, rankFor } from './scores';
+import type { Chance, College, Cutoff, Profile, Unit } from './types';
+
+export const CHANCE_ORDER: Chance[] = ['Safe', 'Good', 'Reach', 'Unlikely'];
+
+/** Margins for scores where higher is better: [safe, good, reach]. */
+const MARGINS: Record<Exclude<Unit, 'rank'>, [number, number, number]> = {
+  pct: [1, 0, -1],
+  mark: [4, 0, -3],
+  score390: [10, 0, -8],
+};
+
+export function chanceFor(unit: Unit, mine: number, closing: number): Chance {
+  if (unit === 'rank') {
+    const ratio = mine / closing;
+    if (ratio <= 0.8) return 'Safe';
+    if (ratio <= 1.0) return 'Good';
+    if (ratio <= 1.15) return 'Reach';
+    return 'Unlikely';
+  }
+  const [safe, good, reach] = MARGINS[unit];
+  const diff = mine - closing;
+  if (diff >= safe) return 'Safe';
+  if (diff >= good) return 'Good';
+  if (diff >= reach) return 'Reach';
+  return 'Unlikely';
+}
+
+const better = (a: Chance, b: Chance) => CHANCE_ORDER.indexOf(a) < CHANCE_ORDER.indexOf(b);
+
+/** Which quotas a student can use at a college: A always, H in their home state, O outside it. */
+export function quotaApplies(q: Cutoff['q'], homeState: string, college: College): boolean {
+  if (q === 'A') return true;
+  return q === 'H' ? college.state === homeState : college.state !== homeState;
+}
+
+/** The student's number for a route, or undefined if they haven't entered that exam. */
+export function scoreForRoute(profile: Profile, route: string, useCategoryRank: boolean): number | undefined {
+  const exam = ROUTE_EXAM.get(route);
+  if (!exam) return undefined;
+  const s = profile.scores[exam];
+  if (!s) return undefined;
+  const unit = routeByName.get(route)?.unit ?? 'rank';
+  if (unit === 'rank') return useCategoryRank && s.categoryRank ? s.categoryRank : rankFor(exam, s);
+  if (unit === 'pct') return s.percentile;
+  return s.score;
+}
+
+export interface Prediction {
+  college: College;
+  chance: Chance;
+  route: string;
+  unit: Unit;
+  /** Typical-branch closing, which sets the chance. */
+  closing: number;
+  /** Most lenient branch closing and the chance of getting some branch. */
+  anyClosing: number;
+  anyChance: Chance;
+  cseClosing: number | null;
+  cseChance: Chance | null;
+  category: string;
+  quota: string;
+  /** The student's number used, and whether it is their own estimate. */
+  mine: number;
+  expected: boolean;
+  exam: string;
+}
+
+/** Best chance at one college across every route and category the student can use. */
+export function predictCollege(profile: Profile, collegeId: number): Prediction | null {
+  const college = collegeById.get(collegeId);
+  const rows = cutoffsByCollege.get(collegeId);
+  if (!college || !rows) return null;
+  let best: Prediction | null = null;
+  for (const row of rows) {
+    if (!quotaApplies(row.q, profile.homeState, college)) continue;
+    const isMine = row.k === profile.category;
+    if (!isMine && row.k !== 'OPEN') continue;
+    const mine = scoreForRoute(profile, row.r, isMine && row.k !== 'OPEN');
+    if (mine == null || !Number.isFinite(mine) || mine <= 0) continue;
+    const unit = routeByName.get(row.r)?.unit ?? 'rank';
+    const chance = chanceFor(unit, mine, row.m);
+    const anyChance = chanceFor(unit, mine, row.a);
+    const cseChance = row.s != null ? chanceFor(unit, mine, row.s) : null;
+    const exam = ROUTE_EXAM.get(row.r) ?? '';
+    const cand: Prediction = {
+      college, chance, route: row.r, unit, closing: row.m, anyClosing: row.a, anyChance, cseClosing: row.s, cseChance, category: row.k, quota: row.q,
+      mine, expected: isExpected(profile.scores[exam]), exam,
+    };
+    if (!best || better(chance, best.chance) || (chance === best.chance && cseChance && (!best.cseChance || better(cseChance, best.cseChance)))) {
+      best = cand;
+    }
+  }
+  return best;
+}
+
+export function predictAll(profile: Profile): Prediction[] {
+  const out: Prediction[] = [];
+  for (const c of data.colleges) {
+    const p = predictCollege(profile, c.id);
+    if (p) out.push(p);
+  }
+  return out.sort(
+    (a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || (a.college.nirf ?? 999) - (b.college.nirf ?? 999),
+  );
+}
+
+export function hasAnyScore(profile: Profile | null): boolean {
+  if (!profile) return false;
+  return EXAM_INPUTS.some((e) => {
+    const s = profile.scores[e.exam];
+    return !!s && !!(s.rank || s.percentile || s.score);
+  });
+}

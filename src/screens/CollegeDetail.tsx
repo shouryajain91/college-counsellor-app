@@ -1,0 +1,120 @@
+import { Bell, BellRing, Heart, IndianRupee, MapPin, MessageCircle, Briefcase, TrendingUp } from 'lucide-react';
+import { Badge, Card, ChanceBadge, ChanceMeter, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
+import { collegeById, cutoffsByCollege, data, routeByName } from '../lib/data';
+import { toggleFollow, toggleShortlist } from '../lib/follow';
+import { fmtNum } from '../lib/format';
+import { examsForCollege } from '../lib/notify';
+import { canUse } from '../lib/plan';
+import { chanceFor, predictCollege, quotaApplies, scoreForRoute } from '../lib/predict';
+import { describeTier } from '../lib/scholarships';
+import { useStore } from '../lib/store';
+import type { Unit } from '../lib/types';
+import { whyFits } from '../lib/why';
+
+const UNIT_LABEL: Record<Unit, string> = { rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score' };
+const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
+
+export function CollegeDetail({ id }: { id: number }) {
+  const nav = useNav();
+  const s = useStore((x) => x);
+  const c = collegeById.get(id);
+  if (!c) return <><TopBar title="College" back /><div className="page"><p className="empty">This college is not in the data.</p></div></>;
+  const p = s.profile!;
+  const predictorOn = canUse(s, 'predictor');
+  const pred = predictCollege(p, id);
+  const following = s.follows.colleges.includes(id);
+  const listed = s.shortlist.includes(id);
+  const rows = (cutoffsByCollege.get(id) ?? [])
+    .filter((r) => r.k === p.category || r.k === 'OPEN')
+    .filter((r) => quotaApplies(r.q, p.homeState, c))
+    .sort((a, b) => a.r.localeCompare(b.r) || (a.k === 'OPEN' ? 1 : -1));
+  const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
+  const exams = examsForCollege(id);
+
+  const follow = () => {
+    const r = toggleFollow('colleges', id);
+    if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
+    else nav.toast(r === 'on' ? 'You will get alerts for this college' : 'Alerts turned off');
+  };
+
+  return (
+    <>
+      <TopBar title="College" back />
+      <div className="page">
+        <div className="hero-card">
+          <div className="stats">
+            {c.kind !== 'Other' && <Badge tone="blue">{c.kind}</Badge>}
+            {c.ownership && <Badge>{c.ownership}</Badge>}
+            {c.nirf && <Badge tone="purple">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
+          </div>
+          <h2 className="detail-title">{c.name}</h2>
+          <p className="muted"><MapPin size={14} /> {c.city}, {c.state}</p>
+          <div className="kpis">
+            <div><IndianRupee size={16} /><strong>{c.fee4yLakh != null ? `${fmtNum(c.fee4yLakh)}L` : '—'}</strong><small>4-year fees</small></div>
+            <div><TrendingUp size={16} /><strong>{c.salaryLpa != null ? `${fmtNum(c.salaryLpa)}` : '—'}</strong><small>Median LPA</small></div>
+            <div><Briefcase size={16} /><strong>{c.placementPct != null ? `${fmtNum(c.placementPct)}%` : '—'}</strong><small>Placed</small></div>
+          </div>
+          <div className="row-btns">
+            <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
+            <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(toggleShortlist(id) ? 'Added to your shortlist' : 'Removed from shortlist')}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
+          </div>
+        </div>
+
+        <Section title="Why it fits you">
+          {!predictorOn ? (
+            <LockCard title="See your chances and why it fits" body="Premium compares your rank with last year's closing ranks here and explains what works for you and what doesn't." reason="predictor" />
+          ) : pred ? (
+            <Card className="why-card">
+              <div className="college-top"><span className="muted small">Your chance{pred.expected ? ' (from your expected score)' : ''}</span><ChanceBadge chance={pred.chance} /></div>
+              <ChanceMeter chance={pred.chance} />
+              <ReasonList reasons={whyFits(p, pred)} />
+              <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {routeByName.get(pred.route)?.year} cutoffs.</small>
+            </Card>
+          ) : (
+            <Card onClick={() => nav.push({ name: 'profile' })}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
+          )}
+        </Section>
+
+        <Section title="Last year's cutoffs">
+          {rows.length === 0 && <p className="empty">No cutoffs for your category in the sample data.</p>}
+          {rows.length > 0 && (
+            <div className="table">
+              <div className="tr th"><span>Route</span><span>Seats</span><span>Typical</span><span>CSE</span></div>
+              {rows.map((r, i) => {
+                const route = routeByName.get(r.r);
+                const unit = route?.unit ?? 'rank';
+                const mine = scoreForRoute(p, r.r, r.k !== 'OPEN');
+                const ch = predictorOn && mine ? chanceFor(unit, mine, r.m) : null;
+                return (
+                  <div className="tr" key={i}>
+                    <span>{r.r}<small>{route?.year} · {UNIT_LABEL[unit].toLowerCase()}</small></span>
+                    <span>{r.k}<small>{QUOTA[r.q]}</small></span>
+                    <span>{fmtNum(r.m)}<small>any branch {fmtNum(r.a)}</small>{ch && <ChanceBadge chance={ch} />}</span>
+                    <span>{r.s != null ? fmtNum(r.s) : '—'}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <p className="fine">Typical is the middle closing across branches. For rank cutoffs a lower number is harder. For percentile, mark and score cutoffs a higher number is harder.</p>
+        </Section>
+
+        {exams.length > 0 && (
+          <Section title="Exams that lead here">
+            <div className="chips">{exams.map((e) => <button key={e} className="chip" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}</div>
+          </Section>
+        )}
+
+        {schemes.length > 0 && (
+          <Section title="Scholarships at this college">
+            {schemes.map((x) => (
+              <Card key={x.id}><strong>{x.name}</strong>{x.tiers.slice(0, 3).map((t, i) => <small key={i} className="muted">{t.label}: {describeTier(t)}</small>)}</Card>
+            ))}
+          </Section>
+        )}
+
+        <button className="btn btn-soft btn-block" onClick={() => nav.tab({ name: 'chat', prompt: `Is ${c.name} a good choice for me?` })}><MessageCircle size={17} /> Ask the counsellor about this college</button>
+      </div>
+    </>
+  );
+}

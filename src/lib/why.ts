@@ -1,0 +1,111 @@
+import { data } from './data';
+import { CHANCE_ORDER, predictAll, type Prediction } from './predict';
+import { describeTier, evalScholarship } from './scholarships';
+import type { Chance, Profile } from './types';
+
+export type Tone = 'good' | 'neutral' | 'warn';
+export interface Reason { kind: 'chance' | 'branch' | 'budget' | 'home' | 'rank' | 'salary' | 'placement' | 'scholarship'; tone: Tone; text: string }
+
+export const CHANCE_LABEL: Record<Chance, string> = { Safe: 'Strong chance', Good: 'Good chance', Reach: 'Stretch', Unlikely: 'Unlikely' };
+
+const n = (x: number) => x.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const QUOTA: Record<string, string> = { A: '', H: ' for home-state seats', O: ' for other-state seats' };
+export const wantsCS = (p: Profile) => p.branches.includes('Computer Science');
+
+function chanceReason(p: Pick<Prediction, 'unit' | 'mine' | 'closing' | 'chance' | 'expected' | 'quota' | 'category'>): Reason {
+  const your = p.expected ? 'Your expected' : 'Your';
+  const seats = `${p.category !== 'OPEN' ? ` (${p.category} seats)` : ''}${QUOTA[p.quota] ?? ''}`;
+  if (p.unit === 'rank') {
+    const gap = Math.round(Math.abs(1 - p.mine / p.closing) * 100);
+    if (p.chance === 'Safe') return { kind: 'chance', tone: 'good', text: `${your} rank ${n(p.mine)} is ${gap}% inside the rank where a typical branch here closed last year (${n(p.closing)}${seats}).` };
+    if (p.chance === 'Good') return { kind: 'chance', tone: 'good', text: `${your} rank ${n(p.mine)} is just inside the rank where a typical branch here closed last year (${n(p.closing)}${seats}).` };
+    if (p.chance === 'Reach') return { kind: 'chance', tone: 'neutral', text: `A typical branch here closed at rank ${n(p.closing)}${seats} last year, ${gap}% ahead of your ${n(p.mine)}. Seats often open up in later rounds.` };
+    return { kind: 'chance', tone: 'warn', text: `A typical branch here closed at rank ${n(p.closing)}${seats} last year, well ahead of your ${n(p.mine)}.` };
+  }
+  const what = p.unit === 'pct' ? 'percentile' : p.unit === 'mark' ? 'cutoff mark' : 'score';
+  const diff = p.mine - p.closing;
+  if (diff >= 0) return { kind: 'chance', tone: 'good', text: `${your} ${what} ${n(p.mine)} is ${n(diff)} above where a typical branch here closed last year (${n(p.closing)}${seats}).` };
+  return { kind: 'chance', tone: p.chance === 'Reach' ? 'neutral' : 'warn', text: `A typical branch here closed at ${n(p.closing)}${seats} last year, ${n(-diff)} above your ${n(p.mine)}.` };
+}
+
+/** When the typical branch is a stretch but some branch is within reach, say so. */
+function anyBranchReason(p: Prediction): Reason | null {
+  if (CHANCE_ORDER.indexOf(p.anyChance) >= CHANCE_ORDER.indexOf(p.chance)) return null;
+  if (p.anyChance !== 'Safe' && p.anyChance !== 'Good') return null;
+  const closed = p.unit === 'rank' ? `rank ${n(p.anyClosing)}` : n(p.anyClosing);
+  return { kind: 'branch', tone: 'good', text: `You'd likely still get some branch here: the easiest one closed at ${closed}.` };
+}
+
+/** Plain reasons why a college fits (or doesn't fit) this student, most important first. */
+export function whyFits(profile: Profile, pred: Prediction): Reason[] {
+  const c = pred.college;
+  const out: Reason[] = [chanceReason(pred)];
+  const anyR = anyBranchReason(pred);
+  if (anyR && !(wantsCS(profile) && pred.cseChance && (pred.cseChance === 'Safe' || pred.cseChance === 'Good'))) out.push(anyR);
+
+  if (wantsCS(profile) && pred.cseClosing != null && pred.cseChance) {
+    const closed = pred.unit === 'rank' ? `rank ${n(pred.cseClosing)}` : n(pred.cseClosing);
+    const tone: Tone = pred.cseChance === 'Unlikely' ? 'warn' : pred.cseChance === 'Reach' ? 'neutral' : 'good';
+    const text =
+      pred.cseChance === 'Safe' || pred.cseChance === 'Good'
+        ? `Computer Science is within reach too: it closed at ${closed}.`
+        : pred.cseChance === 'Reach'
+          ? `Computer Science is a stretch: it closed at ${closed}.`
+          : `Computer Science closed at ${closed}, out of reach, so you'd likely get another branch here.`;
+    out.push({ kind: 'branch', tone, text });
+  }
+
+  if (c.fee4yLakh != null) {
+    if (profile.budgetLakh) {
+      out.push(
+        c.fee4yLakh <= profile.budgetLakh
+          ? { kind: 'budget', tone: 'good', text: `Fees of about ₹${n(c.fee4yLakh)} lakh for 4 years fit your ₹${profile.budgetLakh} lakh budget.` }
+          : { kind: 'budget', tone: 'warn', text: `Fees of about ₹${n(c.fee4yLakh)} lakh are above your ₹${profile.budgetLakh} lakh budget.` },
+      );
+    } else if (c.fee4yLakh <= 6) {
+      out.push({ kind: 'budget', tone: 'good', text: `Low fees: about ₹${n(c.fee4yLakh)} lakh for 4 years.` });
+    }
+  }
+
+  if (profile.homeState && c.state === profile.homeState) out.push({ kind: 'home', tone: 'good', text: `It's in ${c.state}, your home state.` });
+  if (c.nirf != null && c.nirf <= 100) out.push({ kind: 'rank', tone: 'good', text: `Ranked #${c.nirf} in India for engineering (NIRF).` });
+  if (c.salaryLpa != null) out.push({ kind: 'salary', tone: c.salaryLpa >= 8 ? 'good' : 'neutral', text: `Median package of ₹${n(c.salaryLpa)} lakh a year.` });
+  if (c.placementPct != null && c.placementPct >= 80) out.push({ kind: 'placement', tone: 'good', text: `${n(c.placementPct)}% of students get placed.` });
+
+  for (const s of data.scholarships.filter((x) => x.college_ids?.includes(c.id))) {
+    const r = evalScholarship(s, profile);
+    if (r.verdict !== 'Not eligible' && r.best) {
+      out.push({ kind: 'scholarship', tone: 'good', text: `You may get the ${s.name}: ${describeTier(r.best.tier).toLowerCase()}.` });
+      break;
+    }
+  }
+  return out;
+}
+
+/** The best few reasons for a list card: the chance first, then anything that warns, then the strongest positives. */
+export function topReasons(profile: Profile, pred: Prediction, max = 3): Reason[] {
+  const all = whyFits(profile, pred);
+  const [first, ...rest] = all;
+  const order: Reason['kind'][] = ['branch', 'budget', 'scholarship', 'home', 'rank', 'salary', 'placement'];
+  rest.sort((a, b) => (a.tone === 'warn' ? -1 : 0) - (b.tone === 'warn' ? -1 : 0) || order.indexOf(a.kind) - order.indexOf(b.kind));
+  return [first, ...rest].slice(0, max);
+}
+
+/** How well a college suits the student apart from the chance of getting in. Higher is better. */
+export function fitScore(profile: Profile, pred: Prediction): number {
+  const c = pred.college;
+  let s = 0;
+  if (c.nirf != null) s += Math.max(0, 200 - c.nirf) / 4;
+  if (c.salaryLpa != null) s += Math.min(c.salaryLpa, 30) * 1.5;
+  if (profile.budgetLakh && c.fee4yLakh != null) s += c.fee4yLakh <= profile.budgetLakh ? 15 : -25;
+  if (wantsCS(profile) && pred.cseChance) s += pred.cseChance === 'Safe' || pred.cseChance === 'Good' ? 20 : pred.cseChance === 'Reach' ? 8 : -5;
+  if (profile.homeState && c.state === profile.homeState) s += 5;
+  return s;
+}
+
+/** Colleges the student has a real chance at, best fits first within each level of chance. */
+export function matches(profile: Profile): Prediction[] {
+  return predictAll(profile)
+    .filter((p) => p.chance !== 'Unlikely')
+    .sort((a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || fitScore(profile, b) - fitScore(profile, a));
+}

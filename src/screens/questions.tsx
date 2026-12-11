@@ -1,0 +1,274 @@
+import { useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
+import { Chip } from '../components/ui';
+import { ALL_STATES, examByName } from '../lib/data';
+import { fmtDate, todayISO } from '../lib/format';
+import { defaultStatus, examInput, rankFromPercentile, sliderSpec } from '../lib/scores';
+import type { Category, ExamScore, Profile } from '../lib/types';
+
+export const emptyProfile = (): Profile => ({
+  name: '', classLevel: '12', homeState: '', category: 'OPEN', gender: 'other', scores: {}, branches: [],
+});
+
+export interface Question {
+  id: string;
+  title: (p: Profile) => string;
+  why: (p: Profile) => string;
+  optional?: boolean;
+  valid: (p: Profile) => boolean;
+  render: (p: Profile, set: (p: Profile) => void) => React.ReactNode;
+  /** One line for the profile summary. */
+  summary: (p: Profile) => string;
+}
+
+const first = (p: Profile) => p.name.trim().split(' ')[0];
+const n = (x: number) => x.toLocaleString('en-IN');
+
+export function Choice<T extends string | number>({ options, value, onChange }: { options: { value: T; label: string; sub?: string }[]; value: T | undefined; onChange: (v: T) => void }) {
+  return (
+    <div className="choices">
+      {options.map((o) => (
+        <button key={String(o.value)} className={`choice ${value === o.value ? 'on' : ''}`} onClick={() => onChange(o.value)} aria-pressed={value === o.value}>
+          <span className="choice-dot" />
+          <span className="choice-text"><strong>{o.label}</strong>{o.sub && <small>{o.sub}</small>}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function StatePicker({ value, onChange }: { value: string; onChange: (s: string) => void }) {
+  const [q, setQ] = useState('');
+  const list = ALL_STATES.filter((s) => s.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div className="state-picker">
+      <div className="search-box"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your state" /></div>
+      <div className="state-list">
+        {list.map((s) => <button key={s} className={`state ${value === s ? 'on' : ''}`} onClick={() => onChange(s)}>{s}</button>)}
+      </div>
+    </div>
+  );
+}
+
+const EXAM_GROUPS: [string, string[]][] = [
+  ['National exams', ['JEE Main', 'JEE Advanced', 'BITSAT', 'UCEED']],
+  ['State exams', ['MHT CET', 'KCET', 'COMEDK', 'TG EAPCET', 'KEAM', 'WBJEE', 'TNEA']],
+  ['University exams', ['MET', 'SRMJEEE', 'AEEE']],
+];
+
+function examSub(exam: string) {
+  const e = examByName.get(exam);
+  if (!e?.examDate) return undefined;
+  return e.examDate >= todayISO() ? `Exam ${new Date(`${e.examDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Exam done';
+}
+
+/** Turns a slider position (0 to 1000) into a rank on a log scale, so small ranks get fine control. */
+const niceRank = (r: number) => (r < 1000 ? Math.round(r / 10) * 10 || 1 : r < 10000 ? Math.round(r / 100) * 100 : Math.round(r / 500) * 500);
+const toRank = (t: number, min: number, max: number) => niceRank(Math.exp(Math.log(min) + (t / 1000) * (Math.log(max) - Math.log(min))));
+const fromRank = (r: number, min: number, max: number) => Math.round(((Math.log(Math.max(min, r)) - Math.log(min)) / (Math.log(max) - Math.log(min))) * 1000);
+
+export function ScoreEditor({ exam, value, category, onChange }: { exam: string; value: ExamScore; category: Category; onChange: (s: ExamScore) => void }) {
+  const status = value.status ?? defaultStatus(exam);
+  const kind = examInput(exam)?.kind ?? 'rank';
+  const spec = sliderSpec(exam);
+  const e = examByName.get(exam);
+  const upcoming = status === 'upcoming';
+  const [mode, setMode] = useState<'percentile' | 'rank'>(exam === 'JEE Main' && !value.rank ? 'percentile' : 'rank');
+  const set = (patch: Partial<ExamScore>) => onChange({ ...value, status, ...patch });
+  const num = (v: string) => (v.trim() === '' ? undefined : Number(v));
+
+  const pctMode = kind === 'percentile' || (exam === 'JEE Main' && mode === 'percentile');
+  const field: keyof ExamScore = pctMode ? 'percentile' : kind === 'rank' ? 'rank' : 'score';
+  const cur = value[field] as number | undefined;
+  const label = pctMode ? 'percentile' : kind === 'rank' ? 'rank' : kind === 'mark' ? 'cutoff mark' : 'score';
+
+  return (
+    <div className="score-editor">
+      <div className="seg">
+        <button className={!upcoming ? 'on' : ''} onClick={() => set({ status: 'taken' })}>I have my result</button>
+        <button className={upcoming ? 'on' : ''} onClick={() => set({ status: 'upcoming' })}>Not yet</button>
+      </div>
+      {e?.examDate && <p className="muted small">{exam} {e.examDate >= todayISO() ? `is on ${fmtDate(e.examDate)}` : `was held on ${fmtDate(e.examDate)}`}{e.resultDate ? `, result ${e.resultDate >= todayISO() ? 'due' : 'out'} ${fmtDate(e.resultDate)}` : ''}.</p>}
+
+      {exam === 'JEE Main' && (
+        <div className="seg seg-sm">
+          <button className={mode === 'percentile' ? 'on' : ''} onClick={() => { setMode('percentile'); set({ rank: undefined }); }}>Percentile</button>
+          <button className={mode === 'rank' ? 'on' : ''} onClick={() => { setMode('rank'); set({ percentile: undefined }); }}>Rank</button>
+        </div>
+      )}
+
+      <div className="big-number">
+        <small>{upcoming ? `Your expected ${label}` : `Your ${label}`}</small>
+        <input
+          inputMode="decimal"
+          value={cur ?? ''}
+          placeholder={pctMode ? '90.5' : kind === 'rank' ? '25000' : '150'}
+          onChange={(ev) => set({ [field]: num(ev.target.value) } as Partial<ExamScore>)}
+          aria-label={upcoming ? `Expected ${label}` : label}
+        />
+        {exam === 'JEE Main' && pctMode && cur ? <small className="est">About rank {n(rankFromPercentile(cur))} out of {n(e?.pool ?? 1400000)} students</small> : null}
+      </div>
+
+      {upcoming && (
+        pctMode || kind !== 'rank' ? (
+          <input type="range" className="slider" min={pctMode ? 50 : spec.min} max={pctMode ? 100 : spec.max} step={pctMode ? 0.1 : spec.step}
+            value={cur ?? (pctMode ? 90 : Math.round((spec.min + spec.max) / 2))}
+            onChange={(ev) => set({ [field]: Number(ev.target.value) } as Partial<ExamScore>)} aria-label={`Expected ${label} slider`} />
+        ) : (
+          <input type="range" className="slider" min={0} max={1000} step={1}
+            value={fromRank(cur ?? 20000, 1, spec.max)}
+            onChange={(ev) => set({ rank: toRank(Number(ev.target.value), 1, spec.max) })} aria-label="Expected rank slider" />
+        )
+      )}
+      {upcoming && <p className="muted small">Drag to a realistic guess. Mock test results are a good guide.</p>}
+
+      {kind === 'rank' && category !== 'OPEN' && (!pctMode || exam !== 'JEE Main') && (
+        <label className="field">
+          <span className="field-label">{upcoming ? `Expected ${category} category rank` : `${category} category rank`} <small className="muted">optional</small></span>
+          <input inputMode="numeric" value={value.categoryRank ?? ''} onChange={(ev) => set({ categoryRank: num(ev.target.value) })} placeholder="If you know it" />
+        </label>
+      )}
+    </div>
+  );
+}
+
+const BUDGETS = [
+  { value: 5, label: 'Under ₹5 lakh', sub: 'Mostly government colleges' },
+  { value: 10, label: '₹5 to 10 lakh' },
+  { value: 15, label: '₹10 to 15 lakh' },
+  { value: 25, label: '₹15 to 25 lakh', sub: 'Most private colleges fit' },
+  { value: 0, label: 'No fixed budget' },
+];
+const CATS: { value: Category; label: string; sub: string }[] = [
+  { value: 'OPEN', label: 'General', sub: 'No reservation' },
+  { value: 'EWS', label: 'EWS', sub: 'General with family income under ₹8 lakh' },
+  { value: 'OBC', label: 'OBC (non-creamy layer)', sub: 'Needs an OBC-NCL certificate' },
+  { value: 'SC', label: 'SC', sub: 'Scheduled Caste' },
+  { value: 'ST', label: 'ST', sub: 'Scheduled Tribe' },
+];
+const BRANCHES = ['Computer Science', 'Electronics', 'Electrical', 'Mechanical', 'Civil', 'Chemical', 'Design', 'Not sure yet'];
+const CLASSES = [
+  { value: '11', label: 'Class 11', sub: 'Plenty of time to plan' },
+  { value: '12', label: 'Class 12', sub: 'Exams this year' },
+  { value: 'dropper', label: 'Taking a drop year', sub: 'Preparing again' },
+  { value: 'other', label: 'Finished Class 12', sub: 'Choosing a college now' },
+] as const;
+
+export const CORE_QUESTIONS: Question[] = [
+  {
+    id: 'name',
+    title: () => 'First, what should we call you?',
+    why: () => 'Just so your counsellor can talk to you properly. It stays on your phone.',
+    valid: (p) => p.name.trim().length > 1,
+    render: (p, set) => <input className="big-input" autoFocus value={p.name} onChange={(e) => set({ ...p, name: e.target.value })} placeholder="Your first name" autoComplete="given-name" />,
+    summary: (p) => p.name,
+  },
+  {
+    id: 'class',
+    title: (p) => `Hi ${first(p) || 'there'}! Where are you in school?`,
+    why: () => 'This decides which exam dates and deadlines matter to you right now, so your alerts stay useful.',
+    valid: () => true,
+    render: (p, set) => <Choice options={CLASSES.map((c) => ({ ...c }))} value={p.classLevel} onChange={(v) => set({ ...p, classLevel: v as Profile['classLevel'] })} />,
+    summary: (p) => CLASSES.find((c) => c.value === p.classLevel)?.label ?? '',
+  },
+  {
+    id: 'state',
+    title: () => 'Which state are you from?',
+    why: () => 'Many colleges keep half or more of their seats for students of their own state. Your home state opens those seats to you, often with easier cutoffs.',
+    valid: (p) => !!p.homeState,
+    render: (p, set) => <StatePicker value={p.homeState} onChange={(s) => set({ ...p, homeState: s })} />,
+    summary: (p) => p.homeState || 'Not added',
+  },
+  {
+    id: 'category',
+    title: () => 'Which category do you belong to?',
+    why: () => 'Reserved categories have their own seats and lower closing ranks, so this can change your chances a lot. You need the certificate at admission.',
+    valid: () => true,
+    render: (p, set) => <Choice options={CATS} value={p.category} onChange={(v) => set({ ...p, category: v })} />,
+    summary: (p) => CATS.find((c) => c.value === p.category)?.label ?? p.category,
+  },
+  {
+    id: 'exams',
+    title: () => 'Which entrance exams are you taking?',
+    why: () => 'Colleges admit only through certain exams. Pick all of yours, and we will match you only with colleges you can actually reach.',
+    valid: (p) => Object.keys(p.scores).length > 0,
+    render: (p, set) => (
+      <div className="exam-groups">
+        {EXAM_GROUPS.map(([g, list]) => (
+          <div key={g}>
+            <h3 className="group-label">{g}</h3>
+            <div className="chips">
+              {list.map((exam) => {
+                const on = exam in p.scores;
+                return (
+                  <Chip key={exam} label={exam} sub={examSub(exam)} active={on} onClick={() => {
+                    const scores = { ...p.scores };
+                    if (on) delete scores[exam]; else scores[exam] = { status: defaultStatus(exam) };
+                    set({ ...p, scores });
+                  }} />
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    ),
+    summary: (p) => Object.keys(p.scores).join(', ') || 'None yet',
+  },
+];
+
+export function scoreQuestion(exam: string): Question {
+  return {
+    id: `score:${exam}`,
+    title: (p) => ((p.scores[exam]?.status ?? defaultStatus(exam)) === 'upcoming' ? `What do you expect in ${exam}?` : `How did ${exam} go?`),
+    why: (p) =>
+      (p.scores[exam]?.status ?? defaultStatus(exam)) === 'upcoming'
+        ? `Your result isn't out yet, and that's fine. A realistic guess shows where you stand today, and you can update it the day results come.`
+        : `We compare it with last year's closing ranks at every college to show your real chances.`,
+    optional: true,
+    valid: () => true,
+    render: (p, set) => (
+      <ScoreEditor exam={exam} category={p.category} value={p.scores[exam] ?? {}} onChange={(s) => set({ ...p, scores: { ...p.scores, [exam]: s } })} />
+    ),
+    summary: () => '',
+  };
+}
+
+export const TAIL_QUESTIONS: Question[] = [
+  {
+    id: 'branch',
+    title: () => 'What would you like to study?',
+    why: () => 'Computer Science closes at much better ranks than other branches. Telling us lets us show your chances for the branch you want, not just any seat.',
+    optional: true,
+    valid: () => true,
+    render: (p, set) => (
+      <div className="chips">
+        {BRANCHES.map((b) => {
+          const key = b === 'Not sure yet' ? 'Any' : b;
+          const on = p.branches.includes(key);
+          return <Chip key={b} label={b} active={on} onClick={() => set({ ...p, branches: on ? p.branches.filter((x) => x !== key) : [...p.branches, key] })} />;
+        })}
+      </div>
+    ),
+    summary: (p) => p.branches.map((b) => (b === 'Any' ? 'Not sure yet' : b)).join(', ') || 'Not added',
+  },
+  {
+    id: 'budget',
+    title: () => 'What can your family spend on fees for 4 years?',
+    why: () => "We'll put colleges in your budget first. Scholarships can bring costs down, so we'll still show you good options above it.",
+    optional: true,
+    valid: () => true,
+    render: (p, set) => <Choice options={BUDGETS} value={p.budgetLakh} onChange={(v) => set({ ...p, budgetLakh: v })} />,
+    summary: (p) => (p.budgetLakh ? `Up to ₹${p.budgetLakh} lakh` : p.budgetLakh === 0 ? 'No fixed budget' : 'Not added'),
+  },
+];
+
+/** The questions for this student, with one score question for each exam they picked. */
+export function questionsFor(p: Profile): Question[] {
+  return [...CORE_QUESTIONS, ...Object.keys(p.scores).map(scoreQuestion), ...TAIL_QUESTIONS];
+}
+
+export function useQuestions(p: Profile) {
+  const key = Object.keys(p.scores).join('|');
+  return useMemo(() => questionsFor(p), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+}

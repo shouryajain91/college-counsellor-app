@@ -1,0 +1,49 @@
+Christ University Entrance|[["2026-10-05","2026-11-25"]]|2026-12-05|2026-12-21|tentative||Round 1 for 2027: application 5 Oct-25 Nov 2026, test 5 Dec 2026, skill assessment/interview 11-13 Dec, result 21 Dec 2026 (as reported). Later rounds usually follow in Feb-Apr.
+CLAT|[["2026-08-03","2026-11-07"]]|2026-12-06|2026-12-15|tentative|60544|Exam held 6 Dec 2026 (official). Answer key 9 Dec, objections to 11 Dec; result 15 Dec (reported). 24 NLUs + IIULER via joint counselling, 5 rounds Jan-May 2027; ~60 private law schools also use the score. 60,544 took CLAT 2026 UG.
+AILET|[["2026-08-07","2026-11-10"]]|2026-12-13|2026-12-17|tentative|22532|NLU Delhi only (~123 BA LLB seats). Result ~3-4 days after the exam (estimate). 22,532 took AILET 2026.
+SLAT|[["2026-08-01","2026-12-04"]]|2026-12-19|2027-01-15|tentative||Symbiosis Law Schools (Pune, Noida, Hyderabad, Nagpur). Two tests: 19 Dec and 26 Dec 2026; merit = SLAT 70% + personal interaction 30%. Result date estimated. Application opening date estimated.
+NID DAT|[["2026-09-10","2026-11-30"]]|2026-12-20|2027-03-16|exact|16000|Prelims 20 Dec 2026, result is the Prelims result; Mains date to be announced. NID Ahmedabad/Gandhinagar/Bengaluru now admit to a 5.5-yr integrated M.Des pathway.
+UID DAT|[]|2027-01-03||tentative||Unitedworld Institute of Design Tier I test 3-4 Jan 2027 (as reported); more tiers later.
+SEED|[["2026-09-29","2026-12-25"]]|2027-01-09|2027-01-20|tentative||Symbiosis design test, online slots 9-10 Jan 2027; result third week of Jan (as reported).
+NIFT|[["2026-10-16","2026-11-29"]]|2027-01-10|2027-04-15|tentative|16700|Exam date official (GAT + CAT, NTA); result expected April 2027 (estimate). Registration closed 29 Nov with late fee.
+UCEED|[["2026-10-01","2026-11-10"]]|2027-01-17|2027-03-06|exact|16000|Registration closed (late fee window ended 10 Nov 2026). Seat allotment for IIT B.Des via UCEED; ~47 other institutes use the score.
+JEE Main|[["2026-10-24","2026-11-26"],["2027-01-05","2027-02-03"]]|2027-01-20|2027-02-12|exact|1400000|Session 1 closed; Session 2 registration 5 Jan to 3 Feb 2027
+LNAT (JGLS)|[["2026-09-01","2026-11-30"]]|2027-01-20||tentative||Jindal Global Law School uses LNAT-UK for 2027 (LSAT-India no longer offered); early round closed 30 Nov 2026, later rounds to be announced, rolling test slots. JGLS also considers CLAT.
+NPAT|[["2026-11-30","2027-02-15"],["2027-02-16","2027-03-30"]]|2027-03-06|2027-04-16|tentative|60000|Phase 1 tests 6, 22, 26 Mar 2027 (merit lists 16-22 Apr); phase 2 tests 9 Apr-17 May (merit lists 2-8 Jun), as reported.
+NMIMS DAT|[["2026-11-25","2027-02-28"]]|2027-03-19|2027-03-26|tentative||NMIMS School of Design phase 1: studio test + interview 19 Mar, merit list 26 Mar 2027 (as reported).
+MH CET Law|[["2027-01-10","2027-02-20"]]|2027-03-28|2027-06-15|tentative||5-yr LLB CET, Maharashtra. Attempt 1: 28-29 Mar, attempt 2: 24 May 2027 (reported); better score counts. Registration window and result date estimated from 2026.
+GUJCET|[["2026-12-15","2027-01-15"]]|2027-03-30|2027-05-10|estimated|50000|
+MITID DAT|[["2026-09-17","2027-02-28"]]|2027-04-04|2027-04-22|exact||MIT Institute of Design Pune. Studio test + interview 6-13 May, final result 20 May 2027 (as reported).
+MET|[["2026-10-19","2027-03-15"],["2027-03-16","2027-04-20"]]|2027-04-05|2027-06-01|exact|15000|Phase 1 application to 15 Mar, phase 2 to April
+MHT CET|[["2027-01-10","2027-02-28"]]|2027-04-16|2027-06-15|estimated||
+MAH B.Design CET|[["2027-01-22","2027-02-24"]]|2027-04-18|2027-06-10|tentative||Exam date as reported; registration window is an estimate from the 2026 cycle; result second week of June.
+AEEE|[["2026-11-07","2027-03-31"]]|2027-04-20|2027-05-15|tentative|100000|
+KEAM|[["2027-01-05","2027-01-31"]]|2027-04-20|2027-06-10|estimated|67000|
+KCET|[["2027-01-15","2027-02-28"]]|2027-04-22|2027-06-01|estimated|275000|
+SRMJEEE|[["2026-11-01","2027-04-02"]]|2027-04-22|2027-05-01|exact|150000|Phase 1 deadline 2 Apr 2027; later phases follow
+IPMAT Indore|[["2027-02-01","2027-03-25"]]|2027-04-24|2027-06-05|tentative|25000|Exam date official (Saturday 24 Apr 2027, afternoon). Registration and result dates estimated from 2026.
+NMIMS LAT|[["2026-12-01","2027-04-15"]]|2027-04-25|2027-05-15|estimated||NMIMS School of Law campuses. Dates estimated from 2026; NMIMS also takes CLAT scores for some seats.
+VITEEE|[["2026-10-20","2027-03-31"]]|2027-04-27|2027-05-10|exact|200000|
+MAH BBA CET|[["2027-01-14","2027-03-25"]]|2027-04-28|2027-06-11|estimated||Estimated from the 2026 cycle.
+SET|[["2026-12-12","2027-04-15"]]|2027-05-01|2027-05-20|estimated|40000|2027 bulletin not out; estimated from 2026. Best of two attempts counts.
+AP LAWCET|[["2027-02-15","2027-04-15"]]|2027-05-05|2027-05-20|estimated||Andhra Pradesh 5-yr and 3-yr LLB. Dates estimated from earlier cycles.
+COMEDK|[["2027-02-03","2027-03-16"]]|2027-05-08|2027-05-28|estimated|113000|
+FDDI AIST|[["2026-11-16","2027-04-20"]]|2027-05-09||tentative||Footwear Design and Development Institute entrance (as reported).
+IPMAT Rohtak|[["2027-02-15","2027-04-06"]]|2027-05-09|2027-06-10|estimated|20000|2027 dates not announced; estimated from 2026.
+IPU CET BBA|[["2027-02-02","2027-04-11"]]|2027-05-09|2027-05-18|estimated||Estimated from 2026. IPU also admits BBA/B.Com on CUET scores.
+ISI Admission Test|[["2027-02-12","2027-03-26"]]|2027-05-09|2027-06-15|estimated||Estimated from 2026. B.Stat/B.Math: stipend Rs 5,000/month.
+TG EAPCET|[["2027-02-19","2027-04-04"]]|2027-05-09|2027-05-25|estimated|207000|
+CUET UG|[["2027-01-03","2027-02-04"]]|2027-05-11|2027-06-23|estimated|1160000|Estimated from the 2026 cycle. Used for BA LLB at BHU and some central/state universities.
+AP EAPCET|[["2027-03-15","2027-04-25"]]|2027-05-15|2027-06-08|estimated|189000|
+CMI Entrance|[["2027-03-01","2027-04-15"]]|2027-05-15|2027-06-10|tentative||Exam Saturday 15 May 2027, 14:00; applications open around 1 March 2027. Closing date and result estimated.
+IIMK BMS AT|[["2027-02-15","2027-04-25"]]|2027-05-18|2027-06-20|estimated||Estimated from 2026.
+BITSAT|[["2027-01-15","2027-04-15"]]|2027-05-20|2027-06-30|estimated||
+TS LAWCET|[["2027-02-15","2027-04-15"]]|2027-05-20|2027-06-10|estimated||Telangana 5-yr and 3-yr LLB. Dates estimated.
+JEE Advanced|[["2027-04-23","2027-05-02"]]|2027-05-23|2027-06-01|estimated|180000|Only for the top 2.5 lakh in JEE Main
+WBJEE|[["2027-03-10","2027-04-05"]]|2027-05-23|2027-06-18|estimated|94901|
+JIPMAT|[["2027-03-15","2027-05-10"]]|2027-06-06|2027-07-01|estimated|10115|2027 dates not announced; estimated from 2026. Score out of 400.
+NEST|[["2027-01-05","2027-04-10"]]|2027-06-06|2027-06-24|estimated||Registration January to second week of April, exam first week of June 2027 (as reported).
+IISER IAT|[["2027-03-05","2027-04-13"]]|2027-06-07|2027-06-30|tentative|186000|Exam date 7 June 2027 as reported; check the official site. Registration and result estimated from 2026.
+BUMAT|[["2026-11-15","2027-06-05"]]|2027-06-12|2027-06-19|estimated||Estimated from 2026.
+KLEE|[["2027-06-10","2027-06-17"]]|2027-06-28|2027-07-16|estimated||Kerala 5-yr LLB entrance. Estimated from 2026.
+IIMB DBE Test|[["2027-04-13","2027-06-30"]]|2027-07-25|2027-08-10|estimated||Estimated from 2026.

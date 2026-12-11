@@ -1,0 +1,307 @@
+// Live data from the college-finder database (Supabase), read-only.
+// The publishable key is meant to ship inside apps: the database's access rules only let it read
+// public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
+import { useSyncExternalStore } from 'react';
+import { bundled, data, EXAM_INPUTS, reindex } from './data';
+import type { CalEvent, Category, College, Cond, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
+
+export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
+export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
+const CACHE_KEY = 'cc-live-v2';
+const MAX_AGE_MS = 24 * 3600 * 1000;
+const PAGE = 1000;
+const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
+
+export interface LivePayload {
+  routesKey: string;
+  colleges: College[];
+  routes: Route[];
+  cutoffs: Cutoff[];
+  exams: Exam[];
+  scholarships: Scholarship[];
+  events?: CalEvent[];
+}
+interface Cached { at: string; payload: LivePayload }
+
+type Fetch = typeof fetch;
+
+// ---- status that screens can show -------------------------------------------------------------
+
+export interface LiveStatus { source: 'live' | 'sample'; at: string | null; loading: boolean; version: number }
+let status: LiveStatus = { source: 'sample', at: null, loading: false, version: 0 };
+const listeners = new Set<() => void>();
+function setStatus(s: Partial<LiveStatus>) {
+  status = { ...status, ...s };
+  listeners.forEach((l) => l());
+}
+export const getLiveStatus = () => status;
+export function useLiveStatus(): LiveStatus {
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, getLiveStatus, getLiveStatus);
+}
+
+// ---- small helpers ----------------------------------------------------------------------------
+
+/** Counselling routes that the student's exams feed. */
+export function routesFor(profile: Profile | null): string[] {
+  if (!profile) return [];
+  const out = new Set<string>();
+  for (const e of EXAM_INPUTS) if (profile.scores[e.exam]) e.routes.forEach((r) => out.add(r));
+  return [...out].sort();
+}
+export const routesKeyFor = (profile: Profile | null) => `${routesFor(profile).join(';')}#${profile?.category ?? 'OPEN'}`;
+
+function unitOf(u: string): Unit | null {
+  if (u === 'rank' || u === 'pct' || u === 'mark') return u;
+  if (u === 'score390' || u === 'score:390') return 'score390';
+  return null;
+}
+
+export function kindOf(name: string): string {
+  if (/Indian Institute of Technology/.test(name)) return 'IIT';
+  if (/National Institute of Technology/.test(name)) return 'NIT';
+  if (/Indian Institute of Information Technology|Information Technology Design/.test(name)) return 'IIIT';
+  if (/University|Institute|College/.test(name) && /Deemed|Private|Vidyapeeth|Amity|Manipal|Symbiosis/.test(name)) return 'Private';
+  return 'Other';
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+function median(v: number[]) {
+  const s = [...v].sort((a, b) => a - b);
+  const mid = s.length >> 1;
+  return s.length % 2 ? s[mid] : round2((s[mid - 1] + s[mid]) / 2);
+}
+
+async function getJson<T>(f: Fetch, path: string, signal?: AbortSignal): Promise<T> {
+  const res = await f(`${LIVE_URL}/${path}`, { headers: { apikey: LIVE_KEY, Accept: 'application/json' }, signal });
+  if (!res.ok) throw new Error(`college-finder answered ${res.status}`);
+  return (await res.json()) as T;
+}
+async function getAll<T>(f: Fetch, path: string, signal?: AbortSignal): Promise<T[]> {
+  const out: T[] = [];
+  for (let offset = 0; ; offset += PAGE) {
+    const page = await getJson<T[]>(f, `${path}&limit=${PAGE}&offset=${offset}`, signal);
+    out.push(...page);
+    if (page.length < PAGE) return out;
+    if (offset > 200 * PAGE) throw new Error('too many rows');
+  }
+}
+const q = (s: string) => encodeURIComponent(s);
+const inList = (vals: (string | number)[]) => `in.(${vals.map((v) => (typeof v === 'number' ? v : `"${String(v).replace(/"/g, '')}"`)).join(',')})`;
+
+// ---- shaping rows into the app's format -------------------------------------------------------
+
+export interface CutoffRow { route: string; college_id: number; program: string | null; quota: string | null; category: string; closing: number | string | null; unit: string }
+
+/** Rolls up program-level rows into one row per college, route, category and quota. */
+export function aggregateCutoffs(rows: CutoffRow[]): Cutoff[] {
+  const groups = new Map<string, { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; unit: Unit; all: number[]; cse: number[] }>();
+  for (const row of rows) {
+    const unit = unitOf(row.unit);
+    const k = row.category.split('|')[0] as Category;
+    const quota = (row.quota ?? 'A') as 'A' | 'H' | 'O';
+    const v = Number(row.closing);
+    if (!unit || !CATS.includes(k) || !['A', 'H', 'O'].includes(quota) || !Number.isFinite(v) || v <= 0) continue;
+    const key = `${row.college_id}|${row.route}|${k}|${quota}`;
+    let g = groups.get(key);
+    if (!g) { g = { c: row.college_id, r: row.route, k, q: quota, unit, all: [], cse: [] }; groups.set(key, g); }
+    g.all.push(v);
+    if (/computer science/i.test(row.program ?? '')) g.cse.push(v);
+  }
+  return [...groups.values()].map((g) => {
+    // For ranks a bigger closing is easier to get; for percentiles, marks and scores a smaller one is.
+    const lenient = g.unit === 'rank' ? Math.max : Math.min;
+    return { c: g.c, r: g.r, k: g.k, q: g.q, a: lenient(...g.all), m: median(g.all), s: g.cse.length ? lenient(...g.cse) : null };
+  });
+}
+
+interface CollegeRow {
+  id: number; name: string; city: string | null; state: string | null; tier: string | null; nirf: string | null; nirf_rank: number | null;
+  median_salary_lpa: number | string | null; placement_pct: number | string | null; fee_4yr_lakh: number | string | null;
+}
+const n = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+export function toCollege(r: CollegeRow): College {
+  const name = (r.name ?? '').replace(/\s+/g, ' ').replace(/`/g, "'").trim();
+  const band = /(\d+)\s*-\s*(\d+)/.exec(r.nirf ?? '');
+  const pl = n(r.placement_pct);
+  return {
+    id: r.id, name, city: r.city ?? '', state: r.state ?? '', tier: r.tier ?? '',
+    nirf: n(r.nirf_rank), nirfBand: band ? `${band[1]}-${band[2]}` : null,
+    salaryLpa: n(r.median_salary_lpa), placementPct: pl == null ? null : Math.min(100, pl),
+    fee4yLakh: n(r.fee_4yr_lakh), ownership: null, kind: kindOf(name),
+  };
+}
+
+interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null }
+export function toExam(r: ExamRow): Exam {
+  const apply = Array.isArray(r.apply)
+    ? (r.apply as unknown[]).filter((x): x is [string, string] => Array.isArray(x) && x.length >= 2).map((x) => [String(x[0]), String(x[1])] as [string, string])
+    : [];
+  return { name: r.name, apply, examDate: r.exam_date, resultDate: r.result_date, conf: r.conf ?? 'tentative', pool: n(r.pool), note: r.note ?? '' };
+}
+
+interface CondRow { field?: string; exam?: string | null; min?: number | null; max?: number | null; text?: string | null }
+interface TierRow { label?: string; type?: string; value?: number | null; period?: string; cap?: number | null; conds?: CondRow[] }
+interface ScholarshipRow { id: number; name: string; level: string; state: string | null; college_id: number | null; tiers: TierRow[] | null }
+export function toScholarship(r: ScholarshipRow): Scholarship | null {
+  if (r.level !== 'central' && r.level !== 'state' && r.level !== 'college') return null;
+  const tiers: Tier[] = (r.tiers ?? []).map((t) => {
+    const conds: Cond[] = (t.conds ?? []).filter((c) => c && c.field).map((c) => [c.field!, c.exam ?? null, c.min ?? null, c.max ?? null, c.text ?? null]);
+    const tier: Tier = { label: t.label ?? '', type: t.type ?? 'unknown', value: t.value ?? null, period: t.period ?? 'year', conds };
+    if (t.cap != null) tier.cap = t.cap;
+    return tier;
+  });
+  const s: Scholarship = { id: r.id, name: r.name, level: r.level, tiers };
+  if (r.state) s.state = r.state;
+  if (r.college_id != null) s.college_ids = [r.college_id];
+  return s;
+}
+
+interface EventRow { id: number; kind: string; date: string; conf: string | null; label: string | null; exams: string[] | null }
+export function toEvent(r: EventRow): CalEvent | null {
+  if (!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.kind) return null;
+  return { id: r.id, kind: r.kind, date: r.date, conf: r.conf ?? 'estimated', label: r.label ?? '', exams: Array.isArray(r.exams) ? r.exams.map(String) : [] };
+}
+
+// ---- fetching ---------------------------------------------------------------------------------
+
+/** Reads everything the app needs for this student from college-finder. */
+export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signal?: AbortSignal): Promise<LivePayload> {
+  const exams = (await getAll<ExamRow>(f, 'exams?select=name,apply,exam_date,result_date,conf,note,pool&order=name', signal)).map(toExam);
+  const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers&order=id', signal))
+    .map(toScholarship).filter((s): s is Scholarship => s != null);
+
+  const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))
+    .map(toEvent).filter((e): e is CalEvent => e != null);
+
+  const wanted = [...new Set<Category>(['OPEN', profile?.category ?? 'OPEN'])];
+  const catFilter = inList(wanted.flatMap((k) => [k, `${k}|H`, `${k}|O`, `${k}|S`]));
+  const routes: Route[] = [];
+  const rows: CutoffRow[] = [];
+  for (const route of routesFor(profile)) {
+    const latest = await getJson<{ year: number; unit: string }[]>(f, `cutoffs?select=year,unit&route=eq.${q(route)}&order=year.desc&limit=1`, signal);
+    if (!latest.length) continue;
+    const unit = unitOf(latest[0].unit);
+    if (!unit) continue;
+    const year = latest[0].year;
+    const got = await getAll<CutoffRow>(
+      f,
+      `cutoffs?select=route,college_id,program,quota,category,closing,unit&route=eq.${q(route)}&year=eq.${year}&female=not.is.true&category=${q(catFilter)}&order=college_id,program`,
+      signal,
+    );
+    rows.push(...got);
+    routes.push({ name: route, unit, year });
+  }
+  const cutoffs = aggregateCutoffs(rows);
+
+  // Colleges: those the cutoffs point to, plus those with their own scholarships.
+  const ids = [...new Set([...cutoffs.map((c) => c.c), ...scholarships.flatMap((s) => s.college_ids ?? [])])];
+  const colleges: College[] = [];
+  for (let i = 0; i < ids.length; i += 150) {
+    const chunk = ids.slice(i, i + 150);
+    const got = await getJson<CollegeRow[]>(
+      f,
+      `colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&id=${q(inList(chunk))}`,
+      signal,
+    );
+    colleges.push(...got.map(toCollege).filter((c) => c.name));
+  }
+  const known = new Set(colleges.map((c) => c.id));
+  return {
+    routesKey: routesKeyFor(profile),
+    colleges,
+    routes,
+    cutoffs: cutoffs.filter((c) => known.has(c.c)),
+    exams,
+    scholarships,
+    events,
+  };
+}
+
+// ---- merging into the app's data --------------------------------------------------------------
+
+/** Puts live data in place of the bundled sample. */
+export function applyLive(p: LivePayload) {
+  if (!p.exams.length || !p.scholarships.length) throw new Error('live data looks empty');
+  const liveRoutes = new Set(p.routes.map((r) => r.name));
+  const colleges = new Map(bundled.colleges.map((c) => [c.id, c]));
+  for (const c of p.colleges) colleges.set(c.id, c);
+  data.colleges = [...colleges.values()];
+  data.routes = [...bundled.routes.filter((r) => !liveRoutes.has(r.name)), ...p.routes];
+  data.cutoffs = [...bundled.cutoffs.filter((c) => !liveRoutes.has(c.r)), ...p.cutoffs];
+  data.exams = p.exams;
+  data.scholarships = p.scholarships;
+  // An older saved copy may have no dates; then the bundled dates stay.
+  data.events = p.events?.length ? p.events : bundled.events;
+  reindex();
+}
+
+/** Goes back to the bundled sample. */
+export function applyBundled() {
+  Object.assign(data, bundled);
+  reindex();
+}
+
+function readCache(): Cached | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? (JSON.parse(raw) as Cached) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** At start-up: use the last live copy saved on the phone, if there is one. Runs before the first screen draws. */
+export function loadCachedLive() {
+  const c = readCache();
+  if (!c) return;
+  try {
+    applyLive(c.payload);
+    setStatus({ source: 'live', at: c.at });
+  } catch {
+    applyBundled();
+  }
+}
+
+let inflight: Promise<void> | null = null;
+
+/** Fetches fresh live data when the saved copy is over a day old or the student's exams changed. Never throws. */
+export function refreshLive(profile: Profile | null, opts: { force?: boolean; f?: Fetch; now?: Date } = {}): Promise<void> {
+  const now = opts.now ?? new Date();
+  const cached = readCache();
+  const key = routesKeyFor(profile);
+  const fresh = cached && cached.payload.routesKey === key && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS;
+  if (fresh && !opts.force) return Promise.resolve();
+  if (inflight) return inflight;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 30000) : undefined;
+  setStatus({ loading: true });
+  inflight = fetchLive(profile, opts.f ?? fetch, ctl?.signal)
+    .then((payload) => {
+      applyLive(payload);
+      const at = now.toISOString();
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ at, payload } satisfies Cached));
+      } catch {
+        // Phone storage full: the live data still works until the app closes.
+      }
+      setStatus({ source: 'live', at, version: status.version + 1 });
+    })
+    .catch(() => {
+      // Offline or the server is unreachable: keep whatever is in use (the saved live copy or the sample).
+    })
+    .finally(() => {
+      if (timer) clearTimeout(timer);
+      inflight = null;
+      setStatus({ loading: false });
+    });
+  return inflight;
+}
+
+/** One line saying where the numbers come from, for the fine print. */
+export function dataSourceLine(s: LiveStatus): string {
+  if (s.source === 'live' && s.at) {
+    const d = new Date(s.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    return `Live data from college-finder, updated ${d}.`;
+  }
+  return `Sample data from college-finder, ${data.snapshot}${s.loading ? '. Getting live data' : ''}.`;
+}

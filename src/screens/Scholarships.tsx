@@ -1,0 +1,125 @@
+import { useMemo, useState } from 'react';
+import { BadgeIndianRupee, ChevronDown, ChevronRight, CircleCheck, CircleHelp, Landmark, School, Wallet } from 'lucide-react';
+import { Badge, Card, Chip, Empty, LockCard, TopBar, useNav } from '../components/ui';
+import { collegeById, data } from '../lib/data';
+import { predictAll } from '../lib/predict';
+import { canUse } from '../lib/plan';
+import { describeTier, evalAll, type Verdict } from '../lib/scholarships';
+import { useStore } from '../lib/store';
+import type { Scholarship } from '../lib/types';
+import { EditSheet, EXTRA_QUESTIONS } from './Profile';
+import type { Question } from './questions';
+
+const TONE: Record<Verdict, 'green' | 'amber' | 'gray'> = { Eligible: 'green', Possibly: 'amber', 'Not eligible': 'gray' };
+const LEVEL: Record<Scholarship['level'], string> = { central: 'Central', state: 'State', college: 'College' };
+const LEVEL_IC = { central: <Landmark size={18} />, state: <BadgeIndianRupee size={18} />, college: <School size={18} /> };
+
+const collegeOf = (x: Scholarship) => (x.level === 'college' && x.college_ids?.length ? collegeById.get(x.college_ids[0])?.name ?? null : null);
+
+export function Scholarships() {
+  const nav = useNav();
+  const s = useStore((x) => x);
+  const p = s.profile!;
+  const [tab, setTab] = useState<'mine' | 'all'>('mine');
+  const [level, setLevel] = useState<'all' | Scholarship['level']>('all');
+  const [open, setOpen] = useState<number | null>(null);
+  const unlocked = canUse(s, 'scholarshipPredictor');
+  const results = useMemo(() => evalAll(p), [p]);
+  // A college's own scheme only counts for the student when that college is on their list or within reach.
+  const myColleges = useMemo(() => new Set([
+    ...s.shortlist, ...s.follows.colleges,
+    ...predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id),
+  ]), [p, s.shortlist, s.follows.colleges]);
+  const mine = results.filter((r) => r.verdict !== 'Not eligible' && (r.s.level !== 'college' || (r.s.college_ids ?? []).some((id) => myColleges.has(id))));
+  const [editing, setEditing] = useState<Question | null>(null);
+  const asks = EXTRA_QUESTIONS.filter((q) => (q.id === 'income' && !p.incomeInr) || (q.id === 'marks' && p.class12Pct == null));
+  const eligible = mine.filter((r) => r.verdict === 'Eligible').length;
+
+  return (
+    <>
+      <TopBar title="Scholarships" />
+      <div className="page">
+        <div className="seg">
+          <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>For me</button>
+          <button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Browse all</button>
+        </div>
+
+        {tab === 'mine' && (!unlocked ? (
+          <LockCard title="Find scholarships you qualify for" body={`Premium checks all ${data.scholarships.length} schemes against your marks, income, category and state. You can still browse every scheme for free.`} reason="scholarshipPredictor" />
+        ) : (
+          <>
+            <div className="hero-stat static">
+              <div>
+                <small>Scholarships for you</small>
+                <strong>{eligible}</strong>
+                <span>you qualify for, and {mine.length - eligible} more need a detail checked</span>
+              </div>
+              <Wallet size={26} />
+            </div>
+            {asks.map((q) => (
+              <button key={q.id} className="ask-card" onClick={() => setEditing(q)}>
+                <span className="ask-ic"><CircleHelp size={20} /></span>
+                <span><strong>{q.id === 'income' ? 'Add your family income' : 'Add your Class 12 marks'}</strong><small>{q.why(p)}</small></span>
+                <ChevronRight size={18} />
+              </button>
+            ))}
+            {mine.length === 0 && <Empty icon={<Wallet size={28} />}>No matches yet. The details above help us find more.</Empty>}
+            {mine.map((r) => (
+              <Card key={r.s.id} className="sch" onClick={() => setOpen(open === r.s.id ? null : r.s.id)}>
+                <div className="sch-head">
+                  <span className={`sch-ic l-${r.s.level}`}>{LEVEL_IC[r.s.level]}</span>
+                  <div className="sch-text">
+                    <strong>{r.s.name}</strong>
+                    {r.best && <span className="sch-amount">{describeTier(r.best.tier)}</span>}
+                    {collegeOf(r.s) && <small className="muted">At {collegeOf(r.s)}</small>}
+                  </div>
+                  <ChevronDown size={18} className={`caret ${open === r.s.id ? 'up' : ''}`} />
+                </div>
+                <div className="sch-foot">
+                  <Badge tone={TONE[r.verdict]}>{r.verdict === 'Eligible' ? <><CircleCheck size={12} /> You qualify</> : 'Check a detail'}</Badge>
+                  {r.best && r.best.unknowns.length > 0 && <small className="muted">Needs your {r.best.unknowns.join(', ')}</small>}
+                </div>
+                {open === r.s.id && r.tiers.map((t, i) => (
+                  <div className="tier" key={i}>
+                    <div className="college-top"><span>{t.tier.label}</span><Badge tone={TONE[t.verdict]}>{t.verdict}</Badge></div>
+                    <small>{describeTier(t.tier)}</small>
+                    {t.reasons.length > 0 && <small className="muted">{t.reasons.join('; ')}</small>}
+                  </div>
+                ))}
+              </Card>
+            ))}
+          </>
+        ))}
+
+        {tab === 'all' && (
+          <>
+            <div className="chips scroll">
+              {(['all', 'central', 'state', 'college'] as const).map((l) => <Chip key={l} label={l === 'all' ? 'All' : LEVEL[l]} active={level === l} onClick={() => setLevel(l)} />)}
+            </div>
+            {data.scholarships.filter((x) => level === 'all' || x.level === level).map((x) => (
+              <Card key={x.id} className="sch" onClick={() => setOpen(open === x.id ? null : x.id)}>
+                <div className="sch-head">
+                  <span className={`sch-ic l-${x.level}`}>{LEVEL_IC[x.level]}</span>
+                  <div className="sch-text">
+                    <strong>{x.name}</strong>
+                    <span className="sch-amount">{describeTier(x.tiers[0])}{x.tiers.length > 1 ? ` and ${x.tiers.length - 1} more levels` : ''}</span>
+                    {collegeOf(x) && <small className="muted">At {collegeOf(x)}</small>}
+                  </div>
+                  <Badge>{x.state ?? LEVEL[x.level]}</Badge>
+                </div>
+                {open === x.id && x.tiers.map((t, i) => (
+                  <div className="tier" key={i}>
+                    <span>{t.label}: {describeTier(t)}</span>
+                    {t.conds.filter((c) => c[4]).map((c, j) => <small key={j} className="muted">• {c[4]}</small>)}
+                  </div>
+                ))}
+              </Card>
+            ))}
+          </>
+        )}
+        <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => nav.toast('Updated your scholarship matches')} />
+        <p className="fine">Always check the official scheme page before applying. Amounts and rules can change each year.</p>
+      </div>
+    </>
+  );
+}

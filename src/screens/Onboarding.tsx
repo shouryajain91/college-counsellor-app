@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Sparkles, Wallet } from 'lucide-react';
+import { Progress, Why } from '../components/ui';
+import { data } from '../lib/data';
+import { setState, useStore } from '../lib/store';
+import type { Profile } from '../lib/types';
+import { emptyProfile, useQuestions } from './questions';
+
+export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: () => void }) {
+  const [step, setStep] = useState(-1);
+  const [draft, setDraft] = useState<Profile>(emptyProfile());
+  const [finding, setFinding] = useState(false);
+  const trialDays = useStore((x) => x.settings.trialDays);
+  const qs = useQuestions(draft);
+
+  useEffect(() => {
+    if (!finding) return;
+    const t = setTimeout(() => {
+      setState((s) => ({ ...s, profile: { ...draft, name: draft.name.trim() } }));
+      onDone();
+    }, 1400);
+    return () => clearTimeout(t);
+  }, [finding]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (finding) {
+    return (
+      <div className="finding">
+        <div className="pulse"><GraduationCap size={40} /></div>
+        <h2>Finding colleges for you</h2>
+        <p className="muted">Checking {data.colleges.length} colleges against last year's cutoffs…</p>
+      </div>
+    );
+  }
+
+  if (step < 0) {
+    return (
+      <div className="welcome">
+        <div className="welcome-hero">
+          <div className="hero-badge"><GraduationCap size={30} /></div>
+          <h1>Find the college that fits you</h1>
+          <p>Your rank, your budget, your state. We show where you can get in, and why.</p>
+        </div>
+        <ul className="features">
+          <li><span><Search size={18} /></span>Colleges matched to your rank, with reasons</li>
+          <li><span><Bell size={18} /></span>Reminders for every exam and counselling date</li>
+          <li><span><Wallet size={18} /></span>Scholarships you qualify for</li>
+          <li><span><MessageCircle size={18} /></span>A counsellor to chat with any time</li>
+        </ul>
+        <div className="welcome-cta">
+          <button className="btn btn-primary btn-block btn-lg" onClick={() => setStep(0)}>Get started <ArrowRight size={18} /></button>
+          <p className="fine">Takes about a minute. Everything is free for {trialDays} days.</p>
+          <button className="btn btn-ghost btn-block" onClick={onAdmin}>Admin sign-in</button>
+        </div>
+      </div>
+    );
+  }
+
+  const q = qs[Math.min(step, qs.length - 1)];
+  const last = step >= qs.length - 1;
+  const next = () => (last ? setFinding(true) : setStep(step + 1));
+
+  return (
+    <div className="wizard">
+      <div className="wizard-top">
+        <button className="icon-btn" aria-label="Back" onClick={() => setStep(step - 1)}><ArrowLeft size={22} /></button>
+        <Progress value={(step + 1) / qs.length} />
+        <span className="step-count">{step + 1}/{qs.length}</span>
+      </div>
+      <div className="wizard-body" key={q.id}>
+        <h1 className="q-title">{q.title(draft)}</h1>
+        <Why>{q.why(draft)}</Why>
+        <div className="q-input">{q.render(draft, setDraft)}</div>
+      </div>
+      <div className="wizard-foot">
+        {q.optional && <button className="btn btn-ghost" onClick={next}>Skip</button>}
+        <button className="btn btn-primary btn-lg grow" disabled={!q.valid(draft)} onClick={next}>
+          {last ? <><Sparkles size={18} /> See my colleges</> : <>Continue <ArrowRight size={18} /></>}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,105 @@
+import { data } from './data';
+import type { Cond, Profile, Scholarship, Tier } from './types';
+
+export type Verdict = 'Eligible' | 'Possibly' | 'Not eligible';
+export interface TierResult { tier: Tier; verdict: Verdict; reasons: string[]; unknowns: string[] }
+export interface SchResult { s: Scholarship; verdict: Verdict; best: TierResult | null; tiers: TierResult[] }
+
+const FIELD_LABEL: Record<string, string> = {
+  income_inr: 'family income', class12_pct: 'Class 12 marks', class12_board_percentile: 'Class 12 board percentile',
+  class12_percentile: 'Class 12 percentile', prev_exam_pct: 'last exam marks', disability_pct: 'disability',
+  institution_type: 'type of college', admission_route: 'how you are admitted', year_of_study: 'year of study',
+  govt_school: 'government school', first_graduate: 'first graduate in family', hosteller: 'staying in hostel',
+  rank_order_in_college: 'your merit position at the college', domicile_state: 'home state',
+};
+
+const inRange = (v: number, min: number | null, max: number | null) => (min == null || v >= min) && (max == null || v <= max);
+const lakh = (n: number) => `${(n / 100000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} lakh`;
+
+/** Checks one condition: true, false, or null when the profile can't tell. */
+export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: string } {
+  const [field, exam, min, max, text] = cond;
+  const label = FIELD_LABEL[field] ?? field.replace(/_/g, ' ');
+  switch (field) {
+    case 'gender':
+      return { ok: p.gender === text, why: `for ${text} students` };
+    case 'category': {
+      const allowed = (text ?? '').split(/[,/]/).map((x) => x.trim().toUpperCase());
+      const ok = allowed.some((a) => a.startsWith(p.category));
+      return { ok, why: `category ${text}` };
+    }
+    case 'domicile_state':
+      return { ok: p.homeState === text, why: `${text} domicile` };
+    case 'income_inr':
+      if (p.incomeInr == null) return { ok: null, why: label };
+      return { ok: inRange(p.incomeInr, min, max), why: max != null ? `income up to ${lakh(max)}` : `income above ${lakh(min ?? 0)}` };
+    case 'class12_pct':
+    case 'class12_board_percentile':
+    case 'class12_percentile':
+    case 'prev_exam_pct':
+      if (p.class12Pct == null) return { ok: null, why: label };
+      return { ok: inRange(p.class12Pct, min, max), why: `${min}%+ in Class 12` };
+    case 'disability_pct':
+      if (p.disabilityPct == null) return { ok: false, why: `disability ${min}%+` };
+      return { ok: inRange(p.disabilityPct, min, max), why: `disability ${min}%+` };
+    case 'rank':
+    case 'percentile': {
+      const s = exam ? p.scores[exam] : undefined;
+      const v = field === 'rank' ? s?.rank : s?.percentile;
+      const what = field === 'rank' ? `${exam} rank ${min ?? 1}-${max ?? 'any'}` : `${exam} percentile ${min}+`;
+      if (v == null) return { ok: null, why: what };
+      return { ok: inRange(v, min, max), why: what };
+    }
+    case 'hosteller':
+      return p.hosteller == null ? { ok: null, why: label } : { ok: p.hosteller, why: label };
+    case 'first_graduate':
+      return p.firstGraduate == null ? { ok: null, why: label } : { ok: p.firstGraduate, why: label };
+    default:
+      return { ok: null, why: text ? `${label}: ${text}` : label };
+  }
+}
+
+export function evalTier(tier: Tier, p: Profile): TierResult {
+  const reasons: string[] = [];
+  const unknowns: string[] = [];
+  let failed = false;
+  for (const c of tier.conds) {
+    const r = checkCond(c, p);
+    if (r.ok === false) { failed = true; reasons.push(r.why); }
+    else if (r.ok === null) unknowns.push(r.why);
+    else reasons.push(r.why);
+  }
+  const verdict: Verdict = failed ? 'Not eligible' : unknowns.length || tier.type === 'unknown' ? 'Possibly' : 'Eligible';
+  return { tier, verdict, reasons, unknowns };
+}
+
+const rankVerdict = (v: Verdict) => (v === 'Eligible' ? 0 : v === 'Possibly' ? 1 : 2);
+
+export function evalScholarship(s: Scholarship, p: Profile): SchResult {
+  if (s.level === 'state' && s.state && s.state !== p.homeState) {
+    const tiers = s.tiers.map((t) => ({ tier: t, verdict: 'Not eligible' as Verdict, reasons: [`only for ${s.state} students`], unknowns: [] }));
+    return { s, verdict: 'Not eligible', best: tiers[0] ?? null, tiers };
+  }
+  const tiers = s.tiers.map((t) => evalTier(t, p));
+  const best = [...tiers].sort((a, b) => rankVerdict(a.verdict) - rankVerdict(b.verdict) || (b.tier.value ?? 0) - (a.tier.value ?? 0))[0] ?? null;
+  return { s, verdict: best?.verdict ?? 'Not eligible', best, tiers };
+}
+
+export function evalAll(p: Profile): SchResult[] {
+  return data.scholarships
+    .map((s) => evalScholarship(s, p))
+    .sort((a, b) => rankVerdict(a.verdict) - rankVerdict(b.verdict) || a.s.name.localeCompare(b.s.name));
+}
+
+export function describeTier(t: Tier): string {
+  const v = t.value;
+  switch (t.type) {
+    case 'fixed_inr': return `₹${(v ?? 0).toLocaleString('en-IN')} a ${t.period === 'one_time' ? 'one-time grant' : t.period}`;
+    case 'inr_per_month': return `₹${(v ?? 0).toLocaleString('en-IN')} a month`;
+    case 'pct_of_fee': return `${v}% of fees${t.period === 'first_year' ? ' (first year)' : t.period === 'semester' ? ' (each semester)' : ''}${t.cap ? `, up to ₹${t.cap.toLocaleString('en-IN')}` : ''}`;
+    case 'loan_interest_pct': return v === 100 ? 'Full interest support on education loan' : `${v}% interest support on education loan`;
+    case 'fee_becomes_inr': return v === 0 ? 'Fee becomes zero' : `Fee becomes ₹${v}`;
+    case 'in_kind': return 'Loan guarantee support';
+    default: return 'Amount set by the scheme';
+  }
+}

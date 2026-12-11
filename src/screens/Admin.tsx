@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import { Card, Field, Section, TopBar, useNav } from '../components/ui';
+import { data } from '../lib/data';
+import { dataSourceLine, getLiveStatus, refreshLive, useLiveStatus } from '../lib/live';
+import { uid } from '../lib/format';
+import { showNow } from '../lib/notify';
+import { getState, setState, useStore } from '../lib/store';
+import type { PlanSettings } from '../lib/types';
+
+const NUM_FIELDS: [keyof PlanSettings, string][] = [
+  ['trialDays', 'Free trial length (days)'],
+  ['freeSearchesPerDay', 'Free searches a day'],
+  ['freeChatsPerDay', 'Free chats a day'],
+  ['freeAlerts', 'Free follows (exams + colleges)'],
+  ['priceMonthly', 'Monthly price (₹)'],
+  ['priceYearly', 'Yearly price (₹)'],
+];
+
+export function Admin() {
+  const nav = useNav();
+  const live = useLiveStatus();
+  const settings = useStore((x) => x.settings);
+  const [pin, setPin] = useState('');
+  const [ok, setOk] = useState(false);
+  const [draft, setDraft] = useState<PlanSettings>(settings);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+
+  if (!ok) {
+    return (
+      <>
+        <TopBar title="Admin" back />
+        <div className="page">
+          <p className="muted">Enter the admin PIN.</p>
+          <Field label="PIN"><input inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value)} /></Field>
+          <button className="btn btn-primary btn-block" onClick={() => (pin === settings.adminPin ? setOk(true) : nav.toast('Wrong PIN'))}>Open admin</button>
+          <p className="fine">This PIN only guards the demo admin screen on this phone. A real admin panel needs sign-in on a server.</p>
+        </div>
+      </>
+    );
+  }
+
+  const broadcast = () => {
+    if (!title.trim() || !body.trim()) return;
+    setState((x) => ({ ...x, inbox: [{ id: uid(), at: new Date().toISOString(), title: title.trim(), body: body.trim(), from: 'admin' as const }, ...x.inbox] }));
+    void showNow(title.trim(), body.trim());
+    setTitle(''); setBody('');
+    nav.toast('Sent to the inbox on this phone');
+  };
+
+  return (
+    <>
+      <TopBar title="Admin" back />
+      <div className="page">
+        <Section title="Data in the app">
+          <div className="kpis">
+            <div><strong>{data.colleges.length}</strong><small>Colleges</small></div>
+            <div><strong>{data.exams.length}</strong><small>Exams</small></div>
+            <div><strong>{data.scholarships.length}</strong><small>Scholarships</small></div>
+          </div>
+          <p className="muted small">{data.cutoffs.length} cutoff rows and {data.events.length} dates. {dataSourceLine(live)}</p>
+          <button className="btn btn-soft btn-block" disabled={live.loading} onClick={() => {
+            const before = live.at;
+            void refreshLive(getState().profile, { force: true }).then(() => {
+              nav.toast(getLiveStatus().at !== before ? 'Live data updated' : 'Could not reach college-finder');
+            });
+          }}>{live.loading ? 'Getting live data' : 'Refresh live data'}</button>
+        </Section>
+
+        <Section title="Freemium settings">
+          {NUM_FIELDS.map(([k, label]) => (
+            <Field key={k} label={label}>
+              <input type="number" min={0} value={String(draft[k])} onChange={(e) => setDraft({ ...draft, [k]: Math.max(0, Number(e.target.value) || 0) })} />
+            </Field>
+          ))}
+          <Field label="Admin PIN"><input value={draft.adminPin} onChange={(e) => setDraft({ ...draft, adminPin: e.target.value.trim() || settings.adminPin })} /></Field>
+          <button className="btn btn-primary btn-block" onClick={() => { setState((x) => ({ ...x, settings: draft })); nav.toast('Settings saved'); }}>Save settings</button>
+        </Section>
+
+        <Section title="Send an announcement">
+          <Field label="Title"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="JoSAA round 2 results are out" /></Field>
+          <Field label="Message"><textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+          <button className="btn btn-primary btn-block" disabled={!title.trim() || !body.trim()} onClick={broadcast}>Send</button>
+          <Card><small className="muted">In this version an announcement reaches only this phone. Sending to every student needs a small server with push notifications, which is the next step.</small></Card>
+        </Section>
+
+        <Section title="Testing">
+          <button className="btn btn-soft btn-block" onClick={() => { setState((x) => ({ ...x, plan: { ...x.plan, installedAt: new Date(Date.now() - 30 * 86400000).toISOString(), premiumUntil: null, premiumKind: null } })); nav.toast('Trial ended, now on the free plan'); }}>End my trial (see the free plan)</button>
+          <button className="btn btn-soft btn-block" onClick={() => { setState((x) => ({ ...x, plan: { ...x.plan, installedAt: new Date().toISOString(), premiumUntil: null, premiumKind: null, usage: { ...x.plan.usage, searches: 0, chats: 0 } } })); nav.toast('Trial restarted'); }}>Restart my trial</button>
+        </Section>
+      </div>
+    </>
+  );
+}

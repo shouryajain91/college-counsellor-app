@@ -1,0 +1,99 @@
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { cutoffsByCollege, data, examByName, ROUTE_EXAM } from './data';
+import { todayISO } from './format';
+import type { AppState } from './types';
+
+export interface TimelineItem { key: string; date: string; title: string; kind: string; conf: string; exam?: string; why?: string }
+
+/** Exams a college admits through, from its counselling routes. */
+export function examsForCollege(collegeId: number): string[] {
+  const set = new Set<string>();
+  for (const c of cutoffsByCollege.get(collegeId) ?? []) {
+    const e = ROUTE_EXAM.get(c.r);
+    if (e) set.add(e);
+  }
+  return [...set];
+}
+
+export function examTimeline(exam: string): TimelineItem[] {
+  const out: TimelineItem[] = [];
+  const e = examByName.get(exam);
+  if (e) {
+    e.apply.forEach(([open, close], i) => {
+      const part = e.apply.length > 1 ? ` (window ${i + 1})` : '';
+      out.push({ key: `${exam}:ao${i}`, date: open, title: `${exam} applications open${part}`, kind: 'apply_open', conf: e.conf, exam });
+      out.push({ key: `${exam}:ac${i}`, date: close, title: `${exam} applications close${part}`, kind: 'apply_close', conf: e.conf, exam });
+    });
+    if (e.examDate) out.push({ key: `${exam}:ex`, date: e.examDate, title: `${exam} exam day`, kind: 'exam', conf: e.conf, exam });
+    if (e.resultDate) out.push({ key: `${exam}:rs`, date: e.resultDate, title: `${exam} result`, kind: 'result', conf: e.conf, exam });
+  }
+  for (const ev of data.events) {
+    if (ev.exams.includes(exam)) out.push({ key: `ev${ev.id}`, date: ev.date, title: ev.label, kind: ev.kind, conf: ev.conf, exam });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Upcoming dates for everything the student follows, without duplicates. */
+export function followedTimeline(s: AppState, from = todayISO()): TimelineItem[] {
+  const seen = new Map<string, TimelineItem>();
+  const add = (exam: string, why?: string) => {
+    for (const it of examTimeline(exam)) {
+      if (it.date < from) continue;
+      if (!seen.has(it.key)) seen.set(it.key, { ...it, why });
+    }
+  };
+  s.follows.exams.forEach((e) => add(e));
+  s.follows.colleges.forEach((id) => {
+    const name = data.colleges.find((c) => c.id === id)?.name;
+    examsForCollege(id).forEach((e) => add(e, name ? `For ${name}` : undefined));
+  });
+  return [...seen.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+const hash = (s: string) => {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h) % 2_000_000_000;
+};
+
+export const isNative = () => Capacitor.isNativePlatform();
+
+/** Plans phone reminders at 9 AM the day before and the day of each followed date. */
+export function plannedReminders(items: TimelineItem[], now = new Date()) {
+  const out: { id: number; title: string; body: string; at: Date }[] = [];
+  for (const it of items) {
+    for (const [offset, prefix] of [[-1, 'Tomorrow'], [0, 'Today']] as const) {
+      const at = new Date(`${it.date}T09:00:00`);
+      at.setDate(at.getDate() + offset);
+      if (at <= now) continue;
+      out.push({ id: hash(`${it.key}:${offset}`), title: `${prefix}: ${it.title}`, body: it.why ?? 'Tap to see the details in College Counsellor.', at });
+    }
+  }
+  return out.slice(0, 60);
+}
+
+export async function syncReminders(s: AppState): Promise<{ scheduled: number; native: boolean }> {
+  if (!isNative()) return { scheduled: 0, native: false };
+  const perm = await LocalNotifications.checkPermissions();
+  if (perm.display !== 'granted') {
+    const req = await LocalNotifications.requestPermissions();
+    if (req.display !== 'granted') return { scheduled: 0, native: true };
+  }
+  const pending = await LocalNotifications.getPending();
+  if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+  const list = plannedReminders(followedTimeline(s));
+  if (list.length) {
+    await LocalNotifications.schedule({
+      notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true } })),
+    });
+  }
+  return { scheduled: list.length, native: true };
+}
+
+export async function showNow(title: string, body: string) {
+  if (!isNative()) return;
+  const perm = await LocalNotifications.requestPermissions();
+  if (perm.display !== 'granted') return;
+  await LocalNotifications.schedule({ notifications: [{ id: hash(title + Date.now()), title, body, schedule: { at: new Date(Date.now() + 1000) } }] });
+}

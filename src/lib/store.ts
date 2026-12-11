@@ -1,0 +1,63 @@
+import { useSyncExternalStore } from 'react';
+import { todayISO } from './format';
+import type { AppState, PlanSettings } from './types';
+
+const KEY = 'college-counsellor:v1';
+
+export const DEFAULT_SETTINGS: PlanSettings = {
+  trialDays: 7, freeSearchesPerDay: 5, freeChatsPerDay: 3, freeAlerts: 3, priceMonthly: 199, priceYearly: 999, adminPin: '2468',
+};
+
+export function freshState(now = new Date()): AppState {
+  return {
+    profile: null,
+    follows: { exams: [], colleges: [] },
+    shortlist: [],
+    inbox: [],
+    plan: { installedAt: now.toISOString(), premiumUntil: null, premiumKind: null, usage: { date: todayISO(now), searches: 0, chats: 0 } },
+    settings: { ...DEFAULT_SETTINGS },
+    chat: [],
+  };
+}
+
+function load(): AppState {
+  try {
+    const s = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
+    if (s) {
+      const parsed = JSON.parse(s) as AppState;
+      return { ...freshState(), ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
+    }
+  } catch {
+    /* start fresh if storage is unreadable */
+  }
+  return freshState();
+}
+
+let state: AppState = load();
+const listeners = new Set<() => void>();
+
+export function getState() {
+  return state;
+}
+export function setState(fn: (s: AppState) => AppState) {
+  state = fn(state);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* storage full or unavailable: keep in memory */
+  }
+  listeners.forEach((l) => l());
+}
+export function resetState() {
+  setState(() => freshState());
+}
+export function useStore<T>(sel: (s: AppState) => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => sel(state),
+    () => sel(state),
+  );
+}

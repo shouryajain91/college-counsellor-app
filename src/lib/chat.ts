@@ -1,0 +1,162 @@
+import { ALL_STATES, EXAM_INPUTS } from './data';
+import { fmtDate, fmtNum, todayISO } from './format';
+import { examTimeline } from './notify';
+import { predictAll, type Prediction } from './predict';
+import { describeTier, evalAll } from './scholarships';
+import type { Category, Profile } from './types';
+
+export interface Parsed {
+  exam?: string; rank?: number; percentile?: number; score?: number; category?: Category;
+  homeState?: string; locationState?: string; budgetLakh?: number; cse?: boolean;
+  intent: 'recommend' | 'scholarship' | 'dates' | 'help' | 'greet';
+}
+
+const EXAM_ALIASES: [RegExp, string][] = [
+  [/jee\s*adv(anced)?|\badvanced\b/, 'JEE Advanced'],
+  [/jee\s*main(s)?|\bmains?\b|\bjee\b/, 'JEE Main'],
+  [/mht[\s-]*cet|\bmhtcet\b|\bmht\b/, 'MHT CET'],
+  [/ea[mp]cet|\btseamcet\b/, 'TG EAPCET'],
+  [/\bcomedk\b/, 'COMEDK'], [/\bkcet\b/, 'KCET'], [/\bbitsat\b/, 'BITSAT'], [/\bwbjee\b/, 'WBJEE'],
+  [/\bkeam\b/, 'KEAM'], [/\btnea\b/, 'TNEA'], [/\bmet\b|manipal/, 'MET'], [/srm/, 'SRMJEEE'],
+  [/aeee|amrita/, 'AEEE'], [/uceed/, 'UCEED'],
+];
+
+function parseNumber(t: string): number | undefined {
+  const m = t.match(/(\d+(?:[.,]\d+)*)\s*(k|lakh|lac|l)?\b/);
+  if (!m) return undefined;
+  let n = Number(m[1].replace(/,/g, ''));
+  if (m[2] === 'k') n *= 1000;
+  else if (m[2]) n *= 100000;
+  return Number.isFinite(n) ? n : undefined;
+}
+
+export function parse(text: string): Parsed {
+  const t = text.toLowerCase();
+  const p: Parsed = { intent: 'recommend' };
+  for (const [re, exam] of EXAM_ALIASES) if (re.test(t)) { p.exam = exam; break; }
+
+  const budget = t.match(/(?:under|below|less than|within|budget(?: of)?|upto|up to)\s*(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*(lakh|lac|l)\b/);
+  if (budget) p.budgetLakh = Number(budget[1]);
+  const withoutBudget = budget ? t.replace(budget[0], ' ') : t;
+
+  const pct = withoutBudget.match(/(\d{1,3}(?:\.\d+)?)\s*(?:percentile|%ile|%|pct)/);
+  if (pct) p.percentile = Number(pct[1]);
+  const score = withoutBudget.match(/(\d{2,3}(?:\.\d+)?)\s*(?:marks?|score|cutoff)/) ?? withoutBudget.match(/(?:score|marks?)\s*(?:of|is|:)?\s*(\d{2,3}(?:\.\d+)?)/);
+  if (score) p.score = Number(score[1]);
+  const rankText = withoutBudget.match(/(?:rank|air|crl)\s*(?:is|of|:|-)?\s*(\d[\d,.]*\s*(?:k|lakh|lac|l)?)/) ?? withoutBudget.match(/(\d[\d,.]*\s*(?:k|lakh|lac|l))\b/);
+  if (rankText) p.rank = parseNumber(rankText[1]);
+  else if (!pct && !score) {
+    const bare = withoutBudget.match(/\b(\d{3,7})\b/);
+    if (bare) p.rank = Number(bare[1]);
+  }
+
+  if (/\bews\b/.test(t)) p.category = 'EWS';
+  else if (/\bobc\b/.test(t)) p.category = 'OBC';
+  else if (/\bst\b/.test(t)) p.category = 'ST';
+  else if (/\bsc\b/.test(t)) p.category = 'SC';
+  else if (/\b(general|gen|open|ur)\b/.test(t)) p.category = 'OPEN';
+
+  for (const s of ALL_STATES) {
+    const name = s.toLowerCase();
+    const re = new RegExp(`(from|i am in|i'm in|live in|home state(?: is)?)\\s+${name}`);
+    if (re.test(t)) p.homeState = s;
+    else if (t.includes(name)) p.locationState = s;
+  }
+  if (/\bcse\b|computer|\bcs\b|software|\bai\b/.test(t)) p.cse = true;
+
+  if (/scholarship|fee waiver|financial aid|free education/.test(t)) p.intent = 'scholarship';
+  else if (/when|date|deadline|last date|schedule|admit card|result/.test(t) && !p.rank && !p.percentile) p.intent = 'dates';
+  else if (/^(hi|hello|hey|namaste)\b/.test(t.trim()) && !p.exam) p.intent = 'greet';
+  else if (/help|what can you/.test(t)) p.intent = 'help';
+  return p;
+}
+
+export interface BotReply { text: string; colleges?: number[]; chips?: string[]; learned?: Partial<Profile> }
+
+const HELP = 'Tell me your exam, rank and category, and I will suggest colleges. For example: "JEE Main rank 25000, OBC, from Rajasthan, CSE under 15 lakh". You can also ask about scholarships or exam dates.';
+
+/** State exams mostly fill home-state seats, so assume that state when the student hasn't said. */
+const STATE_EXAM: Record<string, string> = {
+  'MHT CET': 'Maharashtra', KCET: 'Karnataka', 'TG EAPCET': 'Telangana', KEAM: 'Kerala', WBJEE: 'West Bengal', TNEA: 'Tamil Nadu',
+};
+
+function pick(preds: Prediction[], cse: boolean): Prediction[] {
+  const key = (p: Prediction) => (cse ? p.cseChance ?? 'Unlikely' : p.chance);
+  const by = (c: string) => preds.filter((p) => key(p) === c);
+  return [...by('Reach').slice(0, 2), ...by('Good').slice(0, 2), ...by('Safe').slice(0, 2)];
+}
+
+export function reply(text: string, profile: Profile | null): BotReply {
+  const p = parse(text);
+  if (p.intent === 'greet') return { text: `Hi${profile?.name ? ` ${profile.name.split(' ')[0]}` : ''}! ${HELP}`, chips: ['Suggest colleges for me', 'Scholarships for me', 'Upcoming deadlines'] };
+  if (p.intent === 'help') return { text: HELP, chips: ['Suggest colleges for me', 'Scholarships for me'] };
+
+  if (p.intent === 'dates') {
+    const exam = p.exam ?? Object.keys(profile?.scores ?? {})[0] ?? 'JEE Main';
+    const items = examTimeline(exam).filter((i) => i.date >= todayISO()).slice(0, 5);
+    if (!items.length) return { text: `I don't have upcoming dates for ${exam} yet.` };
+    const lines = items.map((i) => `• ${fmtDate(i.date)}: ${i.title}${i.conf !== 'exact' ? ' (expected)' : ''}`).join('\n');
+    return { text: `Next dates for ${exam}:\n${lines}`, chips: [`Alert me for ${exam}`] };
+  }
+
+  const base: Profile = profile ?? { name: '', classLevel: '12', homeState: '', category: 'OPEN', gender: 'other', scores: {}, branches: [] };
+  if (p.intent === 'scholarship') {
+    const merged = { ...base, category: p.category ?? base.category, homeState: p.homeState ?? base.homeState };
+    const res = evalAll(merged).filter((r) => r.verdict !== 'Not eligible').slice(0, 5);
+    if (!res.length) return { text: 'I could not match a scholarship yet. Adding your family income and Class 12 marks in your profile helps.', chips: ['Open my profile'] };
+    const lines = res.map((r) => `• ${r.s.name}: ${r.best ? describeTier(r.best.tier) : ''} (${r.verdict.toLowerCase()})`).join('\n');
+    return { text: `Scholarships that may fit you:\n${lines}`, chips: ['See all scholarships'] };
+  }
+
+  const exam = p.exam ?? (p.rank || p.percentile || p.score ? Object.keys(base.scores)[0] ?? 'JEE Main' : undefined);
+  const scores = { ...base.scores };
+  if (exam && (p.rank || p.percentile || p.score)) {
+    const kind = EXAM_INPUTS.find((e) => e.exam === exam)?.kind;
+    const prev = scores[exam] ?? {};
+    scores[exam] = {
+      ...prev,
+      ...(p.rank && kind === 'rank' ? { rank: p.rank } : {}),
+      ...(p.percentile ? { percentile: p.percentile } : {}),
+      ...(kind === 'mark' || kind === 'score' ? { score: p.score ?? p.rank } : {}),
+    };
+  }
+  const merged: Profile = {
+    ...base, scores, category: p.category ?? base.category, homeState: p.homeState ?? base.homeState,
+    budgetLakh: p.budgetLakh ?? base.budgetLakh,
+  };
+  const assumedState = !merged.homeState && exam ? STATE_EXAM[exam] : undefined;
+  if (assumedState) merged.homeState = assumedState;
+  let preds = predictAll(merged);
+  if (exam) {
+    const routes = EXAM_INPUTS.find((e) => e.exam === exam)?.routes ?? [];
+    const scoped = preds.filter((x) => routes.includes(x.route));
+    if (scoped.length) preds = scoped;
+  }
+  if (p.locationState) preds = preds.filter((x) => x.college.state === p.locationState);
+  if (merged.budgetLakh) preds = preds.filter((x) => x.college.fee4yLakh == null || x.college.fee4yLakh <= merged.budgetLakh!);
+  const cse = p.cse ?? base.branches.includes('Computer Science');
+  const chosen = pick(preds, !!cse);
+
+  if (!exam && !Object.keys(base.scores).length) {
+    return { text: `Which exam did you take, and what was your rank? ${HELP}`, chips: ['JEE Main rank 20000', 'MHT CET 95 percentile', 'KCET rank 15000'] };
+  }
+  if (!chosen.length) {
+    return { text: 'I could not find a college in my sample data that matches all of that. Try a bigger budget or remove the state filter.', chips: ['Suggest colleges for me'] };
+  }
+  const s = exam ? merged.scores[exam] : undefined;
+  const what = exam && s ? `${exam} ${s.rank ? `rank ${fmtNum(s.rank)}` : s.percentile ? `${s.percentile} percentile` : `score ${s.score}`}` : 'your scores';
+  const who = [merged.category !== 'OPEN' ? merged.category : 'General', merged.homeState && `from ${merged.homeState}${assumedState ? ' (assumed)' : ''}`].filter(Boolean).join(', ');
+  const learned: Partial<Profile> = {};
+  if (exam && (p.rank || p.percentile || p.score)) learned.scores = scores;
+  if (p.category) learned.category = p.category;
+  if (p.homeState) learned.homeState = p.homeState;
+  if (p.budgetLakh) learned.budgetLakh = p.budgetLakh;
+  const chips = [cse ? 'Any branch' : 'Only CSE', 'Scholarships for me'];
+  if (Object.keys(learned).length) chips.unshift('Save these details');
+  return {
+    text: `With ${what} (${who}${cse ? ', CSE' : ''}), here are reach, good and safe options from last year's closing ranks:`,
+    colleges: chosen.map((c) => c.college.id),
+    chips,
+    learned,
+  };
+}

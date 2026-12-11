@@ -1,0 +1,70 @@
+export type Category = 'OPEN' | 'OBC' | 'SC' | 'ST' | 'EWS';
+export type Gender = 'male' | 'female' | 'other';
+export type Unit = 'rank' | 'pct' | 'mark' | 'score390';
+export type Chance = 'Safe' | 'Good' | 'Reach' | 'Unlikely';
+
+export interface College {
+  id: number; name: string; city: string; state: string; tier: string;
+  nirf: number | null; nirfBand: string | null; salaryLpa: number | null; placementPct: number | null;
+  fee4yLakh: number | null; ownership: string | null; kind: string;
+}
+export interface Route { name: string; unit: Unit; year: number }
+/** One cutoff summary: college, route, category, quota, most lenient closing (any branch), closing for CSE. */
+/** a = most lenient branch closing, m = typical (median) branch closing, s = Computer Science closing. */
+export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null }
+export interface Exam {
+  name: string; apply: [string, string][]; examDate: string | null; resultDate: string | null;
+  conf: string; pool: number | null; note: string;
+}
+export interface CalEvent { id: number; kind: string; date: string; conf: string; label: string; exams: string[] }
+/** [field, exam, min, max, text] */
+export type Cond = [string, string | null, number | null, number | null, string | null];
+export interface Tier { label: string; type: string; value: number | null; period: string; cap?: number; conds: Cond[] }
+export interface Scholarship {
+  id: number; name: string; level: 'central' | 'state' | 'college'; state?: string; college_ids?: number[]; tiers: Tier[];
+}
+export interface Dataset {
+  snapshot: string; source: string; colleges: College[]; routes: Route[]; cutoffs: Cutoff[];
+  exams: Exam[]; events: CalEvent[]; scholarships: Scholarship[];
+}
+
+/** A student's result in one exam. When status is 'upcoming' the numbers are the student's own estimate. */
+export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categoryRank?: number; percentile?: number; score?: number }
+export interface Profile {
+  name: string;
+  phone?: string;
+  classLevel: '11' | '12' | 'dropper' | 'other';
+  homeState: string;
+  category: Category;
+  gender: Gender;
+  scores: Record<string, ExamScore>;
+  budgetLakh?: number;
+  branches: string[];
+  incomeInr?: number;
+  class12Pct?: number;
+  class10Pct?: number;
+  disabilityPct?: number;
+  hosteller?: boolean;
+  firstGraduate?: boolean;
+  govtSchool?: boolean;
+}
+
+export interface InboxItem { id: string; at: string; title: string; body: string; from: 'admin' | 'app'; read?: boolean }
+export interface PlanSettings {
+  trialDays: number; freeSearchesPerDay: number; freeChatsPerDay: number; freeAlerts: number;
+  priceMonthly: number; priceYearly: number; adminPin: string;
+}
+export interface PlanState {
+  installedAt: string; premiumUntil: string | null; premiumKind: 'monthly' | 'yearly' | null;
+  usage: { date: string; searches: number; chats: number };
+}
+export interface ChatMsg { id: string; from: 'me' | 'bot'; text: string; colleges?: number[]; chips?: string[] }
+export interface AppState {
+  profile: Profile | null;
+  follows: { exams: string[]; colleges: number[] };
+  shortlist: number[];
+  inbox: InboxItem[];
+  plan: PlanState;
+  settings: PlanSettings;
+  chat: ChatMsg[];
+}

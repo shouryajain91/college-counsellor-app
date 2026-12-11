@@ -1,0 +1,135 @@
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { ArrowLeft, Check, CircleAlert, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
+import type { Chance } from '../lib/types';
+import { CHANCE_LABEL, type Reason } from '../lib/why';
+
+export type Screen =
+  | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean } | { name: 'college'; id: number }
+  | { name: 'exams' } | { name: 'exam'; exam: string } | { name: 'scholarships' } | { name: 'alerts' }
+  | { name: 'chat'; prompt?: string } | { name: 'profile' } | { name: 'paywall'; reason?: string } | { name: 'admin' };
+
+export interface Nav { push: (s: Screen) => void; back: () => void; tab: (s: Screen) => void; toast: (msg: string) => void }
+export const NavContext = createContext<Nav>({ push: () => {}, back: () => {}, tab: () => {}, toast: () => {} });
+export const useNav = () => useContext(NavContext);
+
+export function TopBar({ title, back, right, sub }: { title: string; back?: boolean; right?: ReactNode; sub?: string }) {
+  const nav = useNav();
+  return (
+    <header className="topbar">
+      {back && <button className="icon-btn" aria-label="Back" onClick={nav.back}><ArrowLeft size={22} /></button>}
+      <div className="topbar-title"><h1>{title}</h1>{sub && <small>{sub}</small>}</div>
+      <div className="topbar-right">{right}</div>
+    </header>
+  );
+}
+
+export function Card({ children, onClick, className = '' }: { children: ReactNode; onClick?: () => void; className?: string }) {
+  return onClick ? (
+    <button className={`card card-btn ${className}`} onClick={onClick}>{children}</button>
+  ) : (
+    <div className={`card ${className}`}>{children}</div>
+  );
+}
+
+export function Chip({ label, active, onClick, sub }: { label: string; active?: boolean; onClick?: () => void; sub?: string }) {
+  return (
+    <button className={`chip ${active ? 'chip-on' : ''}`} onClick={onClick} aria-pressed={!!active}>
+      {active && <Check size={14} strokeWidth={3} />}{label}{sub && <small>{sub}</small>}
+    </button>
+  );
+}
+
+const CHANCE_CLASS: Record<Chance, string> = { Safe: 'c-safe', Good: 'c-good', Reach: 'c-reach', Unlikely: 'c-no' };
+export function ChanceBadge({ chance, prefix }: { chance: Chance; prefix?: string }) {
+  return <span className={`chance ${CHANCE_CLASS[chance]}`}><i />{prefix ? `${prefix}: ` : ''}{CHANCE_LABEL[chance]}</span>;
+}
+
+/** A bar from "out of reach" to "comfortable", with the student's position marked. */
+export function ChanceMeter({ chance }: { chance: Chance }) {
+  const pos = { Unlikely: 10, Reach: 38, Good: 64, Safe: 88 }[chance];
+  return (
+    <div className="meter" aria-label={CHANCE_LABEL[chance]}>
+      <div className="meter-track"><span style={{ left: `${pos}%` }} className={CHANCE_CLASS[chance]} /></div>
+      <div className="meter-labels"><small>Unlikely</small><small>Stretch</small><small>Good</small><small>Strong</small></div>
+    </div>
+  );
+}
+
+export function Badge({ children, tone = 'gray' }: { children: ReactNode; tone?: 'green' | 'blue' | 'amber' | 'gray' | 'red' | 'purple' }) {
+  return <span className={`badge b-${tone}`}>{children}</span>;
+}
+
+export function ReasonList({ reasons, compact }: { reasons: Reason[]; compact?: boolean }) {
+  return (
+    <ul className={`reasons ${compact ? 'compact' : ''}`}>
+      {reasons.map((r, i) => (
+        <li key={i} className={`r-${r.tone}`}>
+          <span className="r-ic">{r.tone === 'good' ? <Check size={13} strokeWidth={3} /> : r.tone === 'warn' ? <CircleAlert size={13} strokeWidth={2.5} /> : <Minus size={13} strokeWidth={3} />}</span>
+          <span>{r.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function LockCard({ title, body, reason }: { title: string; body: string; reason: string }) {
+  const nav = useNav();
+  return (
+    <div className="card lock">
+      <div className="lock-icon" aria-hidden><Lock size={20} /></div>
+      <h3>{title}</h3>
+      <p>{body}</p>
+      <button className="btn btn-primary" onClick={() => nav.push({ name: 'paywall', reason })}><Sparkles size={16} /> See Premium</button>
+    </div>
+  );
+}
+
+export function Empty({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
+  return <div className="empty">{icon && <div className="empty-ic">{icon}</div>}<p>{children}</p></div>;
+}
+
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      {children}
+      {hint && <span className="field-hint">{hint}</span>}
+    </label>
+  );
+}
+
+export function Why({ children }: { children: ReactNode }) {
+  return <p className="why"><Info size={16} /><span>{children}</span></p>;
+}
+
+export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="section">
+      <div className="section-head"><h2>{title}</h2>{action}</div>
+      {children}
+    </section>
+  );
+}
+
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="sheet-wrap" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-grip" />
+        <div className="sheet-head"><h2>{title}</h2><button className="icon-btn" aria-label="Close" onClick={onClose}><X size={20} /></button></div>
+        <div className="sheet-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Progress({ value }: { value: number }) {
+  return <div className="progress"><span style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }} /></div>;
+}

@@ -1,0 +1,193 @@
+9|Indian Institute of Technology Madras|Chennai|Tamil Nadu|Tier 1|1|17.04|77.0|12.37|Public/Government|IIT (INI)
+3|Indian Institute of Technology Delhi|New Delhi|Delhi|Tier 1|2|19.86|75.0|11.07|Public/Government|IIT (INI)
+1|Indian Institute of Technology Bombay|Mumbai|Maharashtra|Tier 1|3|19.35|74.0|13.72|Public/Government|IIT (INI)
+8|Indian Institute of Technology Kanpur|Kanpur|Uttar Pradesh|Tier 1|4|21.49|67.0|10.11||
+5|Indian Institute of Technology Kharagpur|Kharagpur|West Bengal|Tier 1|5|20.84|76.0|11.55||
+12|Indian Institute of Technology Roorkee|Roorkee|Uttarakhand|Tier 1|6|17.9|70.0|12.9|Public/Government|IIT (INI)
+6|Indian Institute of Technology Hyderabad|Hyderabad|Telangana|Tier 1|7|20.67|77.0|12.05|Public/Government|IIT (INI)
+16|Indian Institute of Technology Guwahati|Guwahati|Assam|Tier 1|8|21.19|77.0|13.22|Public/Government|IIT (INI)
+49|National Institute of Technology Tiruchirappalli|Tiruchirappalli|Tamil Nadu|Tier 1|9|14.04|77.0|10.23||
+15|Indian Institute of Technology (Banaras Hindu University) Varanasi|Varanasi|Uttar Pradesh|Tier 1|10|19.65|93.0|9.91||
+2257|Birla Institute of Technology & Science -Pilani|Pilani|Rajasthan|Tier 1|11|18.4|89.0|30.44||
+4|Indian Institute of Technology Indore|Indore|Madhya Pradesh|Tier 1|12|19.73|71.0|12.65|Public/Government|IIT (INI)
+46|National Institute of Technology Rourkela|Rourkela|Odisha|Tier 1|13|12.58|81.0|9.07|Public/Government|NIT (INI)
+2268|S.R.M. Institute of Science and Technology|Chennai|Tamil Nadu|Tier 2|14|5.6|92.0|23.72|Private|Private
+13|Indian Institute of Technology (Indian School of Mines)|Dhanbad|Jharkhand|Tier 1|15|14.0|81.0|12.92||
+2269|Vellore Institute of Technology|Vellore|Tamil Nadu|Tier 2|16|8.66|68.0|22.58|Private|Private
+34|National Institute of Technology Karnataka, Surathkal|Surathkal|Karnataka|Tier 1|17|13.95|77.0|10.06||
+2159|Jadavpur University|Kolkata|West Bengal|Tier 1|18|10.17|91.0|4.23||
+11|Indian Institute of Technology Patna|Patna|Bihar|Tier 1|19|20.5|96.0|13.67||
+1186|Anna University|Chennai|Tamil Nadu|Tier 1|20|7.27|72.0|4.05||
+29|National Institute of Technology Calicut|Kozhikode|Kerala|Tier 1|21|11.67|89.0|9.19||
+2291|Siksha `O` Anusandhan|Bhubaneswar|Odisha|Tier 2|22|5.42|95.0|16.6||
+2264|Amrita Vishwa Vidyapeetham|Coimbatore|Tamil Nadu|Tier 2|23|6.5|71.0|14.0||
+2273|Jamia Millia Islamia|New Delhi|Delhi|Tier 2|24|10.76|85.0|10.13|Public/Government|Government
+10|Indian Institute of Technology Gandhinagar|Gandhinagar|Gujarat|Tier 1|25|14.72|75.0|13.6||
+2|Indian Institute of Technology Mandi|Mandi|Himachal Pradesh|Tier 1|26|20.5|70.0|10.3||
+7|Indian Institute of Technology Jodhpur|Jodhpur|Rajasthan|Tier 2|27|14.33|77.0|12.42||
+51|National Institute of Technology Warangal|Warangal|Telangana|Tier 1|28|15.04|72.0|10.08||
+2277|Thapar Institute of Engineering and Technology (Deemed-to-be-university)|Patiala|Punjab|Tier 2|29|10.63|82.0|30.3||
+138|Delhi Technological University|New Delhi|Delhi|Tier 1|30|13.45|73.0|14.36|Public/Government|Government
+2303|Chandigarh University|Mohali|Punjab|Tier 2|31|7.83|37.0|19.76||
+14|Indian Institute of Technology Ropar|Rupnagar|Punjab|Tier 1|32|18.04|69.0|13.5||
+2290|Kalasalingam Academy of Research and Education|Krishnan Koil|Tamil Nadu|Tier 2|33|6.12|92.0|12.29||
+2317|Aligarh Muslim University|Aligarh|Uttar Pradesh|Tier 3|34|5.83|56.0|||
+2288|Koneru Lakshmaiah Education Foundation University (K L College of Engineering)|Vaddeswaram|Andhra Pradesh|Tier 2|35|7.72|69.0|12.41||
+2331|Kalinga Institute of Industrial Technology|Bhubaneswar|Odisha|Tier 3|36|6.47|35.0|22.35|Private|Private
+2270|International Institute of Information Technology Hyderabad|Hyderabad|Telangana|Tier 1|38|30.89|94.0|25.28||
+0|Indian Institute of Technology Bhubaneswar|Bhubaneswar|Odisha|Tier 2|39|14.99|79.0|10.99||
+2281|Shanmugha Arts Science Technology & Research Academy|Thanjavur|Tamil Nadu|Tier 2|40|7.57|89.0|11.53||
+583|Institute of Chemical Technology|Mumbai|Maharashtra|Tier 2|41|8.33|52.0|7.8||
+25|Malaviya National Institute of Technology|Jaipur|Rajasthan|Tier 2|42|10.5|82.0|9.39||
+2294|UPES|Dehradun|Uttarakhand|Tier 2|43|6.0|91.0|26.42||
+53|Visvesvaraya National Institute of Technology, Nagpur|Nagpur|Maharashtra|Tier 2|44|10.64|76.0|9.47||
+2377|Saveetha Institute of Medical and Technical Sciences|Chennai|Tamil Nadu|Tier 3|45|4.26|62.0|||
+2283|Symbiosis International|Pune|Maharashtra|Tier 2|46|7.27|90.0|20.0||
+2282|Sri Sivasubramaniya Nadar College of Engineering|Kalavakkam|Tamil Nadu|Tier 2|47|8.07|78.0|18.21||
+2305|Lovely Professional University|Phagwara|Punjab|Tier 3|48|7.19|71.0|20.0|Private|Private
+31|National Institute of Technology Durgapur|Durgapur|West Bengal|Tier 2|49|11.01|70.0|7.31||
+47|National Institute of Technology Silchar|Silchar|Assam|Tier 2|50|11.98|63.0|9.53||
+83|Birla Institute of Technology|Ranchi|Jharkhand|Tier 2|51|10.0|74.0|21.2||
+2345|Graphic Era University|Dehradun|Uttarakhand|Tier 3|52|5.74|49.0|22.61|Private|Private
+37|National Institute of Technology Patna|Patna|Bihar|Tier 2|53|8.96|80.0|10.03||
+55|Indian Institute of Engineering Science and Technology, Shibpur|Howrah|West Bengal|Tier 2|54|8.1|86.0|10.37||
+24|Dr. B R Ambedkar National Institute of Technology, Jalandhar|Jalandhar|Punjab|Tier 2|55|8.62|67.0|10.76||
+21|Indian Institute of Technology Jammu|Jammu|Jammu and Kashmir|Tier 2|56|14.56|63.0|15.44||
+20|Indian Institute of Technology, Tirupati|Tirupati|Andhra Pradesh|Tier 2|57|13.03|56.0|12.88||
+2261|Manipal University Jaipur|Jaipur|Rajasthan|Tier 2|58|6.79|68.0|23.58||
+2260|Manipal Institute of Technology|Manipal|Karnataka|Tier 2|59|8.46|65.0|28.42||
+511|Madan Mohan Malaviya University of Technology|Gorakhpur|Uttar Pradesh|Tier 2|60|9.15|72.0|12.52||
+2275|Indian Institute of Space Science and Technology|Thiruvananthapuram|Kerala|Tier 2|61|11.11|77.0|9.48||
+27|Motilal Nehru National Institute of Technology|Prayagraj|Uttar Pradesh|Tier 2|62|13.67|92.0|11.54||
+142|Indraprastha Institute of Information Technology|New Delhi|Delhi|Tier 1|63|17.83|95.0|23.03|Public/Government|State university
+19|Indian Institute of Technology Palakkad|Palakkad|Kerala|Tier 2|64|12.7|67.0|11.47||
+30|National Institute of Technology Delhi|Delhi|Delhi|Tier 2|65|15.38|83.0|10.28||
+52|Sardar Vallabhbhai National Institute of Technology|Surat|Gujarat|Tier 2|66|9.06|74.0|10.72||
+1315|PSG College of Technology|Coimbatore|Tamil Nadu|Tier 2|67|6.83|75.0|6.2||
+2372|Sathyabama Institute of Science and Technology|Chennai|Tamil Nadu|Tier 3|67|5.02|54.0||Private|Private
+2271|International Institute of Information Technology Bangalore|Bengaluru|Karnataka|Tier 1|69|29.37|94.0|29.36||
+139|Netaji Subhas University of Technology (NSUT)|Delhi|Delhi|Tier 1|70|16.5|79.0|16.12|Public/Government|Government
+2280|Banasthali Vidyapith|Banasthali|Rajasthan|Tier 2|71|8.68|86.0|11.14|Private|Private
+17|Indian Institute of Technology Bhilai|Durg|Chhattisgarh|Tier 2|72|13.67|72.0|13.18||
+48|National Institute of Technology Srinagar|Srinagar|Jammu and Kashmir|Tier 2|73|10.11|58.0|11.49||
+99|University of Hyderabad|Hyderabad|Telangana|Tier 2|74|15.0|100.0|7.4||
+902|M. S. Ramaiah Institute of Technology|Bengaluru|Karnataka|Tier 2|75|7.22|73.0|16.88||
+2478|Christ University|Bengaluru|Karnataka|Tier 3|76|5.05|18.0|12.8||
+22|Indian Institute of Technology Dharwad|Dharwad|Karnataka|Tier 2|77|13.53|62.0|11.48||
+2302|Rajiv Gandhi Institute of Petroleum Technology|Amethi|Uttar Pradesh|Tier 2|78|8.5|52.0|11.54||
+91|Sant Longowal Institute of Engineering & Technology|Longowal|Punjab|Tier 3|79|4.0|54.0|||
+2432|Vignan's Foundation for Science, Technology and Research|Guntur|Andhra Pradesh|Tier 3|80|4.73|43.0|15.4||
+26|Maulana Azad National Institute of Technology|Bhopal|Madhya Pradesh|Tier 2|81|11.94|90.0|9.89||
+42|National Institute of Technology, Jamshedpur|Jamshedpur|Jharkhand|Tier 2|82|10.57|95.0|9.11||
+35|National Institute of Technology Meghalaya|Shillong|Meghalaya|Tier 2|83|9.98|80.0|11.7||
+1080|Jain University, Bangalore|Bengaluru|Karnataka|Tier 3|84|6.63|39.0|||
+43|National Institute of Technology Kurukshetra|Kurukshetra|Haryana|Tier 2|85|10.36|54.0|8.82||
+39|National Institute of Technology, Raipur|Raipur|Chhattisgarh|Tier 2|86|9.0|72.0|9.88||
+2494|Vel Tech Rangarajan Dr. Sagunthala R & D Institute of Science and Technology|Chennai|Tamil Nadu|Tier 3|87|3.94|49.0|13.03||
+2336|AU College of Engineering (A)|Visakhapatnam|Andhra Pradesh|Tier 3|88|6.21|57.0|||
+2360|Chitkara University|Rajpura|Punjab|Tier 3|89|6.78|30.0|||
+887|COEP Technological University|Pune|Maharashtra|Tier 2|90|9.98|79.0|10.23||
+1733|SR University|Warangal|Telangana|Tier 3|91|4.67|81.0|9.2||
+509|Panjab University|Chandigarh|Chandigarh|Tier 2|93|7.77|78.0|10.18||
+2310|C.V. Raman Global University, Odisha|Bhubaneswar|Odisha|Tier 3|95|5.55|92.0|13.29||
+56|Atal Bihari Vajpayee Indian Institute of Information Technology and Management|Gwalior|Madhya Pradesh|Tier 2|96|21.4|74.0|11.34||
+33|National Institute of Technology Hamirpur|Hamirpur|Himachal Pradesh|Tier 2|97|8.61|83.0|10.89||
+2341|Pandit Deendayal Energy University|Gandhinagar|Gujarat|Tier 3|98|6.31|56.0|16.4||
+38|National Institute of Technology Puducherry|Karaikal|Pondicherry|Tier 2|99|8.12|69.0|9.48||
+1402|Sri Krishna College of Engineering and Technology|Coimbatore|Tamil Nadu|Tier 2|100|6.17|91.0|5.5||
+18|Indian Institute of Technology Goa|Ponda|Goa|Tier 2|150|||12.43||
+28|National Institute of Technology Agartala|Agratala|Tripura|Tier 2|150|7.5|75.0|9.57||
+32|National Institute of Technology Goa|Cuncolim|Goa|Tier 2|150|8.42|63.0|9.56||
+36|National Institute of Technology Nagaland|Dimapur|Nagaland|Tier 2|150|16.75|95.0|8.49||
+40|National Institute of Technology Sikkim|South Sikkim|Sikkim|Tier 2|150|8.14|80.0|8.12||
+41|National Institute of Technology Arunachal Pradesh|Itanagar|Arunachal Pradesh|Tier 2|150|8.4|80.0|9.5||
+44|National Institute of Technology Manipur|Imphal|Manipur|Tier 2|150|7.92|66.0|9.74||
+45|National Institute of Technology Mizoram|Aizawl|Mizoram|Tier 3|150|||||
+50|National Institute of Technology Uttarakhand|Srinagar (Garhwal)|Uttarakhand|Tier 2|150|7.95|53.0|8.84||
+64|Indian Institute of Information Technology Allahabad|Prayagraj|Uttar Pradesh|Tier 1|150|25.5|81.0|13.03||
+65|Indian Institute of Information Technology, Design & Manufacturing, Kancheepuram|Chennai|Tamil Nadu|Tier 2|150|9.54|45.0||Public/Government|IIITDM (INI)
+66|Pandit Dwarka Prasad Mishra Indian Institute of Information Technology, Design and Manufacturing (IIITDM) Jabalpur|Jabalpur|Madhya Pradesh|Tier 2|150|14.86|67.0|10.45|Public/Government|IIITDM (INI)
+97|Shri Mata Vaishno Devi University|Katra|Jammu and Kashmir|Tier 3|150|5.03|33.0||Public/Government|Government
+100|Punjab Engineering College (Deemed to be University), Chandigarh|Chandigarh|Chandigarh|Tier 2|150|11.67|59.0|11.19|Public/Government|Government
+107|National Institute of Food Technology, Enterprenurship & Management|Sonipat|Haryana|Tier 3|150|6.49|55.0|||
+108|National Institute of Food Technology, Entrepreneurship and Management - Thanjavur (NIFTEM - Thanjavur)|Thanjavur|Tamil Nadu|Tier 3|150|3.88|67.0|||
+109|North Eastern Regional Institute of Science & Technology|Itanagar|Arunachal Pradesh|Tier 3|150|5.5|55.0|||
+127|Islamic University of Science & Technology, Pulwama|Pulwama|Jammu and Kashmir|Tier 2|150|7.5|108.0|6.9||
+167|Guru Gobind Singh Indraprastha University|New Delhi|Delhi|Tier 2|150|8.8|89.0|11.43||
+187|University of Allahabad|Prayagraj|Uttar Pradesh|Tier 3|150|7.25|99.0|||
+226|G.L.Bajaj Institute of Technology and Management|Greater Noida|Uttar Pradesh|Tier 3|150|4.63|88.0|||
+303|Noida Institute of Engineering & Technology|Greater Noida|Uttar Pradesh|Tier 3|150|5.05|92.0|||
+372|KIET Group of Institutions|Ghaziabad|Uttar Pradesh|Tier 3|150|4.25|81.0|||
+578|Veermata Jijabai Technological Institute,  (VJTI, Mumbai)|Mumbai|Maharashtra|Tier 1|150|10.07|83.0|5.96||
+675|Yeshwantrao Chavan College of Engineering|Nagpur|Maharashtra|Tier 3|150|6.07|80.0|11.0||
+788|Dr. D. Y. Patil Institute of Technology|Pune|Maharashtra|Tier 2|150|6.65|93.0|||
+803|Bansilal Ramnath Agarwal Charitable Trust`s Vishwakarama Institute of Technology|Pune|Maharashtra|Tier 2|150|||12.24||
+899|B.M.S. College of Engineering|Bengaluru|Karnataka|Tier 2|150|8.58|65.0|||
+901|R.V. College of Engineering|Bengaluru|Karnataka|Tier 2|150|9.17|72.0|30.52||
+905|PES University|Bengaluru|Karnataka|Tier 2|150|11.27|66.0||Private|Private
+911|Siddaganga Institute of Technology|Tumkur|Karnataka|Tier 2|150|7.75|99.0|16.88||
+966|New Horizon College of Engineering|Bengaluru|Karnataka|Tier 3|150|4.99|69.0|||
+1070|KLE Technological University|Dharwad|Karnataka|Tier 3|150|6.97|61.0|10.8||
+1094|Visvesvaraya Technological University|Belgaum|Karnataka|Tier 3|150|3.0|74.0|||
+1120|C M R Institute of Technology|Bengaluru|Karnataka|Tier 3|150|5.69|86.0|16.88||
+1244|Easwari Engineering College|Chennai|Tamil Nadu|Tier 3|150|5.33|90.0|||
+1258|Rajalakshmi Engineering College|Chennai|Tamil Nadu|Tier 3|150|4.89|87.0|||
+1259|Chennai Institute of Technology|Chennai|Tamil Nadu|Tier 3|150|4.06|73.0|||
+1271|Sri Sai Ram Institute of Technology|Chennai|Tamil Nadu|Tier 3|150|5.2|97.0|6.2||
+1316|Coimbatore Institute of Technology|Coimbatore|Tamil Nadu|Tier 2|150|5.86|88.0|6.63||
+1340|PSG Institute of Technology and Applied Research|Coimbatore|Tamil Nadu|Tier 2|150|6.5|85.0|13.04|Private|Private
+1355|Sona College of Technology|Salem|Tamil Nadu|Tier 3|150|4.1|82.0|||
+1393|Hindustan Institute of Technology  and Science (HITS)|Chennai|Tamil Nadu|Tier 3|150|4.6|78.0||Private|Private
+1396|Kongu Engineering College|Perundurai|Tamil Nadu|Tier 3|150|4.01|81.0|||
+1397|Kumaraguru College of Technology|Coimbatore|Tamil Nadu|Tier 3|150|4.67|77.0|||
+1403|Sri Ramakrishna Engineering College|Coimbatore|Tamil Nadu|Tier 3|150|4.91|86.0|||
+1433|KPR Institute of Engineering and Technology|Coimbatore|Tamil Nadu|Tier 3|150|5.0|99.0|7.1||
+1536|Mepco Schlenk Engineering College|Sivakasi|Tamil Nadu|Tier 3|150|3.7|49.0|||
+1566|Thiagarajar College of Engineering|Madurai|Tamil Nadu|Tier 2|150|6.68|80.0|3.72|Private|Private
+1609|Anurag University|Hyderabad|Telangana|Tier 3|150|4.47|69.0|9.4||
+1629|Chaitanya Bharathi Institute of Technology|Hyderabad|Telangana|Tier 2|150|6.63|64.0|10.6||
+1639|CVR College of Engineering|Ibrahimpatan|Telangana|Tier 3|150|4.01|42.0|10.0||
+1657|Institute of Aeronautical Engineering|Hyderabad|Telangana|Tier 3|150|4.7|65.0|8.04||
+1690|Mahindra University|Hyderabad|Telangana|Tier 3|150|8.33|28.0||Private|Private
+1753|Vignan Institute of Technology and Science|Yadadri-Bhuvangiri|Telangana|Tier 3|150|||8.0||
+1758|Vallurupalli Nageswara Rao Vignana Jyothi Institute of Engineering and Technology|Hyderabad|Telangana|Tier 3|150|4.97|64.0|||
+1761|Vardhaman College of Engineering|Rangareddy|Telangana|Tier 3|150|3.94|44.0|9.6||
+2011|College of Engineering Trivandrum|Thiruvananthapuram|Kerala|Tier 2|150|6.57|89.0|4.35||
+2221|Maulana Abul Kalam Azad University of Technology|Nadia|West Bengal|Tier 2|150|4.5|75.0|29.01||
+2279|Ramdeobaba University, Nagpur|Nagpur|Maharashtra|Tier 2|150|5.6|92.0|16.65||
+2295|The National Institute of Engineering|Mysuru|Karnataka|Tier 2|150|7.63|95.0|9.31||
+2298|Jaypee Institute of Information Technology|Noida|Uttar Pradesh|Tier 2|150|7.53|84.0|27.4||
+2301|Maulana Azad National Urdu University|Hyderabad|Telangana|Tier 2|150|7.6|79.0|||
+2306|Integral University|Lucknow|Uttar Pradesh|Tier 3|150|6.1|100.0|11.2|Private|Private
+2307|SVKM`s Narsee Monjee Institute of Management Studies|Mumbai|Maharashtra|Tier 3|150|7.59|62.0|12.0||
+2313|Nirma University|Ahmedabad|Gujarat|Tier 3|150|6.67|73.0|15.34||
+2318|Bharati Vidyapeeth Deemed University College of Engineering|Pune|Maharashtra|Tier 3|150|6.26|88.0|9.12||
+2320|Nitte Meenakshi Institute of Technology|Bengaluru|Karnataka|Tier 3|150|6.21|80.0|11.4||
+2321|Maharishi Markandeshwar|Ambala|Haryana|Tier 3|150|5.62|93.0|||
+2323|The Northcap University|Gurugram|Haryana|Tier 3|150|7.03|62.0|17.14||
+2325|Amity University|North Twenty Four Parganas|West Bengal|Tier 3|150|||23.2|Private|Private
+2326|University College of Engineering|Hyderabad|Telangana|Tier 3|150|6.5|71.0|6.0||
+2333|J. C. Bose University of Science and Technology, YMCA|Faridabad|Haryana|Tier 3|150|6.19|80.0|8.35||
+2342|Goka Raju Ranga Raju Institute of Engineering & Technology|Hyderabad|Telangana|Tier 3|150|6.0|77.0|9.2||
+2357|Jawaharlal Nehru Technological University|Ananthapuramu|Andhra Pradesh|Tier 3|150|5.2|83.0|9.12||
+2361|Institute of Engineering & Management|Kolkata|West Bengal|Tier 3|150|4.94|87.0|||
+2362|Manav Rachna International Institute of Research & Studies|Faridabad|Haryana|Tier 3|150|4.85|80.0|17.29|Private|Private
+2366|Vels Institute of Science Technology and Advanced Studies (VISTAS)|Chennai|Tamil Nadu|Tier 3|150|4.55|94.0|8.84||
+2371|Dayalbagh Educational Institute|Agra|Uttar Pradesh|Tier 3|150|5.9|58.0|||
+2378|Veer Surendra Sai University of Technology|Sambalpur|Odisha|Tier 3|150|5.79|57.0|5.71||
+2382|NMAM Institute of Technology|Nitte, Udupi|Karnataka|Tier 3|150|4.83|78.0|10.4||
+2395|Guru Ghasidas Vishwavidyalaya|Bilaspur (Chhattisgarh)|Chhattisgarh|Tier 3|150|4.5|81.0|||
+2397|Dr. Vishwanath Karad MIT World Peace University|Pune|Maharashtra|Tier 3|150|5.67|41.0|17.5||
+2399|Gandhi Institute of Technology And Management (GITAM)|Visakhapatnam|Andhra Pradesh|Tier 3|150|4.7|65.0|||
+2411|Galgotias University|Gautam Budh Nagar|Uttar Pradesh|Tier 3|150|4.32|71.0|9.24|Private|Private
+2412|Amity University Haryana, Gurgaon|Gurugram, Haryana|Haryana|Tier 3|150|4.83|56.0|12.72|Private|Private
+2414|Tezpur University|Tezpur|Assam|Tier 3|150|5.08|29.0|6.19|Public/Government|Government
+2415|R.M.K. Engineering College|Thiruvallur|Tamil Nadu|Tier 3|150|4.58|71.0|6.0||
+2417|Velagapudi Ramakrishna Siddhartha Engineering College|Vijayawada|Andhra Pradesh|Tier 3|150|4.4|76.0|||
+2421|Sri Sairam Engineering College|Kancheepuram|Tamil Nadu|Tier 3|150|4.63|69.0|6.2||
+2461|B. S. Abdur Rahman Crescent Institute of Science and Technology|Chennai|Tamil Nadu|Tier 3|150|4.17|72.0|11.4|Private|Private
+2497|Karunya Institute of Technology and Sciences|Coimbatore|Tamil Nadu|Tier 3|150|3.29|81.0|16.24||
+2501|Dr. M. G. R. Educational and Research Institute|Chennai|Tamil Nadu|Tier 3|150|6.0|11.0|12.0|Private|Private
+2548|Sharda University|Greater Noida|Uttar Pradesh|Tier 3|150|4.4|53.0|15.76|Private|Private
+2587|Shoolini University of Biotechnology and Management Sciences|Solan|Himachal Pradesh|Tier 3|150|3.93|35.0|18.6|Private|Private
+2609|G. L. A. University|Mathura|Uttar Pradesh|Tier 3|150|4.47|22.0|10.07||
