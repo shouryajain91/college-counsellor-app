@@ -57,7 +57,7 @@ async function post<T>(body: unknown): Promise<{ status: number; json: T | null 
 
 let ready = false, readyAt = 0;
 let status: 'on' | 'off' | 'offline' = 'offline';
-/** Whether AI chat is on for the App right now: on, switched off on the server, or not reachable. Asked again at most every 5 minutes (every 30 seconds after a failure). Never throws. */
+/** Whether AI chat is on for the App right now: on, unavailable on the server (switched off, or its AI can't answer), or not reachable. Asked again at most every 5 minutes (every 30 seconds after a failure). Never throws. */
 export async function aiStatus(now = Date.now()): Promise<'on' | 'off' | 'offline'> {
   if (!native() && !fetcher) return 'offline';
   if (now - readyAt < (status === 'offline' ? 30e3 : 5 * 60e3)) return status;
@@ -113,7 +113,7 @@ export async function aiRegister(name: string, phone: string): Promise<AiAccount
 /** What the student is told when an answer comes from the app's own data instead of the online counsellor. */
 export const FALLBACK_TEXT: Record<FallbackWhy, string> = {
   offline: "You're offline, so answers come from the app's own data. They can't follow your questions the way the online counsellor does.",
-  off: "The online counsellor is switched off right now, so answers come from the app's own data. They can't follow your questions the way it does.",
+  off: "The online counsellor isn't available right now, so answers come from the app's own data. They can't follow your questions the way it does.",
   busy: 'The online counsellor is busy, so this answer comes from the app\'s own data. Try again in a few minutes.',
   error: "The online counsellor didn't answer just now, so this answer comes from the app's own data. Try asking again.",
   limited: "You've used your online counsellor messages for now, so answers come from the app's own data until they reset.",
