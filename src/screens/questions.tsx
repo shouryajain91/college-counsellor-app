@@ -282,7 +282,7 @@ const pickedExams = (p: Profile) => Object.keys(p.scores);
 export const PHONE_QUESTION: Question = {
   id: 'phone',
   title: () => 'Your mobile number',
-  why: () => "We'll use it to send exam and college alerts on WhatsApp, if you turn that on. It's saved on College Finder's server for alerts only.",
+  why: () => "It lets you use the online counsellor, the same one as on WhatsApp and the website, and get WhatsApp alerts if you turn them on. It's saved on College Finder's server for these only.",
   valid: (p) => validPhone(p.phone),
   render: (p, set) => <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />,
   summary: (p) => (validPhone(p.phone) ? `+91 ${digits(p.phone)}` : 'Not added'),
@@ -302,7 +302,7 @@ export const WHATSAPP_QUESTION: Question = {
 export const ALERTS_QUESTION: Question = {
   id: 'alerts',
   title: () => 'Where should we send your alerts?',
-  why: () => "We'll remind you before application deadlines, exam days and results. Your picked exams are on; tap any you don't want alerts for.",
+  why: () => "Your number lets you use the online counsellor and get reminders before application deadlines, exam days and results. Your picked exams are on; tap any you don't want alerts for.",
   valid: (p) => validPhone(p.phone),
   render: (p, set) => {
     const off = p.alertsOff ?? [];

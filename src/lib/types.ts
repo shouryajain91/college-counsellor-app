@@ -65,7 +65,11 @@ export interface PlanState {
   installedAt: string; premiumUntil: string | null; premiumKind: 'monthly' | 'yearly' | null;
   usage: { date: string; searches: number; chats: number };
 }
-export interface ChatMsg { id: string; from: 'me' | 'bot'; text: string; colleges?: number[]; chips?: string[] }
+export interface ChatMsg {
+  id: string; from: 'me' | 'bot'; text: string; colleges?: number[]; chips?: string[];
+  /** Set when the answer came from the app's own data, not the online counsellor: why. */
+  fallback?: 'offline' | 'off' | 'busy' | 'error' | 'limited' | 'nophone';
+}
 export interface AppState {
   profile: Profile | null;
   follows: { exams: string[]; colleges: number[] };

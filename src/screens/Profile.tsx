@@ -126,7 +126,7 @@ export function Profile() {
             <button className="prow danger" onClick={() => (confirmReset ? resetState() : setConfirmReset(true))}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
           </div>
         </Section>
-        <p className="fine">{typeof s.ai === 'object' ? 'You turned on AI answers in Counsellor, so your name, mobile, profile and chat questions go to the College Finder server. The rest stays on this phone.' : 'Your profile stays on this phone. If you turn on AI answers in Counsellor, your name, mobile, profile and chat questions go to the College Finder server.'}</p>
+        <p className="fine">Your name, mobile, profile and chat questions go to the College Finder server, which answers in Counsellor (the same counsellor as on WhatsApp and the website) and sends the alerts you follow. The rest stays on this phone.</p>
       </div>
       <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {
         if (editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing)) {

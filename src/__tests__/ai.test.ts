@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { aiAsk, aiReady, aiSignUp, AI_URL, cleanPhone, setAiFetch } from '../lib/ai';
+import { aiAsk, aiReady, aiStatus, aiSignUp, AI_URL, cleanPhone, setAiFetch } from '../lib/ai';
 
 type Call = { url: string; init?: RequestInit };
 function fake(answer: (c: Call) => { status: number; body?: unknown } | Error) {
@@ -32,6 +32,7 @@ describe('AI answers from the college-finder server', () => {
   it('treats an unreachable server as off', async () => {
     fake(() => new Error('offline'));
     expect(await aiReady(10_000_000)).toBe(false);
+    expect(await aiStatus(10_000_000)).toBe('offline');
   });
   it('cleans Indian mobile numbers', () => {
     expect(cleanPhone('98765 43210')).toBe('+919876543210');
@@ -54,6 +55,10 @@ describe('AI answers from the college-finder server', () => {
     next = { status: 401, body: { error: 'sign up again' } };
     expect(await aiAsk(acct, 'x', null)).toEqual({ kind: 'signup' });
     next = { status: 503, body: { error: 'chat unavailable' } };
-    expect(await aiAsk(acct, 'x', null)).toEqual({ kind: 'fail' });
+    expect(await aiAsk(acct, 'x', null)).toEqual({ kind: 'fail', why: 'off' });
+    next = { status: 429, body: {} };
+    expect(await aiAsk(acct, 'x', null)).toEqual({ kind: 'fail', why: 'busy' });
+    next = { status: 500, body: {} };
+    expect(await aiAsk(acct, 'x', null)).toEqual({ kind: 'fail', why: 'error' });
   });
 });

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, GraduationCap, SendHorizontal, Sparkles } from 'lucide-react';
+import { ChevronRight, GraduationCap, Info, SendHorizontal, Sparkles } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
 import { reply, starters } from '../lib/chat';
-import { aiAsk, aiClear, aiReady, aiSignUp } from '../lib/ai';
+import { aiAsk, aiClear, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type FallbackWhy } from '../lib/ai';
+import { validPhone } from './questions';
 import { fmtNum, uid } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { predictCollege } from '../lib/predict';
@@ -17,29 +18,21 @@ export function Chat({ prompt }: { prompt?: string }) {
   const st = planStatus(s);
   const [text, setText] = useState(prompt ?? '');
   const [pending, setPending] = useState<Partial<Profile> | null>(null);
-  const [ai, setAi] = useState(false);
+  const [server, setServer] = useState<'on' | 'off' | 'offline' | 'checking'>('checking');
   const [busy, setBusy] = useState(false);
-  const [mobile, setMobile] = useState(s.profile?.phone ?? '');
-  const [signing, setSigning] = useState(false);
-  const [signErr, setSignErr] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const allowed = canUse(s, 'chat');
   const showChances = canUse(s, 'predictor');
   const STARTERS = starters(s.profile);
 
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.chat.length, busy]);
-  useEffect(() => { let on = true; aiReady().then((r) => on && setAi(r)); return () => { on = false; }; }, []);
-  const acct = typeof s.ai === 'object' ? s.ai : null;
-  const offerAi = ai && !s.ai && !!s.profile;
-
-  const signUp = async () => {
-    setSigning(true); setSignErr('');
-    const r = await aiSignUp(s.profile?.name ?? '', mobile);
-    setSigning(false);
-    if (typeof r === 'string') { setSignErr(r); return; }
-    setState((x) => ({ ...x, ai: r, profile: x.profile ? { ...x.profile, phone: r.phone } : x.profile }));
-    nav.toast('AI answers are on');
-  };
+  useEffect(() => { let on = true; aiStatus().then((r) => on && setServer(r)); return () => { on = false; }; }, []);
+  // The online counsellor (the same one as on WhatsApp and the website) uses the student's record on the server.
+  const acct: AiAccount | null = typeof s.ai === 'object' ? s.ai : s.account ?? null;
+  const hasPhone = validPhone(s.profile?.phone);
+  // Why answers would come from the app's own data right now, shown pinned at the top of the chat.
+  const lastBot = [...s.chat].reverse().find((m) => m.from === 'bot');
+  const why: FallbackWhy | null = !acct && !hasPhone ? 'nophone' : server === 'off' || server === 'offline' ? server : lastBot?.fallback ?? null;
 
   const send = (raw: string) => {
     const msg = raw.trim();
@@ -55,30 +48,55 @@ export function Chat({ prompt }: { prompt?: string }) {
     const alertFor = msg.match(/^Alert me for (.+)$/);
     if (alertFor) { nav.push({ name: 'exam', exam: alertFor[1] }); return; }
     if (!canUse(getState(), 'chat') || busy) return;
-    const local = (): ChatMsg => {
+    const local = (fallback: FallbackWhy): ChatMsg => {
       const r = reply(msg, getState().profile, { shown: getState().chat.slice(-12).flatMap((m) => m.colleges ?? []) });
       if (r.learned && Object.keys(r.learned).length) setPending(r.learned);
-      return { id: uid(), from: 'bot', text: r.text, colleges: r.colleges, chips: r.chips };
+      return { id: uid(), from: 'bot', text: r.text, colleges: r.colleges, chips: r.chips, fallback };
     };
     const add = (bot: ChatMsg[]) => setState((x) => ({ ...x, chat: [...x.chat, ...bot].slice(-60) }));
     setState((x) => ({ ...consume(x, 'chats'), chat: [...x.chat, { id: uid(), from: 'me' as const, text: msg }].slice(-60) }));
     setText('');
-    if (!(ai && acct)) { add([local()]); return; }
-    // AI answer from the college-finder server; the app's own answer when AI is off, over a limit or unreachable
     setBusy(true);
-    aiAsk(acct, msg, getState().profile).then((a) => {
+    void askServer(msg).then((a) => {
       setBusy(false);
-      if (a.kind === 'ok') add([{ id: uid(), from: 'bot', text: a.text, chips: a.chips.length ? a.chips : undefined }]);
-      else if (a.kind === 'limited') { add([{ id: uid(), from: 'bot', text: a.text }, local()]); setAi(false); }
-      else { if (a.kind === 'signup') setState((x) => ({ ...x, ai: undefined })); add([local()]); }
+      if (a.kind === 'ok') { setServer('on'); add([{ id: uid(), from: 'bot', text: a.text, chips: a.chips.length ? a.chips : undefined }]); }
+      else if (a.kind === 'limited') add([{ id: uid(), from: 'bot', text: a.text }, local('limited')]);
+      else { if (a.why === 'off' || a.why === 'offline') setServer(a.why); add([local(a.why)]); }
     });
+  };
+
+  /** Asks the online counsellor, signing the student up first with their profile's number. Re-signs up once if the server lost the record. */
+  const askServer = async (msg: string): Promise<{ kind: 'ok'; text: string; chips: string[] } | { kind: 'limited'; text: string } | { kind: 'fail'; why: FallbackWhy }> => {
+    const now = getState();
+    let a: AiAccount | null = typeof now.ai === 'object' ? now.ai : now.account ?? null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (!a) {
+        const r = await aiRegister(now.profile?.name ?? '', now.profile?.phone ?? '');
+        if (typeof r === 'string') return { kind: 'fail', why: r };
+        a = r;
+        const acctNew = r;
+        setState((x) => ({ ...x, ai: acctNew }));
+      }
+      const ans = await aiAsk(a, msg, getState().profile);
+      if (ans.kind !== 'signup') return ans;
+      a = null;
+      setState((x) => ({ ...x, ai: undefined, account: undefined, alertsSynced: undefined }));
+    }
+    return { kind: 'fail', why: 'error' };
   };
 
   const last = s.chat[s.chat.length - 1];
   return (
     <>
-      <TopBar title="Counsellor" sub={ai && acct ? 'AI answers from last year\'s data' : "Answers from last year's data"} right={s.chat.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [] })); }}>Clear</button> : null} />
+      <TopBar title="Counsellor" sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={s.chat.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [] })); }}>Clear</button> : null} />
       <div className="page chat">
+        {why && (
+          <div className="chat-fallback" role="status">
+            <Info size={16} />
+            <span>{FALLBACK_TEXT[why]}</span>
+            {why === 'nophone' && <button className="btn btn-soft btn-sm" onClick={() => nav.push({ name: 'profile' })}>Add number</button>}
+          </div>
+        )}
         {s.chat.length === 0 && (
           <div className="chat-intro">
             <div className="hero-badge"><GraduationCap size={28} /></div>
@@ -91,6 +109,7 @@ export function Chat({ prompt }: { prompt?: string }) {
             {m.from === 'bot' && <span className="bot-av"><GraduationCap size={16} /></span>}
             <div className={`bubble ${m.from}`}>
             <span className="pre">{m.text}</span>
+            {m.fallback && m.fallback !== 'nophone' && <span className="fallback-note">From the app's own data. {FALLBACK_TEXT[m.fallback].split('. ')[0].replace(/, so .*/, '')}.</span>}
             {m.colleges?.map((id) => {
               const c = collegeById.get(id);
               const p = s.profile ? predictCollege(s.profile, id) : null;
@@ -104,18 +123,6 @@ export function Chat({ prompt }: { prompt?: string }) {
             </div>
           </div>
         ))}
-        {offerAi && (
-          <div className="card ai-offer">
-            <strong>Get AI answers</strong>
-            <p className="muted">Your counsellor can answer in its own words. To turn this on, add your mobile number. Your name, mobile, profile and questions then go to the College Finder server, which uses Claude to answer.</p>
-            <input className="big-input" inputMode="tel" placeholder="10-digit mobile number" value={mobile} onChange={(e) => setMobile(e.target.value)} />
-            {signErr && <p className="err">{signErr}</p>}
-            <div className="row-btns">
-              <button className="btn btn-primary" disabled={signing} onClick={signUp}>{signing ? 'Turning on…' : 'Turn on'}</button>
-              <button className="btn btn-ghost" onClick={() => setState((x) => ({ ...x, ai: 'skip' }))}>Not now</button>
-            </div>
-          </div>
-        )}
         {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot"><span className="muted">Thinking…</span></div></div>}
         {!busy && (last?.chips ?? (s.chat.length === 0 ? STARTERS : [])).length > 0 && (
           <div className="chips suggest">{(last?.chips ?? STARTERS).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>

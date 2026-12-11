@@ -1,7 +1,10 @@
 // AI answers in the Counsellor chat (Dec 2026). The app has no AI key of its own: messages go to the college-finder
 // server (api/app-chat.mjs), which answers with Claude and applies the API credit limits set for the App in
 // college-finder's admin page. Whenever the server says AI chat is off, a limit is reached, or the phone is offline,
-// the chat answers from the app's own data on the phone instead (lib/chat.ts reply()).
+// the chat answers from the app's own data on the phone instead (lib/chat.ts reply()), and says why.
+// Since Dec 2026 every student with a mobile number uses it, the same counsellor as WhatsApp and the website. On the
+// phone, calls go through Capacitor's native HTTP, so the web view's CORS rules can't get in the way.
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import type { Profile } from './types';
 
 export const AI_URL = 'https://college-finder-eosin.vercel.app/api/app-chat';
@@ -12,16 +15,31 @@ export type AiAnswer =
   | { kind: 'ok'; text: string; chips: string[] }
   | { kind: 'limited'; text: string }
   | { kind: 'signup' } // the saved account is no longer known to the server
-  | { kind: 'fail' };
+  | { kind: 'fail'; why: FallbackWhy };
+
+/** Why an answer came from the app's own data instead of the online counsellor. */
+export type FallbackWhy = 'offline' | 'off' | 'busy' | 'error' | 'limited' | 'nophone';
 
 type Fetch = typeof fetch;
 // Off under the test runner, so tests never reach the real server.
 const underTest = !!(globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITEST;
 let fetcher: Fetch | null = typeof fetch === 'function' && !underTest ? (...a) => fetch(...a) : null;
 /** Tests pass their own fetch; null switches AI chat off. */
-export function setAiFetch(f: Fetch | null) { fetcher = f; readyAt = 0; ready = false; }
+export function setAiFetch(f: Fetch | null) { fetcher = f; readyAt = 0; ready = false; status = 'offline'; }
+
+const native = () => !underTest && Capacitor.isNativePlatform();
+async function nativeCall<T>(method: 'GET' | 'POST', body?: unknown): Promise<{ status: number; json: T | null }> {
+  try {
+    const r = await CapacitorHttp.request({ url: AI_URL, method, headers: { 'content-type': 'application/json' }, data: body, connectTimeout: 20000, readTimeout: TIMEOUT_MS });
+    const json = typeof r.data === 'string' ? (() => { try { return JSON.parse(r.data) as T; } catch { return null; } })() : (r.data as T);
+    return { status: r.status, json };
+  } catch {
+    return { status: 0, json: null };
+  }
+}
 
 async function post<T>(body: unknown): Promise<{ status: number; json: T | null }> {
+  if (native()) return nativeCall<T>('POST', body);
   if (!fetcher) return { status: 0, json: null };
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : undefined;
@@ -38,17 +56,29 @@ async function post<T>(body: unknown): Promise<{ status: number; json: T | null 
 }
 
 let ready = false, readyAt = 0;
-/** Whether AI chat is switched on for the App right now. Asked again at most every 5 minutes. Never throws. */
-export async function aiReady(now = Date.now()): Promise<boolean> {
-  if (!fetcher) return false;
-  if (now - readyAt < 5 * 60e3) return ready;
-  try {
-    const res = await fetcher(AI_URL, { method: 'GET' });
-    ready = res.ok && !!((await res.json()) as { ready?: boolean }).ready;
-  } catch {
-    ready = false;
+let status: 'on' | 'off' | 'offline' = 'offline';
+/** Whether AI chat is on for the App right now: on, switched off on the server, or not reachable. Asked again at most every 5 minutes (every 30 seconds after a failure). Never throws. */
+export async function aiStatus(now = Date.now()): Promise<'on' | 'off' | 'offline'> {
+  if (!native() && !fetcher) return 'offline';
+  if (now - readyAt < (status === 'offline' ? 30e3 : 5 * 60e3)) return status;
+  if (native()) {
+    const r = await nativeCall<{ ready?: boolean }>('GET');
+    status = r.status === 0 ? 'offline' : r.status === 200 && r.json?.ready ? 'on' : 'off';
+  } else {
+    try {
+      const res = await fetcher!(AI_URL, { method: 'GET' });
+      status = res.ok && ((await res.json()) as { ready?: boolean }).ready ? 'on' : 'off';
+    } catch {
+      status = 'offline';
+    }
   }
+  ready = status === 'on';
   readyAt = now;
+  return status;
+}
+/** Whether AI chat is switched on for the App right now. */
+export async function aiReady(now = Date.now()): Promise<boolean> {
+  await aiStatus(now);
   return ready;
 }
 
@@ -68,10 +98,35 @@ export async function aiSignUp(name: string, phone: string): Promise<AiAccount |
   return "Couldn't turn on AI answers just now. Check your internet and try again.";
 }
 
+/** Signs the student up for the counsellor with the number from their profile; a reason when it can't. */
+export async function aiRegister(name: string, phone: string): Promise<AiAccount | FallbackWhy> {
+  const p = cleanPhone(phone);
+  if (!p || name.trim().length < 2) return 'nophone';
+  const r = await post<{ id?: string; token?: string }>({ action: 'register', name: name.trim(), phone: p });
+  if (r.status === 200 && r.json?.id && r.json.token) return { id: r.json.id, token: r.json.token, phone: p };
+  if (r.status === 0) return 'offline';
+  if (r.status === 503) { status = 'off'; return 'off'; }
+  if (r.status === 429) return 'busy';
+  return 'error';
+}
+
+/** What the student is told when an answer comes from the app's own data instead of the online counsellor. */
+export const FALLBACK_TEXT: Record<FallbackWhy, string> = {
+  offline: "You're offline, so answers come from the app's own data. They can't follow your questions the way the online counsellor does.",
+  off: "The online counsellor is switched off right now, so answers come from the app's own data. They can't follow your questions the way it does.",
+  busy: 'The online counsellor is busy, so this answer comes from the app\'s own data. Try again in a few minutes.',
+  error: "The online counsellor didn't answer just now, so this answer comes from the app's own data. Try asking again.",
+  limited: "You've used your online counsellor messages for now, so answers come from the app's own data until they reset.",
+  nophone: 'Add your mobile number to use the online counsellor, the same one as on WhatsApp and the website. Until then, answers come from the app\'s own data.',
+};
+
 export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null): Promise<AiAnswer> {
   const r = await post<{ text?: string; chips?: string[]; limited?: boolean }>({ action: 'chat', id: acct.id, token: acct.token, text, profile });
   if (r.status === 401) return { kind: 'signup' };
-  if (r.status !== 200 || !r.json?.text) return { kind: 'fail' };
+  if (r.status === 0) return { kind: 'fail', why: 'offline' };
+  if (r.status === 429) return { kind: 'fail', why: 'busy' };
+  if (r.status === 503) { status = 'off'; return { kind: 'fail', why: 'off' }; }
+  if (r.status !== 200 || !r.json?.text) return { kind: 'fail', why: 'error' };
   if (r.json.limited) return { kind: 'limited', text: r.json.text };
   return { kind: 'ok', text: r.json.text, chips: Array.isArray(r.json.chips) ? r.json.chips.filter((c) => typeof c === 'string').slice(0, 3) : [] };
 }
