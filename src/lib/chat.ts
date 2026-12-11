@@ -13,7 +13,9 @@ export interface Parsed {
   homeState?: string; locationState?: string; budgetLakh?: number;
   /** Asked for the stream's headline programme (CSE, BA LLB, B.Com…), or said any course. */
   headline?: boolean;
-  intent: 'recommend' | 'scholarship' | 'dates' | 'help' | 'greet';
+  intent: 'recommend' | 'scholarship' | 'dates' | 'help' | 'greet' | 'exams';
+  /** Said they don't know (their exams, rank or score), so don't ask for it again. */
+  unsure?: boolean;
   /** Asked for more, other or next-best colleges, after the ones already shown. */
   more?: boolean;
   /** A group of colleges the student wants left out ("I may not get an NLU"). */
@@ -35,6 +37,10 @@ const GROUPS: [Group, RegExp, RegExp, string][] = [
 export const inGroup = (name: string, g: Group) => GROUPS.find((x) => x[0] === g)![2].test(name);
 const groupLabel = (g: Group) => GROUPS.find((x) => x[0] === g)![3];
 const MORE = /\b(more|next|other|others|another|else|apart from|other than|besides|beyond|except|excluding|instead|backup|back-up|alternatives?|options? (?:below|after)|lower|after (?:the )?top|second|below (?:the )?top|(?:may|might|will|won'?t|wont|can'?t|cant|could not|couldn'?t|do not|don'?t|not) (?:not )?(?:get|make|clear|crack)|no chance)\b/;
+
+/** "Which exams should I take?", "I don't know which exams" and the like. */
+const EXAM_HELP = /\b(which|what|kaun ?s[aei]|kon ?s[aei]|konsa)\b[^.?!]*\bexams?\b|\bexams?\b[^.?!]*\b(should|shall|can|to|do)\s+(i\s+)?(take|give|write|appear|choose)\b|\b(don'?t|dont|do not|not sure|no idea|unsure)\b[^.?!]*\bexams?\b|\bexams?\b[^.?!]*\b(don'?t|dont|do not) know\b/;
+const UNSURE = /\b(don'?t know|dont know|do not know|not sure|no idea|unsure|idk|pata nahi|nahi pata|nahin pata)\b/;
 
 const EXAM_ALIASES: [RegExp, string][] = [
   [/jee\s*adv(anced)?|\badvanced\b/, 'JEE Advanced'],
@@ -93,7 +99,9 @@ export function parse(text: string): Parsed {
   if (/\bany (branch|course)\b/.test(t)) p.headline = false;
   else if (/\bcse\b|computer|\bcs\b|software|\bai\b|\bba\s*llb\b|\bb\.?\s?com\b|communication|\bonly\b/.test(t)) p.headline = true;
 
+  if (UNSURE.test(t)) p.unsure = true;
   if (/scholarship|fee waiver|financial aid|free education/.test(t)) p.intent = 'scholarship';
+  else if (EXAM_HELP.test(t) && !p.exam && !p.rank && !p.percentile && !p.score && !/\b(date|dates|deadline|when|result|admit card)\b/.test(t)) p.intent = 'exams';
   else if (/when|date|deadline|last date|schedule|admit card|result/.test(t) && !p.rank && !p.percentile) p.intent = 'dates';
   else if (/^(hi|hello|hey|namaste)\b/.test(t.trim()) && !p.exam) p.intent = 'greet';
   else if (/help|what can you/.test(t)) p.intent = 'help';
@@ -108,6 +116,33 @@ export interface BotReply { text: string; colleges?: number[]; chips?: string[];
 
 const help = (stream: Stream) =>
   `Tell me your exam, rank or score and category, and I will suggest colleges. For example: "${streamInfo(stream).example}". You can also ask about scholarships or exam dates.`;
+
+/** Engineering's state exam for a home state, so the list starts with what fits the student. */
+const HOME_EXAM: Record<string, string[]> = {
+  Maharashtra: ['MHT CET'], Karnataka: ['KCET', 'COMEDK'], Telangana: ['TG EAPCET'], 'Andhra Pradesh': ['AP EAPCET'], Kerala: ['KEAM'],
+  'West Bengal': ['WBJEE'], 'Tamil Nadu': ['TNEA'], Gujarat: ['GUJCET'], Assam: ['Assam CEE'], Chhattisgarh: ['CG PET'],
+  'Jammu and Kashmir': ['JKCET'], 'Himachal Pradesh': ['HPCET'], Tripura: ['TJEE'],
+};
+
+/** The exams worth taking in a stream, with each one's next date, for a student who doesn't know yet. */
+export function examAdvice(stream: Stream, profile: Profile | null): BotReply {
+  const info = streamInfo(stream);
+  const noun = NOUN[stream] ?? stream.toLowerCase();
+  const all = info.groups.flatMap(([, list]) => list);
+  const home = stream === 'Engineering' ? HOME_EXAM[profile?.homeState ?? ''] ?? [] : [];
+  const extra = stream === 'Engineering' ? ['JEE Advanced', 'BITSAT', 'VITEEE', 'MET'] : info.groups.flatMap(([, list]) => list);
+  const others = [...new Set([...home, ...extra])].filter((e) => all.includes(e) && !info.main.includes(e)).slice(0, 4);
+  const today = todayISO();
+  const line = (e: string) => {
+    const next = examTimeline(e).find((i) => i.date >= today);
+    return next ? `• ${next.title}: ${fmtDate(next.date)}${next.conf !== 'exact' ? ' (expected)' : ''}` : `• ${e}: no upcoming dates in my data yet`;
+  };
+  const main = info.main.join(', ').replace(/, ([^,]*)$/, ' and $1');
+  return {
+    text: `That's fine, you don't need to know yet. For ${noun}, start with ${main}: ${info.main.length > 1 ? 'these are' : "it's"} the main ${info.main.length > 1 ? 'exams' : 'exam'} most colleges take.\n${info.main.map(line).join('\n')}\n\nOthers worth a look${home.length ? ', including your state exam' : ''}:\n${others.map(line).join('\n')}\n\nYou can pick your exams in your profile any time. Meanwhile, ask me for colleges and I'll show the top ones.`,
+    chips: ['Suggest colleges for me', 'Upcoming deadlines', 'Open my profile'],
+  };
+}
 
 /** Starter questions for the chat, in the student's stream. */
 export function starters(profile: Profile | null): string[] {
@@ -140,6 +175,7 @@ export function reply(text: string, profile: Profile | null, ctx: { shown?: numb
   const HELP = help(stream);
   if (p.intent === 'greet') return { text: `Hi${profile?.name ? ` ${profile.name.split(' ')[0]}` : ''}! ${HELP}`, chips: ['Suggest colleges for me', 'Scholarships for me', 'Upcoming deadlines'] };
   if (p.intent === 'help') return { text: HELP, chips: ['Suggest colleges for me', 'Scholarships for me'] };
+  if (p.intent === 'exams') return examAdvice(stream, profile);
 
   if (p.intent === 'dates') {
     const exam = p.exam ?? info.main[0];
@@ -209,6 +245,13 @@ export function reply(text: string, profile: Profile | null, ctx: { shown?: numb
         text: `Here are the next ${noun} colleges by NIRF rank${leaving}. Tell me a rank, even an expected one, like "${info.example}", to see which of these you can get into.`,
         colleges: ids,
         chips: ['Show more colleges', info.example],
+      };
+    }
+    if (p.unsure) {
+      return {
+        text: `No problem, you don't need a rank yet. Here are the top ${noun} colleges by NIRF rank. Once you have a mock-test score or your result, tell me and I'll show where you can get in.`,
+        colleges: top(),
+        chips: ['Which exams should I take?', 'Show more colleges', 'Upcoming deadlines'],
       };
     }
     return {
