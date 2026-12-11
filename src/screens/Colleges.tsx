@@ -2,15 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
 import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
-import { cutoffsByCollege, data, EXAM_INPUTS, STATES } from '../lib/data';
+import { cutoffsByCollege, EXAM_INPUTS, STATES } from '../lib/data';
 import { fmtDate, fmtNum } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
 import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
 import type { Chance, College, Profile } from '../lib/types';
-import { examsOf, routeInStream, streamOf } from '../lib/streams';
+import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
+import { NOUN, noMatchReason, streamPool } from '../lib/pool';
+export { NOUN, noMatchReason, streamPool };
 
 export function Colleges({ mode = 'foryou', exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
   const [tab, setTab] = useState(exam ? 'explore' : mode);
@@ -34,10 +36,6 @@ function whoLine(p: Profile) {
 }
 
 /** Colleges that admit through this stream's counselling routes. */
-export function streamPool(stream: string): College[] {
-  return data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream as never)));
-}
-
 function CollegeRow({ c, p, showChance }: { c: College; p: Prediction | null; showChance: boolean }) {
   const nav = useNav();
   return (
@@ -72,25 +70,6 @@ function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => voi
 
 /** Why a score found no college: how far last year's seats went for each exam the student scored. */
 const list3 = (xs: string[]) => xs.join(', ').replace(/, ([^,]*)$/, ' and $1');
-
-export function noMatchReason(p: Profile): string {
-  const stream = streamOf(p);
-  const parts: string[] = [];
-  const missing: string[] = [];
-  for (const x of EXAM_INPUTS) {
-    if (!examsOf(stream).includes(x.exam)) continue;
-    const sc = p.scores[x.exam];
-    if (!sc) continue;
-    if (!hasNumber(sc)) { missing.push(x.exam); continue; }
-    const rows = data.cutoffs.filter((k) => x.routes.includes(k.r) && routeInStream(k.r, stream) && k.q === 'A' && (k.k === p.category || k.k === 'OPEN'));
-    if (!rows.length) continue;
-    if (x.kind === 'rank') parts.push(`${x.exam} seats closed by rank ${fmtNum(Math.max(...rows.map((k) => k.a)))} last year`);
-    else parts.push(`${x.exam} seats needed at least ${fmtNum(Math.min(...rows.map((k) => k.a)))} last year`);
-  }
-  const first = parts.length ? `${parts.join('; ')}.` : 'No college in our data fits this score yet.';
-  const more = missing.length ? ` Add your ${missing.join(' or ')} ${missing.length > 1 ? 'ranks' : 'rank'} to see more options.` : '';
-  return first + more;
-}
 
 function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }) {
   const nav = useNav();
@@ -162,7 +141,6 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   );
 }
 
-export const NOUN: Record<string, string> = { Engineering: 'engineering', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
 const KIND_ORDER = ['NID', 'NIFT', 'NLU', 'IISER', 'IISc', 'IIT', 'NIT', 'IIIT', 'Government', 'Private'];
 type Sort = 'nirf' | 'fee' | 'salary' | 'chance';
 const SORTS: { v: Sort; label: string }[] = [{ v: 'chance', label: 'My chances' }, { v: 'nirf', label: 'NIRF rank' }, { v: 'fee', label: 'Lowest fees' }, { v: 'salary', label: 'Highest salary' }];

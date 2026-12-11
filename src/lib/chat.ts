@@ -2,6 +2,8 @@ import { ALL_STATES, EXAM_INPUTS } from './data';
 import { fmtDate, fmtNum, todayISO } from './format';
 import { examTimeline } from './notify';
 import { predictAll, type Prediction } from './predict';
+import { NOUN, noMatchReason, streamTop } from './pool';
+import { hasNumber, nextResult } from './scores';
 import { describeTier, evalAll } from './scholarships';
 import { examStreams, streamInfo, streamOf, withStream, type Stream } from './streams';
 import type { Category, Profile } from './types';
@@ -151,16 +153,33 @@ export function reply(text: string, profile: Profile | null): BotReply {
     const scoped = preds.filter((x) => routes.includes(x.route));
     if (scoped.length) preds = scoped;
   }
+  const before = preds.length;
   if (p.locationState) preds = preds.filter((x) => x.college.state === p.locationState);
   if (merged.budgetLakh) preds = preds.filter((x) => x.college.fee4yLakh == null || x.college.fee4yLakh <= merged.budgetLakh!);
   const headline = p.headline ?? base.branches.includes(info.headline.key);
   const chosen = pick(preds, headline);
 
-  if (!exam && !Object.keys(base.scores).length) {
-    return { text: `Which exam did you take, and what was your rank or score? ${HELP}`, chips: [info.example] };
+  // The stream's best-known colleges, within the place and budget asked for when any fit.
+  const top = () => {
+    const all = streamTop(stream);
+    const fit = all.filter((c) => (!p.locationState || c.state === p.locationState) && (!merged.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= merged.budgetLakh));
+    return (fit.length ? fit : all).slice(0, 6).map((c) => c.id);
+  };
+  const noun = NOUN[stream] ?? stream.toLowerCase();
+  if (!Object.values(merged.scores).some(hasNumber)) {
+    // No rank or score yet (often because results aren't out): show good colleges instead of asking first.
+    const next = nextResult(merged);
+    return {
+      text: `Here are the top ${noun} colleges by NIRF rank.${next ? ` ${next.exam} results come out around ${fmtDate(next.date)}.` : ''} Tell me a rank, even an expected one, like "${info.example}", and I'll show where you can get in.`,
+      colleges: top(),
+      chips: [info.example, 'Upcoming deadlines', 'Scholarships for me'],
+    };
   }
   if (!chosen.length) {
-    return { text: 'I could not find a college in my sample data that matches all of that. Try a bigger budget or remove the state filter.', chips: ['Suggest colleges for me'] };
+    if (before > 0 && !preds.length && (p.locationState || merged.budgetLakh)) {
+      return { text: `None of the colleges that fit your score are ${p.locationState ? `in ${p.locationState}` : ''}${p.locationState && merged.budgetLakh ? ' or ' : ''}${merged.budgetLakh ? `under ₹${merged.budgetLakh} lakh` : ''}. Here are the top ${noun} colleges there:`, colleges: top(), chips: ['Suggest colleges for me', 'Scholarships for me'] };
+    }
+    return { text: `${noMatchReason(merged)} Here are the top ${noun} colleges to look at meanwhile:`, colleges: top(), chips: [info.example, 'Scholarships for me'] };
   }
   const s = exam ? merged.scores[exam] : undefined;
   const what = exam && s ? `${exam} ${s.rank ? `rank ${fmtNum(s.rank)}` : s.percentile ? `${s.percentile} percentile` : `score ${s.score}`}` : 'your scores';
