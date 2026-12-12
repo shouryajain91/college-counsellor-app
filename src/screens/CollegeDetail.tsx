@@ -21,7 +21,8 @@ import { shortName } from '../lib/names';
 import { collegeFacts, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
-import { Award, Users } from 'lucide-react';
+import { Award, Share2, Users } from 'lucide-react';
+import { openWhatsApp, payloadFor, shareText } from '../lib/share';
 
 const UNIT_LABEL: Record<Unit, string> = {
   rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score', score250: 'Closing score', score400: 'Closing score',
@@ -90,6 +91,7 @@ export function CollegeDetail({ id }: { id: number }) {
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
             <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(toggleShortlist(id) ? 'Added to your shortlist' : 'Removed from shortlist')}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
           </div>
+          <button className="btn btn-soft btn-block share-btn" onClick={() => openWhatsApp(shareText(payloadFor(s, { college: c })))}><Share2 size={17} /> Share on WhatsApp</button>
         </div>
 
         <Section title="Why it fits you">
