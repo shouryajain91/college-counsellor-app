@@ -3,7 +3,7 @@ import { ChevronRight, GraduationCap, Info, SendHorizontal, Sparkles } from 'luc
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
 import { reply, starters } from '../lib/chat';
-import { aiAsk, aiClear, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type FallbackWhy } from '../lib/ai';
+import { aiAskLive, aiClear, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type FallbackWhy } from '../lib/ai';
 import { validPhone } from './questions';
 import { fmtNum, uid } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
@@ -37,6 +37,8 @@ export function Chat({ prompt }: { prompt?: string }) {
   const [busy, setBusy] = useState(false);
   // The reply being typed out right now. Not saved, so a reopened chat shows every reply in full.
   const [typing, setTyping] = useState<string | null>(null);
+  // The online counsellor's words so far, while it is still writing its answer.
+  const [liveText, setLiveText] = useState<string | null>(null);
   const toEnd = useRef(() => end.current?.scrollIntoView({ block: 'end' })).current;
   const doneTyping = useRef(() => setTyping(null)).current;
   const end = useRef<HTMLDivElement>(null);
@@ -44,7 +46,7 @@ export function Chat({ prompt }: { prompt?: string }) {
   const showChances = canUse(s, 'predictor');
   const STARTERS = starters(s.profile);
 
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.chat.length, busy]);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.chat.length, busy, liveText]);
   useEffect(() => { let on = true; aiStatus().then((r) => on && setServer(r)); return () => { on = false; }; }, []);
   // The online counsellor (the same one as on WhatsApp and the website) uses the student's record on the server.
   const acct: AiAccount | null = typeof s.ai === 'object' ? s.ai : s.account ?? null;
@@ -73,24 +75,27 @@ export function Chat({ prompt }: { prompt?: string }) {
       if (r.learned && Object.keys(r.learned).length) setPending(r.learned);
       return { id: uid(), from: 'bot', text: r.text, colleges: r.colleges, chips: r.chips, fallback };
     };
-    const add = (bot: ChatMsg[]) => {
+    const add = (bot: ChatMsg[], typed = true) => {
       setState((x) => ({ ...x, chat: [...x.chat, ...bot].slice(-60) }));
       const lastNew = bot[bot.length - 1];
-      if (lastNew?.text) setTyping(lastNew.id);
+      if (typed && lastNew?.text) setTyping(lastNew.id);
     };
     setState((x) => ({ ...consume(x, 'chats'), chat: [...x.chat, { id: uid(), from: 'me' as const, text: msg }].slice(-60) }));
     setText('');
     setBusy(true);
-    void askServer(msg).then((a) => {
+    let streamed = false;
+    void askServer(msg, (t) => { streamed = true; setLiveText(t); }).then((a) => {
       setBusy(false);
-      if (a.kind === 'ok') { setServer('on'); add([{ id: uid(), from: 'bot', text: a.text, chips: a.chips.length ? a.chips : undefined }]); }
+      setLiveText(null);
+      // words already shown as they were written aren't typed out a second time
+      if (a.kind === 'ok') { setServer('on'); add([{ id: uid(), from: 'bot', text: a.text, chips: a.chips.length ? a.chips : undefined }], !streamed); }
       else if (a.kind === 'limited') add([{ id: uid(), from: 'bot', text: a.text }, local('limited')]);
       else { if (a.why === 'off' || a.why === 'offline') setServer(a.why); add([local(a.why)]); }
     });
   };
 
   /** Asks the online counsellor, signing the student up first with their profile's number. Re-signs up once if the server lost the record. */
-  const askServer = async (msg: string): Promise<{ kind: 'ok'; text: string; chips: string[] } | { kind: 'limited'; text: string } | { kind: 'fail'; why: FallbackWhy }> => {
+  const askServer = async (msg: string, onWords: (t: string) => void): Promise<{ kind: 'ok'; text: string; chips: string[] } | { kind: 'limited'; text: string } | { kind: 'fail'; why: FallbackWhy }> => {
     const now = getState();
     let a: AiAccount | null = typeof now.ai === 'object' ? now.ai : now.account ?? null;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -101,7 +106,7 @@ export function Chat({ prompt }: { prompt?: string }) {
         const acctNew = r;
         setState((x) => ({ ...x, ai: acctNew }));
       }
-      const ans = await aiAsk(a, msg, getState().profile);
+      const ans = await aiAskLive(a, msg, getState().profile, onWords);
       if (ans.kind !== 'signup') return ans;
       a = null;
       setState((x) => ({ ...x, ai: undefined, account: undefined, alertsSynced: undefined }));
@@ -150,7 +155,7 @@ export function Chat({ prompt }: { prompt?: string }) {
           </div>
           );
         })}
-        {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot"><span className="typing-dots" aria-label="Typing"><i /><i /><i /></span></div></div>}
+        {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot">{liveText ? <span className="pre">{liveText}<span className="caret" aria-hidden /></span> : <span className="typing-dots" aria-label="Typing"><i /><i /><i /></span>}</div></div>}
         {!busy && !typing && (last?.chips ?? (s.chat.length === 0 ? STARTERS : [])).length > 0 && (
           <div className="chips suggest">{(last?.chips ?? STARTERS).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
         )}

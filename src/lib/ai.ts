@@ -131,6 +131,89 @@ export async function aiAsk(acct: AiAccount, text: string, profile: Profile | nu
   return { kind: 'ok', text: r.json.text, chips: Array.isArray(r.json.chips) ? r.json.chips.filter((c) => typeof c === 'string').slice(0, 3) : [] };
 }
 
+/** The words of a reply that is still being written: the BUTTONS line and markdown stars are hidden, as in the final text. */
+export function cleanPartial(t: string): string {
+  const cut = t.search(/\n?\s*BUTTONS:/i);
+  return (cut >= 0 ? t.slice(0, cut) : t).replace(/\*\*?([^*\n]+)\*\*?/g, '$1').replace(/\*\*/g, '').replace(/\*+$/, '').trimStart();
+}
+
+/** Reads the server's live answer (NDJSON lines). Returns null if nothing usable came, so the caller can ask the usual way. */
+export async function readLive(res: Response, onWords: (text: string) => void): Promise<AiAnswer | null> {
+  if (!res.body || typeof res.body.getReader !== 'function') return null;
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '', round = -1, words = '', shown = false;
+  const handle = (raw: string): AiAnswer | null | undefined => {
+    if (!raw.trim()) return undefined;
+    let o: { d?: string; r?: number; done?: boolean; text?: string; chips?: unknown; error?: string };
+    try { o = JSON.parse(raw); } catch { return undefined; }
+    if (o.error) return { kind: 'fail', why: 'error' }; // the server couldn't answer: asking again would only fail again
+    if (o.done) {
+      if (typeof o.text !== 'string' || !o.text) return shown ? { kind: 'fail', why: 'error' } : null;
+      return { kind: 'ok', text: o.text, chips: Array.isArray(o.chips) ? o.chips.filter((c): c is string => typeof c === 'string').slice(0, 3) : [] };
+    }
+    if (typeof o.d === 'string') {
+      if (typeof o.r === 'number' && o.r !== round) { round = o.r; words = ''; }
+      words += o.d;
+      const t = cleanPartial(words);
+      if (t) { shown = true; onWords(t); }
+    }
+    return undefined;
+  };
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (value) buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const r = handle(buf.slice(0, nl)); buf = buf.slice(nl + 1);
+        if (r !== undefined) { void reader.cancel().catch(() => {}); return r; }
+      }
+      if (done) break;
+    }
+    const last = handle(buf);
+    if (last !== undefined) return last;
+  } catch { /* cut off */ }
+  return shown ? { kind: 'fail', why: 'error' } : null;
+}
+
+/**
+ * Asks the online counsellor and shows its words as they are written (onWords gets the reply so far).
+ * Uses the web view's own fetch, since the native one only hands back whole answers. If that can't reach the server,
+ * or the answer isn't live, it asks again the usual way, so the student still gets an answer.
+ */
+export async function aiAskLive(acct: AiAccount, text: string, profile: Profile | null, onWords: (text: string) => void): Promise<AiAnswer> {
+  const f = underTest ? fetcher : typeof fetch === 'function' ? fetch : null;
+  if (!f) return aiAsk(acct, text, profile);
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  let timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : undefined;
+  try {
+    const res = await f(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', id: acct.id, token: acct.token, text, profile, stream: true }), signal: ctl?.signal });
+    const type = res.headers?.get?.('content-type') ?? '';
+    if (res.status === 200 && type.includes('ndjson')) {
+      // a long answer may take longer than the usual wait, as long as words keep coming
+      if (timer) { clearTimeout(timer); timer = ctl ? setTimeout(() => ctl.abort(), 120000) : undefined; }
+      const live = await readLive(res, onWords);
+      if (live) { if (live.kind === 'ok') status = 'on'; return live; }
+      return aiAsk(acct, text, profile);
+    }
+    // plain answers: refusals, limits, sign-in or server errors
+    let json: { text?: string; chips?: string[]; limited?: boolean } | null = null;
+    try { json = await res.json(); } catch { /* not JSON */ }
+    if (res.status === 401) return { kind: 'signup' };
+    if (res.status === 429) return { kind: 'fail', why: 'busy' };
+    if (res.status === 503) { status = 'off'; return { kind: 'fail', why: 'off' }; }
+    if (res.status !== 200 || !json?.text) return { kind: 'fail', why: 'error' };
+    if (json.limited) return { kind: 'limited', text: json.text };
+    return { kind: 'ok', text: json.text, chips: Array.isArray(json.chips) ? json.chips.filter((c) => typeof c === 'string').slice(0, 3) : [] };
+  } catch {
+    // the web view couldn't reach the server (or was cut off before any words): ask the usual way
+    return aiAsk(acct, text, profile);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /** Forgets the chat on the server too, when the student taps Clear. */
 export function aiClear(acct: AiAccount) {
   void post({ action: 'clear', id: acct.id, token: acct.token });

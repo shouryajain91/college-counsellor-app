@@ -30,8 +30,14 @@ type Fetch = typeof fetch;
 
 // ---- status that screens can show -------------------------------------------------------------
 
-export interface LiveStatus { source: 'live' | 'sample'; at: string | null; loading: boolean; version: number }
-let status: LiveStatus = { source: 'sample', at: null, loading: false, version: 0 };
+/**
+ * version: the whole data set changed (the app redraws the screen). courses: one college's course list arrived; only the
+ * screens that read it redraw, because redrawing the whole screen would make the college page ask again, for ever.
+ */
+export interface LiveStatus { source: 'live' | 'sample'; at: string | null; loading: boolean; version: number; courses: number }
+let status: LiveStatus = { source: 'sample', at: null, loading: false, version: 0, courses: 0 };
+/** Which saved course lists are already in the app's data, by when they were read. Cleared when new live data replaces it. */
+const coursesApplied = new Map<string, string>();
 const listeners = new Set<() => void>();
 function setStatus(s: Partial<LiveStatus>) {
   status = { ...status, ...s };
@@ -257,6 +263,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
 /** Puts live data in place of the bundled sample. */
 export function applyLive(p: LivePayload) {
   if (!p.exams.length || !p.scholarships.length) throw new Error('live data looks empty');
+  coursesApplied.clear();
   const liveRoutes = new Set(p.routes.map((r) => r.name));
   const colleges = new Map(bundled.colleges.map((c) => [c.id, c]));
   for (const c of p.colleges) colleges.set(c.id, c);
@@ -366,8 +373,11 @@ export function loadCollegeCourses(collegeId: number, profile: Profile | null, o
   const key = courseKey(collegeId, profile);
   const cached = readCourseCache()[key];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) {
+    // Already in use: nothing changes, so nothing redraws.
+    if (coursesApplied.get(key) === cached.at) return Promise.resolve();
     setCollegeCourses(collegeId, cached.courses);
-    setStatus({ version: status.version + 1 });
+    coursesApplied.set(key, cached.at);
+    setStatus({ courses: status.courses + 1 });
     return Promise.resolve();
   }
   const running = coursesInflight.get(key);
@@ -378,7 +388,8 @@ export function loadCollegeCourses(collegeId: number, profile: Profile | null, o
     .then((courses) => {
       if (!courses.length) return;
       setCollegeCourses(collegeId, courses);
-      setStatus({ version: status.version + 1 });
+      coursesApplied.set(key, now.toISOString());
+      setStatus({ courses: status.courses + 1 });
       try {
         // Keep the last 30 colleges opened.
         const all = readCourseCache();
