@@ -79,4 +79,8 @@ const scholarships = JSON.parse(readFileSync(new URL('../data/raw/scholarships.j
 
 const out = { snapshot: '2026-12-11', source: 'college-finder (sample)', colleges, routes, cutoffs, exams, events, scholarships };
 writeFileSync(new URL('../src/data/dataset.json', import.meta.url), JSON.stringify(out));
+// Course facts beyond placements (programmes, seats, rating, what stands out), kept apart so live data never overwrites them.
+const info = JSON.parse(readFileSync(new URL('../data/raw/college-extra.json', import.meta.url), 'utf8'));
+for (const id of Object.keys(info)) if (!known.has(Number(id))) delete info[id];
+writeFileSync(new URL('../src/data/college-info.json', import.meta.url), JSON.stringify(info));
 console.log(`dataset: ${colleges.length} colleges, ${cutoffs.length} cutoffs, ${exams.length} exams, ${events.length} events, ${scholarships.length} scholarships`);

@@ -18,6 +18,10 @@ import { loadCollegeCourses, useLiveStatus } from '../lib/live';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
 import { shortName } from '../lib/names';
+import { collegeFacts, type CollegeFacts } from '../lib/info';
+import { placementsMatter } from '../lib/clusters';
+import type { College } from '../lib/types';
+import { Award, Users } from 'lucide-react';
 
 const UNIT_LABEL: Record<Unit, string> = {
   rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score', score250: 'Closing score', score400: 'Closing score',
@@ -59,6 +63,7 @@ export function CollegeDetail({ id }: { id: number }) {
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
   const prefKey = p.branches.find((b) => b !== 'Any');
   const prefLabel = prefKey ? streamInfo(stream).specialisations.find((x) => x.key === prefKey)?.label ?? prefKey : null;
+  const facts = collegeFacts(id, stream);
   const loadingCourses = rows.length > 0 && !rows.some((r) => rowView(r).courses.length) && courseState === 'loading';
 
   const follow = () => {
@@ -80,11 +85,7 @@ export function CollegeDetail({ id }: { id: number }) {
           <h2 className="detail-title">{shortName(c)}</h2>
           {shortName(c) !== c.name && <p className="full-name">{c.name}</p>}
           <p className="muted"><MapPin size={14} /> {c.city}, {c.state}</p>
-          <div className="kpis">
-            <div><IndianRupee size={16} /><strong>{c.fee4yLakh != null ? `${fmtNum(c.fee4yLakh)}L` : '—'}</strong><small>{stream === 'Engineering' || stream === 'Design' ? '4-year fees' : 'Total fees'}</small></div>
-            <div><TrendingUp size={16} /><strong>{c.salaryLpa != null ? `${fmtNum(c.salaryLpa)}` : '—'}</strong><small>Median LPA</small></div>
-            <div><Briefcase size={16} /><strong>{c.placementPct != null ? `${fmtNum(c.placementPct)}%` : '—'}</strong><small>Placed</small></div>
-          </div>
+          <Kpis c={c} stream={stream} facts={facts} />
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
             <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(toggleShortlist(id) ? 'Added to your shortlist' : 'Removed from shortlist')}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
@@ -105,6 +106,8 @@ export function CollegeDetail({ id }: { id: number }) {
             <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
           )}
         </Section>
+
+        {facts && <AboutCollege facts={facts} stream={stream} />}
 
         <Section title="Last year's cutoffs">
           {rows.length === 0 && <p className="empty">No cutoffs for your category in the sample data.</p>}
@@ -203,5 +206,58 @@ function CourseLists({ rows, profile, predictorOn, word }: { rows: Cutoff[]; pro
         );
       })}
     </div>
+  );
+}
+
+/** The three numbers at the top of a college page. Placements lead for engineering and commerce; for law, design and
+ *  sciences the course's own standing, seats and rating matter more. */
+function Kpis({ c, stream, facts }: { c: College; stream: ReturnType<typeof streamOf>; facts: CollegeFacts | null }) {
+  const fees = <div><IndianRupee size={16} /><strong>{c.fee4yLakh != null ? `${fmtNum(c.fee4yLakh)}L` : '—'}</strong><small>{stream === 'Engineering' || stream === 'Design' ? '4-year fees' : 'Total fees'}</small></div>;
+  if (placementsMatter(stream)) {
+    return (
+      <div className="kpis">
+        {fees}
+        <div><TrendingUp size={16} /><strong>{c.salaryLpa != null ? `${fmtNum(c.salaryLpa)}` : '—'}</strong><small>Median LPA</small></div>
+        <div><Briefcase size={16} /><strong>{c.placementPct != null ? `${fmtNum(c.placementPct)}%` : '—'}</strong><small>Placed</small></div>
+      </div>
+    );
+  }
+  const rank = stream === 'Law' ? facts?.lawRank : null;
+  return (
+    <div className="kpis">
+      {fees}
+      {stream === 'Law'
+        ? <div><Award size={16} /><strong>{rank ? `#${rank}` : c.nirf ? `#${c.nirf}` : '—'}</strong><small>{rank ? 'NIRF law rank' : 'NIRF rank'}</small></div>
+        : stream === 'Sciences' && facts?.higherStudies
+          ? <div><TrendingUp size={16} /><strong>{facts.higherStudies}%</strong><small>Go on to study</small></div>
+          : <div><Award size={16} /><strong>{facts?.rating?.replace('/5', '') ?? '—'}</strong><small>Student rating /5</small></div>}
+      <div><Users size={16} /><strong>{facts?.intake ? fmtNum(facts.intake) : '—'}</strong><small>Seats a year</small></div>
+    </div>
+  );
+}
+
+const covers = (s: string) => s.replace(/\s*\((?:as reported|official|Careers360[^)]*)\)/gi, '').replace(/\(official\)/gi, '').replace(/\+/g, ', ');
+
+/** Programmes, seats, course length, rating, what fees cover, placements as reported and what stands out. */
+function AboutCollege({ facts, stream }: { facts: CollegeFacts; stream: ReturnType<typeof streamOf> }) {
+  const rows: [string, string][] = [];
+  if (facts.progs.length) rows.push([facts.progs.length > 1 ? 'Programmes' : 'Programme', facts.progs.join(', ')]);
+  if (facts.lawRank) rows.push(['NIRF law rank', `#${facts.lawRank}`]);
+  if (facts.yrs) rows.push(['Course length', `${facts.yrs} years`]);
+  if (facts.intake) rows.push(['Seats a year', fmtNum(facts.intake)]);
+  if (facts.rating) rows.push(['Student rating', facts.rating]);
+  if (facts.higherStudies) rows.push(['Go on to further study', `${facts.higherStudies}% of graduates`]);
+  if (facts.feeCovers) rows.push(['Fees cover', covers(facts.feeCovers) + (facts.feeYear ? ` (${facts.feeYear})` : '')]);
+  // For law, design and sciences placements come last: they're one point among several, not the main one.
+  if (facts.placements) rows.push([placementsMatter(stream) ? 'Placements' : 'Placements, as reported', facts.placements]);
+  return (
+    <Section title={stream === 'Law' ? 'What sets it apart' : 'About the course'}>
+      <Card className="facts-card">
+        {rows.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}
+        {facts.standsOut.length > 0 && (
+          <div className="fact-row"><small className="muted">What stands out</small><ul className="stand-out">{facts.standsOut.map((x, i) => <li key={i}>{x.charAt(0).toUpperCase() + x.slice(1)}</li>)}</ul></div>
+        )}
+      </Card>
+    </Section>
   );
 }

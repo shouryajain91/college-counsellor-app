@@ -15,6 +15,8 @@ import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 import { NOUN, noMatchReason, streamPool } from '../lib/pool';
 import { matchesCollege, shortName } from '../lib/names';
+import { clusters, entryLine, placementsMatter } from '../lib/clusters';
+import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 export { NOUN, noMatchReason, streamPool };
 
 export function Colleges({ mode, exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
@@ -41,9 +43,13 @@ function whoLine(p: Profile) {
   return [exams.join(' · '), p.category !== 'OPEN' ? p.category : 'General', p.homeState].filter(Boolean).join(' · ');
 }
 
-/** Colleges that admit through this stream's counselling routes. */
-function CollegeRow({ c, p, showChance }: { c: College; p: Prediction | null; showChance: boolean }) {
+/** One college in a list: short name, where it is, the numbers that matter for the student's stream, and how it admits. */
+function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction | null; showChance: boolean; km?: number; from?: string }) {
   const nav = useNav();
+  const profile = useStore((x) => x.profile)!;
+  const stream = streamOf(profile);
+  const entry = entryLine(c, profile);
+  const place = km != null && from ? `${c.city} · ${km} km from ${from}` : `${c.city}, ${c.state}`;
   return (
     <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
       <div className="college-top">
@@ -51,14 +57,44 @@ function CollegeRow({ c, p, showChance }: { c: College; p: Prediction | null; sh
         {showChance && p && <ChanceBadge chance={p.chance} />}
       </div>
       {shortName(c) !== c.name && <small className="full-name">{c.name}</small>}
-      <small className="muted">{c.city}, {c.state}</small>
+      <small className="muted">{place}</small>
       <div className="match-stats">
         {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
         {c.kind !== 'Other' && <Badge>{c.kind}</Badge>}
         {c.fee4yLakh != null && <span className="stat">₹{fmtNum(c.fee4yLakh)}L fees</span>}
-        {c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
+        {placementsMatter(stream) && c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
       </div>
+      {entry && <small className="entry-line">{entry}</small>}
     </button>
+  );
+}
+
+/** Ready-made groups for a student with no score yet: Top in their state, Around it, Best placements, Under their budget... */
+function Clusters({ onExplore }: { onExplore: () => void }) {
+  const p = useStore((x) => x.profile)!;
+  const list = useMemo(() => clusters(p), [p]);
+  const [open, setOpen] = useState<Record<string, number>>({});
+  const stream = streamOf(p);
+  if (!list.length) return <StreamTop stream={stream} onExplore={onExplore} />;
+  return (
+    <>
+      {list.map((g) => {
+        const n = open[g.key] ?? 3;
+        return (
+          <section key={g.key} className="cluster">
+            <div className="cluster-head">
+              <h3>{g.title} <span className="muted small">{g.colleges.length}</span></h3>
+              {g.note && <small className="muted">{g.note}</small>}
+            </div>
+            {g.colleges.slice(0, n).map((c) => <CollegeRow key={c.id} c={c} p={null} showChance={false} km={g.km?.get(c.id)} from={g.km ? p.homeState : undefined} />)}
+            {g.colleges.length > n && (
+              <button className="link small" onClick={() => setOpen({ ...open, [g.key]: n + 10 })}>Show {Math.min(10, g.colleges.length - n)} more</button>
+            )}
+          </section>
+        );
+      })}
+      <button className="btn btn-soft btn-block" onClick={onExplore}>Explore all {NOUN[stream] ?? ''} colleges</button>
+    </>
   );
 }
 
@@ -109,7 +145,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
             <br /><button className="link mt" onClick={() => setScoreFor([])}>Have an expected score? Add it</button>
           </div>
         )}
-        <StreamTop stream={stream} onExplore={onExplore} />
+        <Clusters onExplore={onExplore} />
         {sheet}
       </>
     );
@@ -139,7 +175,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
             None of these colleges is within reach of this score. {noMatchReason(p)}
             <br /><button className="btn btn-primary mt" onClick={() => setScoreFor([])}>Update my scores</button>
           </div>
-          <StreamTop stream={streamOf(p)} onExplore={onExplore} />
+          <Clusters onExplore={onExplore} />
         </>
       )}
       {visible.map((m) => <MatchCard key={m.college.id} pred={m} />)}
@@ -176,7 +212,9 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const [sort, setSort] = useState<Sort>((SORTS.some((x) => x.v === saved?.sort) ? saved!.sort : defaultSort) as Sort);
   const [withinBudget, setWithinBudget] = useState(() => saved?.withinBudget ?? defaultBudget());
   const [exam, setExam] = useState(examFilter ?? saved?.exam ?? '');
-  useEffect(() => { setUi({ explore: { q, kind, state, sort, withinBudget, exam } }); }, [q, kind, state, sort, withinBudget, exam]);
+  // A place (Delhi) also brings colleges within 50 km of it (Noida, Ghaziabad, Gurugram), unless the student turns that off.
+  const [near, setNear] = useState(saved?.near ?? true);
+  useEffect(() => { setUi({ explore: { q, kind, state, sort, withinBudget, exam, near } }); }, [q, kind, state, sort, withinBudget, exam, near]);
   const clearFilters = () => { setQ(''); setKind('All'); setStateF(''); setSort(defaultSort); setWithinBudget(defaultBudget()); setExam(''); };
   const anyFilter = !!(q.trim() || kind !== 'All' || state || exam);
   const [sheet, setSheet] = useState(false);
@@ -191,7 +229,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const states = useMemo(() => STATES.filter((st) => pool.some((c) => c.state === st)), [pool]);
 
   // A "search" counts once per new set of filters, after the student stops typing.
-  const key = JSON.stringify([q.trim().toLowerCase(), kind, state, sort, withinBudget, exam]);
+  const key = JSON.stringify([q.trim().toLowerCase(), kind, state, sort, withinBudget, exam, near]);
   useEffect(() => {
     if (lastKey.current === null) { lastKey.current = key; return; }
     const t = setTimeout(() => {
@@ -207,12 +245,27 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const rows = useMemo(() => {
     const routes = exam ? EXAM_INPUTS.find((e) => e.exam === exam)?.routes ?? [] : null;
     const needle = q.trim().toLowerCase();
-    let list: { c: College; p: Prediction | null }[] = pool
-      .filter((c) => !needle || matchesCollege(c, needle))
+    // How far each nearby college is from the place searched for or the state picked, when it's only in the list for being close.
+    const km = new Map<number, number>();
+    const nearTo = (place: string, inside: (c: College) => boolean) => {
+      const pts = placePoints(place, pool);
+      return (c: College) => {
+        if (inside(c)) return true;
+        if (!near) return false;
+        const d = kmFrom(c, pts);
+        if (d == null || d > NEAR_KM) return false;
+        km.set(c.id, Math.round(d));
+        return true;
+      };
+    };
+    const textOk = !needle ? () => true : near && isPlace(needle, pool) ? nearTo(needle, (c) => matchesCollege(c, needle)) : (c: College) => matchesCollege(c, needle);
+    const stateOk = !state ? () => true : nearTo(state, (c) => c.state === state);
+    let list: { c: College; p: Prediction | null; km?: number }[] = pool
+      .filter(textOk)
       .filter((c) => kind === 'All' || kindMatch(c, kind))
-      .filter((c) => !state || c.state === state)
+      .filter(stateOk)
       .filter((c) => !withinBudget || !profile.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh)
-      .map((c) => ({ c, p: predictCollege(profile, c.id) }));
+      .map((c) => ({ c, p: predictCollege(profile, c.id), km: km.get(c.id) }));
     if (routes) list = list.filter((x) => (cutoffsByCollege.get(x.c.id) ?? []).some((k) => routes.includes(k.r)));
     const nirf = (c: College) => c.nirf ?? 999;
     list.sort((a, b) => {
@@ -228,9 +281,12 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       return nirf(a.c) - nirf(b.c);
     });
     return list;
-  }, [q, kind, state, sort, withinBudget, exam, profile, predictorOn, pool]);
+  }, [q, kind, state, sort, withinBudget, exam, near, profile, predictorOn, pool]);
+  const nearFrom = state || q.trim();
+  const nearCount = rows.filter((x) => x.km != null).length;
 
   const activeFilters = [state, exam, withinBudget && profile.budgetLakh ? 'budget' : ''].filter(Boolean).length;
+  const title = (s: string) => s.replace(/\b\w/g, (m) => m.toUpperCase());
 
   return (
     <>
@@ -246,6 +302,10 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         {anyFilter && <button className="link small" onClick={clearFilters}>Clear filters</button>}
         {st.tier === 'free' && <span className="muted small">{st.searchesLeft} free searches left today</span>}
       </div>
+      {nearCount > 0 && (
+        <p className="note small">Includes {nearCount} {nearCount === 1 ? 'college' : 'colleges'} within {NEAR_KM} km of {title(nearFrom)}. <button className="link small" onClick={() => setNear(false)}>Show only {title(nearFrom)}</button></p>
+      )}
+      {!near && (state || isPlace(q.trim(), pool)) && <p className="note small"><button className="link small" onClick={() => setNear(true)}>Also show colleges within {NEAR_KM} km</button></p>}
 
       {blocked ? (
         <LockCard title="That's today's free searches" body={`The free plan includes ${s.settings.freeSearchesPerDay} searches a day. Premium gives unlimited searches.`} reason="search" />
@@ -257,7 +317,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
               <br /><button className="btn btn-soft mt" onClick={() => setWithinBudget(false)}>Show colleges above my budget</button>
             </Empty>
           ) : rows.length === 0 && <Empty>No colleges match these filters.</Empty>}
-          {rows.slice(0, 60).map(({ c, p }) => <CollegeRow key={c.id} c={c} p={p} showChance={predictorOn} />)}
+          {rows.slice(0, 60).map(({ c, p, km }) => <CollegeRow key={c.id} c={c} p={p} showChance={predictorOn} km={km} from={km != null ? title(nearFrom) : undefined} />)}
         </>
       )}
 
@@ -269,6 +329,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
           <option value="">All states</option>
           {states.map((x) => <option key={x}>{x}</option>)}
         </select>
+        <label className="toggle"><span>Also show colleges within {NEAR_KM} km</span><input type="checkbox" checked={near} onChange={(e) => setNear(e.target.checked)} /></label>
         <h3 className="group-label">Admits through</h3>
         <div className="chips">
           <Chip label="Any exam" active={!exam} onClick={() => setExam('')} />

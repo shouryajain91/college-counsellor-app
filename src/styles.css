@@ -564,3 +564,14 @@ p { margin: 0; }
 .saved-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .saved-main { flex: 1; min-width: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; padding: 0; color: var(--text); }
 .saved-main small { display: inline-flex; gap: 4px; align-items: center; }
+
+/* College list groups and the admission line on cards */
+.entry-line { display: block; font-size: 12px; font-weight: 600; color: #35507a; line-height: 1.35; }
+.cluster { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 6px; }
+.cluster-head h3 { margin: 0; font-size: 16px; }
+.cluster-head h3 .small { font-weight: 500; margin-left: 4px; }
+.cluster > .link { align-self: flex-start; }
+.facts-card { gap: 10px; }
+.fact-row { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; }
+.fact-row + .fact-row { padding-top: 10px; border-top: 1px solid var(--gray-soft); }
+.stand-out { margin: 2px 0 0; padding-left: 18px; }
