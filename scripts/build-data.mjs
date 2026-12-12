@@ -1,6 +1,6 @@
 // Turns the raw snapshot files in data/raw into src/data/dataset.json.
 // The raw files were pulled read-only from the college-finder database on 2026-12-11.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const raw = (f) => readFileSync(new URL(`../data/raw/${f}`, import.meta.url), 'utf8').split('\n').filter(Boolean);
 const num = (s) => (s === '' || s == null ? null : Number(s));
@@ -82,10 +82,34 @@ for (const e of events) if (sources.events[String(e.id)]) e.source = sources.eve
 
 const scholarships = JSON.parse(readFileSync(new URL('../data/raw/scholarships.json', import.meta.url), 'utf8'));
 
-const out = { snapshot: '2026-12-11', source: 'college-finder (sample)', colleges, routes, cutoffs, exams, events, scholarships };
+let out = { snapshot: '2026-12-11', source: 'college-finder (sample)', colleges, routes, cutoffs, exams, events, scholarships };
+
+// The whole data set, when scripts/pull-full.ts has fetched it (the APK build does). The sample's hand-checked rows
+// (college type, ownership, design/law/science cutoffs) stay where the full pull has nothing better.
+const fullFile = new URL('../data/full/snapshot.json', import.meta.url);
+if (existsSync(fullFile)) {
+  const full = JSON.parse(readFileSync(fullFile, 'utf8'));
+  const byId = new Map(full.colleges.map((c) => [c.id, c]));
+  for (const c of colleges) byId.set(c.id, { ...byId.get(c.id), ...c });
+  const fullRoutes = new Set(full.routes.map((r) => r.name));
+  const ids = new Set(byId.keys());
+  const exSrc = new Map(exams.filter((e) => e.source).map((e) => [e.name, e.source]));
+  const evSrc = new Map(events.filter((e) => e.source).map((e) => [e.id, e.source]));
+  out = {
+    snapshot: full.at,
+    source: 'college-finder (full)',
+    colleges: [...byId.values()],
+    routes: [...routes.filter((r) => !fullRoutes.has(r.name)), ...full.routes],
+    cutoffs: [...cutoffs.filter((c) => !fullRoutes.has(c.r)), ...full.cutoffs].filter((c) => ids.has(c.c)),
+    exams: full.exams.length ? full.exams.map((e) => (e.source || !exSrc.has(e.name) ? e : { ...e, source: exSrc.get(e.name) })) : exams,
+    events: full.events.length ? full.events.map((e) => (e.source || !evSrc.has(e.id) ? e : { ...e, source: evSrc.get(e.id) })) : events,
+    scholarships: full.scholarships.length ? full.scholarships : scholarships,
+  };
+  for (const c of out.colleges) known.add(c.id);
+}
 writeFileSync(new URL('../src/data/dataset.json', import.meta.url), JSON.stringify(out));
 // Course facts beyond placements (programmes, seats, rating, what stands out), kept apart so live data never overwrites them.
 const info = JSON.parse(readFileSync(new URL('../data/raw/college-extra.json', import.meta.url), 'utf8'));
 for (const id of Object.keys(info)) if (!known.has(Number(id))) delete info[id];
 writeFileSync(new URL('../src/data/college-info.json', import.meta.url), JSON.stringify(info));
-console.log(`dataset: ${colleges.length} colleges, ${cutoffs.length} cutoffs, ${exams.length} exams, ${events.length} events, ${scholarships.length} scholarships`);
+console.log(`dataset (${out.source}): ${out.colleges.length} colleges, ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);

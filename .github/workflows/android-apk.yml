@@ -26,6 +26,8 @@ jobs:
         run: |
           npm ci
           npm test
+          # Bundle every college, exam, date and scholarship from college-finder; if the pull fails, the sample ships.
+          npx vite-node scripts/pull-full.ts || echo "Full data pull failed; bundling the sample"
           npm run build
           npx cap sync android
       - name: Build the debug APK

@@ -5,3 +5,4 @@ android/build
 android/.gradle
 android/app/src/main/assets/public
 .DS_Store
+data/full
