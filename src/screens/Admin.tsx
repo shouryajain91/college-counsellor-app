@@ -35,7 +35,7 @@ export function Admin() {
           <p className="muted">Enter the admin PIN.</p>
           <Field label="PIN"><input inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value)} /></Field>
           <button className="btn btn-primary btn-block" onClick={() => (pin === settings.adminPin ? setOk(true) : nav.toast('Wrong PIN'))}>Open admin</button>
-          <p className="fine">This PIN only guards the demo admin screen on this phone. A real admin panel needs sign-in on a server.</p>
+          <p className="fine">This PIN opens the admin screen on this phone. The admin panel inside it also asks for the server admin password.</p>
         </div>
       </>
     );
@@ -53,6 +53,11 @@ export function Admin() {
     <>
       <TopBar title="Admin" back />
       <div className="page">
+        <Section title="Admin panel">
+          <p className="muted small">Alerts waiting for your OK, WhatsApp templates, API credits, the chat model and students. It asks for the server admin password the first time.</p>
+          <button className="btn btn-primary btn-block" onClick={() => nav.push({ name: 'serverAdmin' })}>Open admin panel</button>
+        </Section>
+
         <Section title="Data in the app">
           <div className="kpis">
             <div><strong>{data.colleges.length}</strong><small>Colleges</small></div>
