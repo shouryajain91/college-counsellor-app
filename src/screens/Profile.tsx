@@ -72,14 +72,15 @@ export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose
   if (q && q.id !== qid) { setQid(q.id); setDraft(profile); }
   if (!q) return null;
   return (
-    <Sheet open onClose={onClose} title={q.title(draft)}>
-      <Why>{q.why(draft)}</Why>
-      <div className="q-input">{q.render(draft, setDraft)}</div>
+    <Sheet open onClose={onClose} title={q.title(draft)} footer={
       <button className="btn btn-primary btn-block btn-lg" disabled={!q.valid(draft)} onClick={() => {
         setState((x) => ({ ...x, profile: { ...draft, name: draft.name.trim() } }));
         onClose();
         onSaved?.();
       }}>Save</button>
+    }>
+      <Why>{q.why(draft)}</Why>
+      <div className="q-input">{q.render(draft, setDraft)}</div>
     </Sheet>
   );
 }

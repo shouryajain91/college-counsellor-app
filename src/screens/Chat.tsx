@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, GraduationCap, Info, SendHorizontal, Sparkles } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
@@ -11,6 +11,20 @@ import { predictCollege } from '../lib/predict';
 import { getState, setState, useStore } from '../lib/store';
 import type { ChatMsg, Profile } from '../lib/types';
 import { shortName } from '../lib/names';
+import { TYPING_TICK_MS, typingPieces, typingStep } from '../lib/typing';
+
+/** Shows a counsellor reply word by word, as if it is being typed. */
+function Typed({ text, onStep, onDone }: { text: string; onStep: () => void; onDone: () => void }) {
+  const pieces = useMemo(() => typingPieces(text), [text]);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (n >= pieces.length) { onDone(); return; }
+    const t = setTimeout(() => { setN(Math.min(pieces.length, n + typingStep(pieces.length))); onStep(); }, TYPING_TICK_MS);
+    return () => clearTimeout(t);
+  }, [n, pieces, onStep, onDone]);
+  return <span className="pre">{pieces.slice(0, n).join('')}<span className="caret" aria-hidden /></span>;
+}
+
 
 
 export function Chat({ prompt }: { prompt?: string }) {
@@ -21,6 +35,10 @@ export function Chat({ prompt }: { prompt?: string }) {
   const [pending, setPending] = useState<Partial<Profile> | null>(null);
   const [server, setServer] = useState<'on' | 'off' | 'offline' | 'checking'>('checking');
   const [busy, setBusy] = useState(false);
+  // The reply being typed out right now. Not saved, so a reopened chat shows every reply in full.
+  const [typing, setTyping] = useState<string | null>(null);
+  const toEnd = useRef(() => end.current?.scrollIntoView({ block: 'end' })).current;
+  const doneTyping = useRef(() => setTyping(null)).current;
   const end = useRef<HTMLDivElement>(null);
   const allowed = canUse(s, 'chat');
   const showChances = canUse(s, 'predictor');
@@ -49,12 +67,17 @@ export function Chat({ prompt }: { prompt?: string }) {
     const alertFor = msg.match(/^Alert me for (.+)$/);
     if (alertFor) { nav.push({ name: 'exam', exam: alertFor[1] }); return; }
     if (!canUse(getState(), 'chat') || busy) return;
+    setTyping(null);
     const local = (fallback: FallbackWhy): ChatMsg => {
       const r = reply(msg, getState().profile, { shown: getState().chat.slice(-12).flatMap((m) => m.colleges ?? []) });
       if (r.learned && Object.keys(r.learned).length) setPending(r.learned);
       return { id: uid(), from: 'bot', text: r.text, colleges: r.colleges, chips: r.chips, fallback };
     };
-    const add = (bot: ChatMsg[]) => setState((x) => ({ ...x, chat: [...x.chat, ...bot].slice(-60) }));
+    const add = (bot: ChatMsg[]) => {
+      setState((x) => ({ ...x, chat: [...x.chat, ...bot].slice(-60) }));
+      const lastNew = bot[bot.length - 1];
+      if (lastNew?.text) setTyping(lastNew.id);
+    };
     setState((x) => ({ ...consume(x, 'chats'), chat: [...x.chat, { id: uid(), from: 'me' as const, text: msg }].slice(-60) }));
     setText('');
     setBusy(true);
@@ -105,13 +128,15 @@ export function Chat({ prompt }: { prompt?: string }) {
             <p className="muted">Tell me your exam, rank and what you want, and I'll suggest colleges. I can also find scholarships and exam dates.</p>
           </div>
         )}
-        {s.chat.map((m) => (
+        {s.chat.map((m) => {
+          const isTyping = m.id === typing;
+          return (
           <div key={m.id} className={`msg ${m.from}`}>
             {m.from === 'bot' && <span className="bot-av"><GraduationCap size={16} /></span>}
-            <div className={`bubble ${m.from}`}>
-            <span className="pre">{m.text}</span>
-            {m.fallback && m.fallback !== 'nophone' && <span className="fallback-note">From the app's own data. {FALLBACK_TEXT[m.fallback].split('. ')[0].replace(/, so .*/, '')}.</span>}
-            {m.colleges?.map((id) => {
+            <div className={`bubble ${m.from}`} onClick={isTyping ? doneTyping : undefined}>
+            {isTyping ? <Typed text={m.text} onStep={toEnd} onDone={doneTyping} /> : <span className="pre">{m.text}</span>}
+            {!isTyping && m.fallback && m.fallback !== 'nophone' && <span className="fallback-note">From the app's own data. {FALLBACK_TEXT[m.fallback].split('. ')[0].replace(/, so .*/, '')}.</span>}
+            {!isTyping && m.colleges?.map((id) => {
               const c = collegeById.get(id);
               const p = s.profile ? predictCollege(s.profile, id) : null;
               return c ? (
@@ -123,9 +148,10 @@ export function Chat({ prompt }: { prompt?: string }) {
             })}
             </div>
           </div>
-        ))}
-        {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot"><span className="muted">Thinking…</span></div></div>}
-        {!busy && (last?.chips ?? (s.chat.length === 0 ? STARTERS : [])).length > 0 && (
+          );
+        })}
+        {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot"><span className="typing-dots" aria-label="Typing"><i /><i /><i /></span></div></div>}
+        {!busy && !typing && (last?.chips ?? (s.chat.length === 0 ? STARTERS : [])).length > 0 && (
           <div className="chips suggest">{(last?.chips ?? STARTERS).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
         )}
         {!allowed && <LockCard title="That's today's free chats" body={`The free plan includes ${s.settings.freeChatsPerDay} questions a day. Premium gives unlimited chat.`} reason="chat" />}

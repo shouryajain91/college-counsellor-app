@@ -321,7 +321,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         </>
       )}
 
-      <Sheet open={sheet} onClose={() => setSheet(false)} title="Filter and sort">
+      <Sheet open={sheet} onClose={() => setSheet(false)} title="Filter and sort" footer={<button className="btn btn-primary btn-block" onClick={() => setSheet(false)}>Show {rows.length} colleges</button>}>
         <h3 className="group-label">Sort by</h3>
         <div className="chips">{SORTS.map((x) => <Chip key={x.v} label={x.label} active={sort === x.v} onClick={() => setSort(x.v)} />)}</div>
         <h3 className="group-label">State</h3>
@@ -338,7 +338,6 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         {profile.budgetLakh ? (
           <label className="toggle"><span>Only within my ₹{profile.budgetLakh} lakh budget</span><input type="checkbox" checked={withinBudget} onChange={(e) => setWithinBudget(e.target.checked)} /></label>
         ) : null}
-        <button className="btn btn-primary btn-block" onClick={() => setSheet(false)}>Show {rows.length} colleges</button>
       </Sheet>
     </>
   );

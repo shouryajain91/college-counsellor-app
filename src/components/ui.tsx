@@ -33,7 +33,7 @@ export function Card({ children, onClick, className = '' }: { children: ReactNod
 
 export function Chip({ label, active, onClick, sub }: { label: string; active?: boolean; onClick?: () => void; sub?: string }) {
   return (
-    <button className={`chip ${active ? 'chip-on' : ''}`} onClick={onClick} aria-pressed={!!active}>
+    <button className={`chip${active ? ' chip-on' : ''}${sub ? ' has-sub' : ''}`} onClick={onClick} aria-pressed={!!active}>
       {active && <Check size={14} strokeWidth={3} />}{label}{sub && <small>{sub}</small>}
     </button>
   );
@@ -111,7 +111,7 @@ export function Section({ title, action, children }: { title: string; action?: R
   );
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -125,6 +125,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <div className="sheet-grip" />
         <div className="sheet-head"><h2>{title}</h2><button className="icon-btn" aria-label="Close" onClick={onClose}><X size={20} /></button></div>
         <div className="sheet-body">{children}</div>
+        {footer ? <div className="sheet-foot">{footer}</div> : null}
       </div>
     </div>
   );

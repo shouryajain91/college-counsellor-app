@@ -26,7 +26,16 @@ export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onCl
   const empty = exams.filter((e) => !hasNumber(draft.scores[e]));
 
   return (
-    <Sheet open onClose={onClose} title={title ?? (exams.length === 1 ? `Your ${exams[0]} score` : 'Your scores')}>
+    <Sheet open onClose={onClose} title={title ?? (exams.length === 1 ? `Your ${exams[0]} score` : 'Your scores')} footer={<>
+      {exams.length > 0 && (
+        <button className="btn btn-primary btn-block btn-lg" onClick={() => {
+          setState((x) => ({ ...x, profile: draft }));
+          onClose();
+          nav.toast('Updated your college matches');
+        }}>Save</button>
+      )}
+      <button className="btn btn-ghost btn-block" onClick={() => { onClose(); nav.push({ name: 'profile' }); }}>Change exams, category or home state</button>
+    </>}>
       {exams.length === 0 ? (
         <p className="muted">Pick the exams you're taking first, then add a rank or score for each.</p>
       ) : (
@@ -38,14 +47,6 @@ export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onCl
           <ScoreEditor exam={exam} category={draft.category} value={draft.scores[exam] ?? {}} onChange={(s) => setDraft({ ...draft, scores: { ...draft.scores, [exam]: s } })} />
         </div>
       ))}
-      {exams.length > 0 && (
-        <button className="btn btn-primary btn-block btn-lg" onClick={() => {
-          setState((x) => ({ ...x, profile: draft }));
-          onClose();
-          nav.toast('Updated your college matches');
-        }}>Save</button>
-      )}
-      <button className="btn btn-ghost btn-block" onClick={() => { onClose(); nav.push({ name: 'profile' }); }}>Change exams, category or home state</button>
     </Sheet>
   );
 }

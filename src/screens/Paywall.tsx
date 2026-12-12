@@ -48,9 +48,11 @@ export function Paywall({ reason }: { reason?: string }) {
             <strong>Monthly</strong><span>{inr(priceMonthly)} a month</span><small>Cancel any time</small>
           </button>
         </div>
-        <button className="btn btn-primary btn-block btn-lg" onClick={buy}><Crown size={18} /> Start Premium</button>
         <p className="fine">Test mode: this turns on Premium without taking any payment. Real payments need Google Play Billing set up before launch.</p>
-        <button className="btn btn-ghost btn-block" onClick={nav.back}>Not now</button>
+        <div className="sticky-cta">
+          <button className="btn btn-primary btn-block btn-lg" onClick={buy}><Crown size={18} /> Start Premium</button>
+          <button className="btn btn-ghost btn-block" onClick={nav.back}>Not now</button>
+        </div>
       </div>
     </>
   );
