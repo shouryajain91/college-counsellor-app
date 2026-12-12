@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
-import { ArrowLeft, Check, CircleAlert, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, CircleAlert, ExternalLink, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
+import { hostOf } from '../lib/sources';
 import type { Chance } from '../lib/types';
 import { CHANCE_LABEL, type Reason } from '../lib/why';
 
@@ -134,4 +135,15 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
 
 export function Progress({ value }: { value: number }) {
   return <div className="progress"><span style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }} /></div>;
+}
+
+/** "Source: site" under a date; opens the page the date comes from in the phone's browser. */
+export function SourceLink({ url }: { url?: string }) {
+  const host = url ? hostOf(url) : '';
+  if (!url || !host) return null;
+  return (
+    <a className="src-link" href={url} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>
+      Source: {host} <ExternalLink size={11} />
+    </a>
+  );
 }

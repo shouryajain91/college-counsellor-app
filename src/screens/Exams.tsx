@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Bell, BellRing, CalendarDays, GraduationCap, Search, Trophy, Users } from 'lucide-react';
-import { Badge, Chip, Empty, Section, TopBar, useNav } from '../components/ui';
+import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data, examByName, EXAM_INPUTS } from '../lib/data';
 import { toggleFollow } from '../lib/follow';
 import { EVENT_KIND, fmtDate, fmtShort, relDays, todayISO } from '../lib/format';
@@ -105,7 +105,7 @@ export function ExamDetail({ exam }: { exam: string }) {
           {items.map((i) => (
             <div className={`tl-row ${i.date < today ? 'past' : ''}`} key={i.key}>
               <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{i.date < today ? 'Done' : relDays(i.date)}</small></div>
-              <div className="tl-body"><span>{i.title}</span><small className="muted">{fmtDate(i.date)}{i.conf !== 'exact' ? ' · expected' : ''}</small></div>
+              <div className="tl-body"><span>{i.title}</span><small className="muted">{fmtDate(i.date)}{i.conf !== 'exact' ? ' · expected' : ''}</small><SourceLink url={i.source} /></div>
             </div>
           ))}
           </div>

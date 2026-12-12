@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BellRing, CalendarDays, Inbox, Megaphone } from 'lucide-react';
-import { Badge, Card, Empty, Section, TopBar, useNav } from '../components/ui';
+import { Badge, Card, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
 import { toggleFollow } from '../lib/follow';
 import { EVENT_KIND, fmtShort, relDays } from '../lib/format';
@@ -75,6 +75,7 @@ export function Alerts() {
                   <div className="tl-body">
                     <span>{i.title}</span>
                     <small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{i.conf !== 'exact' ? ' · expected' : ''}{i.why ? ` · ${i.why}` : ''}</small>
+                    <SourceLink url={i.source} />
                   </div>
                 </div>
               ))}</div>}

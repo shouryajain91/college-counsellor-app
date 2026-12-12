@@ -2,9 +2,11 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { cutoffsByCollege, data, examByName, ROUTE_EXAM } from './data';
 import { todayISO } from './format';
+import { eventSource, examSource, hostOf, isUrl, openExternal } from './sources';
 import type { AppState } from './types';
 
-export interface TimelineItem { key: string; date: string; title: string; kind: string; conf: string; exam?: string; why?: string }
+/** source is the page the date comes from, shown as a link beside the date and opened from its reminder. */
+export interface TimelineItem { key: string; date: string; title: string; kind: string; conf: string; exam?: string; why?: string; source?: string }
 
 /** Exams a college admits through, from its counselling routes. */
 export function examsForCollege(collegeId: number): string[] {
@@ -19,17 +21,18 @@ export function examsForCollege(collegeId: number): string[] {
 export function examTimeline(exam: string): TimelineItem[] {
   const out: TimelineItem[] = [];
   const e = examByName.get(exam);
+  const src = examSource(e, exam);
   if (e) {
     e.apply.forEach(([open, close], i) => {
       const part = e.apply.length > 1 ? ` (window ${i + 1})` : '';
-      out.push({ key: `${exam}:ao${i}`, date: open, title: `${exam} applications open${part}`, kind: 'apply_open', conf: e.conf, exam });
-      out.push({ key: `${exam}:ac${i}`, date: close, title: `${exam} applications close${part}`, kind: 'apply_close', conf: e.conf, exam });
+      out.push({ key: `${exam}:ao${i}`, date: open, title: `${exam} applications open${part}`, kind: 'apply_open', conf: e.conf, exam, source: src });
+      out.push({ key: `${exam}:ac${i}`, date: close, title: `${exam} applications close${part}`, kind: 'apply_close', conf: e.conf, exam, source: src });
     });
-    if (e.examDate) out.push({ key: `${exam}:ex`, date: e.examDate, title: `${exam} exam day`, kind: 'exam', conf: e.conf, exam });
-    if (e.resultDate) out.push({ key: `${exam}:rs`, date: e.resultDate, title: `${exam} result`, kind: 'result', conf: e.conf, exam });
+    if (e.examDate) out.push({ key: `${exam}:ex`, date: e.examDate, title: `${exam} exam day`, kind: 'exam', conf: e.conf, exam, source: src });
+    if (e.resultDate) out.push({ key: `${exam}:rs`, date: e.resultDate, title: `${exam} result`, kind: 'result', conf: e.conf, exam, source: src });
   }
   for (const ev of data.events) {
-    if (ev.exams.includes(exam)) out.push({ key: `ev${ev.id}`, date: ev.date, title: ev.label, kind: ev.kind, conf: ev.conf, exam });
+    if (ev.exams.includes(exam)) out.push({ key: `ev${ev.id}`, date: ev.date, title: ev.label, kind: ev.kind, conf: ev.conf, exam, source: eventSource(ev, examByName) });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -59,15 +62,38 @@ const hash = (s: string) => {
 
 export const isNative = () => Capacitor.isNativePlatform();
 
+/** A reminder's text: who it is for, then the site the date comes from (a tap opens that page). */
+export function reminderBody(it: Pick<TimelineItem, 'why' | 'source'>): string {
+  const host = it.source ? hostOf(it.source) : '';
+  if (!host) return it.why ?? 'Tap to see the details in College Counsellor.';
+  return `${it.why ? `${it.why}. ` : ''}Source: ${host}. Tap to open it.`;
+}
+
+/** The page a tapped reminder should open, if it carries one. */
+export function urlOfTapped(extra: unknown): string | null {
+  const u = (extra as { url?: unknown } | null | undefined)?.url;
+  return isUrl(u) ? u : null;
+}
+
+/** Opens a reminder's source page when the student taps it. Returns a function that stops listening. */
+export function listenForReminderTaps(): () => void {
+  if (!isNative()) return () => {};
+  const sub = LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
+    const url = urlOfTapped(a.notification?.extra);
+    if (url) openExternal(url);
+  });
+  return () => { void sub.then((h) => h.remove()); };
+}
+
 /** Plans phone reminders at 9 AM the day before and the day of each followed date. */
 export function plannedReminders(items: TimelineItem[], now = new Date()) {
-  const out: { id: number; title: string; body: string; at: Date }[] = [];
+  const out: { id: number; title: string; body: string; at: Date; url?: string }[] = [];
   for (const it of items) {
     for (const [offset, prefix] of [[-1, 'Tomorrow'], [0, 'Today']] as const) {
       const at = new Date(`${it.date}T09:00:00`);
       at.setDate(at.getDate() + offset);
       if (at <= now) continue;
-      out.push({ id: hash(`${it.key}:${offset}`), title: `${prefix}: ${it.title}`, body: it.why ?? 'Tap to see the details in College Counsellor.', at });
+      out.push({ id: hash(`${it.key}:${offset}`), title: `${prefix}: ${it.title}`, body: reminderBody(it), at, url: it.source });
     }
   }
   return out.slice(0, 60);
@@ -85,7 +111,7 @@ export async function syncReminders(s: AppState): Promise<{ scheduled: number; n
   const list = plannedReminders(followedTimeline(s));
   if (list.length) {
     await LocalNotifications.schedule({
-      notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true } })),
+      notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true }, extra: r.url ? { url: r.url } : undefined })),
     });
   }
   return { scheduled: list.length, native: true };

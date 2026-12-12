@@ -3,7 +3,7 @@ import { App as CapApp } from '@capacitor/app';
 import { GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
 import { NavContext, type Nav, type Screen } from './components/ui';
 import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
-import { syncReminders } from './lib/notify';
+import { listenForReminderTaps, syncReminders } from './lib/notify';
 import { alertsKey, syncAlerts } from './lib/alerts';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
@@ -99,6 +99,9 @@ export default function App() {
   useEffect(() => {
     void refreshLive(getState().profile);
   }, [routesKey]);
+
+  // A tapped date reminder opens the page the date comes from.
+  useEffect(() => listenForReminderTaps(), []);
 
   // Keep phone reminders in step with what the student follows.
   useEffect(() => {

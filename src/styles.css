@@ -620,3 +620,4 @@ p { margin: 0; }
 .similar-btn { margin-top: 10px; }
 .similar-lead { margin: 4px 0 12px; line-height: 1.45; }
 .similar-list { display: flex; flex-direction: column; gap: 10px; }
+.src-link { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--brand-dark); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; margin-top: 2px; }

@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { bundled, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
 import { headlinePattern, routeInStream, streamOf } from './streams';
 import type { CalEvent, Category, College, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
+import { isUrl } from './sources';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
@@ -170,12 +171,14 @@ export function toCollege(r: CollegeRow): College {
   };
 }
 
-interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null }
+interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null; source?: string | null }
 export function toExam(r: ExamRow): Exam {
   const apply = Array.isArray(r.apply)
     ? (r.apply as unknown[]).filter((x): x is [string, string] => Array.isArray(x) && x.length >= 2).map((x) => [String(x[0]), String(x[1])] as [string, string])
     : [];
-  return { name: r.name, apply, examDate: r.exam_date, resultDate: r.result_date, conf: r.conf ?? 'tentative', pool: n(r.pool), note: r.note ?? '' };
+  const e: Exam = { name: r.name, apply, examDate: r.exam_date, resultDate: r.result_date, conf: r.conf ?? 'tentative', pool: n(r.pool), note: r.note ?? '' };
+  if (isUrl(r.source)) e.source = r.source.trim();
+  return e;
 }
 
 interface CondRow { field?: string; exam?: string | null; min?: number | null; max?: number | null; text?: string | null }
@@ -195,10 +198,12 @@ export function toScholarship(r: ScholarshipRow): Scholarship | null {
   return s;
 }
 
-interface EventRow { id: number; kind: string; date: string; conf: string | null; label: string | null; exams: string[] | null }
+interface EventRow { id: number; kind: string; date: string; conf: string | null; label: string | null; exams: string[] | null; source?: string | null }
 export function toEvent(r: EventRow): CalEvent | null {
   if (!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.kind) return null;
-  return { id: r.id, kind: r.kind, date: r.date, conf: r.conf ?? 'estimated', label: r.label ?? '', exams: Array.isArray(r.exams) ? r.exams.map(String) : [] };
+  const ev: CalEvent = { id: r.id, kind: r.kind, date: r.date, conf: r.conf ?? 'estimated', label: r.label ?? '', exams: Array.isArray(r.exams) ? r.exams.map(String) : [] };
+  if (isUrl(r.source)) ev.source = r.source.trim();
+  return ev;
 }
 
 // ---- fetching ---------------------------------------------------------------------------------
@@ -211,6 +216,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
 
   const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))
     .map(toEvent).filter((e): e is CalEvent => e != null);
+  await addSources(f, exams, events, signal);
 
   const wanted = [...new Set<Category>(['OPEN', profile?.category ?? 'OPEN'])];
   const catFilter = inList(wanted.flatMap((k) => [k, `${k}|H`, `${k}|O`, `${k}|S`]));
@@ -258,6 +264,31 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   };
 }
 
+/** Source links for exam and event dates. A separate, optional read: if the server does not share them,
+ *  the bundled links fill in (see withSources) and nothing else is held up. */
+async function addSources(f: Fetch, exams: Exam[], events: CalEvent[], signal?: AbortSignal) {
+  try {
+    const ex = await getAll<{ name: string; source: string | null }>(f, 'exams?select=name,source', signal);
+    const byName = new Map(ex.filter((r) => isUrl(r.source)).map((r) => [r.name, r.source!.trim()]));
+    for (const e of exams) if (!e.source && byName.has(e.name)) e.source = byName.get(e.name);
+    const ev = await getAll<{ id: number; source: string | null }>(f, 'calendar_events?select=id,source', signal);
+    const byId = new Map(ev.filter((r) => isUrl(r.source)).map((r) => [r.id, r.source!.trim()]));
+    for (const e of events) if (!e.source && byId.has(e.id)) e.source = byId.get(e.id);
+  } catch {
+    // not shared yet: bundled links are used
+  }
+}
+
+/** Gives live exams and events the bundled source link when they have none of their own. */
+export function withSources(exams: Exam[], events: CalEvent[]): { exams: Exam[]; events: CalEvent[] } {
+  const exSrc = new Map(bundled.exams.filter((e) => e.source).map((e) => [e.name, e.source!]));
+  const evSrc = new Map(bundled.events.filter((e) => e.source).map((e) => [e.id, e.source!]));
+  return {
+    exams: exams.map((e) => (e.source || !exSrc.has(e.name) ? e : { ...e, source: exSrc.get(e.name) })),
+    events: events.map((e) => (e.source || !evSrc.has(e.id) ? e : { ...e, source: evSrc.get(e.id) })),
+  };
+}
+
 // ---- merging into the app's data --------------------------------------------------------------
 
 /** Puts live data in place of the bundled sample. */
@@ -272,10 +303,11 @@ export function applyLive(p: LivePayload) {
   data.cutoffs = [...bundled.cutoffs.filter((c) => !liveRoutes.has(c.r)), ...p.cutoffs];
   // Keep course lists read for single college pages on other routes; the payload's own replace the rest.
   data.courses = [...(data.courses ?? []).filter((c) => !liveRoutes.has(c.r)), ...(p.courses ?? [])];
-  data.exams = p.exams;
   data.scholarships = p.scholarships;
   // An older saved copy may have no dates; then the bundled dates stay.
-  data.events = p.events?.length ? p.events : bundled.events;
+  const dated = withSources(p.exams, p.events?.length ? p.events : bundled.events);
+  data.exams = dated.exams;
+  data.events = dated.events;
   reindex();
 }
 

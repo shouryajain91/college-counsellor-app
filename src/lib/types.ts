@@ -17,8 +17,10 @@ export interface Course { c: number; r: string; k: Category; q: 'A' | 'H' | 'O';
 export interface Exam {
   name: string; apply: [string, string][]; examDate: string | null; resultDate: string | null;
   conf: string; pool: number | null; note: string;
+  /** Page the dates come from, when known. */
+  source?: string;
 }
-export interface CalEvent { id: number; kind: string; date: string; conf: string; label: string; exams: string[] }
+export interface CalEvent { id: number; kind: string; date: string; conf: string; label: string; exams: string[]; source?: string }
 /** [field, exam, min, max, text] */
 export type Cond = [string, string | null, number | null, number | null, string | null];
 export interface Tier { label: string; type: string; value: number | null; period: string; cap?: number; conds: Cond[] }

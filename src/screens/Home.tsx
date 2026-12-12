@@ -1,7 +1,7 @@
 import { ArrowRight, Bell, CalendarDays, Crown, Heart, MessageCircle, Sparkles, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
-import { Badge, Section, TopBar, useNav } from '../components/ui';
+import { Badge, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
 import { dataSourceLine, useLiveStatus } from '../lib/live';
 import { EVENT_KIND, fmtShort, relDays, todayISO } from '../lib/format';
@@ -107,7 +107,7 @@ export function Home() {
             {upcoming.map((i) => (
               <div className="tl-row" key={i.key}>
                 <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{relDays(i.date)}</small></div>
-                <div className="tl-body"><span>{i.title}</span><small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{i.conf !== 'exact' ? ' · expected' : ''}</small></div>
+                <div className="tl-body"><span>{i.title}</span><small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{i.conf !== 'exact' ? ' · expected' : ''}</small><SourceLink url={i.source} /></div>
               </div>
             ))}
             {!following && <button className="link small" onClick={() => nav.push({ name: 'exam', exam: firstExam })}><CalendarDays size={14} /> Get reminders for {firstExam}</button>}
