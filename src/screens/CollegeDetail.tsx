@@ -1,19 +1,20 @@
 import { Bell, BellRing, Heart, IndianRupee, MapPin, MessageCircle, Briefcase, TrendingUp } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
-import { collegeById, cutoffsByCollege, data, routeByName } from '../lib/data';
+import { collegeById, data, routeByName } from '../lib/data';
 import { toggleFollow, toggleShortlist } from '../lib/follow';
 import { fmtNum } from '../lib/format';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
-import { chanceFor, predictCollege, quotaApplies, scoreForRoute } from '../lib/predict';
+import { chanceFor, predictCollege, scoreForRoute } from '../lib/predict';
 import { describeTier } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
-import { examsOf, routeInStream, routeStream, streamInfo, streamOf } from '../lib/streams';
+import { examsOf, routeStream, streamOf } from '../lib/streams';
 import { courseWord, whyFits } from '../lib/why';
 import { useEffect, useState } from 'react';
 import { courseLabel, GROUP_LABEL, groupCourses, type EngGroup } from '../lib/courses';
-import { preferredCourse, rowView } from '../lib/cutoffs';
+import { rowView } from '../lib/cutoffs';
+import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranches } from '../lib/similar';
 import { loadCollegeCourses, useLiveStatus } from '../lib/live';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
@@ -21,7 +22,7 @@ import { shortName } from '../lib/names';
 import { collegeFacts, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
-import { Award, Share2, Users } from 'lucide-react';
+import { Award, Scale, Share2, Users } from 'lucide-react';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
 
 const UNIT_LABEL: Record<Unit, string> = {
@@ -55,15 +56,14 @@ export function CollegeDetail({ id }: { id: number }) {
   const allExams = examsForCollege(id);
   const streamExams = allExams.filter((e) => examsOf(stream).includes(e));
   const exams = streamExams.length ? streamExams : allExams;
-  const mineRows = (cutoffsByCollege.get(id) ?? []).filter((r) => routeInStream(r.r, stream));
   // Only this stream's admissions, unless the college has none in it (then show what there is).
-  const rows = (mineRows.length ? mineRows : cutoffsByCollege.get(id) ?? [])
-    .filter((r) => r.k === p.category || r.k === 'OPEN')
-    .filter((r) => quotaApplies(r.q, p.homeState, c))
-    .sort((a, b) => a.r.localeCompare(b.r) || (a.k === 'OPEN' ? 1 : -1));
+  const rows = collegeRows(id, p);
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
-  const prefKey = p.branches.find((b) => b !== 'Any');
-  const prefLabel = prefKey ? streamInfo(stream).specialisations.find((x) => x.key === prefKey)?.label ?? prefKey : null;
+  const picked = pickedBranches(p);
+  const mains = mainRows(rows, p.category);
+  const mainKeys = new Set(mains.map((r) => `${r.r}|${r.q}|${r.k}`));
+  // The route the student's chance is worked out on leads; else the first one.
+  const firstMain = mains.find((r) => r.r === pred?.route) ?? mains[0];
   const facts = collegeFacts(id, stream);
   const loadingCourses = rows.length > 0 && !rows.some((r) => rowView(r).courses.length) && courseState === 'loading';
 
@@ -114,30 +114,65 @@ export function CollegeDetail({ id }: { id: number }) {
         <Section title="Last year's cutoffs">
           {rows.length === 0 && <p className="empty">No cutoffs for your category in the sample data.</p>}
           {rows.length > 0 && (
-            <div className="table table-3">
-              <div className="tr th"><span>Route</span><span>Seats</span><span>{prefLabel ?? `Easiest ${word}`}</span></div>
+            <div className="table table-3 cut-table">
+              <div className="tr th"><span>Route</span><span>Seats</span><span>{picked.length > 1 ? 'Your branches' : picked.length ? branchName(stream, picked[0]) : `Easiest ${word}`}</span></div>
               {rows.map((r, i) => {
                 const route = routeByName.get(r.r);
                 const unit = route?.unit ?? 'rank';
                 const v = rowView(r);
-                const pref = prefLabel ? preferredCourse(r, p) : null;
-                // One number per row, always with the exact course it is for.
-                const shown = pref
-                  ? { v: pref.course.v, note: courseLabel(pref.course.n) }
-                  : v.an
-                    ? { v: v.a, note: prefLabel ? `No ${prefLabel} here. Easiest: ${v.an}` : v.an }
-                    : { v: r.a, note: loadingCourses ? 'Getting course names…' : `any ${word}` };
                 const mine = scoreForRoute(p, r.r, r.k !== 'OPEN');
-                const ch = predictorOn && mine ? chanceFor(unit, mine, shown.v) : null;
+                const badge = (n: number | null) => (predictorOn && mine && n != null ? <ChanceBadge chance={chanceFor(unit, mine, n)} /> : null);
+                // One number per picked branch, each with the exact course it is for.
+                const cuts = picked.map((k) => branchCut(r, k));
+                const anyCut = cuts.some((x) => x.v != null);
+                const easy = v.an ? { v: v.a, note: `Easiest: ${v.an}` } : { v: r.a, note: loadingCourses ? 'Getting course names…' : `any ${word}` };
+                const main = mainKeys.has(`${r.r}|${r.q}|${r.k}`);
+                const mates = main ? groupMates(r, picked) : [];
+                const shownCourses = new Set(cuts.map((x) => x.course));
+                const more = mates.reduce((n, g) => n + g.courses.filter((c) => !shownCourses.has(courseLabel(c.n))).length, 0);
                 return (
-                  <div className="tr" key={i}>
-                    <span>{r.r}<small>{route?.year} · {UNIT_LABEL[unit].toLowerCase()}</small></span>
-                    <span>{r.k}<small>{QUOTA[r.q]}</small></span>
-                    <span>{fmtNum(shown.v)}<small>{shown.note}</small>{ch && <ChanceBadge chance={ch} />}</span>
+                  <div className="tr-block" key={i}>
+                    <div className="tr">
+                      <span>{r.r}<small>{route?.year} · {UNIT_LABEL[unit].toLowerCase()}</small></span>
+                      <span>{r.k}<small>{QUOTA[r.q]}</small></span>
+                      <span className="cut-cell">
+                        {cuts.map((x) => (
+                          <span key={x.key} className="cut-line">
+                            {x.v != null ? <><strong>{fmtNum(x.v)}</strong><small>{x.course}</small>{badge(x.v)}</>
+                              : <small>{loadingCourses ? `${x.label}: getting course names…` : `No ${x.label} here`}</small>}
+                          </span>
+                        ))}
+                        {(!picked.length || (!anyCut && !loadingCourses)) && (
+                          <span className="cut-line"><strong>{fmtNum(easy.v)}</strong><small>{easy.note}</small>{badge(easy.v)}</span>
+                        )}
+                      </span>
+                    </div>
+                    {more > 0 && (
+                      <details className="cut-more">
+                        <summary>{more} more {mates.length === 1 ? `in ${mates[0].group}` : 'in your branch groups'}</summary>
+                        {mates.map((g) => (
+                          <div key={g.group} className="course-group">
+                            {mates.length > 1 && <h4>{g.group}</h4>}
+                            {g.courses.map((c, j) => (
+                              <div key={j} className={`course-row${shownCourses.has(courseLabel(c.n)) ? ' is-picked' : ''}`}>
+                                <span>{courseLabel(c.n)}</span>
+                                <strong>{fmtNum(c.v)}</strong>
+                                {badge(c.v) ?? <i />}
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </details>
+                    )}
                   </div>
                 );
               })}
             </div>
+          )}
+          {rows.length > 0 && (
+            <button className="btn btn-soft btn-block similar-btn" onClick={() => nav.push({ name: 'similar', id, route: firstMain?.r, key: picked[0] })}>
+              <Scale size={17} /> Colleges with a similar cutoff
+            </button>
           )}
           <CourseLists rows={rows} profile={p} predictorOn={predictorOn} word={word} />
           <p className="fine">Each number is where that exact {word} closed last year: the last {rows.some((r) => (routeByName.get(r.r)?.unit ?? 'rank') === 'rank') ? 'rank' : 'score'} that got a seat. For ranks a lower number is harder. For percentile, mark and score cutoffs a higher number is harder.</p>
@@ -169,16 +204,11 @@ function CourseLists({ rows, profile, predictorOn, word }: { rows: Cutoff[]; pro
   const withCourses = rows.filter((r) => rowView(r).courses.length);
   if (!withCourses.length) return null;
   // One list per route and quota: the student's category if it has its own seats, else General.
-  const pick = new Map<string, Cutoff>();
-  for (const r of withCourses) {
-    const key = `${r.r}|${r.q}`;
-    const had = pick.get(key);
-    if (!had || (r.k === profile.category && had.k !== profile.category)) pick.set(key, r);
-  }
+  const pick = mainRows(withCourses, profile.category);
   const first = profile.branches.filter((b) => b !== 'Any');
   return (
     <div className="course-lists">
-      {[...pick.values()].map((r) => {
+      {pick.map((r) => {
         const v = rowView(r);
         const stream = routeStream(r.r);
         const mine = scoreForRoute(profile, r.r, r.k !== 'OPEN');

@@ -420,3 +420,45 @@ export function dataSourceLine(s: LiveStatus): string {
   }
   return `Sample data from college-finder, ${data.snapshot}${s.loading ? '. Getting live data' : ''}.`;
 }
+
+// ---- one route's courses at every college, for "colleges with a similar cutoff" -----------------
+
+const routeCoursesMemo = new Map<string, { at: number; courses: Course[] }>();
+const routeInflight = new Map<string, Promise<Course[]>>();
+
+/** Every course's closing through one route for one category, at every college, latest year only. */
+export async function fetchRouteCourses(route: string, category: Category, f: Fetch = fetch, signal?: AbortSignal): Promise<Course[]> {
+  const catFilter = inList([category, `${category}|H`, `${category}|O`, `${category}|S`]);
+  const minYear = new Date().getFullYear() - 2;
+  const rows = await getAll<CutoffRow & { year: number }>(
+    f,
+    `cutoffs?select=route,college_id,program,quota,category,closing,unit,year&route=eq.${q(route)}&year=gte.${minYear}&female=not.is.true&category=${q(catFilter)}&order=year.desc,college_id,program`,
+    signal,
+  );
+  const latest = rows.reduce((m, r) => Math.max(m, r.year), 0);
+  return toCourses(rows.filter((r) => r.year === latest)).filter((c) => c.k === category);
+}
+
+/** The same, kept for a day in memory. Never throws: an empty list means it could not be read. */
+export function loadRouteCourses(route: string, category: Category, opts: { f?: Fetch; now?: number } = {}): Promise<Course[]> {
+  const now = opts.now ?? Date.now();
+  const key = `${route}#${category}`;
+  const hit = routeCoursesMemo.get(key);
+  if (hit && now - hit.at < MAX_AGE_MS) return Promise.resolve(hit.courses);
+  const running = routeInflight.get(key);
+  if (running) return running;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
+  const p = fetchRouteCourses(route, category, opts.f ?? fetch, ctl?.signal)
+    .then((courses) => {
+      if (courses.length) routeCoursesMemo.set(key, { at: now, courses });
+      return courses;
+    })
+    .catch(() => [] as Course[])
+    .finally(() => {
+      if (timer) clearTimeout(timer);
+      routeInflight.delete(key);
+    });
+  routeInflight.set(key, p);
+  return p;
+}

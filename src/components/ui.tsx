@@ -6,7 +6,8 @@ import { CHANCE_LABEL, type Reason } from '../lib/why';
 export type Screen =
   | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean } | { name: 'college'; id: number }
   | { name: 'exams' } | { name: 'exam'; exam: string } | { name: 'scholarships' } | { name: 'alerts' }
-  | { name: 'chat'; prompt?: string } | { name: 'profile' } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'shortlist' };
+  | { name: 'chat'; prompt?: string } | { name: 'profile' } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'shortlist' }
+  | { name: 'similar'; id: number; route?: string; key?: string };
 
 export interface Nav { push: (s: Screen) => void; back: () => void; tab: (s: Screen) => void; toast: (msg: string) => void }
 export const NavContext = createContext<Nav>({ push: () => {}, back: () => {}, tab: () => {}, toast: () => {} });

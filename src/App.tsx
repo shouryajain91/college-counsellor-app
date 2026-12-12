@@ -19,6 +19,7 @@ import { Paywall } from './screens/Paywall';
 import { Profile } from './screens/Profile';
 import { Scholarships } from './screens/Scholarships';
 import { Saved } from './screens/Saved';
+import { Similar } from './screens/Similar';
 
 const TABS: { name: 'home' | 'colleges' | 'exams' | 'scholarships' | 'chat'; label: string; Icon: typeof House }[] = [
   { name: 'home', label: 'Home', Icon: House },
@@ -51,6 +52,7 @@ function render(s: Screen) {
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return <Admin />;
     case 'shortlist': return <Saved />;
+    case 'similar': return <Similar id={s.id} route={s.route} branch={s.key} />;
   }
 }
 
