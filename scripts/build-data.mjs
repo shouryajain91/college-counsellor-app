@@ -75,6 +75,11 @@ const events = raw('calendar.txt').map((l) => {
   return { id: Number(id), kind, date, conf, label, exams: ex ? ex.split(';') : [] };
 });
 
+// Source page for each exam's and event's dates (exams.source and calendar_events.source in college-finder).
+const sources = JSON.parse(readFileSync(new URL('../data/raw/sources.json', import.meta.url), 'utf8'));
+for (const e of exams) if (sources.exams[e.name]) e.source = sources.exams[e.name];
+for (const e of events) if (sources.events[String(e.id)]) e.source = sources.events[String(e.id)];
+
 const scholarships = JSON.parse(readFileSync(new URL('../data/raw/scholarships.json', import.meta.url), 'utf8'));
 
 const out = { snapshot: '2026-12-11', source: 'college-finder (sample)', colleges, routes, cutoffs, exams, events, scholarships };
