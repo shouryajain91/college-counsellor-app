@@ -149,13 +149,34 @@ const STREAM_KEYS: Record<string, RegExp> = {
   Interior: /interior|space|exhibition|furniture/i, UX: /interaction|\bux\b|\bui\b|digital|new media|information design/i,
   'BA LLB': /(^|[^B])B\.?\s?A\.?,?\s*LL\.?\s?B/i, 'BBA LLB': /BBA\.?,?\s*LL\.?\s?B/i,
   Physics: /physic/i, Chemistry: /chemi/i, Maths: /math|statistic/i, Biology: /bio|life science/i, 'Computer Science': /computer|data/i,
+  Animation: /animation|film|video|game/i, Textile: /textile|accessor|knitwear|leather/i,
+  'BCom LLB': /B\.?\s?Com\.?,?\s*(\(?\s*Hons?\.?\)?\s*,?\s*)?LL\.?\s?B/i, 'BSc LLB': /B\.?\s?Sc\.?,?\s*(\(?\s*Hons?\.?\)?\s*,?\s*)?LL\.?\s?B/i,
+  Earth: /earth|environment|geolog/i, Statistics: /statistic/i, Biochem: /biochem|biotech|microbio/i, Psychology: /psycholog/i,
+  Finance: /financ|account|banking|insurance/i, Analytics: /analytic/i,
   'B.Com': /B\.?\s?Com/i, BBA: /\bBBA\b|\bBMS\b|management studies/i, Economics: /econom/i, IPM: /\bIPM\b|integrated.*management/i,
 };
 
 /** Whether a course is one of the branches a student picked (a profile specialisation key). */
+/** Engineering branches picked on their own, inside a wider group: the group and how to spot the course. */
+const ENG_SUB: Record<string, [EngGroup, RegExp]> = {
+  AI: ['Computer Science', /artificial|machine learning|\bai\b|\bml\b|intelligent/i],
+  'Data Science': ['Computer Science', /data (science|analytics|engineering)/i],
+  IT: ['Computer Science', /^information (technology|science)|^it\b/i],
+  Cyber: ['Computer Science', /cyber|security/i],
+  VLSI: ['Electronics', /vlsi|microelectronics|chip|semiconductor|integrated circuit/i],
+  Instrumentation: ['Electronics', /instrumentation/i],
+  Aerospace: ['Mechanical', /aero|aviation|space/i],
+  Robotics: ['Mechanical', /robot|mechatronic|automation/i],
+};
+/** The engineering group a profile branch key belongs to (AI belongs to Computer Science). */
+export const branchGroup = (key: string): string => ENG_SUB[key]?.[0] ?? key;
 export function inBranch(raw: string, stream: Stream, key: string): boolean {
   if (key === 'Any') return true;
-  if (stream === 'Engineering') return engineeringGroup(raw) === key;
+  if (stream === 'Engineering') {
+    const sub = ENG_SUB[key];
+    if (sub) return sub[1].test(parseCourse(raw).name);
+    return engineeringGroup(raw) === key;
+  }
   return STREAM_KEYS[key]?.test(raw) ?? false;
 }
 
@@ -191,6 +212,7 @@ export function groupCourses(courses: Course[], unit: Unit, stream: Stream, firs
     const g = stream === 'Engineering' ? engineeringGroup(c.n) : 'Courses';
     groups.set(g, [...(groups.get(g) ?? []), c]);
   }
+  first = [...new Set(first.map(branchGroup))];
   const order = stream === 'Engineering' ? [...first.filter((k) => groups.has(k)), ...ENGINEERING_GROUPS.filter((g) => !first.includes(g))] : ['Courses'];
   return order.filter((g) => groups.has(g)).map((g) => [g, groups.get(g)!.sort(harder(unit))]);
 }

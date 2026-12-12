@@ -14,6 +14,7 @@ import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 import { NOUN, noMatchReason, streamPool } from '../lib/pool';
+import { matchesCollege, shortName } from '../lib/names';
 export { NOUN, noMatchReason, streamPool };
 
 export function Colleges({ mode, exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
@@ -46,9 +47,10 @@ function CollegeRow({ c, p, showChance }: { c: College; p: Prediction | null; sh
   return (
     <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
       <div className="college-top">
-        <strong>{c.name}</strong>
+        <strong>{shortName(c)}</strong>
         {showChance && p && <ChanceBadge chance={p.chance} />}
       </div>
+      {shortName(c) !== c.name && <small className="full-name">{c.name}</small>}
       <small className="muted">{c.city}, {c.state}</small>
       <div className="match-stats">
         {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
@@ -206,7 +208,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
     const routes = exam ? EXAM_INPUTS.find((e) => e.exam === exam)?.routes ?? [] : null;
     const needle = q.trim().toLowerCase();
     let list: { c: College; p: Prediction | null }[] = pool
-      .filter((c) => !needle || `${c.name} ${c.city} ${c.state}`.toLowerCase().includes(needle))
+      .filter((c) => !needle || matchesCollege(c, needle))
       .filter((c) => kind === 'All' || kindMatch(c, kind))
       .filter((c) => !state || c.state === state)
       .filter((c) => !withinBudget || !profile.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh)
@@ -233,7 +235,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   return (
     <>
       <div className="search-row">
-        <div className="search-box"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, city or state" /></div>
+        <div className="search-box"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a college (like DTU), city or state" /></div>
         <button className="icon-btn filter-btn" aria-label="Filters" onClick={() => setSheet(true)}>
           <SlidersHorizontal size={20} />{activeFilters > 0 && <span className="dot">{activeFilters}</span>}
         </button>

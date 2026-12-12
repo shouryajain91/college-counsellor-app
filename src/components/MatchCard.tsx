@@ -5,6 +5,7 @@ import type { Prediction } from '../lib/predict';
 import { useStore } from '../lib/store';
 import { topReasons } from '../lib/why';
 import { ChanceBadge, ReasonList, useNav } from './ui';
+import { shortName } from '../lib/names';
 
 export function MatchCard({ pred, reasons = 3 }: { pred: Prediction; reasons?: number }) {
   const nav = useNav();
@@ -16,7 +17,8 @@ export function MatchCard({ pred, reasons = 3 }: { pred: Prediction; reasons?: n
       <div className="match-head">
         <div className="match-title">
           <ChanceBadge chance={pred.chance} />
-          <strong>{c.name}</strong>
+          <strong>{shortName(c)}</strong>
+          {shortName(c) !== c.name && <small className="full-name">{c.name}</small>}
           <small className="muted"><MapPin size={12} /> {c.city}, {c.state}</small>
         </div>
         <button

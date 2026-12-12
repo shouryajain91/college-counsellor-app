@@ -109,6 +109,10 @@ export function fitScore(profile: Profile, pred: Prediction): number {
   if (profile.budgetLakh && c.fee4yLakh != null) s += c.fee4yLakh <= profile.budgetLakh ? 15 : -25;
   if (wantsHeadline(profile) && pred.cseChance) s += pred.cseChance === 'Safe' || pred.cseChance === 'Good' ? 20 : pred.cseChance === 'Reach' ? 8 : -5;
   if (profile.homeState && c.state === profile.homeState) s += 5;
+  // What they want after college: placements weigh salaries more; MBA, MS and research weigh the college's standing more.
+  const goals = profile.goals ?? [];
+  if ((goals.includes('placements') || goals.includes('corporate')) && c.salaryLpa != null) s += Math.min(c.salaryLpa, 30);
+  if (goals.some((g) => g === 'mba' || g === 'ms' || g === 'research' || g === 'llm') && c.nirf != null) s += Math.max(0, 100 - c.nirf) / 4;
   return s;
 }
 

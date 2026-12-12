@@ -17,6 +17,7 @@ import { preferredCourse, rowView } from '../lib/cutoffs';
 import { loadCollegeCourses, useLiveStatus } from '../lib/live';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
+import { shortName } from '../lib/names';
 
 const UNIT_LABEL: Record<Unit, string> = {
   rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score', score250: 'Closing score', score400: 'Closing score',
@@ -76,7 +77,8 @@ export function CollegeDetail({ id }: { id: number }) {
             {c.ownership && <Badge>{c.ownership}</Badge>}
             {c.nirf && <Badge tone="purple">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
           </div>
-          <h2 className="detail-title">{c.name}</h2>
+          <h2 className="detail-title">{shortName(c)}</h2>
+          {shortName(c) !== c.name && <p className="full-name">{c.name}</p>}
           <p className="muted"><MapPin size={14} /> {c.city}, {c.state}</p>
           <div className="kpis">
             <div><IndianRupee size={16} /><strong>{c.fee4yLakh != null ? `${fmtNum(c.fee4yLakh)}L` : '—'}</strong><small>{stream === 'Engineering' || stream === 'Design' ? '4-year fees' : 'Total fees'}</small></div>

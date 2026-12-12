@@ -544,3 +544,23 @@ p { margin: 0; }
 .course-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .course-row strong { font-variant-numeric: tabular-nums; }
 .table-3 .tr { grid-template-columns: 1.3fr .8fr 1.6fr; }
+.branch-group { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.branch-group .link { text-transform: none; letter-spacing: 0; font-size: 13px; padding: 0; }
+.full-name { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+.detail-title + .full-name { white-space: normal; font-size: 13px; margin: -2px 0 4px; }
+/* Guide to the bottom tabs, shown once after onboarding */
+.tour { position: fixed; inset: 0; z-index: 7; background: rgba(15, 23, 42, .38); display: flex; justify-content: center; }
+.tour-bubble { position: absolute; bottom: calc(76px + var(--safe-bottom)); width: min(92%, 520px); background: #fff; border-radius: 16px; padding: 14px 16px 10px; box-shadow: 0 12px 32px rgba(15, 23, 42, .25); }
+.tour-bubble::after { content: ''; position: absolute; bottom: -8px; left: clamp(16px, calc(var(--tour-x) - 8px), calc(100% - 32px)); width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+.tour-bubble small { color: var(--muted); font-weight: 650; }
+.tour-bubble p { margin: 4px 0 8px; font-size: 15px; line-height: 1.45; }
+.tour-actions { display: flex; justify-content: space-between; align-items: center; }
+.tabbar { z-index: 8; }
+.tabbar button.tour-hl { color: var(--brand); }
+.tabbar button.tour-hl::after { content: ''; position: absolute; inset: 2px 6px; border: 2px solid var(--brand); border-radius: 14px; }
+/* My colleges and exams */
+.saved-entry { display: flex; align-items: center; gap: 12px; color: var(--brand-dark); }
+.saved-entry span { flex: 1; display: flex; flex-direction: column; text-align: left; color: var(--text); }
+.saved-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.saved-main { flex: 1; min-width: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; padding: 0; color: var(--text); }
+.saved-main small { display: inline-flex; gap: 4px; align-items: center; }

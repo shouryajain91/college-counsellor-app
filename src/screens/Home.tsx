@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, CalendarDays, Crown, MessageCircle, Sparkles, Wallet } from 'lucide-react';
+import { ArrowRight, Bell, CalendarDays, Crown, Heart, MessageCircle, Sparkles, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
 import { Badge, Section, TopBar, useNav } from '../components/ui';
@@ -15,6 +15,7 @@ import { streamInfo, streamOf } from '../lib/streams';
 import { matches } from '../lib/why';
 import { useState } from 'react';
 import { ScoreSheet } from './ScoreSheet';
+import { shortName } from '../lib/names';
 
 export function Home() {
   const nav = useNav();
@@ -73,7 +74,7 @@ export function Home() {
           <Section title={`Top ${NOUN[streamOf(p)] ?? ''} colleges`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>See all {pool.length}</button>}>
             {pool.slice(0, 3).map((c) => (
               <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>
-                <div className="college-top"><strong>{c.name}</strong></div>
+                <div className="college-top"><strong>{shortName(c)}</strong></div>
                 <small className="muted">{c.city}, {c.state}{c.nirf ? ` · NIRF ${c.nirfBand ?? `#${c.nirf}`}` : ''}</small>
               </button>
             ))}
@@ -88,6 +89,12 @@ export function Home() {
             </div>
           </Section>
         )}
+
+        <button className="card card-btn saved-entry" onClick={() => nav.push({ name: 'shortlist' })}>
+          <Heart size={20} />
+          <span><strong>My colleges and exams</strong><small className="muted">{s.shortlist.length} shortlisted · {Object.keys(p.scores).length} {Object.keys(p.scores).length === 1 ? 'exam' : 'exams'}</small></span>
+          <ArrowRight size={18} />
+        </button>
 
         <div className="quick">
           <button className="quick-tile t-blue" onClick={() => nav.tab({ name: 'scholarships' })}><Wallet size={22} /><strong>Scholarships</strong><small>{schemes ? `${schemes} you qualify for` : `${data.scholarships.length} schemes`}</small></button>

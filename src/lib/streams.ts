@@ -15,8 +15,8 @@ export interface StreamInfo {
   groups: [string, string[]][];
   /** Counselling routes whose cutoffs belong to this stream. Engineering takes every route not listed elsewhere. */
   routes: string[];
-  /** Specialisations, keyed as stored in profile.branches. */
-  specialisations: { key: string; label: string; sub?: string }[];
+  /** Specialisations, keyed as stored in profile.branches, with the heading they are grouped under in the picker. */
+  specialisations: { key: string; label: string; sub?: string; group?: string }[];
   /** The programme we show its own closing for, and which specialisation key asks for it. */
   headline: { key: string; label: string; short: string };
   specWhy: string;
@@ -36,9 +36,23 @@ export const STREAMS: StreamInfo[] = [
     ],
     routes: [],
     specialisations: [
-      { key: 'Computer Science', label: 'Computer Science' }, { key: 'Electronics', label: 'Electronics' },
-      { key: 'Electrical', label: 'Electrical' }, { key: 'Mechanical', label: 'Mechanical' },
-      { key: 'Civil', label: 'Civil' }, { key: 'Chemical', label: 'Chemical' }, { key: 'Any', label: 'Not sure yet' },
+      { key: 'Computer Science', label: 'Computer Science (CSE)', group: 'Computers' },
+      { key: 'AI', label: 'AI and Machine Learning', group: 'Computers' },
+      { key: 'Data Science', label: 'Data Science', group: 'Computers' },
+      { key: 'IT', label: 'Information Technology (IT)', group: 'Computers' },
+      { key: 'Cyber', label: 'Cyber Security', group: 'Computers' },
+      { key: 'Electronics', label: 'Electronics and Communication (ECE)', group: 'Electronics and electrical' },
+      { key: 'Electrical', label: 'Electrical (EE)', group: 'Electronics and electrical' },
+      { key: 'VLSI', label: 'VLSI and chip design', group: 'Electronics and electrical' },
+      { key: 'Instrumentation', label: 'Instrumentation', group: 'Electronics and electrical' },
+      { key: 'Mechanical', label: 'Mechanical', group: 'Core engineering' },
+      { key: 'Civil', label: 'Civil', group: 'Core engineering' },
+      { key: 'Chemical', label: 'Chemical', group: 'Core engineering' },
+      { key: 'Aerospace', label: 'Aerospace', group: 'Core engineering' },
+      { key: 'Robotics', label: 'Robotics and Mechatronics', group: 'Core engineering' },
+      { key: 'Biotech', label: 'Biotechnology and Biomedical', group: 'Life sciences and materials' },
+      { key: 'Materials', label: 'Metallurgy and Materials', group: 'Life sciences and materials' },
+      { key: 'Any', label: 'Not sure yet' },
     ],
     headline: { key: 'Computer Science', label: 'Computer Science', short: 'CSE' },
     specWhy: 'Computer Science closes at much better ranks than other branches. Telling us lets us show your chances for the branch you want, not just any seat.',
@@ -55,7 +69,8 @@ export const STREAMS: StreamInfo[] = [
     specialisations: [
       { key: 'Communication', label: 'Communication design' }, { key: 'Product', label: 'Product or industrial design' },
       { key: 'Fashion', label: 'Fashion design' }, { key: 'Interior', label: 'Interior or space design' },
-      { key: 'UX', label: 'UX and interaction design' }, { key: 'Any', label: 'Not sure yet' },
+      { key: 'UX', label: 'UX and interaction design' }, { key: 'Animation', label: 'Animation, film and games' },
+      { key: 'Textile', label: 'Textile and accessories' }, { key: 'Any', label: 'Not sure yet' },
     ],
     headline: { key: 'Communication', label: 'Communication Design', short: 'Comm.' },
     specWhy: 'Each design school is strong in different areas, and some courses close at much better ranks. This lets us point you to the right ones.',
@@ -70,7 +85,8 @@ export const STREAMS: StreamInfo[] = [
     ],
     routes: ['CLAT', 'AILET'],
     specialisations: [
-      { key: 'BA LLB', label: 'BA LLB' }, { key: 'BBA LLB', label: 'BBA LLB' }, { key: 'Any', label: 'Not sure yet' },
+      { key: 'BA LLB', label: 'BA LLB' }, { key: 'BBA LLB', label: 'BBA LLB' }, { key: 'BCom LLB', label: 'B.Com LLB' },
+      { key: 'BSc LLB', label: 'B.Sc LLB' }, { key: 'Any', label: 'Not sure yet' },
     ],
     headline: { key: 'BA LLB', label: 'BA LLB', short: 'BA LLB' },
     specWhy: 'Most National Law Universities admit to BA LLB, and a few also have BBA LLB seats. Telling us lets us show the right closing ranks.',
@@ -85,8 +101,13 @@ export const STREAMS: StreamInfo[] = [
     ],
     routes: ['IISER IAT', 'IISc BS (IAT)', 'DU CSAS (CUET UG)'],
     specialisations: [
-      { key: 'Physics', label: 'Physics' }, { key: 'Chemistry', label: 'Chemistry' }, { key: 'Maths', label: 'Maths' },
-      { key: 'Biology', label: 'Biology' }, { key: 'Computer Science', label: 'Computer or data science' }, { key: 'Any', label: 'Not sure yet' },
+      { key: 'Physics', label: 'Physics', group: 'Physical sciences' }, { key: 'Chemistry', label: 'Chemistry', group: 'Physical sciences' },
+      { key: 'Earth', label: 'Earth and environmental science', group: 'Physical sciences' },
+      { key: 'Maths', label: 'Maths', group: 'Maths and computing' }, { key: 'Statistics', label: 'Statistics', group: 'Maths and computing' },
+      { key: 'Computer Science', label: 'Computer or data science', group: 'Maths and computing' },
+      { key: 'Biology', label: 'Biology and life sciences', group: 'Life sciences' }, { key: 'Biochem', label: 'Biochemistry and biotech', group: 'Life sciences' },
+      { key: 'Psychology', label: 'Psychology', group: 'Life sciences' },
+      { key: 'Any', label: 'Not sure yet' },
     ],
     headline: { key: 'Computer Science', label: 'Computer Science', short: 'CS' },
     specWhy: 'Popular subjects like Computer Science and Physics close much higher than others at Delhi University. This lets us show your chances for the subject you want.',
@@ -103,7 +124,8 @@ export const STREAMS: StreamInfo[] = [
     routes: ['DU CSAS B.Com (CUET UG)', 'JIPMAT'],
     specialisations: [
       { key: 'B.Com', label: 'B.Com' }, { key: 'BBA', label: 'BBA or BMS' }, { key: 'Economics', label: 'Economics' },
-      { key: 'IPM', label: 'Integrated management (IPM)' }, { key: 'Any', label: 'Not sure yet' },
+      { key: 'IPM', label: 'Integrated management (IPM)' }, { key: 'Finance', label: 'Finance and accounting' },
+      { key: 'Analytics', label: 'Business analytics' }, { key: 'Any', label: 'Not sure yet' },
     ],
     headline: { key: 'B.Com', label: 'B.Com (Hons)', short: 'B.Com' },
     specWhy: 'B.Com (Hons) and Economics close much higher than other courses at Delhi University. This lets us show your chances for the course you want.',
@@ -121,6 +143,41 @@ for (const s of STREAMS) for (const r of s.routes) ROUTE_STREAM.set(r, s.id);
 /** Which stream a counselling route belongs to. */
 export const routeStream = (route: string): Stream => ROUTE_STREAM.get(route) ?? 'Engineering';
 export const routeInStream = (route: string, stream: Stream) => routeStream(route) === stream;
+
+/** What a student may want after college, by stream. Stored in profile.goals. */
+export function goalOptions(stream: Stream): { value: string; label: string; sub?: string }[] {
+  const common = { value: 'unsure', label: 'Not sure yet' };
+  switch (stream) {
+    case 'Law': return [
+      { value: 'corporate', label: 'Corporate law firm', sub: 'Recruitment at college matters most' },
+      { value: 'litigation', label: 'Practise in court', sub: 'Moot courts and internships with senior lawyers' },
+      { value: 'judiciary', label: 'Judge (judiciary exams)', sub: 'State judicial service exams' },
+      { value: 'llm', label: 'LLM or study abroad' },
+      { value: 'govt', label: 'Civil services or policy' }, common,
+    ];
+    case 'Design': return [
+      { value: 'placements', label: 'Job at a design company', sub: 'Studios, tech firms, fashion houses' },
+      { value: 'business', label: 'My own studio or label' },
+      { value: 'ms', label: "Master's abroad" }, common,
+    ];
+    case 'Sciences': return [
+      { value: 'research', label: 'Research or PhD' }, { value: 'ms', label: "MS or master's abroad" },
+      { value: 'placements', label: 'Job in industry', sub: 'Data, finance, tech, labs' },
+      { value: 'govt', label: 'Government job or civil services' }, common,
+    ];
+    case 'Commerce': return [
+      { value: 'placements', label: 'Good placements and a job' }, { value: 'mba', label: 'MBA later' },
+      { value: 'ca', label: 'CA, CFA or CS' }, { value: 'ms', label: 'Study abroad' },
+      { value: 'business', label: 'Family business or my own' }, { value: 'govt', label: 'Government job or civil services' }, common,
+    ];
+    default: return [
+      { value: 'placements', label: 'Good placements and a job', sub: 'We put colleges with strong salaries first' },
+      { value: 'mba', label: 'MBA later' }, { value: 'ms', label: 'MS or study abroad' },
+      { value: 'research', label: 'Research or PhD' }, { value: 'govt', label: 'Government job or civil services' },
+      { value: 'business', label: 'Start my own company' }, common,
+    ];
+  }
+}
 
 /** Exams outside the five streams, shown on the Exams screen under Other with their own field. */
 export const OTHER_EXAMS: [string, string[]][] = [
@@ -151,7 +208,8 @@ export function withStream(p: Profile, stream: Stream): Profile {
   const keep = new Set(examsOf(stream));
   const scores = Object.fromEntries(Object.entries(p.scores).filter(([e]) => keep.has(e)));
   for (const e of streamInfo(stream).main) if (!(e in scores)) scores[e] = { status: defaultStatus(e) };
-  return { ...p, stream, scores, branches: stream === streamOf(p) ? p.branches : [] };
+  const goals = p.goals?.filter((g) => goalOptions(stream).some((o) => o.value === g));
+  return { ...p, stream, scores, branches: stream === streamOf(p) ? p.branches : [], goals };
 }
 
 /** Adds the stream's main exams when the student has none of the stream's exams yet. Students can remove them later. */

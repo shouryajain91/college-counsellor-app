@@ -10,6 +10,7 @@ import { canUse, consume, planStatus } from '../lib/plan';
 import { predictCollege } from '../lib/predict';
 import { getState, setState, useStore } from '../lib/store';
 import type { ChatMsg, Profile } from '../lib/types';
+import { shortName } from '../lib/names';
 
 
 export function Chat({ prompt }: { prompt?: string }) {
@@ -115,7 +116,7 @@ export function Chat({ prompt }: { prompt?: string }) {
               const p = s.profile ? predictCollege(s.profile, id) : null;
               return c ? (
                 <button key={id} className="mini-college" onClick={() => nav.push({ name: 'college', id })}>
-                  <span><strong>{c.name}</strong><small>{c.city}{c.fee4yLakh != null ? ` · ₹${fmtNum(c.fee4yLakh)}L` : ''}</small></span>
+                  <span><strong>{shortName(c)}</strong><small>{c.city}{c.fee4yLakh != null ? ` · ₹${fmtNum(c.fee4yLakh)}L` : ''}</small></span>
                   {showChances && p ? <ChanceBadge chance={p.chance} /> : <ChevronRight size={16} />}
                 </button>
               ) : null;

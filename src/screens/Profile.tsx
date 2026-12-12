@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, ChevronRight, Crown, Settings2, Trash2 } from 'lucide-react';
+import { Bell, ChevronRight, Crown, Heart, Settings2, Trash2 } from 'lucide-react';
 import { Section, Sheet, TopBar, useNav, Why } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
@@ -96,7 +96,7 @@ export function Profile() {
 
   const row = (q: Question) => {
     const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
-    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
+    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', goals: 'After college', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
     // A blank exam row says what goes there, so it reads as something to fill in rather than a dead end.
     const blankScore = !!exam && !hasNumber(p.scores[exam]);
     const value = blankScore ? 'Add your rank or score (expected is fine)' : exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
@@ -123,6 +123,7 @@ export function Profile() {
         <Section title="More">
           <div className="plist">
             {st.tier !== 'premium' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
+            <button className="prow" onClick={() => nav.push({ name: 'shortlist' })}><span className="ic-row"><Heart size={18} /> My colleges and exams</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>
             <button className="prow danger" onClick={() => (confirmReset ? resetState() : setConfirmReset(true))}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>

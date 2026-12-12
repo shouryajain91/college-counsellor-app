@@ -4,7 +4,7 @@ import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
 import { fmtDate, todayISO } from '../lib/format';
 import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
-import { STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
+import { goalOptions, STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
 import type { Category, ExamScore, Profile } from '../lib/types';
 
 export const emptyProfile = (): Profile => ({
@@ -252,17 +252,37 @@ export const TAIL_QUESTIONS: Question[] = [
     why: (p) => streamInfo(streamOf(p)).specWhy,
     optional: true,
     valid: () => true,
-    render: (p, set) => (
-      <div className="chips">
-        {streamInfo(streamOf(p)).specialisations.map(({ key, label }) => {
-          const on = p.branches.includes(key);
-          return <Chip key={key} label={label} active={on} onClick={() => set({ ...p, branches: on ? p.branches.filter((x) => x !== key) : [...p.branches, key] })} />;
-        })}
-      </div>
-    ),
+    render: (p, set) => <BranchPicker p={p} set={set} />,
     summary: (p) => {
       const specs = streamInfo(streamOf(p)).specialisations;
       return p.branches.map((b) => specs.find((x) => x.key === b)?.label).filter(Boolean).join(', ') || 'Not added';
+    },
+  },
+  {
+    id: 'goals',
+    title: () => 'What do you want to do after college?',
+    why: (p) => (streamOf(p) === 'Law'
+      ? 'Law schools differ a lot: some are known for corporate recruitment, others for moots, litigation or judiciary results. This lets us point you to the ones that fit.'
+      : 'Colleges are strong at different things. Placements, a good base for an MBA, or a path to MS and research each favour different colleges, so we rank yours by what you want.'),
+    optional: true,
+    valid: () => true,
+    render: (p, set) => {
+      const goals = p.goals ?? [];
+      return (
+        <div className="chips">
+          {goalOptions(streamOf(p)).map((o) => {
+            const on = goals.includes(o.value);
+            return <Chip key={o.value} label={o.label} sub={o.sub} active={on} onClick={() => {
+              const next = on ? goals.filter((g) => g !== o.value) : o.value === 'unsure' ? ['unsure'] : [...goals.filter((g) => g !== 'unsure'), o.value];
+              set({ ...p, goals: next });
+            }} />;
+          })}
+        </div>
+      );
+    },
+    summary: (p) => {
+      const opts = goalOptions(streamOf(p));
+      return (p.goals ?? []).map((g) => opts.find((o) => o.value === g)?.label).filter(Boolean).join(', ') || 'Not added';
     },
   },
   {
@@ -362,4 +382,44 @@ export function questionsFor(p: Profile, opts: { onboarding?: boolean } = {}): Q
 export function useQuestions(p: Profile, opts: { onboarding?: boolean } = {}) {
   const key = `${streamOf(p)}#${Object.entries(p.scores).map(([e, s]) => `${e}:${s.status ?? ''}`).join('|')}#${!!opts.onboarding}`;
   return useMemo(() => questionsFor(p, opts), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Branches grouped under headings (Computers: CSE, AI, Data Science, IT...), with a link to pick a whole group. */
+function BranchPicker({ p, set }: { p: Profile; set: (p: Profile) => void }) {
+  const specs = streamInfo(streamOf(p)).specialisations;
+  const toggle = (key: string) => {
+    const on = p.branches.includes(key);
+    if (key === 'Any') return set({ ...p, branches: on ? [] : ['Any'] });
+    const rest = p.branches.filter((x) => x !== 'Any');
+    set({ ...p, branches: on ? rest.filter((x) => x !== key) : [...rest, key] });
+  };
+  const groups: [string | undefined, typeof specs][] = [];
+  for (const s of specs) {
+    const last = groups[groups.length - 1];
+    if (last && last[0] === s.group) last[1].push(s); else groups.push([s.group, [s]]);
+  }
+  return (
+    <div className="exam-groups">
+      {groups.map(([g, list], i) => {
+        const all = list.every((s) => p.branches.includes(s.key));
+        return (
+          <div key={g ?? `g${i}`}>
+            {g && (
+              <h3 className="group-label branch-group">
+                {g}
+                <button type="button" className="link small" onClick={() => {
+                  const keys = list.map((s) => s.key);
+                  const rest = p.branches.filter((x) => x !== 'Any' && !keys.includes(x));
+                  set({ ...p, branches: all ? rest : [...rest, ...keys] });
+                }}>{all ? 'Clear' : 'Pick all'}</button>
+              </h3>
+            )}
+            <div className="chips">
+              {list.map(({ key, label, sub }) => <Chip key={key} label={label} sub={sub} active={p.branches.includes(key)} onClick={() => toggle(key)} />)}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }

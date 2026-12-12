@@ -51,6 +51,8 @@ export interface Profile {
   gender: Gender;
   scores: Record<string, ExamScore>;
   budgetLakh?: number;
+  /** What the student wants after college (placements, MBA, MS...), from goalOptions for their stream. */
+  goals?: string[];
   branches: string[];
   incomeInr?: number;
   class12Pct?: number;
