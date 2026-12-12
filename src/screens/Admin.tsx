@@ -7,6 +7,8 @@ import { uid } from '../lib/format';
 import { showNow } from '../lib/notify';
 import { getState, setState, useStore } from '../lib/store';
 import { setUi } from '../lib/ui';
+import { openExternal } from '../lib/sources';
+import { ADMIN_PANEL_URL } from './ServerAdmin';
 import type { PlanSettings } from '../lib/types';
 
 const NUM_FIELDS: [keyof PlanSettings, string][] = [
@@ -56,7 +58,9 @@ export function Admin() {
       <div className="page">
         <Section title="Admin panel">
           <p className="muted small">Alerts waiting for your OK, WhatsApp templates, API credits, the chat model and students. It asks for the server admin password the first time.</p>
-          <button className="btn btn-primary btn-block" onClick={() => nav.push({ name: 'serverAdmin' })}>Open admin panel</button>
+          <button className="btn btn-primary btn-block" onClick={() => openExternal(ADMIN_PANEL_URL)}>Open admin panel</button>
+          <button className="btn btn-ghost btn-block" onClick={() => nav.push({ name: 'serverAdmin' })}>Open it inside the app</button>
+          <p className="fine">The admin panel opens in your phone's browser. Opening it inside the app needs the latest app file (APK) installed.</p>
           <button className="btn btn-ghost btn-block" onClick={() => { setUi({ adminUnlocked: false }); nav.toast('Admin hidden on this phone'); nav.back(); }}>Hide admin on this phone</button>
           <p className="fine">Students never see admin. To open it again, tap your name on My profile 7 times quickly, then enter the PIN.</p>
         </Section>

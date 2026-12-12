@@ -15,7 +15,12 @@ export function ServerAdmin() {
       <TopBar title="Admin panel" back right={
         <button className="icon-btn" aria-label="Open in browser" onClick={() => openExternal(ADMIN_PANEL_URL)}><ExternalLink size={20} /></button>
       } />
-      {!loaded && <p className="muted small server-admin-wait">Opening the admin panel…</p>}
+      {!loaded && (
+        <div className="server-admin-wait">
+          <p className="muted small">Opening the admin panel…</p>
+          <button className="btn btn-ghost btn-block" onClick={() => openExternal(ADMIN_PANEL_URL)}>Open in browser instead</button>
+        </div>
+      )}
       <iframe className="server-admin" title="Admin panel" src={ADMIN_PANEL_URL} onLoad={() => setLoaded(true)} />
     </>
   );

@@ -14,3 +14,12 @@ describe('the server admin panel inside the app', () => {
     expect(html).toContain('aria-label="Open in browser"');
   });
 });
+
+describe('opening the admin panel from the Admin screen', () => {
+  test('the main button opens it in the browser, with the in-app view as a second choice', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../screens/Admin.tsx', import.meta.url), 'utf8');
+    expect(src).toContain('onClick={() => openExternal(ADMIN_PANEL_URL)}>Open admin panel</button>');
+    expect(src).toContain("nav.push({ name: 'serverAdmin' })}>Open it inside the app</button>");
+  });
+});
