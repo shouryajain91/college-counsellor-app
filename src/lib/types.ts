@@ -9,8 +9,11 @@ export interface College {
   fee4yLakh: number | null; ownership: string | null; kind: string;
 }
 export interface Route { name: string; unit: Unit; year: number }
-/** a = most lenient branch closing, m = typical (median) branch closing, s = closing for the stream's headline programme (e.g. Computer Science). */
-export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null }
+/** a = most lenient branch closing, m = typical (median) branch closing, s = closing for the stream's headline programme (e.g. Computer Science).
+ *  an and sn name the exact courses behind a and s, when course-level data is known. */
+export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null; an?: string | null; sn?: string | null }
+/** One course's closing at one college, for one route, category and quota. n is the course name as published. */
+export interface Course { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; n: string; v: number }
 export interface Exam {
   name: string; apply: [string, string][]; examDate: string | null; resultDate: string | null;
   conf: string; pool: number | null; note: string;
@@ -25,6 +28,8 @@ export interface Scholarship {
 export interface Dataset {
   snapshot: string; source: string; colleges: College[]; routes: Route[]; cutoffs: Cutoff[];
   exams: Exam[]; events: CalEvent[]; scholarships: Scholarship[];
+  /** Course-level cutoffs, read live for the colleges and routes the student looks at. */
+  courses?: Course[];
 }
 
 /** A student's result in one exam. When status is 'upcoming' the numbers are the student's own estimate. */

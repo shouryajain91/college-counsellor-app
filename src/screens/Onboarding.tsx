@@ -4,13 +4,16 @@ import { Progress, Why } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
 import { routeInStream, streamOf } from '../lib/streams';
 import { setState, useStore } from '../lib/store';
+import { getUi, setUi } from '../lib/ui';
 import type { Profile } from '../lib/types';
 import { emptyProfile, useQuestions } from './questions';
 
 export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: () => void }) {
-  const [step, setStep] = useState(-1);
-  const [draft, setDraft] = useState<Profile>(emptyProfile());
+  // Carry on from the same question if the app was closed part-way.
+  const [step, setStep] = useState(() => getUi().onboarding?.step ?? -1);
+  const [draft, setDraft] = useState<Profile>(() => getUi().onboarding?.draft ?? emptyProfile());
   const [finding, setFinding] = useState(false);
+  useEffect(() => { if (!finding) setUi({ onboarding: step >= 0 ? { step, draft } : undefined }); }, [step, draft]); // eslint-disable-line react-hooks/exhaustive-deps
   const trialDays = useStore((x) => x.settings.trialDays);
   const qs = useQuestions(draft, { onboarding: true });
 
@@ -20,6 +23,7 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
       // Every picked exam becomes a follow, except any the student unticked in the alerts step.
       const { alertsOff, ...profile } = draft;
       const follows = Object.keys(draft.scores).filter((e) => !(alertsOff ?? []).includes(e));
+      setUi({ onboarding: undefined, tour: 0 });
       setState((s) => ({ ...s, profile: { ...profile, name: draft.name.trim() }, follows: { ...s.follows, exams: [...new Set([...s.follows.exams, ...follows])] } }));
       onDone();
     }, 1400);
@@ -52,7 +56,7 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
         </ul>
         <div className="welcome-cta">
           <button className="btn btn-primary btn-block btn-lg" onClick={() => setStep(0)}>Get started <ArrowRight size={18} /></button>
-          <p className="fine">Takes about a minute. Everything is free for {trialDays} days.</p>
+          <p className="fine">Takes about 2 minutes. We need these answers to show the colleges you can actually get into. Everything is free for {trialDays} days.</p>
           <button className="btn btn-ghost btn-block" onClick={onAdmin}>Admin sign-in</button>
         </div>
       </div>

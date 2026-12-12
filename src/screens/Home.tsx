@@ -13,9 +13,12 @@ import { evalAll } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import { streamInfo, streamOf } from '../lib/streams';
 import { matches } from '../lib/why';
+import { useState } from 'react';
+import { ScoreSheet } from './ScoreSheet';
 
 export function Home() {
   const nav = useNav();
+  const [scoreOpen, setScoreOpen] = useState(false);
   const live = useLiveStatus();
   const s = useStore((x) => x);
   const p = s.profile!;
@@ -51,7 +54,7 @@ export function Home() {
             <ArrowRight size={22} />
           </div>
         ) : hasAnyScore(p) || awaitingScore(p).length > 0 ? (
-          <button className="hero-stat" onClick={() => nav.push({ name: 'profile' })}>
+          <button className="hero-stat" onClick={() => hasAnyScore(p) ? nav.push({ name: 'profile' }) : setScoreOpen(true)}>
             {hasAnyScore(p)
               ? <div><small>No matches for this score yet</small><strong className="sm">Add more exams</strong><span>Another rank or score can open more colleges.</span></div>
               : <div><small>{awaitingScore(p)[0]} result is out</small><strong className="sm">Add your rank</strong><span>See where you can get in.</span></div>}
@@ -105,6 +108,7 @@ export function Home() {
         </Section>
         <p className="fine">{dataSourceLine(live)} Dates marked expected are estimates.</p>
       </div>
+      <ScoreSheet open={scoreOpen} only={awaitingScore(p)} onClose={() => setScoreOpen(false)} />
     </>
   );
 }

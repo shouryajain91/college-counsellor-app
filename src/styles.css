@@ -523,3 +523,24 @@ p { margin: 0; }
 .chat-fallback span { flex: 1; }
 .chat-fallback .btn-sm { flex-shrink: 0; align-self: center; }
 .fallback-note { display: block; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+
+/* Score sheet: one block per exam, opened over the current screen. */
+.sheet-exam { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.sheet-exam + .sheet-exam { border-top: 1px solid var(--line); padding-top: 12px; }
+.sheet-exam .group-label { margin: 0; }
+/* A blank exam row on the profile reads as something to fill in. */
+.add-hint { color: var(--brand, #4f46e5); font-weight: 600; }
+
+/* Every course behind a college's cutoffs, folded away until opened. */
+.course-lists { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.course-list { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; }
+.course-list summary { cursor: pointer; list-style: none; padding: 12px 0; font-weight: 650; display: flex; flex-direction: column; gap: 2px; }
+.course-list summary::-webkit-details-marker { display: none; }
+.course-list summary::after { content: 'Show'; color: var(--brand); font-size: 13px; font-weight: 600; }
+.course-list[open] summary::after { content: 'Hide'; }
+.course-list summary small { font-weight: 500; color: var(--muted, #6b7a90); }
+.course-group { padding-bottom: 10px; }
+.course-group h4 { margin: 6px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #6b7a90); }
+.course-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.course-row strong { font-variant-numeric: tabular-nums; }
+.table-3 .tr { grid-template-columns: 1.3fr .8fr 1.6fr; }

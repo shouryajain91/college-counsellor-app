@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { todayISO } from './format';
 import { ensureMainExams, streamOf } from './streams';
 import type { AppState, PlanSettings } from './types';
+import { resetUi } from './ui';
 
 const KEY = 'college-counsellor:v1';
 
@@ -52,6 +53,7 @@ export function setState(fn: (s: AppState) => AppState) {
   listeners.forEach((l) => l());
 }
 export function resetState() {
+  resetUi();
   setState(() => freshState());
 }
 export function useStore<T>(sel: (s: AppState) => T): T {

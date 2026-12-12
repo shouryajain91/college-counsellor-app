@@ -1,4 +1,5 @@
 import { collegeById, cutoffsByCollege, data, EXAM_INPUTS, routeByName, ROUTE_EXAM } from './data';
+import { rowView } from './cutoffs';
 import { isExpected, rankFor } from './scores';
 import { routeInStream, streamOf } from './streams';
 import type { Chance, College, Cutoff, Profile, Unit } from './types';
@@ -62,6 +63,9 @@ export interface Prediction {
   anyChance: Chance;
   cseClosing: number | null;
   cseChance: Chance | null;
+  /** The exact courses behind cseClosing and anyClosing, when known. */
+  cseName: string | null;
+  anyName: string | null;
   category: string;
   quota: string;
   /** The student's number used, and whether it is their own estimate. */
@@ -85,12 +89,13 @@ export function predictCollege(profile: Profile, collegeId: number): Prediction 
     const mine = scoreForRoute(profile, row.r, isMine && row.k !== 'OPEN');
     if (mine == null || !Number.isFinite(mine) || mine <= 0) continue;
     const unit = routeByName.get(row.r)?.unit ?? 'rank';
+    const v = rowView(row);
     const chance = chanceFor(unit, mine, row.m);
-    const anyChance = chanceFor(unit, mine, row.a);
-    const cseChance = row.s != null ? chanceFor(unit, mine, row.s) : null;
+    const anyChance = chanceFor(unit, mine, v.a);
+    const cseChance = v.s != null ? chanceFor(unit, mine, v.s) : null;
     const exam = ROUTE_EXAM.get(row.r) ?? '';
     const cand: Prediction = {
-      college, chance, route: row.r, unit, closing: row.m, anyClosing: row.a, anyChance, cseClosing: row.s, cseChance, category: row.k, quota: row.q,
+      college, chance, route: row.r, unit, closing: row.m, anyClosing: v.a, anyChance, cseClosing: v.s, cseChance, cseName: v.sn, anyName: v.an, category: row.k, quota: row.q,
       mine, expected: isExpected(profile.scores[exam]), exam,
     };
     if (!best || better(chance, best.chance) || (chance === best.chance && cseChance && (!best.cseChance || better(cseChance, best.cseChance)))) {

@@ -144,8 +144,8 @@ const CATS: { value: Category; label: string; sub: string }[] = [
 const CLASSES = [
   { value: '11', label: 'Class 11', sub: 'Plenty of time to plan' },
   { value: '12', label: 'Class 12', sub: 'Exams this year' },
-  { value: 'dropper', label: 'Taking a drop year', sub: 'Preparing again' },
   { value: 'other', label: 'Finished Class 12', sub: 'Choosing a college now' },
+  { value: 'dropper', label: 'Taking a drop year', sub: 'Preparing again' },
 ] as const;
 
 export const CORE_QUESTIONS: Question[] = [

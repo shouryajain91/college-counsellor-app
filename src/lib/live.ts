@@ -2,13 +2,13 @@
 // The publishable key is meant to ship inside apps: the database's access rules only let it read
 // public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
 import { useSyncExternalStore } from 'react';
-import { bundled, data, EXAM_INPUTS, reindex } from './data';
+import { bundled, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
 import { headlinePattern, routeInStream, streamOf } from './streams';
-import type { CalEvent, Category, College, Cond, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
+import type { CalEvent, Category, College, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
-const CACHE_KEY = 'cc-live-v3';
+const CACHE_KEY = 'cc-live-v4';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
@@ -18,6 +18,8 @@ export interface LivePayload {
   colleges: College[];
   routes: Route[];
   cutoffs: Cutoff[];
+  /** Each course's own closing, so the app can name the exact course behind every number. */
+  courses?: Course[];
   exams: Exam[];
   scholarships: Scholarship[];
   events?: CalEvent[];
@@ -124,6 +126,27 @@ export function aggregateCutoffs(rows: CutoffRow[]): Cutoff[] {
   });
 }
 
+/** Program-level rows as courses (category and quota tidied the same way as the roll-up). */
+export function toCourses(rows: CutoffRow[]): Course[] {
+  const out: Course[] = [];
+  const seen = new Map<string, Course>();
+  for (const row of rows) {
+    const unit = unitOf(row.unit);
+    const k = row.category.split('|')[0] as Category;
+    const quota = (row.quota ?? 'A') as 'A' | 'H' | 'O';
+    const v = Number(row.closing);
+    if (!unit || !row.program || !CATS.includes(k) || !['A', 'H', 'O'].includes(quota) || !Number.isFinite(v) || v <= 0) continue;
+    const key = `${row.college_id}|${row.route}|${k}|${quota}|${row.program}`;
+    const prev = seen.get(key);
+    // The same course listed twice (sub-quotas): keep the easier closing, as the roll-up does.
+    if (prev) { prev.v = unit === 'rank' ? Math.max(prev.v, v) : Math.min(prev.v, v); continue; }
+    const c: Course = { c: row.college_id, r: row.route, k, q: quota, n: row.program.trim(), v };
+    seen.set(key, c);
+    out.push(c);
+  }
+  return out;
+}
+
 interface CollegeRow {
   id: number; name: string; city: string | null; state: string | null; tier: string | null; nirf: string | null; nirf_rank: number | null;
   median_salary_lpa: number | string | null; placement_pct: number | string | null; fee_4yr_lakh: number | string | null;
@@ -202,6 +225,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     routes.push({ name: route, unit, year });
   }
   const cutoffs = aggregateCutoffs(rows);
+  const courses = toCourses(rows);
 
   // Colleges: those the cutoffs point to, plus those with their own scholarships.
   const ids = [...new Set([...cutoffs.map((c) => c.c), ...scholarships.flatMap((s) => s.college_ids ?? [])])];
@@ -221,6 +245,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     colleges,
     routes,
     cutoffs: cutoffs.filter((c) => known.has(c.c)),
+    courses: courses.filter((c) => known.has(c.c)),
     exams,
     scholarships,
     events,
@@ -238,6 +263,8 @@ export function applyLive(p: LivePayload) {
   data.colleges = [...colleges.values()];
   data.routes = [...bundled.routes.filter((r) => !liveRoutes.has(r.name)), ...p.routes];
   data.cutoffs = [...bundled.cutoffs.filter((c) => !liveRoutes.has(c.r)), ...p.cutoffs];
+  // Keep course lists read for single college pages on other routes; the payload's own replace the rest.
+  data.courses = [...(data.courses ?? []).filter((c) => !liveRoutes.has(c.r)), ...(p.courses ?? [])];
   data.exams = p.exams;
   data.scholarships = p.scholarships;
   // An older saved copy may have no dates; then the bundled dates stay.
@@ -305,6 +332,73 @@ export function refreshLive(profile: Profile | null, opts: { force?: boolean; f?
       setStatus({ loading: false });
     });
   return inflight;
+}
+
+// ---- one college's courses, read when its page opens ------------------------------------------
+
+const COURSES_KEY = 'cc-courses-v1';
+type CourseCache = Record<string, { at: string; courses: Course[] }>;
+function readCourseCache(): CourseCache {
+  try { return JSON.parse(localStorage.getItem(COURSES_KEY) ?? '{}') as CourseCache; } catch { return {}; }
+}
+const courseKey = (collegeId: number, profile: Profile | null) => `${collegeId}#${profile?.category ?? 'OPEN'}`;
+const coursesInflight = new Map<string, Promise<void>>();
+
+/** Every course's closing at one college, latest year of each route, for General seats and the student's category. */
+export async function fetchCollegeCourses(collegeId: number, profile: Profile | null, f: Fetch = fetch, signal?: AbortSignal): Promise<Course[]> {
+  const wanted = [...new Set<Category>(['OPEN', profile?.category ?? 'OPEN'])];
+  const catFilter = inList(wanted.flatMap((k) => [k, `${k}|H`, `${k}|O`, `${k}|S`]));
+  const minYear = new Date().getFullYear() - 2;
+  const rows = await getAll<CutoffRow & { year: number }>(
+    f,
+    `cutoffs?select=route,college_id,program,quota,category,closing,unit,year&college_id=eq.${collegeId}&year=gte.${minYear}&female=not.is.true&category=${q(catFilter)}&order=route,year.desc,program`,
+    signal,
+  );
+  // Only each route's latest year, as the summary numbers use.
+  const latest = new Map<string, number>();
+  for (const r of rows) latest.set(r.route, Math.max(latest.get(r.route) ?? 0, r.year));
+  return toCourses(rows.filter((r) => r.year === latest.get(r.route)));
+}
+
+/** Makes sure a college page can name each course. Uses a copy saved in the last day; never throws. */
+export function loadCollegeCourses(collegeId: number, profile: Profile | null, opts: { f?: Fetch; now?: Date } = {}): Promise<void> {
+  const now = opts.now ?? new Date();
+  const key = courseKey(collegeId, profile);
+  const cached = readCourseCache()[key];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) {
+    setCollegeCourses(collegeId, cached.courses);
+    setStatus({ version: status.version + 1 });
+    return Promise.resolve();
+  }
+  const running = coursesInflight.get(key);
+  if (running) return running;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
+  const p = fetchCollegeCourses(collegeId, profile, opts.f ?? fetch, ctl?.signal)
+    .then((courses) => {
+      if (!courses.length) return;
+      setCollegeCourses(collegeId, courses);
+      setStatus({ version: status.version + 1 });
+      try {
+        // Keep the last 30 colleges opened.
+        const all = readCourseCache();
+        all[key] = { at: now.toISOString(), courses };
+        const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+        for (const k of keys.slice(30)) delete all[k];
+        localStorage.setItem(COURSES_KEY, JSON.stringify(all));
+      } catch {
+        // Storage full: the names still show until the app closes.
+      }
+    })
+    .catch(() => {
+      // Offline: the page shows the summary numbers without course names.
+    })
+    .finally(() => {
+      if (timer) clearTimeout(timer);
+      coursesInflight.delete(key);
+    });
+  coursesInflight.set(key, p);
+  return p;
 }
 
 /** One line saying where the numbers come from, for the fine print. */

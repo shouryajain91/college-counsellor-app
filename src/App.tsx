@@ -6,6 +6,7 @@ import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
 import { syncReminders } from './lib/notify';
 import { alertsKey, syncAlerts } from './lib/alerts';
 import { getState, setState, useStore } from './lib/store';
+import { savedStack, setUi } from './lib/ui';
 import { Admin } from './screens/Admin';
 import { Alerts } from './screens/Alerts';
 import { Chat } from './screens/Chat';
@@ -47,7 +48,7 @@ export default function App() {
   const follows = useStore((x) => x.follows);
   const routesKey = useStore((x) => routesKeyFor(x.profile));
   const dataVersion = useLiveStatus().version;
-  const [stack, setStack] = useState<Screen[]>([{ name: 'home' }]);
+  const [stack, setStack] = useState<Screen[]>(() => savedStack() ?? [{ name: 'home' }]);
   const [toast, setToast] = useState<string | null>(null);
   const [adminFromWelcome, setAdminFromWelcome] = useState(false);
   const stackRef = useRef(stack);
@@ -103,6 +104,9 @@ export default function App() {
     }, 1500);
     return () => clearTimeout(t);
   }, [alertsKeyNow, alertsSynced]);
+
+  // Remember where the student is, so reopening the app carries on from the same screen.
+  useEffect(() => { if (hasProfile) setUi({ stack }); }, [stack, hasProfile]);
 
   const top = stack[stack.length - 1];
   const rootTab = stack[0].name;

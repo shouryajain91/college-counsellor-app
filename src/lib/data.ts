@@ -1,5 +1,5 @@
 import raw from '../data/dataset.json';
-import type { College, Cutoff, Dataset, Exam, Route } from './types';
+import type { College, Course, Cutoff, Dataset, Exam, Route } from './types';
 
 export const data = raw as unknown as Dataset;
 /** A copy of the bundled sample, kept so the app can go back to it if live data turns out bad. */
@@ -9,6 +9,29 @@ export const collegeById = new Map<number, College>();
 export const routeByName = new Map<string, Route>();
 export const examByName = new Map<string, Exam>();
 export const cutoffsByCollege = new Map<number, Cutoff[]>();
+/** Courses behind each cutoff row, keyed college|route|category|quota. */
+export const coursesByRow = new Map<string, Course[]>();
+export const rowKey = (x: { c: number; r: string; k: string; q: string }) => `${x.c}|${x.r}|${x.k}|${x.q}`;
+/** Goes up every time the data changes, so derived values can be recomputed. */
+export let dataVersion = 0;
+
+function indexCourses(list: Course[]) {
+  for (const c of list) {
+    const k = rowKey(c);
+    const rows = coursesByRow.get(k) ?? [];
+    rows.push(c);
+    coursesByRow.set(k, rows);
+  }
+}
+
+/** Puts one college's course cutoffs in place of any it had (read live when its page opens). */
+export function setCollegeCourses(collegeId: number, list: Course[]) {
+  const routes = new Set(list.map((c) => c.r));
+  data.courses = [...(data.courses ?? []).filter((c) => c.c !== collegeId || !routes.has(c.r)), ...list];
+  for (const key of [...coursesByRow.keys()]) if (key.startsWith(`${collegeId}|`) && routes.has(key.split('|')[1])) coursesByRow.delete(key);
+  indexCourses(list);
+  dataVersion++;
+}
 
 export const STATES: string[] = [];
 
@@ -26,6 +49,9 @@ export function reindex() {
     list.push(c);
     cutoffsByCollege.set(c.c, list);
   }
+  coursesByRow.clear();
+  indexCourses(data.courses ?? []);
+  dataVersion++;
   STATES.splice(0, STATES.length, ...[...new Set(data.colleges.map((c) => c.state).filter(Boolean))].sort());
 }
 reindex();

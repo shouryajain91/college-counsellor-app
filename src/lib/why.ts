@@ -35,7 +35,8 @@ function anyBranchReason(p: Prediction, word: string): Reason | null {
   if (CHANCE_ORDER.indexOf(p.anyChance) >= CHANCE_ORDER.indexOf(p.chance)) return null;
   if (p.anyChance !== 'Safe' && p.anyChance !== 'Good') return null;
   const closed = p.unit === 'rank' ? `rank ${n(p.anyClosing)}` : n(p.anyClosing);
-  return { kind: 'branch', tone: 'good', text: `You'd likely still get some ${word} here: the easiest one closed at ${closed}.` };
+  const which = p.anyName ? `, ${p.anyName},` : '';
+  return { kind: 'branch', tone: 'good', text: `You'd likely still get some ${word} here: the easiest one${which} closed at ${closed}.` };
 }
 
 /** Plain reasons why a college fits (or doesn't fit) this student, most important first. */
@@ -43,13 +44,15 @@ export function whyFits(profile: Profile, pred: Prediction): Reason[] {
   const c = pred.college;
   const word = courseWord(profile);
   const stream = streamOf(profile);
-  const head = streamInfo(stream).headline.label;
+  const headLabel = streamInfo(stream).headline.label;
   const out: Reason[] = [chanceReason(pred, word)];
   const anyR = anyBranchReason(pred, word);
   if (anyR && !(wantsHeadline(profile) && pred.cseChance && (pred.cseChance === 'Safe' || pred.cseChance === 'Good'))) out.push(anyR);
 
   if (wantsHeadline(profile) && pred.cseClosing != null && pred.cseChance) {
     const closed = pred.unit === 'rank' ? `rank ${n(pred.cseClosing)}` : n(pred.cseClosing);
+    // Name the exact course, so "Computer Science" never hides which programme the number is for.
+    const head = pred.cseName ?? headLabel;
     const tone: Tone = pred.cseChance === 'Unlikely' ? 'warn' : pred.cseChance === 'Reach' ? 'neutral' : 'good';
     const text =
       pred.cseChance === 'Safe' || pred.cseChance === 'Good'

@@ -8,14 +8,19 @@ import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
 import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
+import { getUi, setUi } from '../lib/ui';
+import { ScoreSheet } from './ScoreSheet';
 import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 import { NOUN, noMatchReason, streamPool } from '../lib/pool';
 export { NOUN, noMatchReason, streamPool };
 
-export function Colleges({ mode = 'foryou', exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
-  const [tab, setTab] = useState(exam ? 'explore' : mode);
+export function Colleges({ mode, exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
+  // Coming back from a college page (or reopening the app) keeps the tab the student was on.
+  const [tab, setTabState] = useState<'foryou' | 'explore'>(exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
+  const setTab = (t: 'foryou' | 'explore') => { setTabState(t); setUi({ collegesTab: t }); };
+  useEffect(() => { if (mode || exam) setUi({ collegesTab: exam ? 'explore' : mode }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <TopBar title="Colleges" />
@@ -72,13 +77,15 @@ function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => voi
 const list3 = (xs: string[]) => xs.join(', ').replace(/, ([^,]*)$/, ' and $1');
 
 function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }) {
-  const nav = useNav();
   const s = useStore((x) => x);
   const p = s.profile!;
   const unlocked = canUse(s, 'predictor');
   const all = useMemo(() => matches(p), [p]);
   const [f, setF] = useState<'all' | Chance>('all');
   const [shown, setShown] = useState(12);
+  // Scores are added and changed in a sheet over this list, so the student stays where they are.
+  const [scoreFor, setScoreFor] = useState<string[] | null>(null);
+  const sheet = <ScoreSheet open={scoreFor != null} only={scoreFor ?? undefined} onClose={() => setScoreFor(null)} />;
   const count = (c: Chance) => all.filter((x) => x.chance === c).length;
   const list = f === 'all' ? all : all.filter((x) => x.chance === f);
 
@@ -92,15 +99,16 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
         {out.length > 0 ? (
           <div className="note">
             {list3(out)} {out.length > 1 ? 'results are' : 'result is'} out. Add your rank or score to see your chances and the reasons each college fits.
-            <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
+            <br /><button className="btn btn-primary mt" onClick={() => setScoreFor(out)}>Add my score</button>
           </div>
         ) : (
           <div className="note">
             No score needed yet. {next ? `${next.exam} results come out around ${fmtDate(next.date)}, and we'll ask for your rank then.` : "We'll ask for your rank once results are out."} Until then, here are the top {NOUN[stream] ?? ''} colleges.
-            <br /><button className="link mt" onClick={() => nav.push({ name: 'profile' })}>Have an expected score? Add it</button>
+            <br /><button className="link mt" onClick={() => setScoreFor([])}>Have an expected score? Add it</button>
           </div>
         )}
         <StreamTop stream={stream} onExplore={onExplore} />
+        {sheet}
       </>
     );
   }
@@ -115,7 +123,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
           <div><strong>We found {all.length} colleges for you</strong><small>Sorted by your chances and how well each one fits you.</small></div>
         </div>
       )}
-      <button className="based-on" onClick={() => nav.push({ name: 'profile' })}>
+      <button className="based-on" onClick={() => setScoreFor([])}>
         <span><small>Based on</small>{whoLine(p)}</span><Pencil size={16} />
       </button>
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
@@ -127,7 +135,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
         <>
           <div className="note">
             None of these colleges is within reach of this score. {noMatchReason(p)}
-            <br /><button className="btn btn-primary mt" onClick={() => nav.push({ name: 'profile' })}>Update my scores</button>
+            <br /><button className="btn btn-primary mt" onClick={() => setScoreFor([])}>Update my scores</button>
           </div>
           <StreamTop stream={streamOf(p)} onExplore={onExplore} />
         </>
@@ -137,6 +145,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       {!unlocked && list.length > freeLimit && (
         <LockCard title={`${list.length - freeLimit} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />
       )}
+      {sheet}
     </>
   );
 }
@@ -155,14 +164,19 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const s = useStore((x) => x);
   const st = planStatus(s);
   const profile = s.profile!;
-  const [q, setQ] = useState('');
-  const [kind, setKind] = useState('All');
-  const [state, setStateF] = useState('');
-  const [sort, setSort] = useState<Sort>(hasAnyScore(profile) ? 'chance' : 'nirf');
-  const [withinBudget, setWithinBudget] = useState(
-    () => !!profile.budgetLakh && streamPool(streamOf(profile)).some((c) => c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh!),
-  );
-  const [exam, setExam] = useState(examFilter ?? '');
+  // Filters stay as the student left them when they come back from a college page or reopen the app.
+  const saved = examFilter ? undefined : getUi().explore;
+  const defaultBudget = () => !!profile.budgetLakh && streamPool(streamOf(profile)).some((c) => c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh!);
+  const defaultSort: Sort = hasAnyScore(profile) ? 'chance' : 'nirf';
+  const [q, setQ] = useState(saved?.q ?? '');
+  const [kind, setKind] = useState(saved?.kind ?? 'All');
+  const [state, setStateF] = useState(saved?.state ?? '');
+  const [sort, setSort] = useState<Sort>((SORTS.some((x) => x.v === saved?.sort) ? saved!.sort : defaultSort) as Sort);
+  const [withinBudget, setWithinBudget] = useState(() => saved?.withinBudget ?? defaultBudget());
+  const [exam, setExam] = useState(examFilter ?? saved?.exam ?? '');
+  useEffect(() => { setUi({ explore: { q, kind, state, sort, withinBudget, exam } }); }, [q, kind, state, sort, withinBudget, exam]);
+  const clearFilters = () => { setQ(''); setKind('All'); setStateF(''); setSort(defaultSort); setWithinBudget(defaultBudget()); setExam(''); };
+  const anyFilter = !!(q.trim() || kind !== 'All' || state || exam);
   const [sheet, setSheet] = useState(false);
   const lastKey = useRef<string | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -227,6 +241,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       <div className="chips scroll">{KINDS.map((k) => <Chip key={k} label={k} active={kind === k} onClick={() => setKind(k)} />)}</div>
       <div className="list-meta">
         <span className="muted small">{rows.length} {NOUN[stream]} colleges · {SORTS.find((x) => x.v === sort)?.label}</span>
+        {anyFilter && <button className="link small" onClick={clearFilters}>Clear filters</button>}
         {st.tier === 'free' && <span className="muted small">{st.searchesLeft} free searches left today</span>}
       </div>
 

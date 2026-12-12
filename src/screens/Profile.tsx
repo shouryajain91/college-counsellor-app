@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Bell, ChevronRight, Crown, Settings2, Trash2 } from 'lucide-react';
 import { Section, Sheet, TopBar, useNav, Why } from '../components/ui';
 import { planStatus } from '../lib/plan';
-import { describeScore } from '../lib/scores';
+import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
 import { resetState, setState, useStore } from '../lib/store';
 import type { Profile as P } from '../lib/types';
@@ -97,10 +97,12 @@ export function Profile() {
   const row = (q: Question) => {
     const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
     const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
-    const value = exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
+    // A blank exam row says what goes there, so it reads as something to fill in rather than a dead end.
+    const blankScore = !!exam && !hasNumber(p.scores[exam]);
+    const value = blankScore ? 'Add your rank or score (expected is fine)' : exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
     return (
       <button key={q.id} className="prow" onClick={() => setEditing(q)}>
-        <span><small>{label}</small><strong className={value === 'Not added' || value === 'not added' ? 'muted' : ''}>{value}</strong></span>
+        <span><small>{label}</small><strong className={blankScore ? 'add-hint' : value === 'Not added' || value === 'not added' ? 'muted' : ''}>{value}</strong></span>
         <ChevronRight size={18} />
       </button>
     );
