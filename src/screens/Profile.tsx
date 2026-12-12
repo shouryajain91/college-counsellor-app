@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bell, ChevronRight, Crown, Heart, Settings2, Trash2 } from 'lucide-react';
 import { Section, Sheet, TopBar, useNav, Why } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
 import { resetState, setState, useStore } from '../lib/store';
+import { getUi } from '../lib/ui';
 import type { Profile as P } from '../lib/types';
 import { PlanBanner } from './Home';
 import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
@@ -92,6 +93,18 @@ export function Profile() {
   const p = s.profile!;
   const [editing, setEditing] = useState<Question | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  // The admin screen is hidden from students. Seven quick taps on the name opens its PIN screen; once the PIN has
+  // been entered on this phone, the Admin panel row shows here too.
+  const adminUnlocked = !!getUi().adminUnlocked;
+  const taps = useRef({ n: 0, at: 0 });
+  const tapHead = () => {
+    const now = Date.now();
+    taps.current = { n: now - taps.current.at < 1500 ? taps.current.n + 1 : 1, at: now };
+    if (taps.current.n >= 7) {
+      taps.current = { n: 0, at: 0 };
+      nav.push({ name: 'admin' });
+    }
+  };
   const qs = questionsFor(p);
   const changesMatches = (id: string) => !['name', 'class'].includes(id);
 
@@ -113,7 +126,7 @@ export function Profile() {
     <>
       <TopBar title="My profile" back />
       <div className="page">
-        <div className="profile-head">
+        <div className="profile-head" onClick={tapHead}>
           <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
           <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {p.homeState} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
         </div>
@@ -126,7 +139,7 @@ export function Profile() {
             {st.tier !== 'premium' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
             <button className="prow" onClick={() => nav.push({ name: 'shortlist' })}><span className="ic-row"><Heart size={18} /> My colleges and exams</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
-            <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>
+            {adminUnlocked && <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>}
             <button className="prow danger" onClick={() => (confirmReset ? resetState() : setConfirmReset(true))}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
           </div>
         </Section>

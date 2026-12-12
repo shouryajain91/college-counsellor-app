@@ -13,6 +13,8 @@ export interface UiState {
   onboarding?: { step: number; draft: Profile };
   /** The bottom-tab guide shown after onboarding: the step reached, or 'done'. */
   tour?: number | 'done';
+  /** Set once the admin PIN was entered on this phone; only then does Profile show the Admin panel row. */
+  adminUnlocked?: boolean;
 }
 
 const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', 'admin', 'shortlist']);

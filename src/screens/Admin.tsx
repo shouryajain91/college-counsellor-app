@@ -6,6 +6,7 @@ import { dataSourceLine, getLiveStatus, refreshLive, useLiveStatus } from '../li
 import { uid } from '../lib/format';
 import { showNow } from '../lib/notify';
 import { getState, setState, useStore } from '../lib/store';
+import { setUi } from '../lib/ui';
 import type { PlanSettings } from '../lib/types';
 
 const NUM_FIELDS: [keyof PlanSettings, string][] = [
@@ -34,7 +35,7 @@ export function Admin() {
         <div className="page">
           <p className="muted">Enter the admin PIN.</p>
           <Field label="PIN"><input inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value)} /></Field>
-          <button className="btn btn-primary btn-block" onClick={() => (pin === settings.adminPin ? setOk(true) : nav.toast('Wrong PIN'))}>Open admin</button>
+          <button className="btn btn-primary btn-block" onClick={() => (pin === settings.adminPin ? (setUi({ adminUnlocked: true }), setOk(true)) : nav.toast('Wrong PIN'))}>Open admin</button>
           <p className="fine">This PIN opens the admin screen on this phone. The admin panel inside it also asks for the server admin password.</p>
         </div>
       </>
@@ -56,6 +57,8 @@ export function Admin() {
         <Section title="Admin panel">
           <p className="muted small">Alerts waiting for your OK, WhatsApp templates, API credits, the chat model and students. It asks for the server admin password the first time.</p>
           <button className="btn btn-primary btn-block" onClick={() => nav.push({ name: 'serverAdmin' })}>Open admin panel</button>
+          <button className="btn btn-ghost btn-block" onClick={() => { setUi({ adminUnlocked: false }); nav.toast('Admin hidden on this phone'); nav.back(); }}>Hide admin on this phone</button>
+          <p className="fine">Students never see admin. To open it again, tap your name on My profile 7 times quickly, then enter the PIN.</p>
         </Section>
 
         <Section title="Data in the app">
