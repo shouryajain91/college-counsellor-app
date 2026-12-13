@@ -102,11 +102,11 @@ export function Scholarships() {
                 <div className="sch-head">
                   <span className={`sch-ic l-${x.level}`}>{LEVEL_IC[x.level]}</span>
                   <div className="sch-text">
-                    <strong>{x.name}</strong>
+                    <strong>{x.name.replace(/ \(company\/trust\)$/, '')}</strong>
                     <span className="sch-amount">{describeTier(x.tiers[0])}{x.tiers.length > 1 ? ` and ${x.tiers.length - 1} more levels` : ''}</span>
                     {collegeOf(x) && <small className="muted">At {collegeOf(x)}</small>}
                   </div>
-                  <Badge>{x.state ?? LEVEL[x.level]}</Badge>
+                  <Badge>{x.state ?? (x.name.endsWith('(company/trust)') ? 'Company or trust' : LEVEL[x.level])}</Badge>
                 </div>
                 {open === x.id && x.tiers.map((t, i) => (
                   <div className="tier" key={i}>

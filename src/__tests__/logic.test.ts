@@ -73,6 +73,11 @@ describe('scholarships', () => {
     const r = checkCond(['income_max', null, null, 250000, null], student());
     expect(r.ok).toBeNull();
   });
+  it('matches a home state inside a list of states', () => {
+    const cond = ['domicile_state', null, null, null, 'Assam, Manipur, Tripura'] as Parameters<typeof checkCond>[0];
+    expect(checkCond(cond, student({ homeState: 'Manipur' })).ok).toBe(true);
+    expect(checkCond(cond, student({ homeState: 'Bihar' })).ok).toBe(false);
+  });
   it('keeps state schemes to students of that state', () => {
     const res = evalAll(student({ homeState: 'Kerala', incomeInr: 100000, class12Pct: 92 }));
     for (const r of res) if (r.s.level === 'state' && r.s.state && r.s.state !== 'Kerala') expect(r.verdict).toBe('Not eligible');

@@ -30,7 +30,7 @@ export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: st
       return { ok, why: `category ${text}` };
     }
     case 'domicile_state':
-      return { ok: p.homeState === text, why: `${text} domicile` };
+      return { ok: (text ?? '').split(',').map((x) => x.trim()).includes(p.homeState), why: `${text} domicile` };
     case 'income_inr':
       if (p.incomeInr == null) return { ok: null, why: label };
       return { ok: inRange(p.incomeInr, min, max), why: max != null ? `income up to ${lakh(max)}` : `income above ${lakh(min ?? 0)}` };
