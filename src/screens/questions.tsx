@@ -15,6 +15,8 @@ export interface Question {
   id: string;
   title: (p: Profile) => string;
   why: (p: Profile) => string;
+  /** What the student gets for answering: shown beside the reason on every question. */
+  get?: (p: Profile) => string;
   optional?: boolean;
   valid: (p: Profile) => boolean;
   render: (p: Profile, set: (p: Profile) => void) => React.ReactNode;
@@ -422,4 +424,33 @@ function BranchPicker({ p, set }: { p: Profile; set: (p: Profile) => void }) {
       })}
     </div>
   );
+}
+
+/** What each answer gets the student, shown under "Why we ask" on every question. */
+const GETS: Record<string, (p: Profile) => string> = {
+  name: () => 'Your counsellor talks to you by name, in the app and on WhatsApp.',
+  class: () => 'Only the dates that matter for your year, like the application deadlines coming up now.',
+  stream: (p) => `Exams, colleges and scholarships for ${streamOf(p).toLowerCase()} only, not a list of everything.`,
+  state: () => "Your home state's reserved seats added to your list, often at easier cutoffs.",
+  category: () => "Your chances worked out on your own category's closing ranks, not General ones.",
+  exams: () => 'A college list built from these exams, and reminders for each one\'s dates.',
+  branch: () => 'Cutoffs for these branches at every college, and similar colleges in the same range.',
+  goals: () => 'Colleges ranked by what you want after college: jobs, an MBA, MS or research.',
+  budget: () => 'Colleges you can afford shown first, and scholarships that bring the fees down.',
+  phone: () => 'Answers from the online counsellor, the same one as on WhatsApp and the website.',
+  whatsapp: () => 'A WhatsApp message before each deadline, exam day and result, with a link to the official page.',
+  alerts: () => 'Reminders before every date of the exams you keep on, each with a link to the official page.',
+  income: () => 'The scholarships you qualify for, with how much each one pays.',
+  marks: () => 'Merit scholarships that pick students by board marks, if you qualify.',
+};
+
+export function whatYouGet(q: Question, p: Profile): string | undefined {
+  if (q.get) return q.get(p);
+  if (q.id.startsWith('score:')) {
+    const exam = q.id.slice(6);
+    return (p.scores[exam]?.status ?? defaultStatus(exam)) === 'upcoming'
+      ? `Your chances at each college today, from your expected ${exam} result. Update it when results come out.`
+      : `Colleges sorted into strong, good and stretch chances, from your real ${exam} result.`;
+  }
+  return GETS[q.id]?.(p);
 }

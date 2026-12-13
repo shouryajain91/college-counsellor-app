@@ -1,18 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Sparkles, Wallet } from 'lucide-react';
-import { Progress, Why } from '../components/ui';
+import { Progress, WhyGet } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
 import { routeInStream, streamOf } from '../lib/streams';
 import { setState, useStore } from '../lib/store';
 import { getUi, setUi } from '../lib/ui';
 import type { Profile } from '../lib/types';
-import { emptyProfile, useQuestions } from './questions';
+import { Demo } from './Demo';
+import { emptyProfile, useQuestions, whatYouGet } from './questions';
 
 export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: () => void }) {
   // Carry on from the same question if the app was closed part-way.
   const [step, setStep] = useState(() => getUi().onboarding?.step ?? -1);
   const [draft, setDraft] = useState<Profile>(() => getUi().onboarding?.draft ?? emptyProfile());
   const [finding, setFinding] = useState(false);
+  const [demo, setDemo] = useState(false);
+  // Admin sign-in is hidden from students: seven quick taps on the badge opens it.
+  const taps = useRef({ n: 0, at: 0 });
+  const tapBadge = () => {
+    const now = Date.now();
+    taps.current = { n: now - taps.current.at < 1500 ? taps.current.n + 1 : 1, at: now };
+    if (taps.current.n >= 7) { taps.current = { n: 0, at: 0 }; onAdmin(); }
+  };
   useEffect(() => { if (!finding) setUi({ onboarding: step >= 0 ? { step, draft } : undefined }); }, [step, draft]); // eslint-disable-line react-hooks/exhaustive-deps
   const trialDays = useStore((x) => x.settings.trialDays);
   const qs = useQuestions(draft, { onboarding: true });
@@ -40,11 +49,13 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
     );
   }
 
+  if (step < 0 && demo) return <Demo onDone={() => { setDemo(false); setStep(0); }} />;
+
   if (step < 0) {
     return (
       <div className="welcome">
         <div className="welcome-hero">
-          <div className="hero-badge"><GraduationCap size={30} /></div>
+          <div className="hero-badge" onClick={tapBadge}><GraduationCap size={30} /></div>
           <h1>Find the college that fits you</h1>
           <p>Your rank, your budget, your state. We show where you can get in, and why.</p>
         </div>
@@ -55,9 +66,9 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
           <li><span><MessageCircle size={18} /></span>A counsellor to chat with any time</li>
         </ul>
         <div className="welcome-cta">
-          <button className="btn btn-primary btn-block btn-lg" onClick={() => setStep(0)}>Get started <ArrowRight size={18} /></button>
+          <button className="btn btn-primary btn-block btn-lg" onClick={() => setDemo(true)}>See how it works <ArrowRight size={18} /></button>
+          <button className="btn btn-ghost btn-block" onClick={() => setStep(0)}>Skip and start</button>
           <p className="fine">Takes about 2 minutes. We need these answers to show the colleges you can actually get into. Everything is free for {trialDays} days.</p>
-          <button className="btn btn-ghost btn-block" onClick={onAdmin}>Admin sign-in</button>
         </div>
       </div>
     );
@@ -76,7 +87,7 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
       </div>
       <div className="wizard-body" key={q.id}>
         <h1 className="q-title">{q.title(draft)}</h1>
-        <Why>{q.why(draft)}</Why>
+        <WhyGet why={q.why(draft)} get={whatYouGet(q, draft)} />
         <div className="q-input">{q.render(draft, setDraft)}</div>
       </div>
       <div className="wizard-foot">

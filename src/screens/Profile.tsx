@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Bell, ChevronRight, Crown, Heart, Settings2, Trash2 } from 'lucide-react';
-import { Section, Sheet, TopBar, useNav, Why } from '../components/ui';
+import { Section, Sheet, TopBar, useNav, WhyGet } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
@@ -8,7 +8,7 @@ import { resetState, setState, useStore } from '../lib/store';
 import { getUi } from '../lib/ui';
 import type { Profile as P } from '../lib/types';
 import { PlanBanner } from './Home';
-import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
+import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question, whatYouGet } from './questions';
 
 const INCOME = [
   { v: 100000, label: 'Under ₹1 lakh' }, { v: 250000, label: '₹1 to 2.5 lakh' }, { v: 450000, label: '₹2.5 to 4.5 lakh' },
@@ -80,7 +80,7 @@ export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose
         onSaved?.();
       }}>Save</button>
     }>
-      <Why>{q.why(draft)}</Why>
+      <WhyGet why={q.why(draft)} get={whatYouGet(q, draft)} />
       <div className="q-input">{q.render(draft, setDraft)}</div>
     </Sheet>
   );

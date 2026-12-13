@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
-import { ArrowLeft, Check, CircleAlert, ExternalLink, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, CircleAlert, ExternalLink, Gift, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
 import { hostOf } from '../lib/sources';
 import type { Chance } from '../lib/types';
 import { CHANCE_LABEL, type Reason } from '../lib/why';
@@ -97,6 +97,16 @@ export function Field({ label, children, hint }: { label: string; children: Reac
       {children}
       {hint && <span className="field-hint">{hint}</span>}
     </label>
+  );
+}
+
+/** Why a question is asked, and what the student gets for answering it. */
+export function WhyGet({ why, get }: { why: string; get?: string }) {
+  return (
+    <div className="why-get">
+      <p className="why"><Info size={16} /><span><b>Why we ask</b>{why}</span></p>
+      {get && <p className="get"><Gift size={16} /><span><b>What you get</b>{get}</span></p>}
+    </div>
   );
 }
 
