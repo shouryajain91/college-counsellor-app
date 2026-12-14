@@ -68,7 +68,7 @@ export function Admin() {
           <button className="btn btn-ghost btn-block" onClick={() => nav.push({ name: 'serverAdmin' })}>Open it inside the app</button>
           <p className="fine">The admin panel opens in your phone's browser. Opening it inside the app needs the latest app file (APK) installed.</p>
           <button className="btn btn-ghost btn-block" onClick={() => { setUi({ adminUnlocked: false }); nav.toast('Admin hidden on this phone'); nav.back(); }}>Hide admin on this phone</button>
-          <p className="fine">Students never see admin. To open it again, press and hold your name on My profile, then enter the PIN.</p>
+          <p className="fine">Students never see admin. To open it again, tap Admin at the bottom of My profile, then enter the PIN.</p>
         </Section>
 
         <Section title="Question bank">

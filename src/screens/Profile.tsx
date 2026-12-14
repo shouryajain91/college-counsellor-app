@@ -6,6 +6,7 @@ import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
 import { resetState, setState, useStore } from '../lib/store';
 import { getUi } from '../lib/ui';
+import { APP_BUILD } from '../lib/updates';
 import type { Profile as P } from '../lib/types';
 import { PlanBanner } from './Home';
 import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question, whatYouGet } from './questions';
@@ -152,6 +153,8 @@ export function Profile() {
           </div>
         </Section>
         <p className="fine">Your name, mobile, profile and chat questions go to the College Finder server, which answers in Counsellor (the same counsellor as on WhatsApp and the website) and sends the alerts you follow. The rest stays on this phone.</p>
+        {/* One tap to the admin PIN screen. Students see the link but can't go past the PIN. */}
+        <p className="fine">App build {APP_BUILD || 'dev'}{!adminUnlocked && <> · <button className="link small" onClick={() => nav.push({ name: 'admin' })}>Admin</button></>}</p>
       </div>
       <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {
         if (editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing)) {

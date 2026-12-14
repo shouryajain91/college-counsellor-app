@@ -19,6 +19,7 @@ describe('admin is hidden from students', () => {
     const html = render();
     expect(html).toContain('My colleges and exams');
     expect(html).not.toContain('Admin panel');
+    expect(html).toContain('>Admin</button>');
   });
   it('shows the row once the admin PIN was entered on this phone', () => {
     setUi({ adminUnlocked: true });
@@ -32,7 +33,7 @@ describe('admin is hidden from students', () => {
     expect(admin()).toContain('Enter the admin PIN');
     setUi({ adminUnlocked: true });
     expect(admin()).not.toContain('Enter the admin PIN');
-    expect(admin()).toContain('press and hold your name');
+    expect(admin()).toContain('tap Admin at the bottom of My profile');
   });
   it('opens with a short press and hold on the name', () => {
     expect(ADMIN_HOLD_MS).toBeLessThanOrEqual(1000);
