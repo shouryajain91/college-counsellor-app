@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
+import { OtherBranchNote } from '../components/OtherBranch';
+import { firstBranch, otherBranchOnly } from '../lib/otherBranch';
 import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { cutoffsByCollege, EXAM_INPUTS, STATES } from '../lib/data';
 import { fmtDate, fmtNum } from '../lib/format';
@@ -118,7 +120,11 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const s = useStore((x) => x);
   const p = s.profile!;
   const unlocked = canUse(s, 'predictor');
-  const all = useMemo(() => matches(p), [p]);
+  const every = useMemo(() => matches(p), [p]);
+  // Colleges where only a branch the student didn't pick is within reach: marked, or left out when the student says so.
+  const other = useMemo(() => new Map(every.map((m) => [m.college.id, otherBranchOnly(p, m)] as const).filter(([, v]) => v)), [every, p]);
+  const all = p.otherBranches === 'hide' ? every.filter((m) => !other.has(m.college.id)) : every;
+  const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
   const [f, setF] = useState<'all' | Chance>('all');
   const [shown, setShown] = useState(12);
   // Scores are added and changed in a sheet over this list, so the student stays where they are.
@@ -165,6 +171,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
         <span><small>Based on</small>{whoLine(p)}</span><Pencil size={16} />
       </button>
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
+      {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}
       <div className="chips scroll">
         <Chip label={`All ${all.length}`} active={f === 'all'} onClick={() => setF('all')} />
         {(['Safe', 'Good', 'Reach'] as Chance[]).map((c) => <Chip key={c} label={`${CHANCE_LABEL[c]} ${count(c)}`} active={f === c} onClick={() => setF(c)} />)}
@@ -178,7 +185,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
           <Clusters onExplore={onExplore} />
         </>
       )}
-      {visible.map((m) => <MatchCard key={m.college.id} pred={m} />)}
+      {visible.map((m) => <MatchCard key={m.college.id} pred={m} other={other.get(m.college.id)} />)}
       {unlocked && list.length > shown && <button className="btn btn-soft btn-block" onClick={() => setShown(shown + 12)}>Show more ({list.length - shown} left)</button>}
       {!unlocked && list.length > freeLimit && (
         <LockCard title={`${list.length - freeLimit} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />

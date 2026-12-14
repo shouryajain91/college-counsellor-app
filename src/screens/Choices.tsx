@@ -2,13 +2,13 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, ListOrdered, Plus, RefreshCw, Search, Share2, X } from 'lucide-react';
 import { ChanceBadge, Empty, Section, TopBar, useNav } from '../components/ui';
+import { OtherBranchNote } from '../components/OtherBranch';
 import { collegeById } from '../lib/data';
-import { choicesText, insertChoice, moveChoice, routeCuts, routesWithScore, suggestChoices, type Choice, type ChoiceList } from '../lib/compare';
+import { choicesText, cutToChoice, insertChoice, moveChoice, routeCuts, routesWithScore, suggestChoices, type Choice, type ChoiceList } from '../lib/compare';
 import { fmtNum, todayISO } from '../lib/format';
 import { loadRouteCourses } from '../lib/live';
 import { matchesCollege, shortName } from '../lib/names';
 import { canUse } from '../lib/plan';
-import { chanceFor } from '../lib/predict';
 import { setState, useStore } from '../lib/store';
 import { openWhatsApp } from '../lib/share';
 import { ScoreSheet, sheetExams } from './ScoreSheet';
@@ -30,13 +30,16 @@ export function Choices() {
   const save = (next: ChoiceList | null) => setState((x) => ({ ...x, choices: next ?? undefined }));
   const name = (id: number) => { const c = collegeById.get(id); return c ? shortName(c) : `College ${id}`; };
 
+  const fullCuts = async (r: string) => {
+    const first = routeCuts(p, r);
+    const courses = await loadRouteCourses(r, first.k as Category);
+    return courses.length ? routeCuts(p, r, courses) : first;
+  };
   const build = async () => {
     if (!route) return;
     if (list && !window.confirm('Start a new list? This replaces your current order.')) return;
     setBusy(true);
-    const first = routeCuts(p, route);
-    const courses = await loadRouteCourses(route, first.k as Category);
-    const items = suggestChoices(courses.length ? routeCuts(p, route, courses) : first, s.shortlist);
+    const items = suggestChoices(await fullCuts(route), s.shortlist, undefined, p.otherBranches !== 'hide');
     setBusy(false);
     save({ route, items, at: todayISO() });
     nav.toast(items.length ? `Made a list of ${items.length} options` : 'No options found for this route yet');
@@ -47,10 +50,27 @@ export function Choices() {
     : [];
   const addOne = (id: number) => {
     if (!list || !rc) return;
-    const cut = rc.cuts.get(id)!;
-    update(insertChoice(list.items, { c: id, course: cut.course, v: cut.v, chance: rc.mine != null ? chanceFor(rc.unit, rc.mine, cut.v) : null }, rc.unit));
+    update(insertChoice(list.items, cutToChoice(rc, id, rc.cuts.get(id)!), rc.unit));
     setQ('');
     nav.toast(`Added ${name(id)}`);
+  };
+  const others = list ? list.items.filter((x) => x.o).length : 0;
+  const branch = rc?.branch ?? 'your picked branch';
+  // The student's answer holds for both lists. Leaving out takes those options off this list; keeping brings back the ones
+  // the list would suggest, each where the usual order puts it.
+  const setOthers = async (v: 'keep' | 'hide') => {
+    setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
+    if (!list || !route) return;
+    if (v === 'hide') {
+      if (others) { update(list.items.filter((x) => !x.o)); nav.toast(`Left out ${others} option${others === 1 ? '' : 's'} in other branches`); }
+      return;
+    }
+    setBusy(true);
+    const rcFull = await fullCuts(route);
+    setBusy(false);
+    const back = suggestChoices(rcFull, [], undefined, true).filter((x) => x.o && !list.items.some((y) => y.c === x.c));
+    update(back.reduce((items, x) => insertChoice(items, x, rcFull.unit), list.items));
+    nav.toast(back.length ? `Added ${back.length} option${back.length === 1 ? '' : 's'} in other branches` : 'Other branches are shown again');
   };
   const text = list ? choicesText(list, name) : '';
   const copy = async () => {
@@ -88,17 +108,19 @@ export function Choices() {
               </button>
             )}
 
+            {list && <OtherBranchNote count={others} branch={branch} setting={p.otherBranches} busy={busy} what="option" onSet={setOthers} />}
+
             {list && (
               <Section title="Your order" action={<button className="link" disabled={busy} onClick={build}><RefreshCw size={14} /> Start again</button>}>
                 {!predictorOn && <p className="muted small">Premium shows the chance for each option.</p>}
                 {list.items.length === 0 && <p className="muted small">No options yet. Search below to add colleges.</p>}
                 {list.items.map((x, i) => (
-                  <div className="card choice-row" key={x.c}>
+                  <div className={`card choice-row${x.o ? ' choice-other' : ''}`} key={x.c}>
                     <div className="choice-top">
                       <span className="choice-no">{i + 1}</span>
                       <button className="choice-main" onClick={() => nav.push({ name: 'college', id: x.c })}>
                         <strong>{name(x.c)}</strong>
-                        <small className="muted">{x.course}{x.v != null ? ` · closed at ${fmtNum(x.v)}` : ''}</small>
+                        <small className="muted">{x.o && <span className="tag-other">Other branch</span>}{x.course}{x.v != null ? ` · closed at ${fmtNum(x.v)}` : ''}</small>
                       </button>
                     </div>
                     <div className="choice-foot">
@@ -115,7 +137,7 @@ export function Choices() {
                 {hits.map((c) => (
                   <button key={c!.id} className="card card-btn row-card" onClick={() => addOne(c!.id)}>
                     <div className="college-top"><strong>{shortName(c!)}</strong><Plus size={16} /></div>
-                    <small className="muted">{rc!.cuts.get(c!.id)!.course} · {c!.city}</small>
+                    <small className="muted">{rc!.cuts.get(c!.id)!.o && <span className="tag-other">Other branch</span>}{rc!.cuts.get(c!.id)!.course} · {c!.city}</small>
                   </button>
                 ))}
                 {q.trim().length >= 2 && hits.length === 0 && <p className="muted small">No other college on {route} matches "{q}".</p>}
@@ -127,7 +149,7 @@ export function Choices() {
                 )}
               </Section>
             )}
-            <p className="fine">Closing numbers are last year's, for your category and first picked branch. Fill the same order on the official counselling site; this list is a plan, not your submission.</p>
+            <p className="fine">Closing numbers are last year's, for your category and picked branch, or for another branch where it is marked. Fill the same order on the official counselling site; this list is a plan, not your submission.</p>
           </>
         )}
       </div>

@@ -89,7 +89,7 @@ describe('choice-filling list', () => {
   });
   it('starts from the shortlist and adds a few per band, never Unlikely ones', () => {
     const cuts = new Map([[10, 3000], [11, 4600], [12, 5100], [13, 5600], [14, 8000], [15, 20000]].map(([id, v]) => [id, { v, course: 'CSE' }]));
-    const rc: RouteCuts = { k: 'OPEN', mine: 5000, unit: 'rank', cuts };
+    const rc: RouteCuts = { k: 'OPEN', mine: 5000, unit: 'rank', cuts, branch: 'Computer Science' };
     const out = suggestChoices(rc, [14], { Reach: 1, Good: 1, Safe: 2 });
     // 3000 is Unlikely for rank 5000; 4600 Reach; 5100 and 5600 Good; 8000 and 20000 Safe.
     expect(out.map((x) => [x.c, x.chance])).toEqual([[11, 'Reach'], [12, 'Good'], [14, 'Safe'], [15, 'Safe']]);

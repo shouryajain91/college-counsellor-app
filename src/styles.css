@@ -702,3 +702,14 @@ p { margin: 0; }
 
 /* Move to a new phone: the restore code in My profile */
 .restore-code { font-size: 1.35rem; letter-spacing: 0.12em; font-family: ui-monospace, monospace; }
+
+/* Colleges where only a branch the student didn't pick is within reach. */
+.choice-other, .match-other { border-left: 4px solid var(--purple); background: linear-gradient(90deg, var(--purple-soft) 0%, #fff 60%); }
+.tag-other { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--purple-soft); color: var(--purple); }
+.other-prompt { border-color: #d9cff8; background: var(--purple-soft); gap: 6px; animation: other-pop .45s ease-out both; }
+.other-prompt p { margin: 0; font-size: 14px; }
+.other-prompt strong { color: #4c3699; }
+.other-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted, #667); margin: 4px 0 8px; }
+.other-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--purple); display: inline-block; }
+@keyframes other-pop { 0% { opacity: 0; transform: translateY(-8px) scale(.97); } 60% { opacity: 1; transform: translateY(0) scale(1.02); box-shadow: 0 0 0 6px rgba(111, 79, 216, .15); } 100% { transform: none; box-shadow: none; } }
+.other-line { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; color: var(--purple); font-size: 12px; margin-top: 2px; }

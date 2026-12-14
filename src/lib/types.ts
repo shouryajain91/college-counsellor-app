@@ -57,6 +57,9 @@ export interface Profile {
   /** What the student wants after college (placements, MBA, MS...), from goalOptions for their stream. */
   goals?: string[];
   branches: string[];
+  /** Colleges where only a branch the student didn't pick is within reach: keep them in lists (marked) or leave them out.
+   *  Unset until the student answers the prompt. */
+  otherBranches?: 'keep' | 'hide';
   incomeInr?: number;
   class12Pct?: number;
   class10Pct?: number;
@@ -97,5 +100,5 @@ export interface AppState {
   /** Colleges picked to compare side by side, at most 3. */
   compare?: number[];
   /** The student's ordered choice-filling list for one counselling route. */
-  choices?: { route: string; items: { c: number; course: string; v: number | null; chance: Chance | null }[]; at: string };
+  choices?: { route: string; items: { c: number; course: string; v: number | null; chance: Chance | null; o?: 1 }[]; at: string };
 }

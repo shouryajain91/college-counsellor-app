@@ -4,8 +4,8 @@ import { collegeById, cutoffsByCollege, routeByName } from './data';
 import { collegeFacts } from './info';
 import { kmFrom, placePoints } from './geo';
 import { chanceFor, CHANCE_ORDER, predictCollege, quotaApplies, scoreForRoute } from './predict';
-import { branchCut, branchName, cutsFromCourses, cutsFromRows, pickedBranches } from './similar';
-import { routeInStream, routeStream, streamOf } from './streams';
+import { branchCut, branchName, cutsFromCourses, cutsFromRows, inSameGroup, pickedBranches } from './similar';
+import { routeInStream, routeStream, streamInfo, streamOf } from './streams';
 import { data } from './data';
 import type { Chance, Course, Profile, Unit } from './types';
 
@@ -96,7 +96,8 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
 
 // ---- choice-filling list ---------------------------------------------------------------------
 
-export interface Choice { c: number; course: string; v: number | null; chance: Chance | null }
+/** o is set when the option is in a branch the student didn't pick, because none of their picked branches is within reach there. */
+export interface Choice { c: number; course: string; v: number | null; chance: Chance | null; o?: 1 }
 export interface ChoiceList { route: string; items: Choice[]; at: string }
 
 /** The counselling routes in the student's stream that they have a number for. */
@@ -116,53 +117,76 @@ export function orderChoices(items: Choice[], unit: Unit): Choice[] {
   return [...items].sort((a, b) => band(a) - band(b) || hard(a) - hard(b));
 }
 
-export interface RouteCuts { k: string; mine: number | null; unit: Unit; cuts: Map<number, { v: number; course: string }> }
+export interface Cut { v: number; course: string; /** Only another branch is within reach at this college. */ o?: true }
+export interface RouteCuts { k: string; mine: number | null; unit: Unit; cuts: Map<number, Cut>; branch: string | null }
 
-/** One number per college on a route for the student's first picked branch, in their own category when it has rows
- *  (else General), on the quota that applies at each college. Course lists are used when given, else summary rows. */
+/** One number per college on a route, in the student's own category when it has rows (else General), on the quota that
+ *  applies at each college. A picked branch the student can reach comes first. Where none of the picked branches is
+ *  within reach but another branch is, that branch's number is used and marked, so the student sees there is a seat for
+ *  them there. Course lists are used when given, else summary rows, which only know the stream's headline branch. */
 export function routeCuts(p: Profile, route: string, courses: Course[] = []): RouteCuts {
   const unit = routeByName.get(route)?.unit ?? 'rank';
   const stream = routeStream(route);
-  const key = pickedBranches(p)[0] ?? null;
+  const keys = pickedBranches(p);
   const has = (k: string) => data.cutoffs.some((r) => r.r === route && r.k === k);
   const k = has(p.category) ? p.category : 'OPEN';
-  const cuts = new Map<number, { v: number; course: string }>();
+  const mineRaw = scoreForRoute(p, route, k !== 'OPEN') ?? null;
+  const mine = mineRaw != null && Number.isFinite(mineRaw) && mineRaw > 0 ? mineRaw : null;
+  const reach = (v: number) => mine == null || chanceFor(unit, mine, v) !== 'Unlikely';
+  const cuts = new Map<number, Cut>();
   for (const q of ['H', 'O', 'A'] as const) {
     const listed = courses.filter((x) => x.r === route && x.k === k && x.q === q);
-    const m = listed.length ? cutsFromCourses(listed, unit, stream, key) : cutsFromRows(route, k, q, key);
-    for (const [id, cut] of m) {
+    const from = (key: string | null) => (listed.length ? cutsFromCourses(listed, unit, stream, key) : cutsFromRows(route, k, q, key));
+    // Summary rows only know the headline branch; for any other picked branch there, whether the college has it is unknown.
+    const known = listed.length > 0 || keys.includes(streamInfo(stream).headline.key);
+    const mapped = keys.map(from);
+    const easy = from(null);
+    const ids = new Set<number>([...easy.keys(), ...mapped.flatMap((m) => [...m.keys()])]);
+    for (const id of ids) {
       const c = collegeById.get(id);
       if (!c || cuts.has(id) || !quotaApplies(q, p.homeState, c)) continue;
-      cuts.set(id, cut);
+      const mineCuts = mapped.map((m) => m.get(id)).filter((x): x is { v: number; course: string } => !!x);
+      const inReach = mineCuts.find((x) => reach(x.v));
+      const e = easy.get(id);
+      if (!keys.length) { if (e) cuts.set(id, e); continue; }
+      if (inReach) cuts.set(id, inReach);
+      else if (e && known && (mine == null ? !mineCuts.length : reach(e.v))) cuts.set(id, keys.some((key) => inSameGroup(e.course, stream, key)) ? e : { v: e.v, course: e.course === 'easiest course' ? 'Another branch' : e.course, o: true });
+      else if (mineCuts.length) cuts.set(id, mineCuts[0]);
+      else if (e && !known) cuts.set(id, e);
     }
   }
-  const mine = scoreForRoute(p, route, k !== 'OPEN') ?? null;
-  return { k, mine: mine != null && Number.isFinite(mine) && mine > 0 ? mine : null, unit, cuts };
+  return { k, mine, unit, cuts, branch: keys[0] ? branchName(stream, keys[0]) : null };
 }
 
 /** A first list for one route: the shortlisted colleges on that route, then a few Reach, Good and Safe options the
  *  student didn't save, the ones nearest their number in each band. */
 export function suggestChoices(
-  rc: RouteCuts, shortlist: number[], per: Partial<Record<Chance, number>> = { Reach: 8, Good: 8, Safe: 6 },
+  rc: RouteCuts, shortlist: number[], per: Partial<Record<Chance, number>> = { Reach: 8, Good: 8, Safe: 6 }, otherBranches = true,
 ): Choice[] {
-  const { unit, mine, cuts } = rc;
+  const { unit, cuts } = rc;
   const toChoice = (id: number): Choice | null => {
     const cut = cuts.get(id);
-    if (!cut) return null;
-    return { c: id, course: cut.course, v: cut.v, chance: mine != null ? chanceFor(unit, mine, cut.v) : null };
+    return cut ? cutToChoice(rc, id, cut) : null;
   };
   const out: Choice[] = [];
   for (const id of shortlist) { const ch = toChoice(id); if (ch) out.push(ch); }
   const taken = new Set(out.map((x) => x.c));
   const left: Record<string, number> = { ...per };
-  const extra = [...cuts.keys()].filter((id) => !taken.has(id)).map(toChoice).filter((x): x is Choice => !!x && !!x.chance && x.chance !== 'Unlikely');
+  const extra = [...cuts.keys()].filter((id) => !taken.has(id)).map(toChoice)
+    .filter((x): x is Choice => !!x && !!x.chance && x.chance !== 'Unlikely' && (otherBranches || !x.o));
   // Hardest first within each band: a Safe option just under Good, a Good just under Reach, sits nearest the student's number.
+  // Other-branch options compete for places like the rest; they are marked, and the student can leave them out.
   for (const ch of orderChoices(extra, unit)) {
     if ((left[ch.chance!] ?? 0) <= 0) continue;
     left[ch.chance!]--;
     out.push(ch);
   }
   return orderChoices(out, unit);
+}
+
+/** A college's cut on a route as a list option, with the student's chance and the other-branch mark. */
+export function cutToChoice(rc: RouteCuts, id: number, cut: Cut): Choice {
+  return { c: id, course: cut.course, v: cut.v, chance: rc.mine != null ? chanceFor(rc.unit, rc.mine, cut.v) : null, ...(cut.o ? { o: 1 as const } : {}) };
 }
 
 /** Adds one option where the usual order would put it, leaving the student's own order of the rest alone. */
