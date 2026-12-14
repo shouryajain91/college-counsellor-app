@@ -5,6 +5,8 @@ import { BUNDLED, removeLocalPack, saveLocalPack } from '../../lib/prep/bank';
 import { importFile, makePack, type ImportResult } from '../../lib/prep/importBank';
 import { usePrep } from '../../lib/prep/store';
 import type { Audience } from '../../lib/prep/types';
+import { StudentReports } from './StudentReports';
+import { useBank } from './useBank';
 import './prep.css';
 
 type Loaded = ImportResult & { name: string; chapters?: Record<string, string[]> };
@@ -18,6 +20,7 @@ export function PrepImport() {
   const [title, setTitle] = useState('');
   const [audience, setAudience] = useState<Audience>('testers');
   const [busy, setBusy] = useState(false);
+  const { bank } = useBank();
 
   const pick = async (f: File | undefined) => {
     if (!f) return;
@@ -98,9 +101,11 @@ export function PrepImport() {
           ))}
         </Section>
 
+        <StudentReports bank={bank} />
+
         {reports.length > 0 && (
-          <Section title="Problems reported on this phone">
-            {reports.slice(-20).reverse().map((r, i) => <p key={i} className="small"><strong>{r.q}</strong>: {r.note}</p>)}
+          <Section title="Reported on this phone">
+            {reports.slice(-20).reverse().map((r, i) => <p key={i} className="small"><strong>{r.q}</strong>: {r.note}{r.sent ? '' : ' (not sent yet)'}</p>)}
           </Section>
         )}
       </div>

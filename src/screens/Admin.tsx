@@ -6,7 +6,7 @@ import { dataSourceLine, getLiveStatus, refreshLive, useLiveStatus } from '../li
 import { uid } from '../lib/format';
 import { showNow } from '../lib/notify';
 import { getState, setState, useStore } from '../lib/store';
-import { setUi } from '../lib/ui';
+import { getUi, setUi } from '../lib/ui';
 import { openExternal } from '../lib/sources';
 import { ADMIN_PANEL_URL } from './ServerAdmin';
 import type { PlanSettings } from '../lib/types';
@@ -25,7 +25,8 @@ export function Admin() {
   const live = useLiveStatus();
   const settings = useStore((x) => x.settings);
   const [pin, setPin] = useState('');
-  const [ok, setOk] = useState(false);
+  // A phone where the PIN was already entered opens straight in; the server panel still asks for its own password.
+  const [ok, setOk] = useState(() => !!getUi().adminUnlocked);
   const [draft, setDraft] = useState<PlanSettings>(settings);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -67,7 +68,7 @@ export function Admin() {
           <button className="btn btn-ghost btn-block" onClick={() => nav.push({ name: 'serverAdmin' })}>Open it inside the app</button>
           <p className="fine">The admin panel opens in your phone's browser. Opening it inside the app needs the latest app file (APK) installed.</p>
           <button className="btn btn-ghost btn-block" onClick={() => { setUi({ adminUnlocked: false }); nav.toast('Admin hidden on this phone'); nav.back(); }}>Hide admin on this phone</button>
-          <p className="fine">Students never see admin. To open it again, tap your name on My profile 7 times quickly, then enter the PIN.</p>
+          <p className="fine">Students never see admin. To open it again, press and hold your name on My profile, then enter the PIN.</p>
         </Section>
 
         <Section title="Question bank">

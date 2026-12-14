@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronRight, Crown, Heart, Settings2, Trash2 } from 'lucide-react';
 import { Section, Sheet, TopBar, useNav, WhyGet } from '../components/ui';
 import { planStatus } from '../lib/plan';
@@ -86,6 +86,9 @@ export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose
   );
 }
 
+/** How long to press and hold the name on My profile to open the admin PIN screen. */
+export const ADMIN_HOLD_MS = 900;
+
 export function Profile() {
   const nav = useNav();
   const s = useStore((x) => x);
@@ -93,7 +96,7 @@ export function Profile() {
   const p = s.profile!;
   const [editing, setEditing] = useState<Question | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  // The admin screen is hidden from students. Seven quick taps on the name opens its PIN screen; once the PIN has
+  // The admin screen is hidden from students. Pressing and holding the name (or seven quick taps) opens its PIN screen; once the PIN has
   // been entered on this phone, the Admin panel row shows here too.
   const adminUnlocked = !!getUi().adminUnlocked;
   const taps = useRef({ n: 0, at: 0 });
@@ -105,6 +108,11 @@ export function Profile() {
       nav.push({ name: 'admin' });
     }
   };
+  // Easier way in: press and hold the name for a second.
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopHold = () => { if (hold.current) { clearTimeout(hold.current); hold.current = null; } };
+  const startHold = () => { stopHold(); hold.current = setTimeout(() => { hold.current = null; taps.current = { n: 0, at: 0 }; nav.push({ name: 'admin' }); }, ADMIN_HOLD_MS); };
+  useEffect(() => stopHold, []);
   const qs = questionsFor(p);
   const changesMatches = (id: string) => !['name', 'class'].includes(id);
 
@@ -126,7 +134,7 @@ export function Profile() {
     <>
       <TopBar title="My profile" back />
       <div className="page">
-        <div className="profile-head" onClick={tapHead}>
+        <div className="profile-head" onClick={tapHead} onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()}>
           <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
           <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {p.homeState} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
         </div>

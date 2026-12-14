@@ -3,6 +3,7 @@ import { CircleCheck, CircleX, Flag, PartyPopper } from 'lucide-react';
 import { Badge, Empty, Field, Progress, Sheet, SourceLink, TopBar, useNav } from '../../components/ui';
 import { todayISO } from '../../lib/format';
 import { chapterOrder, checkAnswer, dayOf, dueMistakes, marksFor, mistakes, pickDaily, DAILY_SIZE } from '../../lib/prep/engine';
+import { flushReports } from '../../lib/prep/reports';
 import { getPrep, recordAttempt, reportQuestion, setDaily } from '../../lib/prep/store';
 import type { Bank } from '../../lib/prep/bank';
 import type { PrepMode, Question } from '../../lib/prep/types';
@@ -179,7 +180,7 @@ export function PrepPractice({ mode, subject, chapter }: { mode: PrepMode; subje
       </div>
 
       <Sheet open={reporting} onClose={() => setReporting(false)} title="Report a problem" footer={
-        <button className="btn btn-primary btn-block" disabled={!note.trim()} onClick={() => { reportQuestion(q.id, note); setNote(''); setReporting(false); nav.toast('Thanks, noted'); }}>Send</button>
+        <button className="btn btn-primary btn-block" disabled={!note.trim()} onClick={() => { reportQuestion(q.id, note, { subject: q.subject, chapter: q.chapter }); void flushReports(); setNote(''); setReporting(false); nav.toast('Thanks, noted'); }}>Send</button>
       }>
         <Field label="What looks wrong?" hint="For example a wrong answer, a typo or a missing figure.">
           <textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} />

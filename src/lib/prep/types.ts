@@ -85,5 +85,9 @@ export interface PrepState {
   /** Packs loaded onto this phone from Admin > Question bank (the questions themselves are kept separately). */
   imported: PackMeta[];
   /** Questions the student flagged with "Report a problem", with what they said. */
-  reports: { q: string; at: string; note: string }[];
+  /** Problems the student reported on a question; sent marks the ones the server has. */
+  reports: Report[];
 }
+
+/** A student's "Report a problem" on one question, kept on the phone until the server has it. */
+export interface Report { q: string; at: string; note: string; subject?: string; chapter?: string; sent?: boolean }

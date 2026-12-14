@@ -1,7 +1,7 @@
 // The student's test prep record on this phone: answers, today's Daily 10, reminder time, loaded packs and reports.
 // Kept apart from the main app state so prep can change without touching it.
 import { useSyncExternalStore } from 'react';
-import type { Attempt, PackMeta, PrepState } from './types';
+import type { Attempt, PackMeta, PrepState, Report } from './types';
 
 const KEY = 'college-counsellor:prep:v1';
 /** Answers kept on the phone; the oldest go first past this. */
@@ -59,8 +59,15 @@ export function setReminder(r: PrepState['reminder']) {
   setPrep((s) => ({ ...s, reminder: r }));
 }
 
-export function reportQuestion(q: string, note: string) {
-  setPrep((s) => ({ ...s, reports: [...s.reports, { q, at: new Date().toISOString(), note: note.trim().slice(0, 500) }].slice(-200) }));
+export function reportQuestion(q: string, note: string, where: { subject?: string; chapter?: string } = {}) {
+  const r: Report = { q, at: new Date().toISOString(), note: note.trim().slice(0, 500), subject: where.subject, chapter: where.chapter };
+  setPrep((s) => ({ ...s, reports: [...s.reports, r].slice(-200) }));
+}
+
+/** Marks reports as received by the server (matched by question and time). */
+export function markReportsSent(sent: { q: string; at: string }[]) {
+  const key = new Set(sent.map((r) => `${r.q}|${r.at}`));
+  setPrep((s) => ({ ...s, reports: s.reports.map((r) => (key.has(`${r.q}|${r.at}`) ? { ...r, sent: true } : r)) }));
 }
 
 export function setImported(list: PackMeta[]) {

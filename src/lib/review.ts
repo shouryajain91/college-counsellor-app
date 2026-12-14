@@ -56,6 +56,33 @@ async function call(body: Record<string, unknown>, url?: string, method?: 'GET' 
   return r;
 }
 
+/** A student's report on a practice question, as the server keeps it (db/020_prep_reports.sql on college-finder). */
+export interface PrepReport { id: number; created_at: string; question_id: string; subject: string | null; chapter: string | null; note: string; app_build: number | null; status: string }
+
+/** Questions students said are wrong, still open, newest first. */
+export async function listPrepReports(): Promise<PrepReport[]> {
+  const r = await call({ action: 'prep_reports_list', status: 'open' });
+  if (r.status !== 200 || !Array.isArray(r.json?.reports)) throw new ReviewError(r.json?.error || `Server error (${r.status})`, 'server');
+  return r.json.reports as PrepReport[];
+}
+
+/** Closes every open report on one question: fixed in the bank, or not a problem. */
+export async function decidePrepReport(questionId: string, status: 'fixed' | 'not_a_problem'): Promise<boolean> {
+  try {
+    const r = await call({ action: 'prep_report_decide', question_id: questionId, status });
+    return r.status === 200 && !!r.json?.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Groups reports by question, the most reported first. */
+export function groupPrepReports(list: PrepReport[]) {
+  const m = new Map<string, PrepReport[]>();
+  for (const r of list) m.set(r.question_id, [...(m.get(r.question_id) ?? []), r]);
+  return [...m].map(([q, rs]) => ({ q, reports: rs, last: rs[0].created_at })).sort((a, b) => b.reports.length - a.reports.length || (a.last < b.last ? 1 : -1));
+}
+
 /** Updates still waiting for a decision, newest first. */
 export async function listPending(): Promise<Proposal[]> {
   const r = await call({ action: 'proposals_list', status: 'pending' });

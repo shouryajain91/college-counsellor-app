@@ -4,7 +4,8 @@ import { NavContext } from '../components/ui';
 import { setState } from '../lib/store';
 import { resetUi, setUi } from '../lib/ui';
 import type { Profile as P } from '../lib/types';
-import { Profile } from '../screens/Profile';
+import { Admin } from '../screens/Admin';
+import { ADMIN_HOLD_MS, Profile } from '../screens/Profile';
 
 const nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
 const p: P = { name: 'Asha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'female', scores: {}, branches: ['Computer Science'] };
@@ -23,5 +24,17 @@ describe('admin is hidden from students', () => {
     setUi({ adminUnlocked: true });
     setState((s) => ({ ...s, profile: p }));
     expect(render()).toContain('Admin panel');
+  });
+  it('opens straight into admin on a phone where the PIN was entered, and asks for it elsewhere', () => {
+    setState((s) => ({ ...s, profile: p }));
+    const admin = () => renderToString(<NavContext.Provider value={nav}><Admin /></NavContext.Provider>).replace(/<!-- -->/g, '');
+    resetUi();
+    expect(admin()).toContain('Enter the admin PIN');
+    setUi({ adminUnlocked: true });
+    expect(admin()).not.toContain('Enter the admin PIN');
+    expect(admin()).toContain('press and hold your name');
+  });
+  it('opens with a short press and hold on the name', () => {
+    expect(ADMIN_HOLD_MS).toBeLessThanOrEqual(1000);
   });
 });

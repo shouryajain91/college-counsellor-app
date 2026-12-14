@@ -347,7 +347,7 @@ p { margin: 0; }
 .empty-ic { width: 56px; height: 56px; border-radius: 18px; background: var(--gray-soft); display: grid; place-items: center; color: var(--faint); }
 
 /* Profile */
-.profile-head { display: flex; align-items: center; gap: 14px; padding: 6px 2px; }
+.profile-head { display: flex; align-items: center; gap: 14px; padding: 6px 2px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .profile-head h2 { margin: 0; font-size: 20px; }
 .plist { background: #fff; border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow-sm); }
 .prow {

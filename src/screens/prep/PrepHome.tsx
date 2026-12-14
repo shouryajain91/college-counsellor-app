@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { TrendingUp, BookOpen, ChevronRight, Flame, RotateCcw, Timer } from 'lucide-react';
 import { Badge, Card, Empty, Progress, Section, TopBar, useNav } from '../../components/ui';
 import { todayISO } from '../../lib/format';
 import { chapterStats, dayOf, dueMistakes, mistakes, practiceDays, streak, summary, syllabus } from '../../lib/prep/engine';
+import { flushReports } from '../../lib/prep/reports';
 import { setDailyReminder } from '../../lib/prep/remind';
 import { usePrep } from '../../lib/prep/store';
 import { pct, useBank } from './useBank';
@@ -25,6 +27,8 @@ export function PrepHome() {
   const daily = usePrep((s) => s.daily);
   const reminder = usePrep((s) => s.reminder);
   const today = todayISO();
+  // Reports that couldn't go when they were made (no internet) are sent when Prep opens.
+  useEffect(() => { void flushReports(); }, []);
 
   if (error) return (<><TopBar title="Prep" /><div className="page"><Empty icon={<BookOpen />}>The practice questions could not be opened. Close the app and open it again.</Empty></div></>);
   if (!bank) return (<><TopBar title="Prep" /><div className="page"><p className="muted">Loading questions…</p></div></>);
