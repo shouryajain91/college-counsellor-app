@@ -30,6 +30,8 @@ import { PrepImport } from './screens/prep/PrepImport';
 import { PrepPractice } from './screens/prep/PrepPractice';
 import { PrepProgress } from './screens/prep/PrepProgress';
 import { PrepSubject } from './screens/prep/PrepSubject';
+import { PrepExams } from './screens/prep/PrepExams';
+import { PrepPapers } from './screens/prep/PrepPapers';
 
 type TabName = 'home' | 'colleges' | 'exams' | 'scholarships' | 'prep' | 'chat';
 const ALL_TABS: { name: TabName; label: string; Icon: typeof House }[] = [
@@ -76,6 +78,8 @@ function render(s: Screen) {
     case 'prepSubject': return <PrepSubject subject={s.subject} />;
     case 'prepPractice': return <PrepPractice mode={s.mode} subject={s.subject} chapter={s.chapter} />;
     case 'prepProgress': return <PrepProgress />;
+    case 'prepExams': return <PrepExams />;
+    case 'prepPapers': return <PrepPapers />;
     case 'prepImport': return <PrepImport />;
   }
 }

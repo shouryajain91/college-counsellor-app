@@ -1,6 +1,7 @@
 // The student's test prep record on this phone: answers, today's Daily 10, reminder time, loaded packs and reports.
 // Kept apart from the main app state so prep can change without touching it.
 import { useSyncExternalStore } from 'react';
+import { dayOf } from './engine';
 import type { Attempt, PackMeta, PrepState, Report } from './types';
 
 const KEY = 'college-counsellor:prep:v1';
@@ -53,6 +54,14 @@ export function recordAttempt(a: Attempt) {
 
 export function setDaily(date: string, ids: string[]) {
   setPrep((s) => ({ ...s, daily: { date, ids } }));
+}
+
+/** Saves the exams the student is preparing for. Today's Daily 10 is picked again if none of it was answered yet. */
+export function setExams(exams: string[], examSubjects: Record<string, string[]>, today: string) {
+  setPrep((s) => {
+    const started = s.attempts.some((a) => a.mode === 'daily' && dayOf(a.at) === today);
+    return { ...s, exams, examSubjects, daily: started ? s.daily : undefined };
+  });
 }
 
 export function setReminder(r: PrepState['reminder']) {

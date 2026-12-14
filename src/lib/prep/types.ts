@@ -80,6 +80,10 @@ export interface PrepState {
   attempts: Attempt[];
   /** Today's Daily 10: the date it was picked for and the question ids. */
   daily?: { date: string; ids: string[] };
+  /** Exams the student is preparing for (ids from PREP_EXAMS). Not set until they pick; defaults are used till then. */
+  exams?: string[];
+  /** Subjects the student chose for exams that let them choose (boards, CUET UG). */
+  examSubjects?: Record<string, string[]>;
   /** Daily practice reminder on the phone. */
   reminder?: { on: boolean; hour: number; minute: number };
   /** Packs loaded onto this phone from Admin > Question bank (the questions themselves are kept separately). */

@@ -33,3 +33,8 @@
 .prep-bottom { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
 .prep-report-q { white-space: pre-wrap; max-height: 140px; overflow: auto; }
 .prep-report-notes { margin: 6px 0 10px; padding-left: 18px; font-size: 13px; }
+
+.prep-exam { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.prep-exam:last-child { border-bottom: 0; }
+.prep-paper { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font: inherit; color: inherit; }
+.prep-paper:last-child { border-bottom: 0; }

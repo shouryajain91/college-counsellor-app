@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
-import { TrendingUp, BookOpen, ChevronRight, Flame, RotateCcw, Timer } from 'lucide-react';
+import { TrendingUp, BookOpen, ChevronRight, FileText, Flame, RotateCcw, Target, Timer } from 'lucide-react';
 import { Badge, Card, Empty, Progress, Section, TopBar, useNav } from '../../components/ui';
 import { todayISO } from '../../lib/format';
-import { chapterStats, dayOf, dueMistakes, mistakes, practiceDays, streak, summary, syllabus } from '../../lib/prep/engine';
+import { chapterStats, dayOf, dueMistakes, mistakes, pickDaily, practiceDays, streak, summary, syllabus } from '../../lib/prep/engine';
+import { examsLine, subjectMix } from '../../lib/prep/exams';
 import { flushReports } from '../../lib/prep/reports';
 import { setDailyReminder } from '../../lib/prep/remind';
 import { usePrep } from '../../lib/prep/store';
-import { subjectsFor } from '../../lib/prep/bank';
+import { myExams, prepSubjects } from '../../lib/prep/bank';
 import { useStore } from '../../lib/store';
 import { pct, useBank } from './useBank';
 import './prep.css';
@@ -28,7 +29,11 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
   const attempts = usePrep((s) => s.attempts);
   const daily = usePrep((s) => s.daily);
   const reminder = usePrep((s) => s.reminder);
-  const stream = useStore((x) => x.profile?.stream);
+  // Re-read the picks when the profile, follows or saved exams change.
+  useStore((x) => x.profile);
+  useStore((x) => x.follows);
+  usePrep((s) => s.exams);
+  usePrep((s) => s.examSubjects);
   const today = todayISO();
   // Reports that couldn't go when they were made (no internet) are sent when Prep opens.
   useEffect(() => { void flushReports(); }, []);
@@ -47,11 +52,16 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
   const open = mistakes(known).filter((m) => !m.mastered && bank.byId.has(m.q)).length;
   const stats = chapterStats(bank.questions, known);
   const all = syllabus(bank.questions, bank.chapters);
-  const mine = subjectsFor(stream, all.map((x) => x.subject));
+  const my = myExams();
+  const mine = prepSubjects(all.map((x) => x.subject));
   const subjects = mine.map((m) => all.find((x) => x.subject === m)!).filter(Boolean);
   const others = all.filter((x) => !mine.includes(x.subject));
   const target = daily?.date === today && daily.ids.length ? daily.ids.length : 10;
   const dailyDone = doneToday >= target;
+  // Same pick as the Daily 10 will make when it starts (it is seeded by the day), so the mix shown is the one they get.
+  const todayIds = daily?.date === today && daily.ids.length ? daily.ids : pickDaily(bank.questions, known, today, { subjects: mine });
+  const mix = subjectMix(todayIds.map((id) => bank.byId.get(id)?.subject).filter((x): x is string => !!x));
+  const forExams = examsLine(my.exams);
 
   const subjectCard = ({ subject, chapters }: { subject: string; chapters: string[] }) => {
     const ss = stats.filter((c) => c.subject === subject);
@@ -78,10 +88,11 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
       <div className="page">
         <div className="prep-hero">
           <div className="prep-row">
-            <small>Today's Daily 10</small>
+            <small>Today's Daily 10{forExams ? ` for ${forExams}` : ''}</small>
             <span className="prep-streak"><Flame size={18} /> {st.current} day{st.current === 1 ? '' : 's'}</span>
           </div>
           <h2>{dailyDone ? 'Done for today. Nice work!' : doneToday ? `${doneToday} of ${target} done` : 'Ten questions, about 15 minutes'}</h2>
+          {!dailyDone && mix && <small>{mix}</small>}
           <Progress value={Math.min(doneToday, target) / target} />
           {dailyDone ? (
             <button className="btn btn-block" onClick={() => nav.push({ name: 'prepPractice', mode: 'chapter' })}>Practise more</button>
@@ -89,6 +100,13 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
             <button className="btn btn-block" onClick={() => nav.push({ name: 'prepPractice', mode: 'daily' })}>{doneToday ? 'Carry on' : 'Start Daily 10'}</button>
           )}
         </div>
+
+        <Card onClick={() => nav.push({ name: 'prepExams' })}>
+          <div className="prep-row">
+            <span className="ic-row"><Target size={18} /> <span><strong>{my.picked ? `Preparing for ${forExams}` : 'Which exams are you preparing for?'}</strong><br /><small className="muted">{my.picked ? 'Tap to change your exams and subjects' : `We've started you on ${forExams}. Pick yours to tune your practice.`}</small></span></span>
+            <ChevronRight size={18} />
+          </div>
+        </Card>
 
         <div className="kpis">
           <div><strong>{sum.week}</strong><small>Answered this week</small></div>
@@ -108,6 +126,13 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
         <Card onClick={() => nav.push({ name: 'prepProgress' })}>
           <div className="prep-row">
             <span className="ic-row"><TrendingUp size={18} /> <span><strong>Your progress</strong><br /><small className="muted">{sum.answered ? `${sum.answered} answered, ${pct(sum.score)} right overall` : 'Your scores and improvement show here'}</small></span></span>
+            <ChevronRight size={18} />
+          </div>
+        </Card>
+
+        <Card onClick={() => nav.push({ name: 'prepPapers' })}>
+          <div className="prep-row">
+            <span className="ic-row"><FileText size={18} /> <span><strong>Past papers</strong><br /><small className="muted">Official papers for your exams, free for everyone</small></span></span>
             <ChevronRight size={18} />
           </div>
         </Card>

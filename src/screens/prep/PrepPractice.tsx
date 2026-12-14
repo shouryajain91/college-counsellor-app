@@ -4,8 +4,7 @@ import { Badge, Empty, Field, Progress, Sheet, SourceLink, TopBar, useNav } from
 import { todayISO } from '../../lib/format';
 import { chapterOrder, checkAnswer, dayOf, dueMistakes, marksFor, mistakes, pickDaily, DAILY_SIZE } from '../../lib/prep/engine';
 import { flushReports } from '../../lib/prep/reports';
-import { subjectsFor } from '../../lib/prep/bank';
-import { getState } from '../../lib/store';
+import { prepSubjects } from '../../lib/prep/bank';
 import { getPrep, recordAttempt, reportQuestion, setDaily } from '../../lib/prep/store';
 import type { Bank } from '../../lib/prep/bank';
 import type { PrepMode, Question } from '../../lib/prep/types';
@@ -16,8 +15,8 @@ const SESSION = 10;
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** The questions for this session, and how many of them were already done (Daily 10 picks up where it stopped). */
-export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string, stream = getState().profile?.stream): { ids: string[]; start: number } {
-  const mine = subjectsFor(stream, [...new Set(bank.questions.map((q) => q.subject))]);
+export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string): { ids: string[]; start: number } {
+  const mine = prepSubjects([...new Set(bank.questions.map((q) => q.subject))]);
   const attempts = getPrep().attempts.filter((a) => bank.byId.has(a.q));
   if (mode === 'daily') {
     const saved = getPrep().daily;

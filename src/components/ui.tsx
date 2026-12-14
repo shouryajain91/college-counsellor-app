@@ -9,7 +9,7 @@ export type Screen =
   | { name: 'exams' } | { name: 'exam'; exam: string } | { name: 'scholarships' } | { name: 'alerts' }
   | { name: 'chat'; prompt?: string } | { name: 'profile' } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
   | { name: 'similar'; id: number; route?: string; key?: string }
-  | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepImport' }
+  | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepExams' } | { name: 'prepPapers' } | { name: 'prepImport' }
   | { name: 'prepPractice'; mode: 'daily' | 'chapter' | 'mistakes'; subject?: string; chapter?: string };
 
 export interface Nav { push: (s: Screen) => void; back: () => void; tab: (s: Screen) => void; toast: (msg: string) => void }

@@ -71,7 +71,8 @@ describe('prep tab and question bank screen', () => {
     expect(subjectsFor('Medical', ['Quantitative Aptitude'])).toEqual(['Quantitative Aptitude']);
     clearBankCache();
     const bank = await loadBank();
-    const ids = buildSession(bank, 'daily', '2099-01-01', undefined, undefined, 'Medical').ids;
+    setState((x) => ({ ...x, follows: { exams: [], colleges: [] }, profile: { name: 'Meera', classLevel: '12', stream: 'Medical', homeState: 'Delhi', category: 'OPEN', gender: 'female', scores: {}, branches: [] } }));
+    const ids = buildSession(bank, 'daily', '2099-01-01').ids;
     expect(ids.length).toBe(10);
     expect(ids.every((id) => ['Biology', 'Physics', 'Chemistry'].includes(bank.byId.get(id)!.subject))).toBe(true);
   });

@@ -2,6 +2,8 @@
 // and packs loaded onto this phone from Admin > Question bank (kept in the phone's database, not in the app's state).
 // A pack marked for testers shows only on phones where the admin PIN was entered.
 import { getUi } from '../ui';
+import { getState } from '../store';
+import { defaultPicks, subjectsForExams } from './exams';
 import { getPrep, setImported } from './store';
 import type { Pack, PackMeta, Question } from './types';
 import bundledIndex from '../../data/prep/index.json';
@@ -36,6 +38,21 @@ const STREAM_SUBJECTS: Record<string, string[]> = {
 export function subjectsFor(stream: string | undefined, available: string[]): string[] {
   const mine = (STREAM_SUBJECTS[stream ?? 'Engineering'] ?? []).filter((x) => available.includes(x));
   return mine.length ? mine : available;
+}
+
+/** The exams the student is preparing for: their own picks, or the defaults until they pick. */
+export function myExams(): { exams: string[]; chosen: Record<string, string[]>; picked: boolean } {
+  const p = getPrep();
+  if (p.exams?.length) return { exams: p.exams, chosen: p.examSubjects ?? {}, picked: true };
+  const st = getState();
+  return { ...defaultPicks(st.profile, st.follows?.exams ?? []), picked: false };
+}
+
+/** Subjects for the student's exams that have questions in the bank; their stream's subjects when none do. */
+export function prepSubjects(available: string[]): string[] {
+  const { exams, chosen } = myExams();
+  const mine = subjectsForExams(exams, chosen).filter((x) => available.includes(x));
+  return mine.length ? mine : subjectsFor(getState().profile?.stream, available);
 }
 
 /** The Prep tab shows for students in class 11 and 12 once practice questions are in the app,
