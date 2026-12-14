@@ -19,29 +19,23 @@ const pack = (audience: 'testers' | 'everyone') => makePack(
 describe('prep tab and question bank screen', () => {
   afterEach(async () => { await removeLocalPack('local-test'); resetUi(); resetPrep(); });
 
-  it('shows no Prep tab until questions are in the app', () => {
-    expect(showPrepTab('12', false)).toBe(false);
+  it('shows the Prep tab to class 11 and 12 students now that the PCM set is in the app', () => {
+    expect(showPrepTab('12', false)).toBe(true);
+    expect(showPrepTab('11', false)).toBe(true);
+    expect(showPrepTab('dropper', false)).toBe(false);
+    expect(showPrepTab('other', true)).toBe(true);
   });
 
-  it('shows a testers-only set only on phones with admin on, and only for class 11 and 12 students otherwise', async () => {
+  it('shows a testers-only set only on phones with admin on', async () => {
     await saveLocalPack(pack('testers'));
-    expect(visiblePacks()).toHaveLength(0);
-    expect(showPrepTab('12')).toBe(false);
+    expect(visiblePacks().map((p) => p.id)).not.toContain('local-test');
     setUi({ adminUnlocked: true });
-    expect(showPrepTab('other')).toBe(true);
-    await saveLocalPack(pack('everyone'));
-    resetUi();
-    expect(showPrepTab('12')).toBe(true);
-    expect(showPrepTab('11')).toBe(true);
-    expect(showPrepTab('dropper')).toBe(false);
+    expect(visiblePacks().map((p) => p.id)).toContain('local-test');
   });
 
-  it('bundles the class 12 PCM set for admin phones only, and every question in it is valid', async () => {
+  it('bundles the class 12 PCM set for all students, and every question in it is valid', async () => {
     const meta = BUNDLED.find((p) => p.id === 'class12-pcm-original');
-    expect(meta).toMatchObject({ audience: 'testers', count: 296 });
-    clearBankCache();
-    expect((await loadBank()).questions).toHaveLength(0);
-    setUi({ adminUnlocked: true });
+    expect(meta).toMatchObject({ audience: 'everyone', count: 296 });
     clearBankCache();
     const bank = await loadBank();
     expect(bank.questions).toHaveLength(296);
