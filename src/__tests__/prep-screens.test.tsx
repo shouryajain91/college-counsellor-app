@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext } from '../components/ui';
-import { removeLocalPack, saveLocalPack, showPrepTab, visiblePacks } from '../lib/prep/bank';
+import { BUNDLED, clearBankCache, loadBank, removeLocalPack, saveLocalPack, showPrepTab, visiblePacks } from '../lib/prep/bank';
+import { importRows } from '../lib/prep/importBank';
 import { makePack } from '../lib/prep/importBank';
 import { resetPrep } from '../lib/prep/store';
 import { resetUi, setUi } from '../lib/ui';
@@ -33,6 +34,20 @@ describe('prep tab and question bank screen', () => {
     expect(showPrepTab('12')).toBe(true);
     expect(showPrepTab('11')).toBe(true);
     expect(showPrepTab('dropper')).toBe(false);
+  });
+
+  it('bundles the class 12 PCM set for admin phones only, and every question in it is valid', async () => {
+    const meta = BUNDLED.find((p) => p.id === 'class12-pcm-original');
+    expect(meta).toMatchObject({ audience: 'testers', count: 296 });
+    clearBankCache();
+    expect((await loadBank()).questions).toHaveLength(0);
+    setUi({ adminUnlocked: true });
+    clearBankCache();
+    const bank = await loadBank();
+    expect(bank.questions).toHaveLength(296);
+    expect(bank.chapters.Physics?.length).toBe(14);
+    const again = importRows(bank.questions.map((q) => ({ ...q, question: q.text, solution_image: q.solutionImage, source_url: q.source })) as never[]);
+    expect(again.problems).toEqual([]);
   });
 
   it('renders the question bank screen and the trend chart', () => {
