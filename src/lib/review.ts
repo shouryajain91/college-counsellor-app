@@ -69,6 +69,7 @@ export async function decide(id: number, approve: boolean): Promise<Decided> {
   try {
     const r = await call({ action: 'proposal_decide', id, approve });
     if (r.status === 200 && r.json?.ok) return { ok: true, applied: r.json.status === 'applied', alerted: r.json.alerted?.students ?? null };
+    if (r.status === 404) return { ok: false, error: 'Already decided' };
     const err = (Array.isArray(r.json?.errors) && r.json.errors[0]) || r.json?.error || `Server error (${r.status})`;
     return { ok: false, error: String(err) };
   } catch (e) {
@@ -118,3 +119,24 @@ export async function decideAlert(id: number, send: boolean): Promise<{ ok: true
 }
 const KIND: Record<string, string> = { admit_card: 'Admit card', answer_key: 'Answer key', result: 'Result', allotment: 'Seat allotment', schedule: 'Dates', new_rule: 'Rule change' };
 export const alertKind = (a: AlertGroup) => KIND[a.kind] || a.kind.replace(/_/g, ' ');
+
+export type BulkResult =
+  | { kind: 'alert'; id: number; ok: true; sentTo: number | null } | { kind: 'update'; id: number; ok: true; applied: boolean; alerted: number | null }
+  | { kind: 'alert' | 'update'; id: number; ok: false; error: string };
+/** Decide many at once, one after another (alerts first, then data updates): yes = Send / Approve, no = Skip.
+ *  The server decides the same change reported by several sites together, so a later one may come back as
+ *  "Already decided"; that counts as done. */
+export async function decideMany(sel: { alerts: number[]; updates: number[] }, yes: boolean, onEach?: (r: BulkResult, done: number, total: number) => void): Promise<BulkResult[]> {
+  const total = sel.alerts.length + sel.updates.length, out: BulkResult[] = [];
+  for (const id of sel.alerts) {
+    const r = await decideAlert(id, yes);
+    const x: BulkResult = r.ok ? { kind: 'alert', id, ok: true, sentTo: r.sentTo } : { kind: 'alert', id, ok: false, error: r.error };
+    out.push(x); onEach?.(x, out.length, total);
+  }
+  for (const id of sel.updates) {
+    const r = await decide(id, yes);
+    const x: BulkResult = r.ok ? { kind: 'update', id, ok: true, applied: r.applied, alerted: r.alerted } : { kind: 'update', id, ok: false, error: r.error };
+    out.push(x); onEach?.(x, out.length, total);
+  }
+  return out;
+}

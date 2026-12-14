@@ -654,3 +654,13 @@ p { margin: 0; }
 .review-actions { display: flex; gap: 8px; margin-top: 8px; }
 .review-actions .btn { flex: 1; }
 .review-title { font-size: 15px; margin: 16px 0 4px; }
+.review-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.review-all { display: flex; justify-content: flex-end; margin: 4px 0; }
+.review-tick { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; font-size: 13px; }
+.review-tick input { width: 20px; height: 20px; }
+.review-tick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.review-all .review-tick span { position: static; width: auto; height: auto; clip: auto; }
+.review-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; z-index: 30; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + var(--safe-bottom, 0px)); box-shadow: var(--shadow-lg); }
+.link-btn { background: none; border: 0; padding: 4px 0; color: var(--brand); font-weight: 600; cursor: pointer; }
+.review-bar p { margin: 0 0 6px; }
+.review-bar-space { height: 130px; }

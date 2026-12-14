@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Badge, Card, Empty, Field, TopBar, useNav } from '../components/ui';
 import { openExternal } from '../lib/sources';
-import { alertKind, decide, decideAlert, foundBy, getAdminPassword, listAlerts, listPending, ReviewError, setAdminPassword, showValue, whatChanges, type AlertGroup, type Proposal } from '../lib/review';
+import { alertKind, decide, decideAlert, decideMany, foundBy, getAdminPassword, listAlerts, listPending, ReviewError, setAdminPassword, showValue, whatChanges, type AlertGroup, type Proposal } from '../lib/review';
 
 type Done = { applied: boolean; alerted: number | null } | { error: string };
 
@@ -19,12 +19,14 @@ export function Review() {
   const [done, setDone] = useState<Record<number, Done>>({});
   const [alerts, setAlerts] = useState<AlertGroup[] | null>(null);
   const [sent, setSent] = useState<Record<number, { sentTo: number | null; skipped: boolean } | { error: string }>>({});
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [progress, setProgress] = useState<string>('');
 
   const load = async () => {
     setLoading(true); setErr('');
     try {
       const [a, p] = await Promise.all([listAlerts(), listPending()]);
-      setAlerts(a); setItems(p); setDone({}); setSent({});
+      setAlerts(a); setItems(p); setDone({}); setSent({}); setPicked(new Set());
     }
     catch (e) {
       const x = e as ReviewError;
@@ -50,6 +52,27 @@ export function Review() {
     if (r.ok) nav.toast(send ? 'Sent' : 'Skipped');
   };
 
+  const toggle = (key: string) => setPicked((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
+  const setMany = (keys: string[], on: boolean) => setPicked((s) => { const n = new Set(s); for (const k of keys) { if (on) n.add(k); else n.delete(k); } return n; });
+
+  const bulk = async (yes: boolean) => {
+    const sel = { alerts: [...picked].filter((k) => k.startsWith('a')).map((k) => +k.slice(1)), updates: [...picked].filter((k) => k.startsWith('p')).map((k) => +k.slice(1)) };
+    const total = sel.alerts.length + sel.updates.length;
+    if (!total) return;
+    const what = [sel.alerts.length ? `${yes ? 'send' : 'skip'} ${sel.alerts.length} alert${sel.alerts.length > 1 ? 's' : ''}${yes ? ' to following students' : ''}` : '',
+      sel.updates.length ? `${yes ? 'approve' : 'skip'} ${sel.updates.length} update${sel.updates.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function' && !window.confirm(`${what[0].toUpperCase()}${what.slice(1)}?`)) return;
+    setBusy(-1);
+    const res = await decideMany(sel, yes, (r, n) => {
+      setProgress(`Working ${n} of ${total}…`);
+      if (r.kind === 'alert') setSent((d) => ({ ...d, [r.id]: r.ok ? { sentTo: r.sentTo, skipped: !yes } : { error: r.error } }));
+      else setDone((d) => ({ ...d, [r.id]: r.ok ? { applied: r.applied, alerted: r.alerted } : r.error === 'Already decided' ? { applied: yes, alerted: null } : { error: r.error } }));
+    });
+    setBusy(null); setProgress(''); setPicked(new Set());
+    const failed = res.filter((r) => !r.ok && r.error !== 'Already decided').length;
+    nav.toast(failed ? `${total - failed} done, ${failed} could not be done` : `All ${total} done`);
+  };
+
   if (!pw) {
     return (
       <>
@@ -64,7 +87,20 @@ export function Review() {
     );
   }
 
-  const open = (items ?? []).filter((p) => !done[p.id] || 'error' in done[p.id]).length + (alerts ?? []).filter((a) => !sent[a.id] || 'error' in sent[a.id]).length;
+  const openAlerts = (alerts ?? []).filter((a) => !sent[a.id] || 'error' in sent[a.id]).map((a) => `a${a.id}`);
+  const openUpdates = (items ?? []).filter((p) => !done[p.id] || 'error' in done[p.id]).map((p) => `p${p.id}`);
+  const open = openAlerts.length + openUpdates.length;
+  const allKeys = [...openAlerts, ...openUpdates];
+  const allPicked = allKeys.length > 0 && allKeys.every((k) => picked.has(k));
+  const nPicked = allKeys.filter((k) => picked.has(k)).length;
+  const selectRow = (keys: string[]) => keys.length > 0 && (
+    <button className="link-btn small" disabled={busy !== null} onClick={() => setMany(keys, !keys.every((k) => picked.has(k)))}>
+      {keys.every((k) => picked.has(k)) ? 'Clear these' : `Select these ${keys.length}`}
+    </button>
+  );
+  const tick = (key: string) => (
+    <label className="review-tick"><input type="checkbox" checked={picked.has(key)} disabled={busy !== null} onChange={() => toggle(key)} /><span>Select</span></label>
+  );
   return (
     <>
       <TopBar title="Updates to review" back sub={items ? `${open} waiting` : undefined}
@@ -72,8 +108,13 @@ export function Review() {
       <div className="page">
         {err && <Card><p className="small">{err}</p><button className="btn btn-soft btn-block" onClick={() => void load()}>Try again</button></Card>}
         {loading && !items && <p className="muted small">Getting the list…</p>}
+        {open > 0 && (
+          <div className="review-all">
+            <label className="review-tick"><input type="checkbox" checked={allPicked} disabled={busy !== null} onChange={() => setMany(allKeys, !allPicked)} /><span>Select all {open}</span></label>
+          </div>
+        )}
 
-        <h3 className="review-title">Exam alerts for students{alerts ? ` (${alerts.length})` : ''}</h3>
+        <div className="review-sec"><h3 className="review-title">Exam alerts for students{alerts ? ` (${alerts.length})` : ''}</h3>{selectRow(openAlerts)}</div>
         <p className="muted small">News about an exam or college that followers would get by app and WhatsApp. Admit cards, answer keys, results and allotments confirmed by the official site or two news sites go out by themselves; the rest wait here.</p>
         {alerts && alerts.length === 0 && <Empty>No alerts are waiting right now.</Empty>}
         {(alerts ?? []).map((a) => {
@@ -82,7 +123,7 @@ export function Review() {
           return (
             <Card key={`a${a.id}`} className="review-card">
               <div className="review-head">
-                <strong>{[...a.exams, ...a.colleges].join(', ') || 'Alert'}</strong>
+                <div>{(!d || 'error' in d) && tick(`a${a.id}`)}<strong>{[...a.exams, ...a.colleges].join(', ') || 'Alert'}</strong></div>
                 <Badge tone={a.source === 'official' ? 'green' : 'amber'}>{a.source === 'official' ? 'Official' : 'News'}</Badge>
               </div>
               <p><strong>{a.title}</strong></p>
@@ -106,7 +147,7 @@ export function Review() {
           );
         })}
 
-        <h3 className="review-title">Exam dates and college facts{items ? ` (${items.length})` : ''}</h3>
+        <div className="review-sec"><h3 className="review-title">Exam dates and college facts{items ? ` (${items.length})` : ''}</h3>{selectRow(openUpdates)}</div>
         <p className="muted small">Changes to the app's data found by the server. Nothing changes until you approve; approved updates reach the app and website within about 10 minutes.</p>
         {items && items.length === 0 && <Empty>No data updates are waiting.</Empty>}
         {(items ?? []).map((p) => {
@@ -114,7 +155,7 @@ export function Review() {
           return (
             <Card key={p.id} className="review-card">
               <div className="review-head">
-                <strong>{p.exam}</strong>
+                <div>{(!d || 'error' in d) && tick(`p${p.id}`)}<strong>{p.exam}</strong></div>
                 <Badge tone={p.official ? 'green' : 'amber'}>{p.official ? 'Official source' : 'Not official'}</Badge>
               </div>
               <p className="small">{whatChanges(p)}{p.target_table === 'calendar_events' && !p.target_key ? ' (new date)' : ''}</p>
@@ -143,7 +184,18 @@ export function Review() {
           );
         })}
         <button className="btn btn-ghost btn-block" onClick={() => { setAdminPassword(''); setPw(''); setItems(null); }}>Forget the server password on this phone</button>
+        {nPicked > 0 && <div className="review-bar-space" />}
       </div>
+      {nPicked > 0 && (
+        <div className="review-bar">
+          {progress ? <p className="small">{progress}</p> : <p className="small">{nPicked} selected</p>}
+          <div className="review-actions">
+            <button className="btn btn-primary" disabled={busy !== null} onClick={() => void bulk(true)}>Approve selected</button>
+            <button className="btn btn-ghost" disabled={busy !== null} onClick={() => void bulk(false)}>Skip selected</button>
+          </div>
+          <p className="fine">Approve sends the selected alerts to following students and applies the selected data updates.</p>
+        </div>
+      )}
     </>
   );
 }

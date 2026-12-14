@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { createElement } from 'react';
 import { NavContext, type Nav } from '../components/ui';
-import { APPROVE_URL, decide, decideAlert, getAdminPassword, listAlerts, listPending, setAdminPassword, setReviewPost, showValue, whatChanges, type Proposal } from '../lib/review';
+import { APPROVE_URL, decide, decideAlert, decideMany, getAdminPassword, listAlerts, listPending, setAdminPassword, setReviewPost, showValue, whatChanges, type Proposal } from '../lib/review';
 import { Review } from '../screens/Review';
 
 const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
@@ -60,6 +60,24 @@ describe('updates to review in the app admin', () => {
     expect(calls[2][0]).toEqual({ action: 'skip', id: 20 });
     setReviewPost(async () => ({ status: 409, json: { error: 'already decided' } }));
     expect(await decideAlert(20, true)).toEqual({ ok: false, error: 'Already sent or skipped' });
+  });
+  test('decides many at once, alerts first, and counts an already decided duplicate as done', async () => {
+    setAdminPassword('secret');
+    const seen: unknown[] = [];
+    setReviewPost(async (body) => {
+      seen.push(body);
+      const b = body as { action: string; id: number };
+      if (b.action === 'send') return { status: 200, json: { ok: true, sent_to: 2 } };
+      if (b.id === 36) return { status: 404, json: { error: 'already decided or not found' } };
+      return { status: 200, json: { ok: true, status: 'applied' } };
+    });
+    const steps: number[] = [];
+    const res = await decideMany({ alerts: [20], updates: [35, 36] }, true, (_r, n) => steps.push(n));
+    expect(steps).toEqual([1, 2, 3]);
+    expect(seen.map((b) => (b as { action: string }).action)).toEqual(['send', 'proposal_decide', 'proposal_decide']);
+    expect(res[0]).toEqual({ kind: 'alert', id: 20, ok: true, sentTo: 2 });
+    expect(res[1]).toMatchObject({ kind: 'update', id: 35, ok: true, applied: true });
+    expect(res[2]).toEqual({ kind: 'update', id: 36, ok: false, error: 'Already decided' });
   });
   test('keeps the password only until it is forgotten', () => {
     setAdminPassword('secret'); expect(getAdminPassword()).toBe('secret');
