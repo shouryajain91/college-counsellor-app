@@ -98,7 +98,7 @@ export function Admin() {
           <p className="muted small">App build {APP_BUILD || 'dev'}. New builds install themselves the next time the app is opened.</p>
           <button className="btn btn-soft btn-block" onClick={() => {
             void checkForUpdate().then((r) => nav.toast(
-              r === 'queued' ? 'Update downloaded. It applies the next time the app opens' : r === 'none' ? 'This is the newest build' : r === 'web' ? 'Updates apply in the Android app' : 'Could not check for updates',
+              r === 'queued' ? 'Update downloaded. It applies the next time the app opens' : r === 'none' ? 'This is the newest build' : r === 'web' ? 'Updates apply in the Android app' : r === 'apk' ? 'The newest build needs the new app. Open About this app to download it' : 'Could not check for updates',
             ));
           }}>Check for app update</button>
         </Section>

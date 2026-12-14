@@ -8,6 +8,7 @@ import { alertsKey, syncAlerts } from './lib/alerts';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
 import { Admin } from './screens/Admin';
+import { About } from './screens/About';
 import { ServerAdmin } from './screens/ServerAdmin';
 import { Review } from './screens/Review';
 import { Alerts } from './screens/Alerts';
@@ -66,6 +67,7 @@ function render(s: Screen) {
     case 'profile': return <Profile />;
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return <Admin />;
+    case 'about': return <About />;
     case 'serverAdmin': return <ServerAdmin />;
     case 'review': return <Review />;
     case 'shortlist': return <Saved />;

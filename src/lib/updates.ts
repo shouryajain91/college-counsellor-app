@@ -29,32 +29,74 @@ export function shouldUpdate(m: unknown, build: number, native: string): m is Up
   );
 }
 
-export type UpdateResult = 'web' | 'none' | 'queued' | 'failed';
-export interface UpdateStatus { result: UpdateResult | 'checking' | null; build: number; nextBuild: number | null }
-let status: UpdateStatus = { result: null, build: APP_BUILD, nextBuild: null };
-export const getUpdateStatus = () => status;
+/** A newer build that needs a fresh install of the Android app, because its native part changed. */
+export function needsNewApp(m: unknown, build: number, native: string): boolean {
+  if (!m || typeof m !== 'object') return false;
+  const x = m as Partial<UpdateManifest>;
+  return typeof x.build === 'number' && Number.isInteger(x.build) && x.build > build && typeof x.native === 'string' && x.native !== native;
+}
 
-/** Checks for a newer build and, if there is one, downloads it to use from the next app start. Never throws. */
-export async function checkForUpdate(): Promise<UpdateResult> {
-  if (!Capacitor.isNativePlatform()) return (status = { ...status, result: 'web' }).result as UpdateResult;
-  status = { ...status, result: 'checking' };
+/** The full Android app on the same release, for builds that can't arrive as an over-the-air update. */
+export const APK_URL = `${RELEASE}College-Counsellor.apk`;
+
+export type UpdateResult = 'web' | 'none' | 'queued' | 'apk' | 'failed';
+export interface UpdateStatus {
+  result: UpdateResult | 'checking' | null;
+  build: number;
+  nextBuild: number | null;
+  native?: string;
+  checkedAt?: number;
+  bundleId?: string;
+}
+let status: UpdateStatus = { result: null, build: APP_BUILD, nextBuild: null };
+const listeners = new Set<() => void>();
+const setStatus = (s: UpdateStatus) => { status = s; listeners.forEach((f) => f()); };
+export const getUpdateStatus = () => status;
+export const subscribeUpdates = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+
+let inFlight: Promise<UpdateResult> | null = null;
+
+/** Checks for a newer build and, if there is one, downloads it to use from the next app start. Never throws.
+ *  A second call while one is running waits for that one, so a build is never downloaded twice. */
+export function checkForUpdate(): Promise<UpdateResult> {
+  if (!Capacitor.isNativePlatform()) {
+    setStatus({ ...status, result: 'web', checkedAt: Date.now() });
+    return Promise.resolve('web');
+  }
+  if (inFlight) return inFlight;
+  inFlight = runCheck().finally(() => { inFlight = null; });
+  return inFlight;
+}
+
+async function runCheck(): Promise<UpdateResult> {
+  const before = status;
+  setStatus({ ...status, result: 'checking' });
+  const done = (result: UpdateResult, extra: Partial<UpdateStatus> = {}) => {
+    setStatus({ ...status, ...extra, result, checkedAt: Date.now() });
+    return result;
+  };
   try {
+    const { native } = await CapacitorUpdater.current();
+    setStatus({ ...status, native });
     const res = await CapacitorHttp.get({ url: `${UPDATE_MANIFEST}?t=${Date.now()}`, connectTimeout: 15000, readTimeout: 15000 });
     if (res.status !== 200) throw new Error(`update check answered ${res.status}`);
     const m: unknown = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
-    const { native } = await CapacitorUpdater.current();
-    if (!shouldUpdate(m, APP_BUILD, native)) {
-      status = { ...status, result: 'none' };
-      return 'none';
-    }
+    if (needsNewApp(m, APP_BUILD, native)) return done('apk', { nextBuild: (m as UpdateManifest).build });
+    // A build already downloaded and waiting counts as the newest unless the release has moved past it.
+    const have = before.result === 'queued' && before.nextBuild ? before.nextBuild : APP_BUILD;
+    if (!shouldUpdate(m, have, native)) return done(have > APP_BUILD ? 'queued' : 'none');
     const bundle = await CapacitorUpdater.download({ url: m.url, version: String(m.build), checksum: m.checksum });
     await CapacitorUpdater.next({ id: bundle.id });
-    status = { ...status, result: 'queued', nextBuild: m.build };
-    return 'queued';
+    return done('queued', { nextBuild: m.build, bundleId: bundle.id });
   } catch {
-    status = { ...status, result: 'failed' };
-    return 'failed';
+    return done(before.result === 'queued' ? 'queued' : 'failed');
   }
+}
+
+/** Switches to the downloaded build straight away. The app reloads, so nothing after this runs. */
+export async function applyUpdateNow(): Promise<boolean> {
+  if (!status.bundleId) return false;
+  try { await CapacitorUpdater.set({ id: status.bundleId }); return true; } catch { return false; }
 }
 
 /** At start-up: tell the updater these screens work (so it keeps them), then look for a newer build. */

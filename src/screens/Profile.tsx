@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronRight, Crown, Heart, Settings2, Trash2 } from 'lucide-react';
+import { Bell, ChevronRight, Crown, Heart, Info, Settings2, Trash2 } from 'lucide-react';
 import { Section, Sheet, TopBar, useNav, WhyGet } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
@@ -148,6 +148,7 @@ export function Profile() {
             {st.tier !== 'premium' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
             <button className="prow" onClick={() => nav.push({ name: 'shortlist' })}><span className="ic-row"><Heart size={18} /> My colleges and exams</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
+            <button className="prow" onClick={() => nav.push({ name: 'about' })}><span className="ic-row"><Info size={18} /> About this app</span><ChevronRight size={18} /></button>
             {adminUnlocked && <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>}
             <button className="prow danger" onClick={() => (confirmReset ? resetState() : setConfirmReset(true))}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
           </div>
