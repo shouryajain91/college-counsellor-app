@@ -17,7 +17,7 @@ export interface UiState {
   adminUnlocked?: boolean;
 }
 
-const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', 'admin', 'serverAdmin', 'review', 'shortlist']);
+const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', 'admin', 'serverAdmin', 'review', 'shortlist', 'prep', 'prepSubject', 'prepProgress']);
 
 function load(): UiState {
   try {

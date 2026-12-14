@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
+import { BookOpenCheck, GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
 import { NavContext, type Nav, type Screen } from './components/ui';
 import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
 import { listenForReminderTaps, syncReminders } from './lib/notify';
@@ -22,23 +22,36 @@ import { Profile } from './screens/Profile';
 import { Scholarships } from './screens/Scholarships';
 import { Saved } from './screens/Saved';
 import { Similar } from './screens/Similar';
+import { showPrepTab } from './lib/prep/bank';
+import { usePrep } from './lib/prep/store';
+import { PrepHome } from './screens/prep/PrepHome';
+import { PrepImport } from './screens/prep/PrepImport';
+import { PrepPractice } from './screens/prep/PrepPractice';
+import { PrepProgress } from './screens/prep/PrepProgress';
+import { PrepSubject } from './screens/prep/PrepSubject';
 
-const TABS: { name: 'home' | 'colleges' | 'exams' | 'scholarships' | 'chat'; label: string; Icon: typeof House }[] = [
+type TabName = 'home' | 'colleges' | 'exams' | 'scholarships' | 'prep' | 'chat';
+const ALL_TABS: { name: TabName; label: string; Icon: typeof House }[] = [
   { name: 'home', label: 'Home', Icon: House },
   { name: 'colleges', label: 'Colleges', Icon: GraduationCap },
   { name: 'exams', label: 'Exams', Icon: NotebookPen },
   { name: 'scholarships', label: 'Scholarships', Icon: Wallet },
+  { name: 'prep', label: 'Prep', Icon: BookOpenCheck },
   { name: 'chat', label: 'Counsellor', Icon: MessageCircle },
 ];
 
+/** Five tabs: Prep takes the place of Scholarships when it shows (Scholarships stays a tile on Home). */
+const tabsFor = (prep: boolean) => ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep'));
+
 /** The guide shown once after onboarding, one bottom tab at a time. */
-const TOUR: string[] = [
-  'Home has your matches, your next exam dates and your saved colleges, all in one place.',
-  'Colleges shows where you can get in, with your chances. Search any college, even by a short name like DTU.',
-  'Exams has the dates for every exam. Follow one to get reminders before each deadline.',
-  'Scholarships lists the schemes you qualify for and how much each one pays.',
-  'Counsellor answers any question about colleges, cutoffs or exams, any time.',
-];
+const TOUR: Record<TabName, string> = {
+  home: 'Home has your matches, your next exam dates and your saved colleges, all in one place.',
+  colleges: 'Colleges shows where you can get in, with your chances. Search any college, even by a short name like DTU.',
+  exams: 'Exams has the dates for every exam. Follow one to get reminders before each deadline.',
+  scholarships: 'Scholarships lists the schemes you qualify for and how much each one pays.',
+  prep: 'Prep has past paper questions with full solutions. Do the Daily 10 each day and watch your scores climb.',
+  chat: 'Counsellor answers any question about colleges, cutoffs or exams, any time.',
+};
 
 function render(s: Screen) {
   switch (s.name) {
@@ -57,11 +70,19 @@ function render(s: Screen) {
     case 'review': return <Review />;
     case 'shortlist': return <Saved />;
     case 'similar': return <Similar id={s.id} route={s.route} branch={s.key} />;
+    case 'prep': return <PrepHome />;
+    case 'prepSubject': return <PrepSubject subject={s.subject} />;
+    case 'prepPractice': return <PrepPractice mode={s.mode} subject={s.subject} chapter={s.chapter} />;
+    case 'prepProgress': return <PrepProgress />;
+    case 'prepImport': return <PrepImport />;
   }
 }
 
 export default function App() {
   const hasProfile = useStore((x) => x.profile != null);
+  const classLevel = useStore((x) => x.profile?.classLevel);
+  usePrep((x) => x.imported);
+  const TABS = tabsFor(showPrepTab(classLevel));
   const follows = useStore((x) => x.follows);
   const routesKey = useStore((x) => routesKeyFor(x.profile));
   const dataVersion = useLiveStatus().version;
@@ -142,9 +163,9 @@ export default function App() {
         <main className={`screen ${stack.length > 1 ? 'slide-in' : 'fade-in'}`} key={`${stack.length}-${keyRef.current}-${dataVersion}`}>{render(top)}</main>
         {stack.length === 1 && typeof tour === 'number' && tour < TABS.length && (
           <div className="tour" role="dialog" aria-label="How the app works">
-            <div className="tour-bubble" style={{ ['--tour-x' as string]: `${(tour + 0.5) * 20}%` }}>
+            <div className="tour-bubble" style={{ ['--tour-x' as string]: `${(tour + 0.5) * (100 / TABS.length)}%` }}>
               <small>{tour + 1} of {TABS.length}</small>
-              <p>{TOUR[tour]}</p>
+              <p>{TOUR[TABS[tour].name]}</p>
               <div className="tour-actions">
                 <button className="link small" onClick={() => { setTour('done'); nav.tab({ name: 'home' }); }}>Skip</button>
                 <button className="btn btn-primary btn-sm" onClick={() => {

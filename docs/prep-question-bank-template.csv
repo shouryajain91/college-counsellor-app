@@ -1,0 +1,3 @@
+id,exam,year,paper,qno,class,subject,chapter,topic,type,marks,negative,question,option_a,option_b,option_c,option_d,answer,solution,difficulty,image,solution_image,source_url,reviewed
+,Original,,,,12,Physics,Electric Charges and Fields,Coulomb's law,single,1,0,"Two equal charges repel with force F. If the distance between them is doubled, the force becomes:",F/4,F/2,2F,4F,A,"Coulomb's force varies as 1/r^2. Doubling r makes it 1/4 of the original, so F/4.",easy,,,,yes
+,Original,,,,12,Physics,Electric Charges and Fields,Electric field,numeric,1,0,"A charge of 2 C feels a force of 10 N in a uniform field. What is the field strength in N/C?",,,,,5,"E = F/q = 10/2 = 5 N/C.",easy,,,,yes

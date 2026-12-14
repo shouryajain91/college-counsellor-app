@@ -70,6 +70,11 @@ export function Admin() {
           <p className="fine">Students never see admin. To open it again, tap your name on My profile 7 times quickly, then enter the PIN.</p>
         </Section>
 
+        <Section title="Question bank">
+          <p className="muted small">Check a test prep question file and load it onto this phone to try the Prep tab.</p>
+          <button className="btn btn-soft btn-block" onClick={() => nav.push({ name: 'prepImport' })}>Open question bank</button>
+        </Section>
+
         <Section title="Data in the app">
           <div className="kpis">
             <div><strong>{data.colleges.length}</strong><small>Colleges</small></div>

@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { cutoffsByCollege, data, examByName, ROUTE_EXAM } from './data';
 import { todayISO } from './format';
+import { PREP_REMINDER_ID } from './prep/ids';
 import { eventSource, examSource, hostOf, isUrl, openExternal } from './sources';
 import type { AppState } from './types';
 
@@ -106,8 +107,9 @@ export async function syncReminders(s: AppState): Promise<{ scheduled: number; n
     const req = await LocalNotifications.requestPermissions();
     if (req.display !== 'granted') return { scheduled: 0, native: true };
   }
-  const pending = await LocalNotifications.getPending();
-  if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+  // The daily practice reminder (test prep) is kept; only the exam-date reminders are cleared and planned again.
+  const pending = (await LocalNotifications.getPending()).notifications.filter((n) => n.id !== PREP_REMINDER_ID);
+  if (pending.length) await LocalNotifications.cancel({ notifications: pending.map((n) => ({ id: n.id })) });
   const list = plannedReminders(followedTimeline(s));
   if (list.length) {
     await LocalNotifications.schedule({

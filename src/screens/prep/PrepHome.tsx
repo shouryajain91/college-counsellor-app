@@ -1,0 +1,123 @@
+import { TrendingUp, BookOpen, ChevronRight, Flame, RotateCcw, Timer } from 'lucide-react';
+import { Badge, Card, Empty, Progress, Section, TopBar, useNav } from '../../components/ui';
+import { todayISO } from '../../lib/format';
+import { chapterStats, dayOf, dueMistakes, mistakes, practiceDays, streak, summary, syllabus } from '../../lib/prep/engine';
+import { setDailyReminder } from '../../lib/prep/remind';
+import { usePrep } from '../../lib/prep/store';
+import { pct, useBank } from './useBank';
+import './prep.css';
+
+
+export const STRENGTH_TONE = { strong: 'green', average: 'amber', weak: 'red', new: 'gray' } as const;
+export const STRENGTH_LABEL = { strong: 'Strong', average: 'Getting there', weak: 'Needs work', new: 'Not started' } as const;
+
+/** Days the Daily 10 was finished, from the answers given in Daily 10 mode. */
+export function dailyDoneDays(attempts: { at: string; mode: string }[]) {
+  const n = new Map<string, number>();
+  for (const a of attempts) if (a.mode === 'daily') n.set(dayOf(a.at), (n.get(dayOf(a.at)) ?? 0) + 1);
+  return new Set([...n].filter(([, c]) => c >= 10).map(([d]) => d));
+}
+
+export function PrepHome() {
+  const nav = useNav();
+  const { bank, error } = useBank();
+  const attempts = usePrep((s) => s.attempts);
+  const daily = usePrep((s) => s.daily);
+  const reminder = usePrep((s) => s.reminder);
+  const today = todayISO();
+
+  if (error) return (<><TopBar title="Prep" /><div className="page"><Empty icon={<BookOpen />}>The practice questions could not be opened. Close the app and open it again.</Empty></div></>);
+  if (!bank) return (<><TopBar title="Prep" /><div className="page"><p className="muted">Loading questions…</p></div></>);
+  if (!bank.questions.length) {
+    return (<><TopBar title="Prep" /><div className="page"><Empty icon={<BookOpen />}>Practice questions from past papers are on their way. They'll show here soon.</Empty></div></>);
+  }
+
+  const known = attempts.filter((a) => bank.byId.has(a.q));
+  const st = streak(practiceDays(known, dailyDoneDays(known)), today);
+  const sum = summary(known, today);
+  const doneToday = known.filter((a) => a.mode === 'daily' && dayOf(a.at) === today && (daily?.date !== today || daily.ids.includes(a.q))).length;
+  const due = dueMistakes(known, today).filter((m) => bank.byId.has(m.q)).length;
+  const open = mistakes(known).filter((m) => !m.mastered && bank.byId.has(m.q)).length;
+  const stats = chapterStats(bank.questions, known);
+  const subjects = syllabus(bank.questions, bank.chapters);
+  const target = daily?.date === today && daily.ids.length ? daily.ids.length : 10;
+  const dailyDone = doneToday >= target;
+
+  return (
+    <>
+      <TopBar title="Prep" sub="Past paper questions with full solutions" />
+      <div className="page">
+        <div className="prep-hero">
+          <div className="prep-row">
+            <small>Today's Daily 10</small>
+            <span className="prep-streak"><Flame size={18} /> {st.current} day{st.current === 1 ? '' : 's'}</span>
+          </div>
+          <h2>{dailyDone ? 'Done for today. Nice work!' : doneToday ? `${doneToday} of ${target} done` : 'Ten questions, about 15 minutes'}</h2>
+          <Progress value={Math.min(doneToday, target) / target} />
+          {dailyDone ? (
+            <button className="btn btn-block" onClick={() => nav.push({ name: 'prepPractice', mode: 'chapter' })}>Practise more</button>
+          ) : (
+            <button className="btn btn-block" onClick={() => nav.push({ name: 'prepPractice', mode: 'daily' })}>{doneToday ? 'Carry on' : 'Start Daily 10'}</button>
+          )}
+        </div>
+
+        <div className="kpis">
+          <div><strong>{sum.week}</strong><small>Answered this week</small></div>
+          <div><strong>{pct(sum.weekScore)}</strong><small>Right this week</small></div>
+          <div><strong>{st.best}</strong><small>Best streak</small></div>
+        </div>
+
+        {open > 0 && (
+          <Card onClick={() => nav.push({ name: 'prepPractice', mode: 'mistakes' })}>
+            <div className="prep-row">
+              <span className="ic-row"><RotateCcw size={18} /> <span><strong>Redo your mistakes</strong><br /><small className="muted">{due ? `${due} ready to try again today` : `${open} to master, next ones come back soon`}</small></span></span>
+              <ChevronRight size={18} />
+            </div>
+          </Card>
+        )}
+
+        <Card onClick={() => nav.push({ name: 'prepProgress' })}>
+          <div className="prep-row">
+            <span className="ic-row"><TrendingUp size={18} /> <span><strong>Your progress</strong><br /><small className="muted">{sum.answered ? `${sum.answered} answered, ${pct(sum.score)} right overall` : 'Your scores and improvement show here'}</small></span></span>
+            <ChevronRight size={18} />
+          </div>
+        </Card>
+
+        <Section title="Practise by chapter">
+          {subjects.map(({ subject, chapters }) => {
+            const ss = stats.filter((c) => c.subject === subject);
+            const total = ss.reduce((n, c) => n + c.total, 0);
+            const seen = ss.reduce((n, c) => n + c.seen, 0);
+            const weak = ss.filter((c) => c.strength === 'weak').length;
+            return (
+              <Card key={subject} onClick={() => nav.push({ name: 'prepSubject', subject })}>
+                <div className="prep-row">
+                  <span><strong>{subject}</strong><br /><small className="muted">{chapters.length} chapters, {total} questions</small></span>
+                  <span className="prep-meta">{weak > 0 && <Badge tone="red">{weak} need work</Badge>}<ChevronRight size={18} /></span>
+                </div>
+                <div className="prep-row" style={{ marginTop: 8 }}>
+                  <div className="prep-bar"><span style={{ width: `${total ? Math.round((seen / total) * 100) : 0}%` }} /></div>
+                  <small className="muted">{seen}/{total} tried</small>
+                </div>
+              </Card>
+            );
+          })}
+        </Section>
+
+        <Section title="Daily reminder">
+          <label className="toggle">
+            <span className="ic-row"><Timer size={18} /> Remind me every day</span>
+            <input type="checkbox" checked={!!reminder?.on} onChange={(e) => {
+              void setDailyReminder(e.target.checked, reminder?.hour ?? 19, reminder?.minute ?? 0, st.current).then((ok) => { if (!ok) nav.toast('Allow notifications for College Counsellor to get reminders'); });
+            }} />
+          </label>
+          {reminder?.on && (
+            <select className="select" aria-label="Reminder time" value={reminder.hour} onChange={(e) => { void setDailyReminder(true, Number(e.target.value), 0, st.current); }}>
+              {[6, 7, 8, 16, 17, 18, 19, 20, 21, 22].map((h) => <option key={h} value={h}>{h > 12 ? h - 12 : h}:00 {h >= 12 ? 'PM' : 'AM'}</option>)}
+            </select>
+          )}
+        </Section>
+      </div>
+    </>
+  );
+}
