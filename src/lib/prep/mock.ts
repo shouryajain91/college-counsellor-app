@@ -20,9 +20,9 @@ export interface MockPattern {
 export const MINI = { questions: 30, minutes: 60 };
 
 export const MOCK_PATTERNS: Record<MockExam, MockPattern> = {
-  // 20 single-answer and 5 numeric per subject. Numeric answers carry no negative marking here.
+  // 20 single-answer and 5 numeric per subject. Since 2025 a wrong numeric answer also loses 1 mark.
   'JEE Main': {
-    exam: 'JEE Main', marking: { single: { plus: 4, minus: 1 }, numeric: { plus: 4, minus: 0 } },
+    exam: 'JEE Main', marking: { single: { plus: 4, minus: 1 }, numeric: { plus: 4, minus: 1 } },
     full: { Physics: { single: 20, numeric: 5 }, Chemistry: { single: 20, numeric: 5 }, Mathematics: { single: 20, numeric: 5 } }, fullMinutes: 180,
   },
   'NEET UG': {

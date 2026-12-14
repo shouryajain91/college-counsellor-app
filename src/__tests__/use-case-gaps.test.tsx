@@ -103,12 +103,12 @@ const q = (id: string, subject: string, type: Question['type'], answer: string[]
 describe('mock tests', () => {
   const single = q('s1', 'Physics', 'single', ['B']);
   const num = q('n1', 'Physics', 'numeric', ['2.5']);
-  it('marks JEE Main +4/−1 for single answers and no minus for numeric', () => {
+  it('marks JEE Main +4/−1 for single and numeric answers', () => {
     expect(mockMarks('JEE Main', single, ['B'])).toEqual({ marks: 4, right: true });
     expect(mockMarks('JEE Main', single, ['A'])).toEqual({ marks: -1, right: false });
     expect(mockMarks('JEE Main', single, [])).toEqual({ marks: 0, right: null });
     expect(mockMarks('JEE Main', num, ['2.5'])).toEqual({ marks: 4, right: true });
-    expect(mockMarks('JEE Main', num, ['3'])).toEqual({ marks: 0, right: false });
+    expect(mockMarks('JEE Main', num, ['3'])).toEqual({ marks: -1, right: false });
     expect(mockMarks('JEE Main', num, [''])).toEqual({ marks: 0, right: null });
   });
   it('marks NEET +4/−1 and CUET +5/−1', () => {
@@ -119,8 +119,8 @@ describe('mock tests', () => {
   it('adds up the score card by subject', () => {
     const chem = q('c1', 'Chemistry', 'single', ['A']);
     const s = scoreMock('JEE Main', [single, num, chem], { s1: ['B'], n1: ['9'], c1: [] }, { s1: 30, n1: 60, c1: 5 });
-    expect(s).toMatchObject({ marks: 4, max: 12, right: 1, wrong: 1, unanswered: 1, accuracy: 0.5, secs: 95 });
-    expect(s.subjects.find((x) => x.subject === 'Physics')).toMatchObject({ marks: 4, max: 8, right: 1, wrong: 1, secs: 90 });
+    expect(s).toMatchObject({ marks: 3, max: 12, right: 1, wrong: 1, unanswered: 1, accuracy: 0.5, secs: 95 });
+    expect(s.subjects.find((x) => x.subject === 'Physics')).toMatchObject({ marks: 3, max: 8, right: 1, wrong: 1, secs: 90 });
   });
   it('makes a 30-question mini paper and skips written questions', () => {
     expect(paperPlan('JEE Main', 'mini', []).reduce((n, p) => n + p.n, 0)).toBe(30);
