@@ -141,7 +141,7 @@ export function Profile({ why }: { why?: string } = {}) {
       <div className="page">
         <div className="profile-head" onClick={tapHead} onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()}>
           <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
-          <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {p.homeState} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
+          <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {[p.homeState, ...(p.alsoHome ?? [])].join(', ')} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
         </div>
         {why && <p className="note profile-why">{why}</p>}
         <PlanBanner />

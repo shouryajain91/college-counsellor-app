@@ -110,12 +110,12 @@ const inList = (vals: (string | number)[]) => `in.(${vals.map((v) => (typeof v =
 
 // ---- shaping rows into the app's format -------------------------------------------------------
 
-export interface CutoffRow { route: string; college_id: number; program: string | null; quota: string | null; category: string; closing: number | string | null; unit: string }
+export interface CutoffRow { route: string; college_id: number; program: string | null; quota: string | null; category: string; closing: number | string | null; unit: string; /** Set only on rows older than the route's latest year. */ year?: number }
 
 /** Rolls up program-level rows into one row per college, route, category and quota.
  *  The headline closing (s) is the stream's headline programme: Computer Science, BA LLB, B.Com (Hons)… */
 export function aggregateCutoffs(rows: CutoffRow[]): Cutoff[] {
-  const groups = new Map<string, { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; unit: Unit; all: number[]; cse: number[] }>();
+  const groups = new Map<string, { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; unit: Unit; all: number[]; cse: number[]; y?: number }>();
   for (const row of rows) {
     const unit = unitOf(row.unit);
     const k = row.category.split('|')[0] as Category;
@@ -124,15 +124,23 @@ export function aggregateCutoffs(rows: CutoffRow[]): Cutoff[] {
     if (!unit || !CATS.includes(k) || !['A', 'H', 'O'].includes(quota) || !Number.isFinite(v) || v <= 0) continue;
     const key = `${row.college_id}|${row.route}|${k}|${quota}`;
     let g = groups.get(key);
-    if (!g) { g = { c: row.college_id, r: row.route, k, q: quota, unit, all: [], cse: [] }; groups.set(key, g); }
+    if (!g) { g = { c: row.college_id, r: row.route, k, q: quota, unit, all: [], cse: [], ...(row.year ? { y: row.year } : {}) }; groups.set(key, g); }
     g.all.push(v);
     if (headlinePattern(row.route)?.test(row.program ?? '')) g.cse.push(v);
   }
   return [...groups.values()].map((g) => {
     // For ranks a bigger closing is easier to get; for percentiles, marks and scores a smaller one is.
     const lenient = g.unit === 'rank' ? Math.max : Math.min;
-    return { c: g.c, r: g.r, k: g.k, q: g.q, a: lenient(...g.all), m: median(g.all), s: g.cse.length ? lenient(...g.cse) : null };
+    return { c: g.c, r: g.r, k: g.k, q: g.q, a: lenient(...g.all), m: median(g.all), s: g.cse.length ? lenient(...g.cse) : null, ...(g.y ? { y: g.y } : {}) };
   });
+}
+
+/** Keeps each route's latest year for each quota: a quota missing from the newest year falls back to its own latest. */
+export function latestPerQuota<T extends { route: string; quota: string | null; year: number }>(rows: T[]): T[] {
+  const key = (r: T) => `${r.route}|${r.quota ?? 'A'}`;
+  const latest = new Map<string, number>();
+  for (const r of rows) latest.set(key(r), Math.max(latest.get(key(r)) ?? 0, r.year));
+  return rows.filter((r) => r.year === latest.get(key(r)));
 }
 
 /** Program-level rows as courses (category and quota tidied the same way as the roll-up). */
@@ -238,6 +246,25 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
       signal,
     );
     rows.push(...got);
+    // A quota missing from the latest year (UPTAC's all-India seats were last published for 2025) keeps its own latest
+    // year, so students outside the home state still get options. Those rows carry their year.
+    const have = new Set(got.map((r) => r.quota ?? 'A'));
+    for (let tries = 0; tries < 3; tries++) {
+      const missing = ['A', 'H', 'O'].filter((x) => !have.has(x));
+      if (!missing.length) break;
+      const older = await getJson<{ year: number; quota: string }[]>(
+        f, `cutoffs?select=year,quota&route=eq.${q(route)}&year=lt.${year}&year=gte.${year - 2}&quota=${q(inList(missing))}&order=year.desc&limit=1`, signal,
+      ).catch(() => []);
+      const { year: y, quota } = older[0] ?? {};
+      if (typeof y !== 'number' || y >= year || !missing.includes(quota)) break;
+      have.add(quota);
+      const back = await getAll<CutoffRow>(
+        f,
+        `cutoffs?select=route,college_id,program,quota,category,closing,unit&route=eq.${q(route)}&year=eq.${y}&quota=eq.${q(quota)}&female=not.is.true&category=${q(catFilter)}&order=college_id,program`,
+        signal,
+      );
+      rows.push(...back.map((r) => ({ ...r, year: y })));
+    }
     routes.push({ name: route, unit, year });
   }
   const cutoffs = aggregateCutoffs(rows);
@@ -397,10 +424,8 @@ export async function fetchCollegeCourses(collegeId: number, profile: Profile | 
     `cutoffs?select=route,college_id,program,quota,category,closing,unit,year&college_id=eq.${collegeId}&year=gte.${minYear}&female=not.is.true&category=${q(catFilter)}&order=route,year.desc,program`,
     signal,
   );
-  // Only each route's latest year, as the summary numbers use.
-  const latest = new Map<string, number>();
-  for (const r of rows) latest.set(r.route, Math.max(latest.get(r.route) ?? 0, r.year));
-  return toCourses(rows.filter((r) => r.year === latest.get(r.route)));
+  // Each route's latest year for each quota, as the summary numbers use.
+  return toCourses(latestPerQuota(rows));
 }
 
 /** Makes sure a college page can name each course. Uses a copy saved in the last day; never throws. */
@@ -471,8 +496,7 @@ export async function fetchRouteCourses(route: string, category: Category, f: Fe
     `cutoffs?select=route,college_id,program,quota,category,closing,unit,year&route=eq.${q(route)}&year=gte.${minYear}&female=not.is.true&category=${q(catFilter)}&order=year.desc,college_id,program`,
     signal,
   );
-  const latest = rows.reduce((m, r) => Math.max(m, r.year), 0);
-  return toCourses(rows.filter((r) => r.year === latest)).filter((c) => c.k === category);
+  return toCourses(latestPerQuota(rows)).filter((c) => c.k === category);
 }
 
 /** The same, kept for a day in memory. Never throws: an empty list means it could not be read. */

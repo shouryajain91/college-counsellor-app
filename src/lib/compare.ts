@@ -3,7 +3,7 @@
 import { collegeById, cutoffsByCollege, routeByName } from './data';
 import { collegeFacts } from './info';
 import { kmFrom, placePoints } from './geo';
-import { chanceFor, CHANCE_ORDER, predictCollege, quotaApplies, scoreForRoute } from './predict';
+import { chanceFor, CHANCE_ORDER, homeStates, predictCollege, quotaApplies, scoreForRoute } from './predict';
 import { branchCut, branchName, cutsFromCourses, cutsFromRows, inSameGroup, pickedBranches } from './similar';
 import { routeInStream, routeStream, streamInfo, streamOf } from './streams';
 import { data } from './data';
@@ -144,7 +144,7 @@ export function routeCuts(p: Profile, route: string, courses: Course[] = []): Ro
     const ids = new Set<number>([...easy.keys(), ...mapped.flatMap((m) => [...m.keys()])]);
     for (const id of ids) {
       const c = collegeById.get(id);
-      if (!c || cuts.has(id) || !quotaApplies(q, p.homeState, c)) continue;
+      if (!c || cuts.has(id) || !quotaApplies(q, homeStates(p), c)) continue;
       const mineCuts = mapped.map((m) => m.get(id)).filter((x): x is { v: number; course: string } => !!x);
       const inReach = mineCuts.find((x) => reach(x.v));
       const e = easy.get(id);

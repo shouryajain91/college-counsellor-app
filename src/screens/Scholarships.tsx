@@ -4,7 +4,7 @@ import { Badge, Card, Chip, Empty, LockCard, TopBar, useNav } from '../component
 import { collegeById, data } from '../lib/data';
 import { predictAll } from '../lib/predict';
 import { canUse } from '../lib/plan';
-import { describeTier, evalAll, fitsStream, type Verdict } from '../lib/scholarships';
+import { describeTier, fitsStream, myScholarships, type Verdict } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Scholarship } from '../lib/types';
 import { EditSheet, EXTRA_QUESTIONS } from './Profile';
@@ -25,13 +25,8 @@ export function Scholarships() {
   const [open, setOpen] = useState<number | null>(null);
   const unlocked = canUse(s, 'scholarshipPredictor');
   const fits = (x: Scholarship) => fitsStream(x, p);
-  const results = useMemo(() => evalAll(p), [p]);
   // A college's own scheme only counts for the student when that college is on their list or within reach.
-  const myColleges = useMemo(() => new Set([
-    ...s.shortlist, ...s.follows.colleges,
-    ...predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id),
-  ]), [p, s.shortlist, s.follows.colleges]);
-  const mine = results.filter((r) => r.verdict !== 'Not eligible' && (r.s.level !== 'college' || (r.s.college_ids ?? []).some((id) => myColleges.has(id))));
+  const mine = useMemo(() => myScholarships(p, s, predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id)), [p, s.shortlist, s.follows.colleges]);
   const [editing, setEditing] = useState<Question | null>(null);
   const asks = EXTRA_QUESTIONS.filter((q) => (q.id === 'income' && !p.incomeInr) || (q.id === 'marks' && p.class12Pct == null));
   const eligible = mine.filter((r) => r.verdict === 'Eligible').length;

@@ -7,9 +7,9 @@ import { dataSourceLine, useLiveStatus } from '../lib/live';
 import { EVENT_KIND, fmtShort, relDays, todayISO } from '../lib/format';
 import { examTimeline, followedTimeline } from '../lib/notify';
 import { canUse, planStatus } from '../lib/plan';
-import { hasAnyScore } from '../lib/predict';
+import { hasAnyScore, predictAll } from '../lib/predict';
 import { anyExpected, awaitingScore, nextResult } from '../lib/scores';
-import { evalAll } from '../lib/scholarships';
+import { myScholarships } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import { streamInfo, streamOf } from '../lib/streams';
 import { matches } from '../lib/why';
@@ -36,7 +36,8 @@ export function Home() {
   const pool = streamPool(streamOf(p)).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
-  const schemes = evalAll(p).filter((r) => r.verdict === 'Eligible').length;
+  // The same schemes the Scholarships page lists, so the two numbers agree.
+  const schemes = myScholarships(p, s, predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id)).filter((r) => r.verdict === 'Eligible').length;
   // Prep is open to every student from here; the bottom tab shows it only for class 11 and 12.
   usePrep((x) => x.imported);
   const dailyToday = usePrep((x) => x.attempts.filter((a) => a.mode === 'daily' && dayOf(a.at) === todayISO()).length);

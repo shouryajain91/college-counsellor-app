@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
 import { OtherBranchNote } from '../components/OtherBranch';
+import { HomeStateAsk } from '../components/HomeStateAsk';
+import { examHomeState, shouldAskState } from '../lib/homeStates';
 import { firstBranch, otherBranchOnly } from '../lib/otherBranch';
 import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { cutoffsByCollege, EXAM_INPUTS, STATES } from '../lib/data';
@@ -124,6 +126,8 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   // Colleges where only a branch the student didn't pick is within reach: marked, or left out when the student says so.
   const other = useMemo(() => new Map(every.map((m) => [m.college.id, otherBranchOnly(p, m)] as const).filter(([, v]) => v)), [every, p]);
   const all = p.otherBranches === 'hide' ? every.filter((m) => !other.has(m.college.id)) : every;
+  // A state's own exam picked outside the student's home state: ask whether they also count as a student there.
+  const askState = Object.keys(p.scores).map((exam) => ({ exam, state: examHomeState(exam) })).find((x): x is { exam: string; state: string } => shouldAskState(p, x.state));
   const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
   const [f, setF] = useState<'all' | Chance>('all');
   const [shown, setShown] = useState(12);
@@ -171,6 +175,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
         <span><small>Based on</small>{whoLine(p)}</span><Pencil size={16} />
       </button>
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
+      {askState && <HomeStateAsk state={askState.state} via={askState.exam} exam />}
       {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}
       <div className="chips scroll">
         <Chip label={`All ${all.length}`} active={f === 'all'} onClick={() => setF('all')} />

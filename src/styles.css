@@ -713,3 +713,7 @@ p { margin: 0; }
 .other-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--purple); display: inline-block; }
 @keyframes other-pop { 0% { opacity: 0; transform: translateY(-8px) scale(.97); } 60% { opacity: 1; transform: translateY(0) scale(1.02); box-shadow: 0 0 0 6px rgba(111, 79, 216, .15); } 100% { transform: none; box-shadow: none; } }
 .other-line { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; color: var(--purple); font-size: 12px; margin-top: 2px; }
+.state-ask { border-color: #cfe0fb; background: var(--brand-soft); gap: 6px; animation: other-pop .45s ease-out both; }
+.state-ask p { margin: 0; font-size: 14px; }
+.state-ask strong { display: flex; align-items: center; gap: 6px; }
+.also-states { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }

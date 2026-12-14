@@ -184,8 +184,20 @@ export const CORE_QUESTIONS: Question[] = [
     title: () => 'Which state are you from?',
     why: () => 'Many colleges keep half or more of their seats for students of their own state. Your home state opens those seats to you, often with easier cutoffs.',
     valid: (p) => !!p.homeState,
-    render: (p, set) => <StatePicker value={p.homeState} onChange={(s) => set({ ...p, homeState: s })} />,
-    summary: (p) => p.homeState || 'Not added',
+    render: (p, set) => (
+      <>
+        <StatePicker value={p.homeState} onChange={(s) => set({ ...p, homeState: s, alsoHome: (p.alsoHome ?? []).filter((x) => x !== s) })} />
+        {(p.alsoHome ?? []).length > 0 && (
+          <div className="also-states">
+            <small className="muted">You also count as a student of</small>
+            {(p.alsoHome ?? []).map((s) => (
+              <button key={s} className="chip chip-on" aria-label={`Remove ${s}`} onClick={() => set({ ...p, alsoHome: (p.alsoHome ?? []).filter((x) => x !== s), notHome: [...new Set([...(p.notHome ?? []), s])] })}>{s} ✕</button>
+            ))}
+          </div>
+        )}
+      </>
+    ),
+    summary: (p) => [p.homeState || 'Not added', ...(p.alsoHome ?? [])].join(', '),
   },
   {
     id: 'category',

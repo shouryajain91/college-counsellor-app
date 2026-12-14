@@ -3,7 +3,10 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, ListOrdered, Plus, RefreshCw, Search, Share2, X } from 'lucide-react';
 import { ChanceBadge, Empty, Section, TopBar, useNav } from '../components/ui';
 import { OtherBranchNote } from '../components/OtherBranch';
-import { collegeById } from '../lib/data';
+import { HomeStateAsk } from '../components/HomeStateAsk';
+import { routeHomeState, shouldAskState } from '../lib/homeStates';
+import { collegeById, data } from '../lib/data';
+import { homeStates } from '../lib/predict';
 import { choicesText, cutToChoice, insertChoice, moveChoice, routeCuts, routesWithScore, suggestChoices, type Choice, type ChoiceList } from '../lib/compare';
 import { fmtNum, todayISO } from '../lib/format';
 import { loadRouteCourses } from '../lib/live';
@@ -72,6 +75,11 @@ export function Choices() {
     update(back.reduce((items, x) => insertChoice(items, x, rcFull.unit), list.items));
     nav.toast(back.length ? `Added ${back.length} option${back.length === 1 ? '' : 's'} in other branches` : 'Other branches are shown again');
   };
+  const routeState = route ? routeHomeState(route) : null;
+  const emptyWhy = !rc || rc.cuts.size === 0
+    ? `None of ${route}'s seats in the app's data are open to you yet.${routeState && !homeStates(p).includes(routeState) ? ` Most of them are for ${routeState} students.` : ''} Search below to add colleges.`
+    : `No college on ${route} is within reach of your number. Search below to add colleges.`;
+  const older = route ? data.cutoffs.find((r) => r.r === route && r.y) : undefined;
   const text = list ? choicesText(list, name) : '';
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); nav.toast('Copied your list'); } catch { nav.toast('Could not copy on this phone'); }
@@ -102,6 +110,8 @@ export function Choices() {
               <div className="chips">{routes.map((r) => <button key={r} className={`chip${r === route ? ' chip-on' : ''}`} onClick={() => setRoute(r)}>{r}</button>)}</div>
             )}
 
+            {route && (() => { const st = routeHomeState(route); return shouldAskState(p, st) ? <HomeStateAsk state={st} via={route} /> : null; })()}
+
             {!list && (
               <button className="btn btn-primary btn-block" disabled={busy} onClick={build}>
                 <ListOrdered size={17} /> {busy ? 'Making your list…' : `Make my ${route} list`}
@@ -113,7 +123,7 @@ export function Choices() {
             {list && (
               <Section title="Your order" action={<button className="link" disabled={busy} onClick={build}><RefreshCw size={14} /> Start again</button>}>
                 {!predictorOn && <p className="muted small">Premium shows the chance for each option.</p>}
-                {list.items.length === 0 && <p className="muted small">No options yet. Search below to add colleges.</p>}
+                {list.items.length === 0 && <p className="muted small">{emptyWhy}</p>}
                 {list.items.map((x, i) => (
                   <div className={`card choice-row${x.o ? ' choice-other' : ''}`} key={x.c}>
                     <div className="choice-top">
@@ -149,7 +159,7 @@ export function Choices() {
                 )}
               </Section>
             )}
-            <p className="fine">Closing numbers are last year's, for your category and picked branch, or for another branch where it is marked. Fill the same order on the official counselling site; this list is a plan, not your submission.</p>
+            <p className="fine">Closing numbers are last year's, for your category and picked branch, or for another branch where it is marked.{older ? ` Some ${route} seats use ${older.y} numbers, the latest published for them.` : ''} Fill the same order on the official counselling site; this list is a plan, not your submission.</p>
           </>
         )}
       </div>

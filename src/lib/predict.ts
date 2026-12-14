@@ -34,9 +34,17 @@ export function chanceFor(unit: Unit, mine: number, closing: number): Chance {
 const better = (a: Chance, b: Chance) => CHANCE_ORDER.indexOf(a) < CHANCE_ORDER.indexOf(b);
 
 /** Which quotas a student can use at a college: A always, H in their home state, O outside it. */
-export function quotaApplies(q: Cutoff['q'], homeState: string, college: College): boolean {
+/** Every state the student counts as a student of: their home state and any they added. */
+export function homeStates(p: Pick<Profile, 'homeState' | 'alsoHome'>): string[] {
+  return [...new Set([p.homeState, ...(p.alsoHome ?? [])].filter(Boolean))];
+}
+
+/** Whether seats on a quota at a college are open to the student: home-state seats in any of their states,
+ *  other-state seats only outside all of them. */
+export function quotaApplies(q: Cutoff['q'], home: string | string[], college: College): boolean {
   if (q === 'A') return true;
-  return q === 'H' ? college.state === homeState : college.state !== homeState;
+  const mine = Array.isArray(home) ? home : [home];
+  return q === 'H' ? mine.includes(college.state) : !mine.includes(college.state);
 }
 
 /** The student's number for a route, or undefined if they haven't entered that exam. */
@@ -83,7 +91,7 @@ export function predictCollege(profile: Profile, collegeId: number): Prediction 
   let best: Prediction | null = null;
   for (const row of rows) {
     if (!routeInStream(row.r, stream)) continue;
-    if (!quotaApplies(row.q, profile.homeState, college)) continue;
+    if (!quotaApplies(row.q, homeStates(profile), college)) continue;
     const isMine = row.k === profile.category;
     if (!isMine && row.k !== 'OPEN') continue;
     const mine = scoreForRoute(profile, row.r, isMine && row.k !== 'OPEN');

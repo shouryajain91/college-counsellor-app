@@ -11,7 +11,8 @@ export interface College {
 export interface Route { name: string; unit: Unit; year: number }
 /** a = most lenient branch closing, m = typical (median) branch closing, s = closing for the stream's headline programme (e.g. Computer Science).
  *  an and sn name the exact courses behind a and s, when course-level data is known. */
-export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null; an?: string | null; sn?: string | null }
+/** y is the year of these numbers when older than the route's latest (a quota not yet published for that year). */
+export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null; an?: string | null; sn?: string | null; y?: number }
 /** One course's closing at one college, for one route, category and quota. n is the course name as published. */
 export interface Course { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; n: string; v: number }
 export interface Exam {
@@ -50,6 +51,10 @@ export interface Profile {
   /** Where the student is: class 11, class 12, or finished class 12 ('other'). Older profiles saved 'dropper', read as 'other'. */
   classLevel: '11' | '12' | 'other';
   homeState: string;
+  /** Other states the student said they also count as a student of (domicile), so their home-state seats apply too. */
+  alsoHome?: string[];
+  /** States the student said no to, so the app doesn't ask again. */
+  notHome?: string[];
   category: Category;
   gender: Gender;
   scores: Record<string, ExamScore>;

@@ -134,3 +134,10 @@ export function describeTier(t: Tier): string {
     default: return 'Amount set by the scheme';
   }
 }
+
+/** The schemes worth showing the student: those they qualify for or might, where a college's own scheme counts only
+ *  when that college is on their list, followed, or within reach. Home's count and the Scholarships page both use this. */
+export function myScholarships(p: Profile, mine: { shortlist: number[]; follows: { colleges: number[] } }, reachable: number[]): SchResult[] {
+  const colleges = new Set([...mine.shortlist, ...mine.follows.colleges, ...reachable]);
+  return evalAll(p).filter((r) => r.verdict !== 'Not eligible' && (r.s.level !== 'college' || (r.s.college_ids ?? []).some((id) => colleges.has(id))));
+}

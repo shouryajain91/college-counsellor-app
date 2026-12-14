@@ -3,7 +3,7 @@
 import { collegeById, cutoffsByCollege, data, routeByName } from './data';
 import { branchGroup, branchHeadline, courseLabel, engineeringGroup, harder, inBranch, parseCourse } from './courses';
 import { rowView } from './cutoffs';
-import { quotaApplies } from './predict';
+import { homeStates, quotaApplies } from './predict';
 import { routeInStream, routeStream, streamInfo, streamOf, type Stream } from './streams';
 import type { College, Course, Cutoff, Profile, Unit } from './types';
 
@@ -16,7 +16,7 @@ export function collegeRows(id: number, p: Profile): Cutoff[] {
   const mine = all.filter((r) => routeInStream(r.r, stream));
   return (mine.length ? mine : all)
     .filter((r) => r.k === p.category || r.k === 'OPEN')
-    .filter((r) => quotaApplies(r.q, p.homeState, c))
+    .filter((r) => quotaApplies(r.q, homeStates(p), c))
     .sort((a, b) => a.r.localeCompare(b.r) || (a.k === 'OPEN' ? 1 : -1));
 }
 
@@ -132,7 +132,7 @@ export function similarColleges(
   for (const [id, cut] of cuts) {
     if (id === opts.exclude || cut.v < lo || cut.v > hi) continue;
     const college = collegeById.get(id);
-    if (!college || !quotaApplies(opts.q as Cutoff['q'], opts.profile.homeState, college)) continue;
+    if (!college || !quotaApplies(opts.q as Cutoff['q'], homeStates(opts.profile), college)) continue;
     out.push({ college, v: cut.v, course: cut.course });
   }
   return out.sort((a, b) => distance(unit, a.v, target) - distance(unit, b.v, target)).slice(0, opts.limit ?? 25);

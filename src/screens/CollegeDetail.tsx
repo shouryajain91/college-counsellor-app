@@ -1,6 +1,6 @@
 import { Bell, BellRing, Heart, IndianRupee, MapPin, MessageCircle, Briefcase, TrendingUp } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
-import { collegeById, data, routeByName } from '../lib/data';
+import { collegeById, cutoffsByCollege, data, routeByName } from '../lib/data';
 import { toggleCompare, toggleFollow, toggleShortlist } from '../lib/follow';
 import { fmtNum } from '../lib/format';
 import { examsForCollege } from '../lib/notify';
@@ -113,7 +113,7 @@ export function CollegeDetail({ id }: { id: number }) {
               <div className="college-top"><span className="muted small">Your chance{pred.expected ? ' (from your expected score)' : ''}</span><ChanceBadge chance={pred.chance} /></div>
               <ChanceMeter chance={pred.chance} />
               <ReasonList reasons={whyFits(p, pred)} />
-              <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {routeByName.get(pred.route)?.year} cutoffs.</small>
+              <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {cutoffsByCollege.get(pred.college.id)?.find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota)?.y ?? routeByName.get(pred.route)?.year} cutoffs.</small>
             </Card>
           ) : (
             <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
@@ -144,7 +144,7 @@ export function CollegeDetail({ id }: { id: number }) {
                 return (
                   <div className="tr-block" key={i}>
                     <div className="tr">
-                      <span>{r.r}<small>{route?.year} · {UNIT_LABEL[unit].toLowerCase()}</small></span>
+                      <span>{r.r}<small>{r.y ?? route?.year} · {UNIT_LABEL[unit].toLowerCase()}</small></span>
                       <span>{r.k}<small>{QUOTA[r.q]}</small></span>
                       <span className="cut-cell">
                         {cuts.map((x) => (
