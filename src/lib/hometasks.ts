@@ -7,8 +7,8 @@ export type HomeTask = 'practise' | 'explore' | 'dates' | 'scholarships' | 'ask'
  *  After class 12, practice comes last, for students writing an exam again. Practice shows only when question packs are bundled. */
 export function homeTasks(classLevel: Profile['classLevel'], prepOn: boolean): HomeTask[] {
   const list: HomeTask[] =
-    classLevel === '11' ? ['practise', 'explore', 'dates', 'scholarships', 'ask']
-      : classLevel === '12' ? ['dates', 'practise', 'chances', 'choices', 'scholarships', 'ask']
+    classLevel === '11' ? ['practise', 'explore', 'compare', 'dates', 'scholarships', 'ask']
+      : classLevel === '12' ? ['dates', 'practise', 'chances', 'compare', 'choices', 'scholarships', 'ask']
         : ['chances', 'compare', 'choices', 'dates', 'scholarships', 'ask', 'practise'];
   return prepOn ? list : list.filter((t) => t !== 'practise');
 }

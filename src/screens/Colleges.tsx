@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Columns3, Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
 import { OtherBranchNote } from '../components/OtherBranch';
 import { HomeStateAsk } from '../components/HomeStateAsk';
@@ -28,9 +28,13 @@ export function Colleges({ mode, exam, fresh }: { mode?: 'foryou' | 'explore'; e
   const [tab, setTabState] = useState<'foryou' | 'explore'>(exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
   const setTab = (t: 'foryou' | 'explore') => { setTabState(t); setUi({ collegesTab: t }); };
   useEffect(() => { if (mode || exam) setUi({ collegesTab: exam ? 'explore' : mode }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const nav = useNav();
+  const picked = useStore((x) => (x.compare ?? []).length);
   return (
     <>
-      <TopBar title="Colleges" />
+      <TopBar title="Colleges" right={
+        <button className="btn btn-soft btn-sm" aria-label="Compare colleges" onClick={() => nav.push({ name: 'compare' })}><Columns3 size={16} /> Compare{picked ? ` (${picked})` : ''}</button>
+      } />
       <div className="page">
         <div className="seg">
           <button className={tab === 'foryou' ? 'on' : ''} onClick={() => setTab('foryou')}><Sparkles size={15} /> For you</button>

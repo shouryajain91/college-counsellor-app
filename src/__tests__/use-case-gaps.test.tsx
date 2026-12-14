@@ -28,8 +28,8 @@ describe('no drop-year option', () => {
 
 describe('home tiles by stage', () => {
   it('orders what to do by where the student is', () => {
-    expect(homeTasks('11', true)).toEqual(['practise', 'explore', 'dates', 'scholarships', 'ask']);
-    expect(homeTasks('12', true)).toEqual(['dates', 'practise', 'chances', 'choices', 'scholarships', 'ask']);
+    expect(homeTasks('11', true)).toEqual(['practise', 'explore', 'compare', 'dates', 'scholarships', 'ask']);
+    expect(homeTasks('12', true)).toEqual(['dates', 'practise', 'chances', 'compare', 'choices', 'scholarships', 'ask']);
     expect(homeTasks('other', true)).toEqual(['chances', 'compare', 'choices', 'dates', 'scholarships', 'ask', 'practise']);
     expect(homeTasks('11', false)).not.toContain('practise');
   });
