@@ -24,7 +24,7 @@ export function TrendChart({ points }: { points: WeekPoint[] }) {
       {points.map((p, i) => p.score != null && (
         <g key={`d${p.week}`}>
           <circle cx={left + step * i + step / 2} cy={y(p.score)} r={3.5} fill="var(--brand)" />
-          <text x={left + step * i + step / 2} y={y(p.score) - 7} textAnchor="middle">{Math.round(p.score * 100)}%</text>
+          <text x={left + step * i + step / 2} y={y(p.score) - 7} textAnchor="middle">{`${Math.round(p.score * 100)}%`}</text>
         </g>
       ))}
       {points.map((p, i) => <text key={`l${p.week}`} x={left + step * i + step / 2} y={H - 6} textAnchor="middle">{fmtShort(p.week)}</text>)}
