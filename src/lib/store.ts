@@ -28,13 +28,18 @@ function load(): AppState {
     if (s) {
       const parsed = JSON.parse(s) as AppState;
       // Profiles saved before streams existed were engineering ones; give them a stream and its main exam.
-      const profile = parsed.profile ? ensureMainExams({ ...parsed.profile, stream: streamOf(parsed.profile) }) : null;
+      const profile = parsed.profile ? ensureMainExams({ ...parsed.profile, stream: streamOf(parsed.profile), classLevel: classLevelOf(parsed.profile.classLevel) }) : null;
       return { ...freshState(), ...parsed, profile, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
     }
   } catch {
     /* start fresh if storage is unreadable */
   }
   return freshState();
+}
+
+/** The drop-year choice was removed (Dec 2026): a profile saved with it reads as finished class 12. */
+export function classLevelOf(v: string | undefined): '11' | '12' | 'other' {
+  return v === '11' || v === '12' ? v : 'other';
 }
 
 let state: AppState = load();

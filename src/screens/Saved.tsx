@@ -1,6 +1,6 @@
 // Your saved colleges and your exams in one place, with add and remove.
 import { useState } from 'react';
-import { BellRing, Heart, Plus, Search, Share2, X } from 'lucide-react';
+import { BellRing, Columns3, Heart, ListOrdered, Plus, Search, Share2, X } from 'lucide-react';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
 import { ChanceBadge, Chip, Empty, Section, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
@@ -54,6 +54,10 @@ export function Saved() {
           {colleges.length > 0 && (
             <button className="btn btn-soft btn-block share-btn" onClick={() => openWhatsApp(shareText(payloadFor(s, { list: colleges, exams })))}><Share2 size={17} /> Share this list on WhatsApp</button>
           )}
+          <div className="row-btns share-btn">
+            <button className="btn btn-soft" onClick={() => nav.push({ name: 'compare' })}><Columns3 size={17} /> Compare</button>
+            <button className="btn btn-soft" onClick={() => nav.push({ name: 'choices' })}><ListOrdered size={17} /> Choice list</button>
+          </div>
         </Section>
 
         <Section title={`Your exams (${exams.length})`} action={<button className="link" onClick={() => setAdding(!adding)}><Plus size={14} /> {adding ? 'Done' : 'Add'}</button>}>

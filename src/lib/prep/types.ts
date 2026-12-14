@@ -60,7 +60,7 @@ export interface Pack extends PackMeta {
   questions: Question[];
 }
 
-export type PrepMode = 'daily' | 'chapter' | 'mistakes';
+export type PrepMode = 'daily' | 'chapter' | 'mistakes' | 'mock';
 
 export interface Attempt {
   /** Question id. */
@@ -91,6 +91,8 @@ export interface PrepState {
   /** Questions the student flagged with "Report a problem", with what they said. */
   /** Problems the student reported on a question; sent marks the ones the server has. */
   reports: Report[];
+  /** Finished timed mock tests, newest last. */
+  mocks?: import('./mock').MockRecord[];
 }
 
 /** A student's "Report a problem" on one question, kept on the phone until the server has it. */

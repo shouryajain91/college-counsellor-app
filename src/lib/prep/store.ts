@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { dayOf } from './engine';
 import type { Attempt, PackMeta, PrepState, Report } from './types';
+import type { MockRecord } from './mock';
 
 const KEY = 'college-counsellor:prep:v1';
 /** Answers kept on the phone; the oldest go first past this. */
@@ -15,7 +16,7 @@ function load(): PrepState {
     const s = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
     if (!s) return fresh();
     const p = JSON.parse(s) as Partial<PrepState>;
-    return { ...fresh(), ...p, attempts: Array.isArray(p.attempts) ? p.attempts : [], imported: Array.isArray(p.imported) ? p.imported : [], reports: Array.isArray(p.reports) ? p.reports : [] };
+    return { ...fresh(), ...p, attempts: Array.isArray(p.attempts) ? p.attempts : [], imported: Array.isArray(p.imported) ? p.imported : [], reports: Array.isArray(p.reports) ? p.reports : [], mocks: Array.isArray(p.mocks) ? p.mocks : [] };
   } catch {
     return fresh();
   }
@@ -81,4 +82,9 @@ export function markReportsSent(sent: { q: string; at: string }[]) {
 
 export function setImported(list: PackMeta[]) {
   setPrep((s) => ({ ...s, imported: list }));
+}
+
+/** Saves a finished mock test and its answers. Answered questions count as attempts, so wrong ones join the mistakes. */
+export function recordMock(m: MockRecord, attempts: Attempt[]) {
+  setPrep((s) => ({ ...s, attempts: [...s.attempts, ...attempts].slice(-MAX_ATTEMPTS), mocks: [...(s.mocks ?? []), m].slice(-100) }));
 }

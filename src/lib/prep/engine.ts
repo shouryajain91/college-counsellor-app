@@ -229,8 +229,9 @@ export function summary(attempts: Attempt[], today: string) {
   return { answered: attempts.length, distinct: new Set(attempts.map((a) => a.q)).size, score: avg(attempts), week: recent.length, weekScore: avg(recent) };
 }
 
-/** Subjects and chapters in syllabus order: the pack's order first, then the order questions appear. */
-export function syllabus(questions: Question[], order?: Record<string, string[]>): { subject: string; chapters: string[] }[] {
+/** Subjects and chapters in syllabus order: the pack's order first, then the order questions appear. With classFirst,
+ *  chapters of the student's own class come before the other class's, where a subject has both. */
+export function syllabus(questions: Question[], order?: Record<string, string[]>, classFirst?: '11' | '12'): { subject: string; chapters: string[] }[] {
   const subjects: string[] = [];
   const chapters = new Map<string, string[]>();
   for (const q of questions) {
@@ -241,9 +242,30 @@ export function syllabus(questions: Question[], order?: Record<string, string[]>
   return subjects.map((s) => {
     const seen = chapters.get(s)!;
     const pref = (order?.[s] ?? []).filter((c) => seen.includes(c));
-    return { subject: s, chapters: [...pref, ...seen.filter((c) => !pref.includes(c))] };
+    const list = [...pref, ...seen.filter((c) => !pref.includes(c))];
+    if (!classFirst) return { subject: s, chapters: list };
+    const level = chapterClass(questions, s);
+    const other = classFirst === '11' ? '12' : '11';
+    // Stable: the student's class first, chapters with no class marked next, the other class last.
+    const rank = (c: string) => (level.get(c) === classFirst ? 0 : level.get(c) === other ? 2 : 1);
+    return { subject: s, chapters: list.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c) };
   });
 }
+
+/** The class each chapter of a subject belongs to, by most of its questions; none when its questions don't say. */
+function chapterClass(questions: Question[], subject: string): Map<string, '11' | '12'> {
+  const n = new Map<string, { '11': number; '12': number }>();
+  for (const q of questions) {
+    if (q.subject !== subject || !q.classLevel) continue;
+    const x = n.get(q.chapter) ?? { '11': 0, '12': 0 };
+    x[q.classLevel]++;
+    n.set(q.chapter, x);
+  }
+  return new Map([...n].map(([c, x]) => [c, x['11'] > x['12'] ? '11' : '12'] as const));
+}
+
+/** Whose chapters come first in Prep: a class 11 student's own class, everyone else class 12. */
+export const classFirstFor = (classLevel: string | undefined): '11' | '12' => (classLevel === '11' ? '11' : '12');
 
 /** Questions of a chapter in practice order: not yet answered first, then the ones got wrong, then the rest. */
 export function chapterOrder(questions: Question[], attempts: Attempt[], subject: string, chapter: string): Question[] {

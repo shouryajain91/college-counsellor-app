@@ -1,0 +1,129 @@
+// The choice-filling list for one counselling route: an ordered list of college and branch options, Reach first, Safe last.
+import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, Copy, ListOrdered, Plus, RefreshCw, Search, Share2, X } from 'lucide-react';
+import { ChanceBadge, Empty, Section, TopBar, useNav } from '../components/ui';
+import { collegeById } from '../lib/data';
+import { choicesText, insertChoice, moveChoice, routeCuts, routesWithScore, suggestChoices, type Choice, type ChoiceList } from '../lib/compare';
+import { fmtNum, todayISO } from '../lib/format';
+import { loadRouteCourses } from '../lib/live';
+import { matchesCollege, shortName } from '../lib/names';
+import { canUse } from '../lib/plan';
+import { chanceFor } from '../lib/predict';
+import { setState, useStore } from '../lib/store';
+import { openWhatsApp } from '../lib/share';
+import type { Category } from '../lib/types';
+
+export function Choices() {
+  const nav = useNav();
+  const s = useStore((x) => x);
+  const p = s.profile!;
+  const routes = useMemo(() => routesWithScore(p), [p]);
+  const saved = s.choices;
+  const [route, setRoute] = useState<string | null>(saved && routes.includes(saved.route) ? saved.route : routes[0] ?? null);
+  const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState('');
+  const predictorOn = canUse(s, 'predictor');
+  const list = saved && saved.route === route ? saved : null;
+  const rc = useMemo(() => (route ? routeCuts(p, route) : null), [p, route]);
+  const save = (next: ChoiceList | null) => setState((x) => ({ ...x, choices: next ?? undefined }));
+  const name = (id: number) => { const c = collegeById.get(id); return c ? shortName(c) : `College ${id}`; };
+
+  const build = async () => {
+    if (!route) return;
+    if (list && !window.confirm('Start a new list? This replaces your current order.')) return;
+    setBusy(true);
+    const first = routeCuts(p, route);
+    const courses = await loadRouteCourses(route, first.k as Category);
+    const items = suggestChoices(courses.length ? routeCuts(p, route, courses) : first, s.shortlist);
+    setBusy(false);
+    save({ route, items, at: todayISO() });
+    nav.toast(items.length ? `Made a list of ${items.length} options` : 'No options found for this route yet');
+  };
+  const update = (items: Choice[]) => list && save({ ...list, items, at: todayISO() });
+  const hits = list && rc && q.trim().length >= 2
+    ? [...rc.cuts.keys()].filter((id) => !list.items.some((x) => x.c === id)).map((id) => collegeById.get(id)).filter((c) => c != null && matchesCollege(c, q)).slice(0, 6)
+    : [];
+  const addOne = (id: number) => {
+    if (!list || !rc) return;
+    const cut = rc.cuts.get(id)!;
+    update(insertChoice(list.items, { c: id, course: cut.course, v: cut.v, chance: rc.mine != null ? chanceFor(rc.unit, rc.mine, cut.v) : null }, rc.unit));
+    setQ('');
+    nav.toast(`Added ${name(id)}`);
+  };
+  const text = list ? choicesText(list, name) : '';
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); nav.toast('Copied your list'); } catch { nav.toast('Could not copy on this phone'); }
+  };
+
+  return (
+    <>
+      <TopBar title="Choice-filling list" sub={list ? `${list.items.length} options for ${list.route}` : 'Your ordered list for counselling'} back />
+      <div className="page">
+        {routes.length === 0 ? (
+          <Empty icon={<ListOrdered size={28} />}>
+            Add your rank or score first. The list is built from it.
+            <br /><button className="btn btn-primary" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
+          </Empty>
+        ) : (
+          <>
+            <div className="card choice-help">
+              <strong>How choice filling works</strong>
+              <ul>
+                <li>Add more options. A longer list makes it less likely you're left without a seat.</li>
+                <li>Put them in the order you'd want them, not by your chance. You get the highest one you qualify for.</li>
+                <li>Keep a few safe options at the end.</li>
+              </ul>
+            </div>
+
+            {routes.length > 1 && (
+              <div className="chips">{routes.map((r) => <button key={r} className={`chip${r === route ? ' chip-on' : ''}`} onClick={() => setRoute(r)}>{r}</button>)}</div>
+            )}
+
+            {!list && (
+              <button className="btn btn-primary btn-block" disabled={busy} onClick={build}>
+                <ListOrdered size={17} /> {busy ? 'Making your list…' : `Make my ${route} list`}
+              </button>
+            )}
+
+            {list && (
+              <Section title="Your order" action={<button className="link" disabled={busy} onClick={build}><RefreshCw size={14} /> Start again</button>}>
+                {!predictorOn && <p className="muted small">Premium shows the chance for each option.</p>}
+                {list.items.length === 0 && <p className="muted small">No options yet. Search below to add colleges.</p>}
+                {list.items.map((x, i) => (
+                  <div className="card saved-row choice-row" key={x.c}>
+                    <span className="choice-no">{i + 1}</span>
+                    <button className="saved-main" onClick={() => nav.push({ name: 'college', id: x.c })}>
+                      <strong>{name(x.c)}</strong>
+                      <small className="muted">{x.course}{x.v != null ? ` · closed at ${fmtNum(x.v)}` : ''}</small>
+                    </button>
+                    {predictorOn && x.chance && <ChanceBadge chance={x.chance} />}
+                    <span className="choice-btns">
+                      <button className="icon-btn" aria-label="Move up" disabled={i === 0} onClick={() => update(moveChoice(list.items, i, -1))}><ArrowUp size={16} /></button>
+                      <button className="icon-btn" aria-label="Move down" disabled={i === list.items.length - 1} onClick={() => update(moveChoice(list.items, i, 1))}><ArrowDown size={16} /></button>
+                      <button className="icon-btn" aria-label={`Remove ${name(x.c)}`} onClick={() => update(list.items.filter((y) => y.c !== x.c))}><X size={16} /></button>
+                    </span>
+                  </div>
+                ))}
+                <div className="search-box"><Search size={16} /><input type="search" value={q} placeholder="Add a college" onChange={(e) => setQ(e.target.value)} /></div>
+                {hits.map((c) => (
+                  <button key={c!.id} className="card card-btn row-card" onClick={() => addOne(c!.id)}>
+                    <div className="college-top"><strong>{shortName(c!)}</strong><Plus size={16} /></div>
+                    <small className="muted">{rc!.cuts.get(c!.id)!.course} · {c!.city}</small>
+                  </button>
+                ))}
+                {q.trim().length >= 2 && hits.length === 0 && <p className="muted small">No other college on {route} matches "{q}".</p>}
+                {list.items.length > 0 && (
+                  <div className="row-btns share-btn">
+                    <button className="btn btn-soft" onClick={copy}><Copy size={17} /> Copy list</button>
+                    <button className="btn btn-soft" onClick={() => openWhatsApp(text)}><Share2 size={17} /> Send on WhatsApp</button>
+                  </div>
+                )}
+              </Section>
+            )}
+            <p className="fine">Closing numbers are last year's, for your category and first picked branch. Fill the same order on the official counselling site; this list is a plan, not your submission.</p>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

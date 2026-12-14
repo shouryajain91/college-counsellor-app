@@ -38,3 +38,24 @@
 .prep-exam:last-child { border-bottom: 0; }
 .prep-paper { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font: inherit; color: inherit; }
 .prep-paper:last-child { border-bottom: 0; }
+
+/* Mock tests */
+.mock-clock { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-variant-numeric: tabular-nums; padding: 6px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); }
+.mock-clock.low { background: var(--red-soft); color: var(--red); }
+.mock-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
+.mock-palette button { height: 34px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); font-weight: 700; font-size: 12.5px; color: var(--text); }
+.mock-palette .pal-seen, .mock-legend .pal-seen { background: var(--red-soft); border-color: var(--red); }
+.mock-palette .pal-done, .mock-legend .pal-done { background: var(--green-soft); border-color: var(--green); }
+.mock-palette .pal-marked, .mock-legend .pal-marked { background: var(--purple-soft); border-color: var(--purple); }
+.mock-palette .pal-marked-done { background: var(--purple-soft); border-color: var(--green); }
+.mock-palette .pal-now { outline: 2px solid var(--brand); outline-offset: 1px; }
+.mock-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.mock-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line); margin-right: -6px; vertical-align: middle; }
+.mock-table .tr { grid-template-columns: 1.3fr .9fr 1fr .8fr; }
+.mock-review summary { list-style: none; cursor: pointer; }
+.mock-review summary::-webkit-details-marker { display: none; }
+.mock-review .ok { color: var(--green); font-weight: 700; display: inline-flex; gap: 4px; align-items: center; }
+.mock-review .bad { color: var(--red); font-weight: 700; display: inline-flex; gap: 4px; align-items: center; }
+.mock-opts { margin: 0; padding-left: 22px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.mock-opts .ok { color: var(--green); font-weight: 700; }
+.mock-opts .bad { color: var(--red); text-decoration: line-through; }

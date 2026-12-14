@@ -47,7 +47,8 @@ export interface Profile {
   whatsappAt?: string;
   /** Onboarding only: picked exams the student unticked for alerts. Every other picked exam becomes a follow when onboarding ends. */
   alertsOff?: string[];
-  classLevel: '11' | '12' | 'dropper' | 'other';
+  /** Where the student is: class 11, class 12, or finished class 12 ('other'). Older profiles saved 'dropper', read as 'other'. */
+  classLevel: '11' | '12' | 'other';
   homeState: string;
   category: Category;
   gender: Gender;
@@ -93,4 +94,8 @@ export interface AppState {
   account?: { id: string; token: string; phone: string };
   /** What was last sent to the server (phone, WhatsApp choice, follows), so unchanged settings aren't sent again. */
   alertsSynced?: string;
+  /** Colleges picked to compare side by side, at most 3. */
+  compare?: number[];
+  /** The student's ordered choice-filling list for one counselling route. */
+  choices?: { route: string; items: { c: number; course: string; v: number | null; chance: Chance | null }[]; at: string };
 }

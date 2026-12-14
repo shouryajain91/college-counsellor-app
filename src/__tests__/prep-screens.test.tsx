@@ -25,7 +25,7 @@ describe('prep tab and question bank screen', () => {
   it('shows the Prep tab to class 11 and 12 students now that the PCM set is in the app', () => {
     expect(showPrepTab('12', false)).toBe(true);
     expect(showPrepTab('11', false)).toBe(true);
-    expect(showPrepTab('dropper', false)).toBe(false);
+    expect(showPrepTab('other', false)).toBe(false);
     expect(showPrepTab('other', true)).toBe(true);
   });
 
@@ -78,9 +78,9 @@ describe('prep tab and question bank screen', () => {
   });
 
   it('offers Daily practice on Home to every student, including those without the Prep tab', () => {
-    setState((x) => ({ ...x, profile: { name: 'Ravi', classLevel: 'dropper', stream: 'Law', homeState: 'Delhi', category: 'OPEN', gender: 'male', scores: {}, branches: [] } }));
+    setState((x) => ({ ...x, profile: { name: 'Ravi', classLevel: 'other', stream: 'Law', homeState: 'Delhi', category: 'OPEN', gender: 'male', scores: {}, branches: [] } }));
     const html = renderToString(<NavContext.Provider value={nav}><Home /></NavContext.Provider>).replace(/<!-- -->/g, '');
-    expect(html).toContain('Daily practice');
-    expect(showPrepTab('dropper', false)).toBe(false);
+    expect(html).toContain('Practise daily');
+    expect(showPrepTab('other', false)).toBe(false);
   });
 });

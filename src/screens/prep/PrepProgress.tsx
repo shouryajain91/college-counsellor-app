@@ -1,6 +1,6 @@
 import { Badge, Card, Empty, Section, TopBar, useNav } from '../../components/ui';
 import { fmtShort, todayISO } from '../../lib/format';
-import { avgSeconds, chapterStats, summary, weeklyTrend, type WeekPoint } from '../../lib/prep/engine';
+import { avgSeconds, chapterStats, dayOf, summary, weeklyTrend, type WeekPoint } from '../../lib/prep/engine';
 import { usePrep } from '../../lib/prep/store';
 import { STRENGTH_LABEL, STRENGTH_TONE } from './PrepHome';
 import { pct, useBank } from './useBank';
@@ -36,6 +36,7 @@ export function PrepProgress() {
   const nav = useNav();
   const { bank } = useBank();
   const all = usePrep((s) => s.attempts);
+  const mocks = usePrep((s) => s.mocks ?? []);
   const today = todayISO();
   if (!bank) return (<><TopBar title="Your progress" back /><div className="page"><p className="muted">Loading…</p></div></>);
   const attempts = all.filter((a) => bank.byId.has(a.q));
@@ -67,6 +68,19 @@ export function PrepProgress() {
             <p className="muted small">{change == null ? 'The line shows the share you got right each week; bars show how many you answered.' : change >= 0.005 ? `Up ${Math.round(change * 100)} points since ${fmtShort(scored[0].week)}.` : change <= -0.005 ? `Down ${Math.round(-change * 100)} points since ${fmtShort(scored[0].week)}. Redoing mistakes helps most.` : 'Steady over these weeks.'}</p>
           </Card>
         </Section>
+
+        {mocks.length > 0 && (
+          <Section title="Mock tests" action={<button className="link" onClick={() => nav.push({ name: 'prepMock' })}>Take one</button>}>
+            <Card>
+              {[...mocks].reverse().slice(0, 10).map((m) => (
+                <div key={m.at} className="prep-row" style={{ padding: '6px 0' }}>
+                  <span className="small" style={{ flex: 1.4 }}><strong>{m.exam}</strong> {m.size === 'full' ? 'full' : 'mini'}<br /><small className="muted">{fmtShort(dayOf(m.at))} · {m.right} right, {m.wrong} wrong · {Math.round(m.secs / 60)} min</small></span>
+                  <strong className="small">{m.marks} / {m.max}</strong>
+                </div>
+              ))}
+            </Card>
+          </Section>
+        )}
 
         {weakest.length > 0 && (
           <Section title="Practise these next">

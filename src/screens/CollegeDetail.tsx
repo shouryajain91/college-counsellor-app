@@ -1,7 +1,7 @@
 import { Bell, BellRing, Heart, IndianRupee, MapPin, MessageCircle, Briefcase, TrendingUp } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
 import { collegeById, data, routeByName } from '../lib/data';
-import { toggleFollow, toggleShortlist } from '../lib/follow';
+import { toggleCompare, toggleFollow, toggleShortlist } from '../lib/follow';
 import { fmtNum } from '../lib/format';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
@@ -22,7 +22,7 @@ import { shortName } from '../lib/names';
 import { collegeFacts, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
-import { Award, Scale, Share2, Users } from 'lucide-react';
+import { Award, Columns3, Scale, Share2, Users } from 'lucide-react';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
 
 const UNIT_LABEL: Record<Unit, string> = {
@@ -51,6 +51,14 @@ export function CollegeDetail({ id }: { id: number }) {
   const pred = predictCollege(p, id);
   const following = s.follows.colleges.includes(id);
   const listed = s.shortlist.includes(id);
+  const comparing = (s.compare ?? []).includes(id);
+  const compare = () => {
+    const r = toggleCompare(id);
+    if (r === 'full') nav.toast('You can compare up to 3 colleges. Remove one in Compare first.');
+    else if (r === 'off') nav.toast('Removed from compare');
+    else if ((s.compare ?? []).length >= 1) nav.push({ name: 'compare' });
+    else nav.toast('Added to compare. Pick one more college to see them side by side.');
+  };
   const stream = streamOf(p);
   const word = courseWord(p);
   const allExams = examsForCollege(id);
@@ -91,7 +99,10 @@ export function CollegeDetail({ id }: { id: number }) {
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
             <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(toggleShortlist(id) ? 'Added to your shortlist' : 'Removed from shortlist')}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
           </div>
-          <button className="btn btn-soft btn-block share-btn" onClick={() => openWhatsApp(shareText(payloadFor(s, { college: c })))}><Share2 size={17} /> Share on WhatsApp</button>
+          <div className="row-btns share-btn">
+            <button className={`btn btn-soft ${comparing ? 'is-on' : ''}`} onClick={compare}><Columns3 size={17} /> {comparing ? 'In compare' : 'Compare'}</button>
+            <button className="btn btn-soft" onClick={() => openWhatsApp(shareText(payloadFor(s, { college: c })))}><Share2 size={17} /> Share</button>
+          </div>
         </div>
 
         <Section title="Why it fits you">

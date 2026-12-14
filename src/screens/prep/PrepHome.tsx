@@ -29,6 +29,7 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
   const attempts = usePrep((s) => s.attempts);
   const daily = usePrep((s) => s.daily);
   const reminder = usePrep((s) => s.reminder);
+  const lastMock = usePrep((s) => s.mocks?.[s.mocks.length - 1]);
   // Re-read the picks when the profile, follows or saved exams change.
   useStore((x) => x.profile);
   useStore((x) => x.follows);
@@ -122,6 +123,13 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
             </div>
           </Card>
         )}
+
+        <Card onClick={() => nav.push({ name: 'prepMock' })}>
+          <div className="prep-row">
+            <span className="ic-row"><Timer size={18} /> <span><strong>Timed mock test</strong><br /><small className="muted">{lastMock ? `Last: ${lastMock.exam}, ${lastMock.marks} of ${lastMock.max}` : 'JEE Main, NEET or CUET marking, against the clock'}</small></span></span>
+            <ChevronRight size={18} />
+          </div>
+        </Card>
 
         <Card onClick={() => nav.push({ name: 'prepProgress' })}>
           <div className="prep-row">

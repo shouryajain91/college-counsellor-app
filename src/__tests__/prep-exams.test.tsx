@@ -32,8 +32,8 @@ describe('prep tied to exams', () => {
 
   it('starts from the exams the student follows, else the stream, plus boards in class 11 and 12', () => {
     expect(defaultPicks(student('Engineering'), [])).toEqual({ exams: [BOARDS, 'JEE Main'], chosen: { [BOARDS]: ['Physics', 'Chemistry', 'Mathematics'] } });
-    expect(defaultPicks(student('Medical', 'dropper'), []).exams).toEqual(['NEET UG']);
-    expect(defaultPicks(student('Engineering', 'dropper'), ['BITSAT', 'Some College Test', 'JEE Advanced']).exams).toEqual(['BITSAT', 'JEE Advanced']);
+    expect(defaultPicks(student('Medical', 'other'), []).exams).toEqual(['NEET UG']);
+    expect(defaultPicks(student('Engineering', 'other'), ['BITSAT', 'Some College Test', 'JEE Advanced']).exams).toEqual(['BITSAT', 'JEE Advanced']);
     expect(defaultPicks(student('Law'), []).exams).toEqual(['CLAT']);
   });
 

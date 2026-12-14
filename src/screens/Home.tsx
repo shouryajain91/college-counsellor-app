@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Crown, Heart, MessageCircle, Sparkles, Wallet } from 'lucide-react';
+import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Columns3, Compass, Crown, Gauge, Heart, ListOrdered, MessageCircle, Sparkles, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
 import { Badge, Section, SourceLink, TopBar, useNav } from '../components/ui';
@@ -15,10 +15,12 @@ import { streamInfo, streamOf } from '../lib/streams';
 import { matches } from '../lib/why';
 import { useState } from 'react';
 import { ScoreSheet } from './ScoreSheet';
-import { shortName } from '../lib/names';
 import { hasPrep, showPrepTab } from '../lib/prep/bank';
 import { dayOf } from '../lib/prep/engine';
 import { usePrep } from '../lib/prep/store';
+import { shortName } from '../lib/names';
+import { homeTasks, type HomeTask } from '../lib/hometasks';
+import type { ReactNode } from 'react';
 
 export function Home() {
   const nav = useNav();
@@ -31,7 +33,7 @@ export function Home() {
   const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 3);
   const unread = s.inbox.filter((i) => !i.read).length;
   const top = hasAnyScore(p) ? matches(p) : [];
-  const pool = top.length ? [] : streamPool(streamOf(p)).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
+  const pool = streamPool(streamOf(p)).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
   const schemes = evalAll(p).filter((r) => r.verdict === 'Eligible').length;
@@ -40,6 +42,22 @@ export function Home() {
   const dailyToday = usePrep((x) => x.attempts.filter((a) => a.mode === 'daily' && dayOf(a.at) === todayISO()).length);
   const prepOn = hasPrep();
   const openPrep = () => (showPrepTab(p.classLevel) ? nav.tab({ name: 'prep' }) : nav.push({ name: 'prep', from: 'home' }));
+
+  const scored = hasAnyScore(p);
+  const chances = () => (scored ? nav.tab({ name: 'colleges', mode: 'foryou' }) : awaitingScore(p).length ? setScoreOpen(true) : nav.push({ name: 'profile' }));
+  const tile: Record<HomeTask, { icon: ReactNode; title: string; sub: string; tone: string; go: () => void }> = {
+    practise: { icon: <BookOpenCheck size={20} />, title: 'Practise daily', tone: 't-green', go: openPrep,
+      sub: dailyToday >= 10 ? 'Daily 10 done today. Nice work!' : dailyToday ? `${dailyToday} of 10 done today` : 'Ten questions a day, and timed mock tests' },
+    explore: { icon: <Compass size={20} />, title: 'Explore colleges', tone: 't-blue', go: () => nav.tab({ name: 'colleges', mode: 'explore' }), sub: `${pool.length} ${NOUN[streamOf(p)] ?? ''} colleges, fees and placements` },
+    dates: { icon: <CalendarDays size={20} />, title: p.classLevel === 'other' ? 'Counselling dates' : 'Exam dates', tone: 't-amber', go: () => nav.tab({ name: 'exams' }),
+      sub: p.classLevel === 'other' ? 'Rounds, choice filling and fee deadlines' : 'Form, exam and result dates, with reminders' },
+    scholarships: { icon: <Wallet size={20} />, title: 'Scholarships', tone: 't-purple', go: () => nav.tab({ name: 'scholarships' }), sub: schemes ? `${schemes} you qualify for` : `${data.scholarships.length} schemes to check` },
+    ask: { icon: <MessageCircle size={20} />, title: 'Ask a counsellor', tone: 't-green', go: () => nav.tab({ name: 'chat' }), sub: 'Any question, any time' },
+    chances: { icon: <Gauge size={20} />, title: p.classLevel === '12' ? 'Chances from expected score' : 'My chances', tone: 't-blue', go: chances,
+      sub: scored ? `${top.length} colleges you can get into` : p.classLevel === '12' ? 'Add the score you expect to see where it gets you' : 'Add your rank to see where you can get in' },
+    compare: { icon: <Columns3 size={20} />, title: 'Compare colleges', tone: 't-purple', go: () => nav.push({ name: 'compare' }), sub: 'Two or three side by side' },
+    choices: { icon: <ListOrdered size={20} />, title: 'Choice-filling list', tone: 't-amber', go: () => nav.push({ name: 'choices' }), sub: 'Build your ordered list for counselling' },
+  };
 
   return (
     <>
@@ -78,6 +96,15 @@ export function Home() {
           </button>
         )}
 
+        <Section title="What do you want to do?">
+          <div className="tasks">
+            {homeTasks(p.classLevel, prepOn).map((t) => {
+              const x = tile[t];
+              return <button key={t} className={`task-tile ${x.tone}`} onClick={x.go}>{x.icon}<strong>{x.title}</strong><small>{x.sub}</small></button>;
+            })}
+          </div>
+        </Section>
+
         {top.length === 0 && pool.length > 0 && (
           <Section title={`Top ${NOUN[streamOf(p)] ?? ''} colleges`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>See all {pool.length}</button>}>
             {pool.slice(0, 3).map((c) => (
@@ -103,19 +130,6 @@ export function Home() {
           <span><strong>My colleges and exams</strong><small className="muted">{s.shortlist.length} shortlisted · {Object.keys(p.scores).length} {Object.keys(p.scores).length === 1 ? 'exam' : 'exams'}</small></span>
           <ArrowRight size={18} />
         </button>
-
-        {prepOn && (
-          <button className="card card-btn saved-entry" onClick={openPrep}>
-            <BookOpenCheck size={20} />
-            <span><strong>Daily practice</strong><small className="muted">{dailyToday >= 10 ? 'Daily 10 done today. Nice work!' : dailyToday ? `${dailyToday} of 10 done today` : 'Ten questions a day, with full solutions'}</small></span>
-            <ArrowRight size={18} />
-          </button>
-        )}
-
-        <div className="quick">
-          <button className="quick-tile t-blue" onClick={() => nav.tab({ name: 'scholarships' })}><Wallet size={22} /><strong>Scholarships</strong><small>{schemes ? `${schemes} you qualify for` : `${data.scholarships.length} schemes`}</small></button>
-          <button className="quick-tile t-green" onClick={() => nav.tab({ name: 'chat' })}><MessageCircle size={22} /><strong>Ask a counsellor</strong><small>Any question, any time</small></button>
-        </div>
 
         <Section title={following ? 'Your next dates' : `Coming up for ${firstExam}`} action={<button className="link" onClick={() => nav.push({ name: 'alerts' })}>All dates</button>}>
           <div className="card dates">

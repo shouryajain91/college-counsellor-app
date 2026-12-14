@@ -19,3 +19,15 @@ export function toggleShortlist(id: number): boolean {
   setState((x) => ({ ...x, shortlist: on ? [...x.shortlist, id] : x.shortlist.filter((k) => k !== id) }));
   return on;
 }
+
+/** Adds a college to the compare tray or takes it out. 'full' when three are already picked. */
+export function toggleCompare(id: number): 'on' | 'off' | 'full' {
+  const list = getState().compare ?? [];
+  if (list.includes(id)) {
+    setState((x) => ({ ...x, compare: (x.compare ?? []).filter((k) => k !== id) }));
+    return 'off';
+  }
+  if (list.length >= 3) return 'full';
+  setState((x) => ({ ...x, compare: [...(x.compare ?? []), id] }));
+  return 'on';
+}

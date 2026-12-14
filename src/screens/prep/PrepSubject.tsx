@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { Badge, Card, TopBar, useNav } from '../../components/ui';
-import { chapterStats, syllabus } from '../../lib/prep/engine';
+import { chapterStats, classFirstFor, syllabus } from '../../lib/prep/engine';
+import { useStore } from '../../lib/store';
 import { usePrep } from '../../lib/prep/store';
 import { STRENGTH_LABEL, STRENGTH_TONE } from './PrepHome';
 import { pct, useBank } from './useBank';
@@ -10,8 +11,9 @@ export function PrepSubject({ subject }: { subject: string }) {
   const nav = useNav();
   const { bank } = useBank();
   const attempts = usePrep((s) => s.attempts);
+  const classLevel = useStore((x) => x.profile?.classLevel);
   if (!bank) return (<><TopBar title={subject} back /><div className="page"><p className="muted">Loading questions…</p></div></>);
-  const chapters = syllabus(bank.questions, bank.chapters).find((s) => s.subject === subject)?.chapters ?? [];
+  const chapters = syllabus(bank.questions, bank.chapters, classFirstFor(classLevel)).find((s) => s.subject === subject)?.chapters ?? [];
   const stats = new Map(chapterStats(bank.questions.filter((q) => q.subject === subject), attempts.filter((a) => bank.byId.has(a.q))).map((c) => [c.chapter, c]));
   return (
     <>
