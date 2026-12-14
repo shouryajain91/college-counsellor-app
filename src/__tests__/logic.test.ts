@@ -13,8 +13,8 @@ const student = (over: Partial<Profile> = {}): Profile => ({
 
 describe('data snapshot', () => {
   it('has the reference data', () => {
-    expect(data.colleges.length).toBe(322);
-    expect(data.cutoffs.length).toBe(1356);
+    expect(data.colleges.length).toBe(834);
+    expect(data.cutoffs.length).toBe(3731);
     expect(data.exams.length).toBe(50);
     expect(data.scholarships.length).toBe(37);
     for (const c of data.cutoffs) expect(data.colleges.some((x) => x.id === c.c)).toBe(true);

@@ -127,3 +127,515 @@
 6167|Sri Aurobindo College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
 6168|Swami Shraddhanand College, Delhi|New Delhi|Delhi||||||Public/Government|Government
 6172|Zakir Husain Delhi College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+8001|ACSR Government Medical College|Nellore|Andhra Pradesh||||||Public/Government|Government
+8002|Agartala Government Medical College, Agartala|Agartala|Tripura||||||Public/Government|Government
+8003|Agartala Govt. Dental College, Agartala|Agartala|Tripura||||||Public/Government|Government
+8004|AIIMS Bathinda|Bathinda|Punjab||||||Public/Government|Government
+8005|AIIMS Bilaspur Changar Palasiyan, Himachal Pradesh|Bilaspur|Himachal Pradesh||||||Public/Government|Government
+8006|AIIMS Guwahati|Guwahati|Assam||||||Public/Government|Government
+8007|AIIMS Jammu|Jammu|Jammu and Kashmir||||||Public/Government|Government
+8008|AIIMS Mangalagiri|Mangalagiri|Andhra Pradesh||||||Public/Government|Government
+8009|AIIMS Rajkot|Rajkot|Gujarat||||||Public/Government|Government
+8010|AIIMS, Bhubaneswar|Bhubaneswar|Odisha||||||Public/Government|Government
+8011|AIIMS, Bibi Nagar, Hyderabad|Hyderabad|Telangana||||||Public/Government|Government
+8012|AIIMS, Deogarh|Deogarh|Jharkhand||||||Public/Government|Government
+8013|AIIMS, Gorakhpur|Gorakhpur|Uttar Pradesh||||||Public/Government|Government
+8014|AIIMS, Jodhpur|Jodhpur|Rajasthan||||||Public/Government|Government
+8015|AIIMS, Kalyani|Kalyani|West Bengal||||||Public/Government|Government
+8016|AIIMS, Madurai|Madurai|Tamil Nadu||||||Public/Government|Government
+8017|AIIMS, Nagpur|Nagpur|Maharashtra||||||Public/Government|Government
+8018|AIIMS, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8019|AIIMS, Patna|Patna|Bihar||||||Public/Government|Government
+8020|AIIMS, Rai Bareli|Rai Bareli|Uttar Pradesh||||||Public/Government|Government
+8021|AIIMS, Raipur|Raipur|Chhattisgarh||||||Public/Government|Government
+8022|AIIMS, Rishikesh|Rishikesh|Uttarakhand||||||Public/Government|Government
+8023|AIIMS, Bhopal|Bhopal|Madhya Pradesh||||||Public/Government|Government
+8024|All India Institute of Medical Sciences, Rewari|Rewari|Haryana||||||Public/Government|Government
+8025|Andaman & Nicobar Islands Institute of Medical Sciences, Port Blair|Port Blair|Andaman and Nicobar Islands||||||Public/Government|Government
+8026|Andhra Medical College, Visakhapatnam|Visakhapatnam|Andhra Pradesh||||||Public/Government|Government
+8027|Anugrah Narayan Magadh Medical College, Gaya|Gaya|Bihar||||||Public/Government|Government
+8028|Assam Medical College, Dibrugarh|Dibrugarh|Assam||||||Public/Government|Government
+8029|ABVIMS and Dr. RML Hospital, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8030|Autonomous state medical college Amethi|Amethi|Uttar Pradesh||||||Public/Government|Government
+8031|Autonomous State Medical College and Hospital Gonda|Gonda|Uttar Pradesh||||||Public/Government|Government
+8032|Autonomous State Medical College and Hospital Kaushambi|Kaushambi|Uttar Pradesh||||||Public/Government|Government
+8033|Autonomous State Medical College and Hospital Lakhimpuri kheri|Lakhimpur Kheri|Uttar Pradesh||||||Public/Government|Government
+8034|Autonomous State Medical College Kushinagar|Kushinagar|Uttar Pradesh||||||Public/Government|Government
+8035|Autonomous State Medical College Lalitpur|Lalitpur|Uttar Pradesh||||||Public/Government|Government
+8036|Autonomous State Medical College Pilibhit|Pilibhit|Uttar Pradesh||||||Public/Government|Government
+8037|Autonomous State Medical College Pratapgarh|Pratapgarh|Uttar Pradesh||||||Public/Government|Government
+8038|Autonomous State Medical College Society Ghazipur|Ghazipur|Uttar Pradesh||||||Public/Government|Government
+8039|Autonomous State Medical College Society, Etah, Uttar Pradesh|Etah|Uttar Pradesh||||||Public/Government|Government
+8040|Autonomous State Medical College Society, Fatehpur|Fatehpur|Uttar Pradesh||||||Public/Government|Government
+8041|Autonomous State Medical College Society, Hardoi|Hardoi|Uttar Pradesh||||||Public/Government|Government
+8042|Autonomous State Medical College Sultanpur|Sultanpur|Uttar Pradesh||||||Public/Government|Government
+8043|Autonomous State Medical College, Akbarpur, Kanpur|Kanpur|Uttar Pradesh||||||Public/Government|Government
+8044|Autonomous State Medical College, Siddharthnagar|Siddharthnagar|Uttar Pradesh||||||Public/Government|Government
+8045|Autonomous State Medical College, Sonebhadra|Sonebhadra|Uttar Pradesh||||||Public/Government|Government
+8046|Autonomous State Society Medical College Mirzapur|Mirzapur|Uttar Pradesh||||||Public/Government|Government
+8047|B J Medical College, Ahmedabad|Ahmedabad|Gujarat||||||Public/Government|Government
+8048|B. J. Govt. Medical College, Pune|Pune|Maharashtra||||||Public/Government|Government
+8049|Baba Kina Ram Autonomous State Medical College and Hospital Chandauli|Chandauli|Uttar Pradesh||||||Public/Government|Government
+8050|Bagalkote Medical College and Research Institute Office, Bagalkote|Bagalkote|Karnataka||||||Public/Government|Government
+8051|Bangalore Medical College and Research Institute, Bangalore|Bangalore|Karnataka||||||Public/Government|Government
+8052|Bankura Sammilani Medical College, Bankura|Bankura|West Bengal||||||Public/Government|Government
+8053|Barasat Government Medical College & Hospital|Barasat|West Bengal||||||Public/Government|Government
+8054|Belagavi Institute of Medical Sciences, Belagavi|Belagavi|Karnataka||||||Public/Government|Government
+8055|Bidar Institute of Medical Sciences, Bidar|Bidar|Karnataka||||||Public/Government|Government
+8056|Bongaigaon Medical College, Assam|Bongaigaon|Assam||||||Public/Government|Government
+8057|BPS Government Medical College for Women, Sonepat|Sonepat|Haryana||||||Public/Government|Government
+8058|BRD Medical College, Gorakhpur|Gorakhpur|Uttar Pradesh||||||Public/Government|Government
+8059|Bundelkhand Medical College, Sagar|Sagar|Madhya Pradesh||||||Public/Government|Government
+8060|Burdwan Dental College & Hospital, Burdwan|Burdwan|West Bengal||||||Public/Government|Government
+8061|Burdwan Medical College, Burdwan|Burdwan|West Bengal||||||Public/Government|Government
+8062|Calcutta National Medical College, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8063|Central Armed Police Forces Institute of Medical Sciences Maidangarhi (AIIMS CAPFIMS) Asola Delhi|New Delhi|Delhi||||||Public/Government|Government
+8064|Chamrajanagar Institute of Medical Sciences, Karnataka|Chamarajanagar|Karnataka||||||Public/Government|Government
+8065|Chandulal Chandrakar Memorial Govt. Medical College, Durg|Durg|Chhattisgarh||||||Public/Government|Government
+8066|Chengalpattu Medical College, Chengalpattu|Chengalpattu|Tamil Nadu||||||Public/Government|Government
+8067|Chhattisgarh Institute of Medical Sciences, Bilaspur|Bilaspur|Chhattisgarh||||||Public/Government|Government
+8068|Chikkamagaluru Institute of Medical Sciences, Chikkamagaluru|Chikkamagaluru|Karnataka||||||Public/Government|Government
+8069|Chitradurga Medical College and Research Institute|Chitradurga|Karnataka||||||Public/Government|Government
+8070|Coimbatore Medical College, Coimbatore|Coimbatore|Tamil Nadu||||||Public/Government|Government
+8071|College of Medicine and JNM Hospital, Kalyani, Nadia|Nadia|West Bengal||||||Public/Government|Government
+8072|College of Medicine and Sagore Dutta Hospital, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8073|Coochbehar Government Medical College & Hospital, Coochbehar, WB|Coochbehar|West Bengal||||||Public/Government|Government
+8074|Darbhanga Medical College, Lehriasarai|Darbhanga|Bihar||||||Public/Government|Government
+8075|DC, RIMS, Imphal|Imphal|Manipur||||||Public/Government|Government
+8076|Dental Institute, RIMS, Ranchi|Ranchi|Jharkhand||||||Public/Government|Government
+8077|Dharanidhar Medical College and Hospital, Keonjhar|Keonjhar|Odisha||||||Public/Government|Government
+8078|Dhubri Medical College, Dhubri|Dhubri|Assam||||||Public/Government|Government
+8079|Diamond Harbour Government Medical College and Hospital, West Bengal|Diamond Harbour|West Bengal||||||Public/Government|Government
+8080|Diphu Medical College & Hospital, Diphu, Assam|Diphu|Assam||||||Public/Government|Government
+8081|Doon Medical College, Dehradun, Uttarakhand|Dehradun|Uttarakhand||||||Public/Government|Government
+8082|Dr B R Ambedkar State Institute of Medical Sciences, SAS Nagar, Mohali|Mohali|Punjab||||||Public/Government|Government
+8083|Dr SN Medical College, Jodhpur|Jodhpur|Rajasthan||||||Public/Government|Government
+8084|Dr Vaishampayan Memorial Medical College, Solapur|Solapur|Maharashtra||||||Public/Government|Government
+8085|Dr. Baba Saheb Ambedkar Medical College, Rohini, Delhi|New Delhi|Delhi||||||Public/Government|Government
+8086|Dr. Bhimrao Ramji Ambedkar, Government Medical College, Kannauj, U.P.|Kannauj|Uttar Pradesh||||||Public/Government|Government
+8087|Dr. Laxminarayan Pandey Govt. Medical College, Ratlam|Ratlam|Madhya Pradesh||||||Public/Government|Government
+8088|Dr. R. Ahmed Dent.Coll & Hosp, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8089|Dr. Radhakrishnan Government Medical College, Hamirpur, H.P|Hamirpur|Himachal Pradesh||||||Public/Government|Government
+8090|Dr. Rajendar Prasad Government Medical College, Tanda, H.P|Kangra|Himachal Pradesh||||||Public/Government|Government
+8091|Dr. Ram Manohar Lohia Institute of Medical Sciences, Lucknow|Lucknow|Uttar Pradesh||||||Public/Government|Government
+8092|Dr. Shankarrao Chavan Govt. Medical College, Nanded|Nanded|Maharashtra||||||Public/Government|Government
+8093|Dr. Ziauddin Ahmed Dental College and Hospital, Aligarh|Aligarh|Uttar Pradesh||||||Public/Government|Government
+8094|Dumka Medical College, Dighi Dumka|Dumka|Jharkhand||||||Public/Government|Government
+8095|ESIC Medical College, Sanath Nagar, Hyderabad|Hyderabad|Telangana||||||Public/Government|Government
+8096|Employees State Insurance Corporation Medical College, Bangalore|Bangalore|Karnataka||||||Public/Government|Government
+8097|Employees State Insurance Corporation Medical College, Faridabad|Faridabad|Haryana||||||Public/Government|Government
+8098|Employees State Insurance Corporation Medical College, Gulbarga|Gulbarga|Karnataka||||||Public/Government|Government
+8099|Employees State Insurance Corporation Medical College, Joka, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8100|Employees State Insurance Corporation Medical College, Patna|Patna|Bihar||||||Public/Government|Government
+8101|Employees State Insurance Corporation Medical College, Alwar|Alwar|Rajasthan||||||Public/Government|Government
+8102|ESIC Dental College and Hospital|New Delhi|Delhi||||||Public/Government|Government
+8103|ESIC Dental College, Gulbarga|Gulbarga|Karnataka||||||Public/Government|Government
+8104|ESIC Medical College & Hospital, Basaidarapur, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8105|ESIC Medical College & PGIMSR, K.K Nagar, Chennai|Chennai|Tamil Nadu||||||Public/Government|Government
+8106|ESIC Medical College and Hospital, Andheri|Mumbai|Maharashtra||||||Public/Government|Government
+8107|ESIC Medical College and Hospital, Beltola|Guwahati|Assam||||||Public/Government|Government
+8108|ESIC Medical College and Hospital, Jaipur|Jaipur|Rajasthan||||||Public/Government|Government
+8109|ESIC Medical College and Hospital, Noida|Noida|Uttar Pradesh||||||Public/Government|Government
+8110|ESIC Medical College and Hospital, VARANASI|Varanasi|Uttar Pradesh||||||Public/Government|Government
+8111|ESIC Medical College and Hospital, Indore|Indore|Madhya Pradesh||||||Public/Government|Government
+8112|ESIC Medical College Ludhiana|Ludhiana|Punjab||||||Public/Government|Government
+8113|ESIC Medical College Naroda Bapunagar, Ahmedabad|Ahmedabad|Gujarat||||||Public/Government|Government
+8114|Faculty of Dental Sciences, KGMU, Lucknow|Lucknow|Uttar Pradesh||||||Public/Government|Government
+8115|Faculty of Dentistry, Jamia Millia Islamia, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8116|Fakhruddin Ali Ahmed Medical College, Barpeta, Assam|Barpeta|Assam||||||Public/Government|Government
+8117|Gajra Raja Medical College, Gwalior|Gwalior|Madhya Pradesh||||||Public/Government|Government
+8118|Gandhi Medical College, Bhopal|Bhopal|Madhya Pradesh||||||Public/Government|Government
+8119|Gandhi Medical College, Secunderabad|Secunderabad|Telangana||||||Public/Government|Government
+8120|Gauhati Medical College, Guwahati|Guwahati|Assam||||||Public/Government|Government
+8121|Govt. Dental College, Pt. BDS University of Health Sciences, Rohtak|Rohtak|Haryana||||||Public/Government|Government
+8122|GMERS Medical College, Navsari|Navsari|Gujarat||||||Public/Government|Government
+8123|GMERS Medical College, Rajpipla|Rajpipla|Gujarat||||||Public/Government|Government
+8124|Goa Dental College & Hospital, Goa|Panaji|Goa||||||Public/Government|Government
+8125|Goa Medical College, Panaji|Panaji|Goa||||||Public/Government|Government
+8126|Goverment Dental College & Hospital, Jalgaon|Jalgaon|Maharashtra||||||Public/Government|Government
+8127|Goverment Medical College, Sheopur|Sheopur|Madhya Pradesh||||||Public/Government|Government
+8128|Government Allopathic Medical College, Banda, UP|Banda|Uttar Pradesh||||||Public/Government|Government
+8129|Government Dental College & Hospital, Srinagar|Srinagar|Jammu and Kashmir||||||Public/Government|Government
+8130|Government Dental College and Hospital, Vijayawada|Vijayawada|Andhra Pradesh||||||Public/Government|Government
+8131|Government Dental College Dibrugarh|Dibrugarh|Assam||||||Public/Government|Government
+8132|Government Dental College Hyderabad|Hyderabad|Telangana||||||Public/Government|Government
+8133|Government Dental College, Alappuzha|Alappuzha|Kerala||||||Public/Government|Government
+8134|Government Dental College, Jodhpur|Jodhpur|Rajasthan||||||Public/Government|Government
+8135|Government Dental College, Silchar|Silchar|Assam||||||Public/Government|Government
+8136|Government Dental College, Thrissur|Thrissur|Kerala||||||Public/Government|Government
+8137|Government Dharmapuri Medical College, Dharmapuri|Dharmapuri|Tamil Nadu||||||Public/Government|Government
+8138|Government Erode Medical College & Hospital, Perundurai|Perundurai|Tamil Nadu||||||Public/Government|Government
+8139|Government Institute of Medical Sciences, Kasna, Greater Noida|Greater Noida|Uttar Pradesh||||||Public/Government|Government
+8140|Government Medical College & ESIC Hospital, Coimbatore, TamilNadu|Coimbatore|Tamil Nadu||||||Public/Government|Government
+8141|Bhima Bhoi Medical College & Hospital, Balangir|Balangir|Odisha||||||Public/Government|Government
+8142|Fakir Mohan Medical College & Hospital, Balasore|Balasore|Odisha||||||Public/Government|Government
+8143|Government Medical College & Hospital, Cuddalore|Cuddalore|Tamil Nadu||||||Public/Government|Government
+8144|Government Medical College & Hospital, Baramati|Baramati|Maharashtra||||||Public/Government|Government
+8145|Government Medical College & Super facility Hospital, Azamgarh|Azamgarh|Uttar Pradesh||||||Public/Government|Government
+8146|Government Medical College, Rajnandgaon|Rajnandgaon|Chhattisgarh||||||Public/Government|Government
+8147|Government Medical College, Yakkara, Palakkad|Palakkad|Kerala||||||Public/Government|Government
+8148|Government Medical College, Haldwani|Haldwani|Uttarakhand||||||Public/Government|Government
+8149|Government Medical college and District Hospital, Ratnagiri|Ratnagiri|Maharashtra||||||Public/Government|Government
+8150|Government Medical College Chapra (Saran)|Chapra|Bihar||||||Public/Government|Government
+8151|Government Medical College Dantewada|Dantewada|Chhattisgarh||||||Public/Government|Government
+8152|Government Medical College Handwara|Handwara|Jammu and Kashmir||||||Public/Government|Government
+8153|Government Medical College Jangaon|Jangaon|Telangana||||||Public/Government|Government
+8154|Government Medical College Janjgir, Champa|Champa|Chhattisgarh||||||Public/Government|Government
+8155|Government Medical College Kasaragod|Kasaragod|Kerala||||||Public/Government|Government
+8156|Government Medical College Khammam|Khammam|Telangana||||||Public/Government|Government
+8157|Government Medical College Kumuram Bheem Asifafabad|Asifabad|Telangana||||||Public/Government|Government
+8158|Government Medical College, L.T. Marg, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8159|Government Medical College Medak|Medak|Telangana||||||Public/Government|Government
+8160|Government Medical College Phulbani, Kandhamal|Kandhamal|Odisha||||||Public/Government|Government
+8161|Government Medical College Singrauli|Singrauli|Madhya Pradesh||||||Public/Government|Government
+8162|Government Medical College Udhampur|Udhampur|Jammu and Kashmir||||||Public/Government|Government
+8163|Government Medical College Vikarabad|Vikarabad|Telangana||||||Public/Government|Government
+8164|Government Medical College, Akola|Akola|Maharashtra||||||Public/Government|Government
+8165|Government Medical College, Alibag|Alibag|Maharashtra||||||Public/Government|Government
+8166|Government Medical College, Alwar|Alwar|Rajasthan||||||Public/Government|Government
+8167|Government Medical College, Ambernath|Ambernath|Maharashtra||||||Public/Government|Government
+8168|Government Medical College, Amravati|Amravati|Maharashtra||||||Public/Government|Government
+8169|Government Medical College, Amritsar|Amritsar|Punjab||||||Public/Government|Government
+8170|Government Medical College, Ananthapuram|Ananthapuram|Andhra Pradesh||||||Public/Government|Government
+8171|Government Medical College, Anantnag|Anantnag|Jammu and Kashmir||||||Public/Government|Government
+8172|Government Medical College, Ariyalur|Ariyalur|Tamil Nadu||||||Public/Government|Government
+8173|Government Medical College, Aurangabad|Aurangabad|Maharashtra||||||Public/Government|Government
+8174|Government Medical College, Badaun, U.P.|Badaun|Uttar Pradesh||||||Public/Government|Government
+8175|Government Medical College, Banswara|Banswara|Rajasthan||||||Public/Government|Government
+8176|Government Medical College, Baramulla|Baramulla|Jammu and Kashmir||||||Public/Government|Government
+8177|Government Medical College, Baran|Baran|Rajasthan||||||Public/Government|Government
+8178|Government Medical College, Barmer|Barmer|Rajasthan||||||Public/Government|Government
+8179|Government Medical College, Bettiah|Bettiah|Bihar||||||Public/Government|Government
+8180|Government Medical College, Bhadradri Kothagudem|Bhadradri Kothagudem|Telangana||||||Public/Government|Government
+8181|Government Medical College, Bhandara|Bhandara|Maharashtra||||||Public/Government|Government
+8182|Government Medical College, Bharatpur, Rajasthan|Bharatpur|Rajasthan||||||Public/Government|Government
+8183|Government Medical College, Bhavnagar|Bhavnagar|Gujarat||||||Public/Government|Government
+8184|Government Medical College, Bhilwara, Rajasthan|Bhilwara|Rajasthan||||||Public/Government|Government
+8185|Government Medical College, Buldhana|Buldhana|Maharashtra||||||Public/Government|Government
+8186|Government Medical College, Bundi|Bundi|Rajasthan||||||Public/Government|Government
+8187|Government Medical College, Chandigarh|Chandigarh|Chandigarh||||||Public/Government|Government
+8188|Government Medical College, Chandrapur|Chandrapur|Maharashtra||||||Public/Government|Government
+8189|Government Medical College, Chhindwara, MP|Chhindwara|Madhya Pradesh||||||Public/Government|Government
+8190|Government Medical College, Chittorgarh|Chittorgarh|Rajasthan||||||Public/Government|Government
+8191|Government Medical College, Churachandpur|Churachandpur|Manipur||||||Public/Government|Government
+8192|Government Medical College, Churu|Churu|Rajasthan||||||Public/Government|Government
+8193|Government Medical College, Datia, MP|Datia|Madhya Pradesh||||||Public/Government|Government
+8194|Government Medical College, Dausa|Dausa|Rajasthan||||||Public/Government|Government
+8195|Government Medical College, Dholpur|Dholpur|Rajasthan||||||Public/Government|Government
+8196|Government Medical College, Dindigul|Dindigul|Tamil Nadu||||||Public/Government|Government
+8197|Government Medical College, Dungarpur|Dungarpur|Rajasthan||||||Public/Government|Government
+8198|Government Medical College, Eluru|Eluru|Andhra Pradesh||||||Public/Government|Government
+8199|Government Medical College, Ernakulam|Ernakulam|Kerala||||||Public/Government|Government
+8200|Government Medical College, Faizabad|Faizabad|Uttar Pradesh||||||Public/Government|Government
+8201|Government Medical College, Firozabad|Firozabad|Uttar Pradesh||||||Public/Government|Government
+8202|Government Medical College, Gadchiroli|Gadchiroli|Maharashtra||||||Public/Government|Government
+8203|Government Medical College, Gondia|Gondia|Maharashtra||||||Public/Government|Government
+8204|Government Medical College, Hanumangarh|Hanumangarh|Rajasthan||||||Public/Government|Government
+8205|Government Medical College, Haridwar|Haridwar|Uttarakhand||||||Public/Government|Government
+8206|Government Medical College, Hingoli|Hingoli|Maharashtra||||||Public/Government|Government
+8207|Government Medical College, Idukki|Idukki|Kerala||||||Public/Government|Government
+8208|Government Medical College, Jagtial|Jagtial|Telangana||||||Public/Government|Government
+8209|Government Medical College, Jaisalmer|Jaisalmer|Rajasthan||||||Public/Government|Government
+8210|Government Medical College, Jalgaon|Jalgaon|Maharashtra||||||Public/Government|Government
+8211|Government Medical College, Jalna|Jalna|Maharashtra||||||Public/Government|Government
+8212|Government Medical College, Jammu|Jammu|Jammu and Kashmir||||||Public/Government|Government
+8213|Government medical college, jashpur-kunkuri|Jashpur-Kunkuri|Chhattisgarh||||||Public/Government|Government
+8214|Government Medical College, Jayashankar Bhupalpally|Bhupalpally|Telangana||||||Public/Government|Government
+8215|Government Medical College, Jhunjhunu|Jhunjhunu|Rajasthan||||||Public/Government|Government
+8216|Government Medical College, Jogulumba Gadwal|Jogulumba Gadwal|Telangana||||||Public/Government|Government
+8217|Government Medical College, Kadapa|Kadapa|Andhra Pradesh||||||Public/Government|Government
+8218|Government Medical College, Kallakurichi|Kallakurichi|Tamil Nadu||||||Public/Government|Government
+8219|Government Medical College, Kamareddy|Kamareddy|Telangana||||||Public/Government|Government
+8220|Government Medical College, Karauli|Karauli|Rajasthan||||||Public/Government|Government
+8221|Government Medical College, Karimnagar|Karimnagar|Telangana||||||Public/Government|Government
+8222|Government Medical College, Karur|Karur|Tamil Nadu||||||Public/Government|Government
+8223|Government Medical College, Kathua|Kathua|Jammu and Kashmir||||||Public/Government|Government
+8224|Government Medical College, Khandwa, MP|Khandwa|Madhya Pradesh||||||Public/Government|Government
+8225|Government Medical College, Kodangal|Kodangal|Telangana||||||Public/Government|Government
+8226|Government Medical College, Konni|Konni|Kerala||||||Public/Government|Government
+8227|Government Medical College, Korba|Korba|Chhattisgarh||||||Public/Government|Government
+8228|Government Medical College, Kota|Kota|Rajasthan||||||Public/Government|Government
+8229|Government Medical College, Kottayam|Kottayam|Kerala||||||Public/Government|Government
+8230|Government Medical College, Kozhikode, Calicut|Kozhikode|Kerala||||||Public/Government|Government
+8231|Government Medical College, Krishnagiri|Krishnagiri|Tamil Nadu||||||Public/Government|Government
+8232|Government Medical College, Latur|Latur|Maharashtra||||||Public/Government|Government
+8233|Government Medical College, Machilipatnam|Machilipatnam|Andhra Pradesh||||||Public/Government|Government
+8234|Government Medical College, Mahabubabad|Mahabubabad|Telangana||||||Public/Government|Government
+8235|Government Medical College, Mahabubnagar|Mahabubnagar|Telangana||||||Public/Government|Government
+8236|Government Medical College, Mahasamund|Mahasamund|Chhattisgarh||||||Public/Government|Government
+8237|Government Medical College, Maheshwaram|Maheshwaram|Telangana||||||Public/Government|Government
+8238|Government Medical College, Mancherial|Mancherial|Telangana||||||Public/Government|Government
+8239|Government Medical College, Manjeri, Malapuram Dist.|Malappuram|Kerala||||||Public/Government|Government
+8240|Government Medical College, Miraj|Miraj|Maharashtra||||||Public/Government|Government
+8241|Government Medical College, Morbi|Morbi|Gujarat||||||Public/Government|Government
+8242|Government Medical College, Mulugu|Mulugu|Telangana||||||Public/Government|Government
+8243|Government Medical College, Nagapattinam|Nagapattinam|Tamil Nadu||||||Public/Government|Government
+8244|Government Medical College, Nagarkurnool|Nagarkurnool|Telangana||||||Public/Government|Government
+8245|Government Medical College, Nagaur|Nagaur|Rajasthan||||||Public/Government|Government
+8246|Government Medical College, Nagpur|Nagpur|Maharashtra||||||Public/Government|Government
+8247|Government Medical College, Nahan, Sirmour H.P.|Nahan|Himachal Pradesh||||||Public/Government|Government
+8248|Government Medical College, Nalgonda|Nalgonda|Telangana||||||Public/Government|Government
+8249|Government Medical College, Namakkal|Namakkal|Tamil Nadu||||||Public/Government|Government
+8250|Government Medical College, Nandurbar|Nandurbar|Maharashtra||||||Public/Government|Government
+8251|Government Medical College, Nandyal|Nandyal|Andhra Pradesh||||||Public/Government|Government
+8252|Government Medical College, Narayanpet|Narayanpet|Telangana||||||Public/Government|Government
+8253|Government Medical College, Narsampet|Narsampet|Telangana||||||Public/Government|Government
+8254|Government Medical College, Nirmal|Nirmal|Telangana||||||Public/Government|Government
+8255|Government Medical College, Nizamabad|Nizamabad|Telangana||||||Public/Government|Government
+8256|Government Medical College, Omandurar|Chennai|Tamil Nadu||||||Public/Government|Government
+8257|Government Medical College, Ongole|Ongole|Andhra Pradesh||||||Public/Government|Government
+8258|Government Medical College, Osmanabad|Osmanabad|Maharashtra||||||Public/Government|Government
+8259|Government Medical College, Paderu|Paderu|Andhra Pradesh||||||Public/Government|Government
+8260|Government Medical College, Pali, Rajasthan|Pali|Rajasthan||||||Public/Government|Government
+8261|Government Medical College, Panchmahal Godhra|Godhra|Gujarat||||||Public/Government|Government
+8262|Government Medical College, Parbhani|Parbhani|Maharashtra||||||Public/Government|Government
+8263|Government Medical College, Patiala|Patiala|Punjab||||||Public/Government|Government
+8264|Government Medical College, Piduguralla|Piduguralla|Andhra Pradesh||||||Public/Government|Government
+8265|Government Medical College, Porbandar|Porbandar|Gujarat||||||Public/Government|Government
+8266|Government Medical College, Pudukottai, Tamil Nadu|Pudukottai|Tamil Nadu||||||Public/Government|Government
+8267|Government Medical College, Purnea|Purnea|Bihar||||||Public/Government|Government
+8268|Government medical College, Quthbullapur|Quthbullapur|Telangana||||||Public/Government|Government
+8269|Government Medical College, Rajamahendravaram|Rajamahendravaram|Andhra Pradesh||||||Public/Government|Government
+8270|Government Medical College, Rajanna Sircilla|Rajanna Sircilla|Telangana||||||Public/Government|Government
+8271|Government Medical College, Rajouri, J&K|Rajouri|Jammu and Kashmir||||||Public/Government|Government
+8272|Government Medical College, Ramagundam|Ramagundam|Telangana||||||Public/Government|Government
+8273|Government Medical College, Ramanathapuram|Ramanathapuram|Tamil Nadu||||||Public/Government|Government
+8274|Government Medical College, Rampur, Basti|Basti|Uttar Pradesh||||||Public/Government|Government
+8275|Government Medical College, Sangareddy|Sangareddy|Telangana||||||Public/Government|Government
+8276|Government Medical College, Satara|Satara|Maharashtra||||||Public/Government|Government
+8277|Government Medical College, Satna|Satna|Madhya Pradesh||||||Public/Government|Government
+8278|Government Medical College, Sawai Madhopur|Sawai Madhopur|Rajasthan||||||Public/Government|Government
+8279|Government Medical College, Seoni|Seoni|Madhya Pradesh||||||Public/Government|Government
+8280|Government Medical College, Shahdol, MP|Shahdol|Madhya Pradesh||||||Public/Government|Government
+8281|Government Medical College, Shahjahanpur, UP|Shahjahanpur|Uttar Pradesh||||||Public/Government|Government
+8282|Government Medical College, Shivpuri, MP|Shivpuri|Madhya Pradesh||||||Public/Government|Government
+8283|Government Medical College, Siddipet|Siddipet|Telangana||||||Public/Government|Government
+8284|Government Medical College, Sindhudurg|Sindhudurg|Maharashtra||||||Public/Government|Government
+8285|Government Medical College, Sirohi|Sirohi|Rajasthan||||||Public/Government|Government
+8286|Government Medical College, Sri Ganganagar|Sri Ganganagar|Rajasthan||||||Public/Government|Government
+8287|Government Medical College, Srinagar|Srinagar|Jammu and Kashmir||||||Public/Government|Government
+8288|Government Medical College, Sundargarh|Sundargarh|Odisha||||||Public/Government|Government
+8289|Government Medical College, Surat|Surat|Gujarat||||||Public/Government|Government
+8290|Government Medical College, Suryapet|Suryapet|Telangana||||||Public/Government|Government
+8291|Government Medical College, The Nilgiris|The Nilgiris|Tamil Nadu||||||Public/Government|Government
+8292|Government Medical College, Thiruvallur|Thiruvallur|Tamil Nadu||||||Public/Government|Government
+8293|Government Medical College, Thrissur|Thrissur|Kerala||||||Public/Government|Government
+8294|Government Medical College, Tiruppur|Tiruppur|Tamil Nadu||||||Public/Government|Government
+8295|Government medical college, tonk|Tonk|Rajasthan||||||Public/Government|Government
+8296|Government Medical College, Vidisha, MP|Vidisha|Madhya Pradesh||||||Public/Government|Government
+8297|Government Medical College, Virudhunagar|Virudhunagar|Tamil Nadu||||||Public/Government|Government
+8298|Government medical college, vizianagaram|Vizianagaram|Andhra Pradesh||||||Public/Government|Government
+8299|Government Medical College, Wanaparthy|Wanaparthy|Telangana||||||Public/Government|Government
+8300|Government Medical College, Washim|Washim|Maharashtra||||||Public/Government|Government
+8301|Government Medical College, Wayanad|Wayanad|Kerala||||||Public/Government|Government
+8302|Government Medical College, Yadadri|Yadadri|Telangana||||||Public/Government|Government
+8303|Government Medical College, ESIC, Parippally, Kollam|Kollam|Kerala||||||Public/Government|Government
+8304|Government Medical College, Nashik|Nashik|Maharashtra||||||Public/Government|Government
+8305|Government Siddhartha Medical College, Vijaywada|Vijaywada|Andhra Pradesh||||||Public/Government|Government
+8306|Government Sivagangai Medical College, Sivaganga|Sivaganga|Tamil Nadu||||||Public/Government|Government
+8307|Government Thiruvannamalai Medical College, Thiruvannamalai|Thiruvannamalai|Tamil Nadu||||||Public/Government|Government
+8308|Government Vellore Medical College, Vellore|Vellore|Tamil Nadu||||||Public/Government|Government
+8309|Government Villupuram Medical College, Villupuram|Villupuram|Tamil Nadu||||||Public/Government|Government
+8310|Govt Den Coll Dental Wing Patiala|Patiala|Punjab||||||Public/Government|Government
+8311|GOVT DENTAL COLLEGE Kannur|Kannur|Kerala||||||Public/Government|Government
+8312|Govt dental college Pudukkottai|Pudukkottai|Tamil Nadu||||||Public/Government|Government
+8313|Govt Dental College RIMS Kadapa|Kadapa|Andhra Pradesh||||||Public/Government|Government
+8314|Govt. College of Dentistry, Indore|Indore|Madhya Pradesh||||||Public/Government|Government
+8315|Govt. D.C. & Research Inst, Bangalore|Bangalore|Karnataka||||||Public/Government|Government
+8316|Govt. Dental College & Research Inst., Bellary|Bellary|Karnataka||||||Public/Government|Government
+8317|Govt. Dental Coll.& Hosp., Jamnagar|Jamnagar|Gujarat||||||Public/Government|Government
+8318|Govt. Dental College & Hosp, Ahmedabad|Ahmedabad|Gujarat||||||Public/Government|Government
+8319|Govt. Dental College & Hosp., Aurangabad|Aurangabad|Maharashtra||||||Public/Government|Government
+8320|Govt. Dental College & Hosp., Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8321|Govt. Dental College & Hosp., Nagpur|Nagpur|Maharashtra||||||Public/Government|Government
+8322|Govt. Dental College, Kottayam|Kottayam|Kerala||||||Public/Government|Government
+8323|Govt. Dental College, Kozhikode|Kozikode|Kerala||||||Public/Government|Government
+8324|Govt. Dental College, Raipur|Raipur|Chhattisgarh||||||Public/Government|Government
+8325|Govt. Dental College, Shimla|Shimla|Himachal Pradesh||||||Public/Government|Government
+8326|Govt. Dental College, Trivandrum|Trivandrum|Kerala||||||Public/Government|Government
+8327|Govt. Medical College, Doda, Kashmir|Kashmir|Jammu and Kashmir||||||Public/Government|Government
+8328|Govt. Medical College, Kabeerdham|Kabeerdham|Chhattisgarh||||||Public/Government|Government
+8329|Govt. Medical College, Pariyaram, Kannur|Kannur|Kerala||||||Public/Government|Government
+8330|Govt. Mohan Kumaramangalam Medical College, Salem|Salem|Tamil Nadu||||||Public/Government|Government
+8331|Govt.Medical Collage Manendragarh|Manendragarh|Chhattisgarh||||||Public/Government|Government
+8332|Grant Medical College, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8333|GSVM Medical College, Kanpur|Kanpur|Uttar Pradesh||||||Public/Government|Government
+8334|Gulbarga Institute of Medical Sciences, Gulbarga|Gulbarga|Karnataka||||||Public/Government|Government
+8335|Guntur Medical College, Guntur|Guntur|Andhra Pradesh||||||Public/Government|Government
+8336|Guru Govind Singh Medical College, Faridkot|Faridkot|Punjab||||||Public/Government|Government
+8337|H.B.T. Medical College & Dr. R.N. Cooper Hospital, Juhu, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8338|Hassan Institute of Medical Sciences, Hassan|Hassan|Karnataka||||||Public/Government|Government
+8339|Haveri Institute of Medical Sciences, Haveri|Haveri|Karnataka||||||Public/Government|Government
+8340|Hazaribagh Medical College, Hazaribagh|Hazaribagh|Jharkhand||||||Public/Government|Government
+8341|IMS BHU Dental, Varanasi|Varanasi|Uttar Pradesh||||||Public/Government|Government
+8342|Indira Gandhi Govt. Dental College, Jammu|Jammu|Jammu and Kashmir||||||Public/Government|Government
+8343|Indira Gandhi Institute of Medical Sciences, Sheikhpura, Patna|Patna|Bihar||||||Public/Government|Government
+8344|Indira Gandhi Medical College & Hospital, Nagpur|Nagpur|Maharashtra||||||Public/Government|Government
+8345|Indira Gandhi Medical College & Research Institute, Puducherry|Puducherry|Puducherry||||||Public/Government|Government
+8346|Indira Gandhi Medical College, Shimla|Shimla|Himachal Pradesh||||||Public/Government|Government
+8347|Institute of Medical Sciences, BHU, Varanasi|Varansi|Uttar Pradesh||||||Public/Government|Government
+8348|Institute of Postgraduate Medical Education & Research, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8349|Jalpaiguri Government Medical College|Jalpaiguri|West Bengal||||||Public/Government|Government
+8350|Jannayak Karpoori Thakur Medical College & Hospital, Madhepura, Bihar|Madhepura|Bihar||||||Public/Government|Government
+8351|Jawaharlal Nehru Institute of Dental Sciences, Imphal|Imphal|Manipur||||||Public/Government|Government
+8352|Jawaharlal Nehru Institute of Medical Sciences, Porompet, Imphal|Imphal|Manipur||||||Public/Government|Government
+8353|Jawaharlal Nehru Medical College, Ajmer|Ajmer|Rajasthan||||||Public/Government|Government
+8354|Jawaharlal Nehru Medical College, Aligarh|Aligarh|Uttar Pradesh||||||Public/Government|Government
+8355|Jawaharlal Nehru Medical College, Bhagalpur|Bhagalpur|Bihar||||||Public/Government|Government
+8356|Jhalawar Medical College, Jhalawar|Jhalawar|Rajasthan||||||Public/Government|Government
+8357|Jhargram Government Medical College & Hospital, Jhargram|Jhargram|West Bengal||||||Public/Government|Government
+8358|JIPMER Karaikal|Karaikal|Puducherry||||||Public/Government|Government
+8359|JIPMER Puducherry|Puducherry|Puducherry||||||Public/Government|Government
+8360|Jorhat Medical College & Hospital, Jorhat|Jorhat|Assam||||||Public/Government|Government
+8361|K A P Viswanathan Government Medical College, Trichy|Trichy|Tamil Nadu||||||Public/Government|Government
+8362|K.H. Patil Institute of Medical Sciences, Gadag|Gadag|Karnataka||||||Public/Government|Government
+8363|Kakatiya Medical College, Warangal|Warangal|Telangana||||||Public/Government|Government
+8364|Kalpana Chawala Govt. Medical College, Karnal, Haryana|Karnal|Haryana||||||Public/Government|Government
+8365|Kalyan Singh Government Medical College|Bulandshahr|Uttar Pradesh||||||Public/Government|Government
+8366|KanyaKumari Government Medical College, Asaripallam|Asaripallam|Tamil Nadu||||||Public/Government|Government
+8367|Karnataka Medical College & Research Institute, Hubballi|Hubballi|Karnataka||||||Public/Government|Government
+8368|Karwar Institute of Medical Sciences, Karwar|Karwar|Karnataka||||||Public/Government|Government
+8369|Kilpauk Medical College, Chennai|Chennai|Tamil Nadu||||||Public/Government|Government
+8370|King George Medical University, Lucknow|Lucknow|Uttar Pradesh||||||Public/Government|Government
+8371|Kodagu Institute of Medical Sciences, Kodagu|Kodagu|Karnataka||||||Public/Government|Government
+8372|Kokrajhar Medical College|Kokrajhar|Assam||||||Public/Government|Government
+8373|Koppal Institute of Medical Sciences, Koppal|Koppal|Karnataka||||||Public/Government|Government
+8374|Kurnool Medical College, Kurnool|Kurnool|Andhra Pradesh||||||Public/Government|Government
+8375|Lady Hardinge Medical College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8376|Lakhimpur Medical College|North Lakhimpur|Assam||||||Public/Government|Government
+8377|Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand|Pithoragarh|Uttarakhand||||||Public/Government|Government
+8378|Late Shri Baliram Kashyap NDMC Govt. Medical College, Jagdalpur|Jagdalpur|Chhattisgarh||||||Public/Government|Government
+8379|Late Shri Lakhi Ram Agrawal Memorial Govt. Medical College, Raigarh|Raigarh|Chhattisgarh||||||Public/Government|Government
+8380|LLRM Medical College, Meerut|Meerut|Uttar Pradesh||||||Public/Government|Government
+8381|Lokmanya Tilak Municipal Medical College, Sion, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8382|M G M Medical College, Indore|Indore|Madhya Pradesh||||||Public/Government|Government
+8383|M G M Medical College, Jamshedpur|Jamshedpur|Jharkhand||||||Public/Government|Government
+8384|M.G.D.C. & Hospital, Puducherry|Puducherry|Puducherry||||||Public/Government|Government
+8385|Madras Medical College, Chennai|Chennai|Tamil Nadu||||||Public/Government|Government
+8386|Madurai Medical College, Madurai|Madurai|Tamil Nadu||||||Public/Government|Government
+8387|Mahamaya Rajkiya Allopathic Medical College, Ambedkarnagar|Ambedkarnagar|Uttar Pradesh||||||Public/Government|Government
+8388|Maharani Laxmi Bai Medical College, Jhansi|Jhansi|Uttar Pradesh||||||Public/Government|Government
+8389|Maharishi Chyawan Medical College, Koriawas|Koriawas|Haryana||||||Public/Government|Government
+8390|Maharshi Devraha Baba Autonomous State Medical College, Deoria|Deoria|Uttar Pradesh||||||Public/Government|Government
+8391|Mahatma Gandhi Institute of Medical Sciences, Sevagram, Wardha|Wardha|Maharashtra||||||Public/Government|Government
+8392|Mahatma Vidur Autonomous State Medical College|Bijnor|Uttar Pradesh||||||Public/Government|Government
+8393|Maharaja Jajati Keshari Medical College, Jajpur|Jajpur|Odisha||||||Public/Government|Government
+8394|Malda Medical College & Hospital, Malda|Malda|West Bengal||||||Public/Government|Government
+8395|Mandya Institute of Medical Sciences, Mandya|Mandya|Karnataka||||||Public/Government|Government
+8396|Maulana Azad Institute of Dental Sciences, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8397|Maulana Azad Medical College, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8398|Medical College, Baroda|Baroda|Gujarat||||||Public/Government|Government
+8399|Medical College, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8400|Medical College, Thiruvananthapuram|Thiruvananthapuram|Kerala||||||Public/Government|Government
+8401|Midnapore Medical College, Midnapore|Midnapore|West Bengal||||||Public/Government|Government
+8402|MKCG Medical College, Berhampur|Berhampur|Odisha||||||Public/Government|Government
+8403|Moti Lal Nehru Medical College, Allahabad|Allahabad|Uttar Pradesh||||||Public/Government|Government
+8404|MP Shah Medical College, Jamnagar|Jamnagar|Gujarat||||||Public/Government|Government
+8405|Murshidabad Medical College & Hospitals, Murshidabad|Murshidabad|West Bengal||||||Public/Government|Government
+8406|Mysore Medical College and Research Institute, Mysore|Mysore|Karnataka||||||Public/Government|Government
+8407|Nagaland Institute of Medical Sciences & Research|Kohima|Nagaland||||||Public/Government|Government
+8408|Nagaon Medical College|Nagaon|Assam||||||Public/Government|Government
+8409|Nair Hosp Dental College & Hosp, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8410|Nalanda Medical College, Patna|Patna|Bihar||||||Public/Government|Government
+8411|Nalbari Medical College, Nalbari|Nalbari|Assam||||||Public/Government|Government
+8412|NAMO Medical Education & Research Institute, Silvassa|Silvassa|Gujarat||||||Public/Government|Government
+8413|Nandi Medical College and Research Institute, Chikkaballapura|Chikkaballapura|Karnataka||||||Public/Government|Government
+8414|Netaji Subhash Chandra Bose Medical College, Jabalpur|Jabalpur|Madhya Pradesh||||||Public/Government|Government
+8415|Nilratan Sircar Medical College, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8416|North Bengal Dent.Coll, Sushrutnagar|Siliguri|West Bengal||||||Public/Government|Government
+8417|North Bengal Medical College, Darjeeling|Darjeeling|West Bengal||||||Public/Government|Government
+8418|North Delhi Muncipal Corporation Medical College, Delhi|New Delhi|Delhi||||||Public/Government|Government
+8419|NEIGRIHMS, Shillong|Shillong|Meghalaya||||||Public/Government|Government
+8420|Osmania Medical College, Hyderabad|Hyderabad|Telangana||||||Public/Government|Government
+8421|Pabitra Mohan Pradhan Medical College, Talcher|Talcher|Odisha||||||Public/Government|Government
+8422|Palamu Medical College, Palamu|Palamu|Jharkhand||||||Public/Government|Government
+8423|Pandit Deendayal Upadhyay Medical College, Rajkot|Rajkot|Gujarat||||||Public/Government|Government
+8424|Patna Dental College & Hospital, Patna|Patna|Bihar||||||Public/Government|Government
+8425|Patna Medical College, Patna|Patna|Bihar||||||Public/Government|Government
+8426|Pb. Govt. Dental College & Hosp, Amritsar|Amritsar|Punjab||||||Public/Government|Government
+8427|Prafulla Chandra Sen Government Medical College & Hospital|Arambagh|West Bengal||||||Public/Government|Government
+8428|Pragjyotishpur Medical College|Guwahati|Assam||||||Public/Government|Government
+8429|Pt Neki Ram Sharma Government Medical College, Bhiwani|Bhiwani|Haryana||||||Public/Government|Government
+8430|Pt. B D Sharma PGIMS, Rohtak|Rohtak|Haryana||||||Public/Government|Government
+8431|Pt. J N M Medical College, Raipur|Raipur|Chhattisgarh||||||Public/Government|Government
+8432|Pt. Jawahar Lal Nehru Government Medical College, Chamba|Chamba|Himachal Pradesh||||||Public/Government|Government
+8433|Pt. Raghunath Murmu Medical College and Hospital, Baripada, Odisha|Baripada|Odisha||||||Public/Government|Government
+8434|Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar|Ahilyanagar|Maharashtra||||||Public/Government|Government
+8435|Lokmata Ahilyabai Holkar Autonomous State Medical College, Auraiya|Kanpur Dehat|Uttar Pradesh||||||Public/Government|Government
+8436|Purulia Government Medical College & Hospital|Purulia|West Bengal||||||Public/Government|Government
+8437|R N T Medical College, Udaipur|Udaipur|Rajasthan||||||Public/Government|Government
+8438|Raichur Institute of Medical Sciences, Raichur|Raichur|Karnataka||||||Public/Government|Government
+8439|Raiganj Government Medical College & Hospital, Raiganj|Raiganj|West Bengal||||||Public/Government|Government
+8440|Rajah Muthiah Dental College and Hos., Annamalai|Annamalai|Tamil Nadu||||||Public/Government|Government
+8441|Chhatrapati Shahu Maharaj Government Medical College, Kolhapur|Kolhapur|Maharashtra||||||Public/Government|Government
+8442|Rajendra Institute of Medical Sciences, Ranchi|Ranchi|Jharkhand||||||Public/Government|Government
+8443|Rajiv Gandhi Institute of Medical Sciences, adilabad|Adilabad|Telangana||||||Public/Government|Government
+8444|Rajiv Gandhi Institute of Medical Sciences, Srikakulam|Srikakulam|Andhra Pradesh||||||Public/Government|Government
+8445|Rajiv Gandhi Medical College and CSM Hospital, Thane|Thane|Maharashtra||||||Public/Government|Government
+8446|Rajkiya Allopathic Medical College, Bahraich, UP|Bahraich|Uttar Pradesh||||||Public/Government|Government
+8447|Rajkiya Medical College Jalaun, Orai, Uttar Pradesh|Orai|Uttar Pradesh||||||Public/Government|Government
+8448|Rajmata Devendra Kumari Singhdeo Govt. Medical College, Ambikapur|Ambikapur|Chhattisgarh||||||Public/Government|Government
+8449|Rampurhat Government Medical College & Hospital, Rampurhat|Rampurhat|West Bengal||||||Public/Government|Government
+8450|Rangaraya Medical College, Kakinada|Kakinada|Andhra Pradesh||||||Public/Government|Government
+8451|Regional Dental College, Guwahati|Guwahati|Assam||||||Public/Government|Government
+8452|Regional Institute of Medical Sciences, Imphal|Imphal|Manipur||||||Public/Government|Government
+8453|RG Kar Medical College, Kolkata|Kolkata|West Bengal||||||Public/Government|Government
+8454|RUHS College of Dental Science, Jaipur|Jaipur|Rajasthan||||||Public/Government|Government
+8455|RUHS College of Medical Sciences, Jaipur|Jaipur|Rajasthan||||||Public/Government|Government
+8456|S N Medical College, Agra|Agra|Uttar Pradesh||||||Public/Government|Government
+8457|S V Medical College, Tirupati|Tirupati|Andhra Pradesh||||||Public/Government|Government
+8458|S.C.B. Medical Coll(Dental), Cuttack|Cuttack|Odisha||||||Public/Government|Government
+8459|Saheed Laxman Nayak Medical College & Hospital, Koraput|Koraput|Odisha||||||Public/Government|Government
+8460|Saheed Rendo Majhi Medical College and Hospital, Bhawanipatna|Bhawanipatna|Odisha||||||Public/Government|Government
+8461|Sarat Chandra Chattopadhyay Government Medical College & Hospital|Uluberia|West Bengal||||||Public/Government|Government
+8462|Sardar Patel Medical College, Bikaner|Bikaner|Rajasthan||||||Public/Government|Government
+8463|SCB Medical College, Cuttack|Cuttack|Odisha||||||Public/Government|Government
+8464|Seth GS Medical College, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8465|Shaheed Hasan Khan Mewati Government Medical College, Nalhar|Nalhar|Haryana||||||Public/Government|Government
+8466|Shaheed Nirmal Mahto Medical College & Hospital, Dhanbad|Dhanbad|Jharkhand||||||Public/Government|Government
+8467|Shaikh-UL-Hind Maulana Mahmood Hasan Medical College, Saharanpur|Saharanpur|Uttar Pradesh||||||Public/Government|Government
+8468|Sher-I-Kashmir Instt. Of Medical Sciences, Srinagar|Srinagar|Jammu and Kashmir||||||Public/Government|Government
+8469|Shillong Medical College|Shillong|Meghalaya||||||Public/Government|Government
+8470|Shimoga Institute of Medical Sciences, Shimoga|Shimoga|Karnataka||||||Public/Government|Government
+8471|Shri Atal Bihari Vajpayee Government Medical College, Faridabad|Faridabad|Haryana||||||Public/Government|Government
+8472|Shri Atal Bihari Vajpayee Medical College & Research Institute|Bengaluru|Karnataka||||||Public/Government|Government
+8473|Shri Kalyan Govt. Medical College, Sikar, Rajasthan|Sikar|Rajasthan||||||Public/Government|Government
+8474|Shri Krishna Medical College, Muzzafarpur|Muzzafarpur|Bihar||||||Public/Government|Government
+8475|Shri Lal Bahadur Shastri Government Medical College, Mandi, HP|Mandi|Himachal Pradesh||||||Public/Government|Government
+8476|Shri Ram Janki Medical College and Hospital Samastipur|Samastipur|Bihar||||||Public/Government|Government
+8477|Shri Vasant Rao Naik Govt. Medical College, Yavatmal|Yavatmal|Maharashtra||||||Public/Government|Government
+8478|Indira Gandhi Memorial Govt. Medical College, Kanker|Kanker|Chhattisgarh||||||Public/Government|Government
+8479|Shyam Shah Medical College, Rewa|Rewa|Madhya Pradesh||||||Public/Government|Government
+8480|Sikkim Government Medical College|Gangtok|Sikkim||||||Public/Government|Government
+8481|Silchar Medical College, Silchar|Silchar|Assam||||||Public/Government|Government
+8482|SMS Medical College, Jaipur|Jaipur|Rajasthan||||||Public/Government|Government
+8483|Soban Singh Jeena Govt. Institute of Medical Science, Almora|Almora|Uttarakhand||||||Public/Government|Government
+8484|Sri Bhausaheb Hire Government Medical College, Dhule|Dhule|Maharashtra||||||Public/Government|Government
+8485|Sri Jagannath Medical College & Hospital, Puri|Puri|Odisha||||||Public/Government|Government
+8486|SRTR Medical College, Ambajogai|Ambajogai|Maharashtra||||||Public/Government|Government
+8487|Stanley Medical College, Chennai|Chennai|Tamil Nadu||||||Public/Government|Government
+8488|Sundarlal Patwa Govt. Medical College|Mandsaur|Madhya Pradesh||||||Public/Government|Government
+8489|SVIMS Sri Padmavathi Medical College for Women, Tirupati|Tirupati|Andhra Pradesh||||||Public/Government|Government
+8490|T D Medical College, Alleppey (Allappuzha)|Alleppey|Kerala||||||Public/Government|Government
+8491|Tamilnadu Govt D.C. & Hosp, Chennai|Chennai|Tamil Nadu||||||Public/Government|Government
+8492|Tamralipto Government Medical College & Hospital|Tamluk|West Bengal||||||Public/Government|Government
+8493|Tezpur Medical College & Hospital, Tezpur|Tezpur|Assam||||||Public/Government|Government
+8494|Thanjavur Medical College, Thanjavur|Thanjavur|Tamil Nadu||||||Public/Government|Government
+8495|Theni Government Medical College, Theni|Theni|Tamil Nadu||||||Public/Government|Government
+8496|Thiruvarur Govt. Medical College, Thiruvarur|Thiruvarur|Tamil Nadu||||||Public/Government|Government
+8497|Thoothukudi Medical College, Thoothukudi|Thoothukudi|Tamil Nadu||||||Public/Government|Government
+8498|Tinsukia Medical College, Assam|Tinsukia|Assam||||||Public/Government|Government
+8499|Tirunelveli Medical College, Tirunelveli|Tirunelveli|Tamil Nadu||||||Public/Government|Government
+8500|Tomo Riba Institute of Health & Medical Sciences, Naharlagun|Naharlagun|Arunachal Pradesh||||||Public/Government|Government
+8501|Topiwala National Medical College, Mumbai|Mumbai|Maharashtra||||||Public/Government|Government
+8502|Uma Nath Singh Autonomous State Medical College Society Jaunpur|Jaunpur|Uttar Pradesh||||||Public/Government|Government
+8503|University College of Medical Sciences & GTB Hospital, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8504|Uttar Pradesh University of Medical Sciences, Etawah|Etawah|Uttar Pradesh||||||Public/Government|Government
+8505|Vardhman Institute of Medical Sciences, Nalanda|Nalanda|Bihar||||||Public/Government|Government
+8506|Vardhman Mahavir Medical College & Safdarjung Hospital, New Delhi|New Delhi|Delhi||||||Public/Government|Government
+8507|Veer Chandra Singh Garhwali Govt. Medical College, Srinagar Garhwal|Pauri Garhwal|Uttarakhand||||||Public/Government|Government
+8508|Veer Surendra Sai Institute of Medical Sciences and Research, Burla|Burla|Odisha||||||Public/Government|Government
+8509|Vijaynagar Institute of Medical Sciences, Bellary|Bellary|Karnataka||||||Public/Government|Government
+8510|Virendra Kumar Sakhlecha Government Medical College|Neemuch|Madhya Pradesh||||||Public/Government|Government
+8511|Yadgiri Institute of Medical Sciences, Yadgiri|Yadgiri|Karnataka||||||Public/Government|Government
+8512|Zoram Medical College, Mizoram|Falkawn|Mizoram||||||Public/Government|Government

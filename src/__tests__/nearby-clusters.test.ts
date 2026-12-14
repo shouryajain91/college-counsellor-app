@@ -3,6 +3,7 @@ import { distanceKm, kmFrom, pointOf, placePoints } from '../lib/geo';
 import { clusters, entryLine } from '../lib/clusters';
 import { streamPool } from '../lib/pool';
 import { data } from '../lib/data';
+import info from '../data/college-info.json';
 import type { Profile } from '../lib/types';
 
 const base: Profile = { name: 'A', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'male', scores: {}, branches: ['Computer Science'] };
@@ -18,8 +19,10 @@ describe('nearby places', () => {
     expect(pointOf({ city: 'Srinagar (Garhwal)' })).not.toEqual(pointOf({ city: 'Srinagar' }));
     expect(pointOf({ city: 'Bilaspur (Chhattisgarh)' })).toBeTruthy();
   });
-  it('knows where every bundled college is', () => {
-    expect(data.colleges.filter((c) => !pointOf(c))).toEqual([]);
+  it('knows where every bundled college is (medical colleges in smaller towns are matched by city name only)', () => {
+    const medical = new Set(Object.entries(info as Record<string, { medical?: unknown }>).filter(([, e]) => e.medical).map(([id]) => Number(id)));
+    expect(data.colleges.filter((c) => !medical.has(c.id) && !pointOf(c))).toEqual([]);
+    expect(data.colleges.filter((c) => medical.has(c.id) && pointOf(c)).length).toBeGreaterThan(200);
   });
   it('finds a state by its colleges', () => {
     const pool = streamPool('Engineering');

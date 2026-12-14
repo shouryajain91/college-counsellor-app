@@ -48,7 +48,7 @@ const events = (await getAll<Parameters<typeof toEvent>[0]>('calendar_events?sel
 const scholarships = (await getAll<Parameters<typeof toScholarship>[0]>('scholarships?select=id,name,level,state,college_id,tiers&order=id'))
   .map(toScholarship).filter((s): s is Scholarship => s != null);
 const colleges = (await getAll<Parameters<typeof toCollege>[0]>(
-  'colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&order=id',
+  'colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh,ownership:extra->>ownership&order=id',
 )).map(toCollege).filter((c) => c.name);
 
 const catFilter = inList(CATS.flatMap((k) => [k, `${k}|H`, `${k}|O`, `${k}|S`]));
