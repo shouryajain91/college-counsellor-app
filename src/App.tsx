@@ -3,7 +3,8 @@ import { App as CapApp } from '@capacitor/app';
 import { BookOpenCheck, GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
 import { NavContext, type Nav, type Screen } from './components/ui';
 import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
-import { listenForReminderTaps, syncReminders } from './lib/notify';
+import { listenForReminderTaps, showNow, syncReminders } from './lib/notify';
+import { accountOf, fetchAnnouncements, syncNow } from './lib/sync';
 import { alertsKey, syncAlerts } from './lib/alerts';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
@@ -160,6 +161,25 @@ export default function App() {
     return () => clearTimeout(t);
   }, [alertsKeyNow, alertsSynced]);
 
+  // Keep the student's data saved with their account (lib/sync.ts), so a new phone can get it back: load and join on
+  // launch, when the app comes back to the front and when the account changes; save a few seconds after a change.
+  // Announcements from the counsellor are fetched at the same times and shown as phone notifications.
+  const acctId = useStore((x) => accountOf(x)?.id ?? '');
+  const syncSig = useStore((x) => (x.profile ? JSON.stringify([x.profile, x.shortlist, x.follows, x.choices ?? null, x.compare ?? []]) : ''));
+  const prepSig = usePrep((p) => JSON.stringify([p.attempts.length, p.attempts[p.attempts.length - 1]?.at ?? '', p.mocks?.length ?? 0, p.exams ?? null, p.examSubjects ?? null, p.reminder ?? null]));
+  useEffect(() => {
+    if (!hasProfile) return;
+    const fresh = () => { void syncNow({ pull: true }); void fetchAnnouncements(showNow); };
+    fresh();
+    const sub = CapApp.addListener('resume', fresh);
+    return () => { void sub.then((h) => h.remove()); };
+  }, [acctId, hasProfile]);
+  useEffect(() => {
+    if (!acctId || !syncSig) return;
+    const t = setTimeout(() => { void syncNow(); }, 4000);
+    return () => clearTimeout(t);
+  }, [acctId, syncSig, prepSig]);
+
   // Remember where the student is, so reopening the app carries on from the same screen.
   useEffect(() => { if (hasProfile) setUi({ stack }); }, [stack, hasProfile]);
 
@@ -168,7 +188,7 @@ export default function App() {
 
   let body;
   if (!hasProfile) {
-    body = adminFromWelcome ? <Admin /> : <Onboarding onAdmin={() => setAdminFromWelcome(true)} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour(0); }} />;
+    body = adminFromWelcome ? <Admin /> : <Onboarding onAdmin={() => setAdminFromWelcome(true)} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour(0); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour('done'); showToast('Your saved data is back on this phone'); }} />;
   } else {
     body = (
       <>

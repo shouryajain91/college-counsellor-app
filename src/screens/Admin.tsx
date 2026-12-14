@@ -9,6 +9,7 @@ import { getState, setState, useStore } from '../lib/store';
 import { getUi, setUi, tryAdminPin } from '../lib/ui';
 import { openExternal } from '../lib/sources';
 import { ADMIN_PANEL_URL } from './ServerAdmin';
+import { getAdminPassword, sendAnnouncement } from '../lib/review';
 import type { PlanSettings } from '../lib/types';
 
 const NUM_FIELDS: [keyof PlanSettings, string][] = [
@@ -30,6 +31,11 @@ export function Admin() {
   const [draft, setDraft] = useState<PlanSettings>(settings);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [link, setLink] = useState('');
+  const [toStream, setToStream] = useState('');
+  const [toClass, setToClass] = useState('');
+  const [sending, setSending] = useState(false);
+  const linkOk = !link.trim() || /^https:\/\/\S+$/.test(link.trim());
 
   if (!ok) {
     return (
@@ -51,12 +57,23 @@ export function Admin() {
     );
   }
 
-  const broadcast = () => {
-    if (!title.trim() || !body.trim()) return;
-    setState((x) => ({ ...x, inbox: [{ id: uid(), at: new Date().toISOString(), title: title.trim(), body: body.trim(), from: 'admin' as const }, ...x.inbox] }));
-    void showNow(title.trim(), body.trim());
-    setTitle(''); setBody('');
-    nav.toast('Sent to the inbox on this phone');
+  // With the server admin password on this phone, an announcement goes to every student's app; without it, only here.
+  const toServer = !!getAdminPassword();
+  const broadcast = async () => {
+    if (!title.trim() || !body.trim() || !linkOk) return;
+    const a = { title: title.trim(), body: body.trim(), link: link.trim() || undefined, audience: { streams: toStream ? [toStream] : [], classes: toClass ? [toClass] : [] } };
+    if (toServer) {
+      setSending(true);
+      const r = await sendAnnouncement(a);
+      setSending(false);
+      if (!r.ok) { nav.toast(`Not sent: ${r.error}`); return; }
+      nav.toast('Sent. Students get it the next time they open the app');
+    } else {
+      setState((x) => ({ ...x, inbox: [{ id: uid(), at: new Date().toISOString(), title: a.title, body: a.body, from: 'admin' as const, ...(a.link ? { link: a.link } : {}) }, ...x.inbox] }));
+      void showNow(a.title, a.body);
+      nav.toast('Sent to the inbox on this phone only');
+    }
+    setTitle(''); setBody(''); setLink('');
   };
 
   return (
@@ -116,8 +133,23 @@ export function Admin() {
         <Section title="Send an announcement">
           <Field label="Title"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="JoSAA round 2 results are out" /></Field>
           <Field label="Message"><textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-          <button className="btn btn-primary btn-block" disabled={!title.trim() || !body.trim()} onClick={broadcast}>Send</button>
-          <Card><small className="muted">In this version an announcement reaches only this phone. Sending to every student needs a small server with push notifications, which is the next step.</small></Card>
+          <Field label="Link (optional, starts with https://)"><input inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://josaa.nic.in" /></Field>
+          {toServer && (
+            <>
+              <Field label="Stream"><select value={toStream} onChange={(e) => setToStream(e.target.value)}>
+                <option value="">All streams</option>
+                {['Engineering', 'Medical', 'Design', 'Law', 'Sciences', 'Commerce'].map((x) => <option key={x} value={x}>{x}</option>)}
+              </select></Field>
+              <Field label="Class"><select value={toClass} onChange={(e) => setToClass(e.target.value)}>
+                <option value="">All classes</option><option value="11">Class 11</option><option value="12">Class 12</option><option value="other">Finished class 12</option>
+              </select></Field>
+            </>
+          )}
+          {!linkOk && <p className="muted small">The link must start with https://</p>}
+          <button className="btn btn-primary btn-block" disabled={sending || !title.trim() || !body.trim() || !linkOk} onClick={() => void broadcast()}>{sending ? 'Sending' : toServer ? 'Send to students' : 'Send to this phone'}</button>
+          <Card><small className="muted">{toServer
+            ? 'Goes to every student in the stream and class you picked. Their app shows it in Alerts and as a phone notification the next time it opens or comes back to the front.'
+            : 'The server admin password is not saved on this phone, so this reaches only this phone. Enter it once in "Review alerts and updates" above to send to every student.'}</small></Card>
         </Section>
 
         <Section title="Testing">

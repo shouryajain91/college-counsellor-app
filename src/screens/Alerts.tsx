@@ -8,6 +8,7 @@ import { followedTimeline, isNative, plannedReminders } from '../lib/notify';
 import { planStatus } from '../lib/plan';
 import { setState, useStore } from '../lib/store';
 import { validPhone } from './questions';
+import { openExternal } from '../lib/sources';
 
 export function Alerts() {
   const nav = useNav();
@@ -93,6 +94,7 @@ export function Alerts() {
               <Card key={m.id} className="inbox-card">
                 <div className="college-top"><span className="ic-row"><Megaphone size={16} /><strong>{m.title}</strong></span>{m.from === 'admin' && <Badge tone="purple">Counsellor</Badge>}</div>
                 <span>{m.body}</span>
+                {m.link && <button className="link small" onClick={() => openExternal(m.link!)}>Open the link</button>}
                 <small className="muted">{new Date(m.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small>
               </Card>
             ))}

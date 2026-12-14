@@ -694,3 +694,6 @@ p { margin: 0; }
 .choice-btns { display: flex; gap: 0; }
 .choice-btns .icon-btn:disabled { opacity: .3; }
 .tasks > .task-tile:last-child:nth-child(odd) { grid-column: span 2; min-height: 0; }
+
+/* Move to a new phone: the restore code in My profile */
+.restore-code { font-size: 1.35rem; letter-spacing: 0.12em; font-family: ui-monospace, monospace; }

@@ -167,3 +167,14 @@ export async function decideMany(sel: { alerts: number[]; updates: number[] }, y
   }
   return out;
 }
+
+/** An announcement to every student's app (or those in the audience), through the server. Each app fetches it on launch. */
+export async function sendAnnouncement(a: { title: string; body: string; link?: string; audience?: { streams?: string[]; classes?: string[] } }): Promise<{ ok: true; id: number } | { ok: false; error: string }> {
+  try {
+    const r = await call({ action: 'announce_send', ...a });
+    if (r.status === 200 && r.json?.ok) return { ok: true, id: Number(r.json.id) };
+    return { ok: false, error: r.status === 503 || r.status === 500 || r.status === 404 ? 'The server is not ready for announcements yet' : r.json?.error || `Server error (${r.status})` };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Could not send' };
+  }
+}

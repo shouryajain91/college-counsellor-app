@@ -66,7 +66,7 @@ export interface Profile {
   govtSchool?: boolean;
 }
 
-export interface InboxItem { id: string; at: string; title: string; body: string; from: 'admin' | 'app'; read?: boolean }
+export interface InboxItem { id: string; at: string; title: string; body: string; from: 'admin' | 'app'; read?: boolean; /** https page the counsellor linked, if any. */ link?: string }
 export interface PlanSettings {
   trialDays: number; freeSearchesPerDay: number; freeChatsPerDay: number; freeAlerts: number;
   priceMonthly: number; priceYearly: number; adminPin: string;

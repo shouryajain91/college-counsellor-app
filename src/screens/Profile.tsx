@@ -9,6 +9,8 @@ import { getUi } from '../lib/ui';
 import { APP_BUILD } from '../lib/updates';
 import type { Profile as P } from '../lib/types';
 import { PlanBanner } from './Home';
+import { MovePhone } from './Restore';
+import { resetSyncMeta } from '../lib/sync';
 import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question, whatYouGet } from './questions';
 
 const INCOME = [
@@ -143,6 +145,7 @@ export function Profile() {
         <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
         <Section title="For scholarships"><div className="plist">{EXTRA_QUESTIONS.map(row)}</div></Section>
+        <MovePhone />
         <Section title="More">
           <div className="plist">
             {st.tier !== 'premium' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
@@ -150,10 +153,10 @@ export function Profile() {
             <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'about' })}><span className="ic-row"><Info size={18} /> About this app</span><ChevronRight size={18} /></button>
             {adminUnlocked && <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>}
-            <button className="prow danger" onClick={() => (confirmReset ? resetState() : setConfirmReset(true))}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
+            <button className="prow danger" onClick={() => { if (confirmReset) { resetState(); resetSyncMeta(); } else setConfirmReset(true); }}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
           </div>
         </Section>
-        <p className="fine">Your name, mobile, profile and chat questions go to the College Finder server, which answers in Counsellor (the same counsellor as on WhatsApp and the website) and sends the alerts you follow. The rest stays on this phone.</p>
+        <p className="fine">Your name, mobile, profile and chat questions go to the College Finder server, which answers in Counsellor (the same counsellor as on WhatsApp and the website) and sends the alerts you follow. Once you add your mobile number, your saved colleges, lists, test prep settings and practice answers are also kept with your account there, so you can move to a new phone. The rest stays on this phone.</p>
         {/* One tap to the admin PIN screen. Students see the link but can't go past the PIN. */}
         <p className="fine">App build {APP_BUILD || 'dev'}{!adminUnlocked && <> · <button className="link small" onClick={() => nav.push({ name: 'admin' })}>Admin</button></>}</p>
       </div>

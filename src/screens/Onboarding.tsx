@@ -3,18 +3,20 @@ import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Spar
 import { Progress, WhyGet } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
 import { routeInStream, streamOf } from '../lib/streams';
-import { setState, useStore } from '../lib/store';
+import { getState, setState, useStore } from '../lib/store';
 import { getUi, setUi } from '../lib/ui';
 import type { Profile } from '../lib/types';
 import { Demo } from './Demo';
+import { Restore } from './Restore';
 import { emptyProfile, useQuestions, whatYouGet } from './questions';
 
-export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: () => void }) {
+export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: () => void; onRestored?: () => void }) {
   // Carry on from the same question if the app was closed part-way.
   const [step, setStep] = useState(() => getUi().onboarding?.step ?? -1);
   const [draft, setDraft] = useState<Profile>(() => getUi().onboarding?.draft ?? emptyProfile());
   const [finding, setFinding] = useState(false);
   const [demo, setDemo] = useState(false);
+  const [restore, setRestore] = useState(false);
   // Admin sign-in is hidden from students: seven quick taps on the badge opens it.
   const taps = useRef({ n: 0, at: 0 });
   const tapBadge = () => {
@@ -49,6 +51,14 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
     );
   }
 
+  if (step < 0 && restore) {
+    return <Restore onBack={() => setRestore(false)} onDone={() => {
+      setRestore(false);
+      setUi({ onboarding: undefined, tour: 'done' });
+      if (getState().profile) (onRestored ?? onDone)(); else setStep(0);
+    }} />;
+  }
+
   if (step < 0 && demo) return <Demo onDone={() => { setDemo(false); setStep(0); }} />;
 
   if (step < 0) {
@@ -68,6 +78,7 @@ export function Onboarding({ onAdmin, onDone }: { onAdmin: () => void; onDone: (
         <div className="welcome-cta">
           <button className="btn btn-primary btn-block btn-lg" onClick={() => setDemo(true)}>See how it works <ArrowRight size={18} /></button>
           <button className="btn btn-ghost btn-block" onClick={() => setStep(0)}>Skip and start</button>
+          <button className="btn btn-ghost btn-block" onClick={() => setRestore(true)}>I've used this app before</button>
           <p className="fine">Takes about 2 minutes. We need these answers to show the colleges you can actually get into. Everything is free for {trialDays} days.</p>
         </div>
       </div>
