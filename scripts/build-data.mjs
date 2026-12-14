@@ -6,6 +6,8 @@ const raw = (f) => readFileSync(new URL(`../data/raw/${f}`, import.meta.url), 'u
 const num = (s) => (s === '' || s == null ? null : Number(s));
 
 function kindOf(name, type) {
+  if (/All India Institute of Medical Sciences|^AIIMS\b/i.test(name)) return 'AIIMS';
+  if (/Medical|Dental|Health Sciences/i.test(name) && /\bGovernment\b|\bGovt\.?\b|^GMC\b/i.test(name)) return 'Government';
   if (/National Institute of Design/i.test(name)) return 'NID';
   if (/National Institute of Fashion Technology|^NIFT\b/i.test(name)) return 'NIFT';
   if (/National Law (University|School)|NALSAR|Law University|University of Law/i.test(name)) return 'NLU';

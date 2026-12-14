@@ -23,8 +23,9 @@ export interface Parsed {
 }
 
 /** Well-known groups of colleges students name, matched on the college's name. */
-export type Group = 'NLU' | 'IIT' | 'NIT' | 'IIIT' | 'NID' | 'NIFT' | 'IIM' | 'IISER';
+export type Group = 'AIIMS' | 'NLU' | 'IIT' | 'NIT' | 'IIIT' | 'NID' | 'NIFT' | 'IIM' | 'IISER';
 const GROUPS: [Group, RegExp, RegExp, string][] = [
+  ['AIIMS', /\baiims\b/, /all india institute of medical sciences|^aiims\b/i, 'the AIIMS'],
   ['NLU', /\bnlus?\b|national law/, /national law|nalsar|juridical sciences|national university of (study and research in )?law|dharmashastra/i, 'the NLUs'],
   ['IIIT', /\biiits?\b/, /indian institute of information technology|\biiit/i, 'the IIITs'],
   ['IIT', /\biits?\b/, /^indian institute of technology/i, 'the IITs'],
@@ -43,6 +44,7 @@ const EXAM_HELP = /\b(which|what|kaun ?s[aei]|kon ?s[aei]|konsa)\b[^.?!]*\bexams
 const UNSURE = /\b(don'?t know|dont know|do not know|not sure|no idea|unsure|idk|pata nahi|nahi pata|nahin pata)\b/;
 
 const EXAM_ALIASES: [RegExp, string][] = [
+  [/\bneet\b|\bmbbs\b|\bbds\b/, 'NEET UG'],
   [/jee\s*adv(anced)?|\badvanced\b/, 'JEE Advanced'],
   [/jee\s*main(s)?|\bmains?\b|\bjee\b/, 'JEE Main'],
   [/mht[\s-]*cet|\bmhtcet\b|\bmht\b/, 'MHT CET'],
@@ -97,7 +99,7 @@ export function parse(text: string): Parsed {
     else if (t.includes(name)) p.locationState = s;
   }
   if (/\bany (branch|course)\b/.test(t)) p.headline = false;
-  else if (/\bcse\b|computer|\bcs\b|software|\bai\b|\bba\s*llb\b|\bb\.?\s?com\b|communication|\bonly\b/.test(t)) p.headline = true;
+  else if (/\bcse\b|computer|\bcs\b|software|\bai\b|\bba\s*llb\b|\bmbbs\b|\bb\.?\s?com\b|communication|\bonly\b/.test(t)) p.headline = true;
 
   if (UNSURE.test(t)) p.unsure = true;
   if (/scholarship|fee waiver|financial aid|free education/.test(t)) p.intent = 'scholarship';

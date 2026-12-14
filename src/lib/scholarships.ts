@@ -1,5 +1,5 @@
 import { cutoffsByCollege, data } from './data';
-import { examsOf, routeInStream, streamOf } from './streams';
+import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import type { Cond, Profile, Scholarship, Tier } from './types';
 
 export type Verdict = 'Eligible' | 'Possibly' | 'Not eligible';
@@ -16,6 +16,16 @@ const FIELD_LABEL: Record<string, string> = {
 
 const inRange = (v: number, min: number | null, max: number | null) => (min == null || v >= min) && (max == null || v <= max);
 const lakh = (n: number) => `${(n / 100000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} lakh`;
+
+/** Words that name each stream's courses in a scheme's course condition. */
+const COURSE_WORDS: [Stream, RegExp][] = [
+  ['Engineering', /\bB\.?\s?E\b|B\.?\s?Tech|engineering/i],
+  ['Medical', /MBBS|\bBDS\b|medical|medicine/i],
+  ['Sciences', /\bB\.?\s?Sc\b|\bBS\b|natural and basic sciences/i],
+  ['Law', /\bLL\.?\s?B\b|\blaw\b/i],
+  ['Design', /\bB\.?\s?Des\b|\bdesign\b/i],
+  ['Commerce', /\bB\.?\s?Com\b|\bBBA\b|commerce/i],
+];
 
 /** Checks one condition: true, false, or null when the profile can't tell. */
 export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: string } {
@@ -55,6 +65,13 @@ export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: st
       return p.hosteller == null ? { ok: null, why: label } : { ok: p.hosteller, why: label };
     case 'first_graduate':
       return p.firstGraduate == null ? { ok: null, why: label } : { ok: p.firstGraduate, why: label };
+    case 'course': {
+      // "BE/BTech or MBBS", "BSc… in natural and basic sciences": a course list that leaves out the student's stream rules them out.
+      const said = COURSE_WORDS.filter(([, re]) => re.test(text ?? '')).map(([st]) => st);
+      const why = `for ${text}`;
+      if (!said.length || !p.stream) return { ok: null, why };
+      return { ok: said.includes(streamOf(p)), why };
+    }
     default:
       return { ok: null, why: text ? `${label}: ${text}` : label };
   }

@@ -4,7 +4,7 @@ import { hasNumber } from './scores';
 import { examsOf, routeInStream, streamOf } from './streams';
 import type { College, Profile } from './types';
 
-export const NOUN: Record<string, string> = { Engineering: 'engineering', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
+export const NOUN: Record<string, string> = { Engineering: 'engineering', Medical: 'medical', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
 
 /** Colleges with at least one cutoff in this stream. */
 export function streamPool(stream: string): College[] {

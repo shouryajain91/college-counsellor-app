@@ -15,7 +15,7 @@ describe('data snapshot', () => {
   it('has the reference data', () => {
     expect(data.colleges.length).toBe(322);
     expect(data.cutoffs.length).toBe(1356);
-    expect(data.exams.length).toBe(49);
+    expect(data.exams.length).toBe(50);
     expect(data.scholarships.length).toBe(37);
     for (const c of data.cutoffs) expect(data.colleges.some((x) => x.id === c.c)).toBe(true);
   });
@@ -77,6 +77,15 @@ describe('scholarships', () => {
     const cond = ['domicile_state', null, null, null, 'Assam, Manipur, Tripura'] as Parameters<typeof checkCond>[0];
     expect(checkCond(cond, student({ homeState: 'Manipur' })).ok).toBe(true);
     expect(checkCond(cond, student({ homeState: 'Bihar' })).ok).toBe(false);
+  });
+  it('checks a course list against the stream', () => {
+    const sci = ['course', null, null, null, 'BSc, BS or Integrated MSc in natural and basic sciences'] as Parameters<typeof checkCond>[0];
+    const engMed = ['course', null, null, null, 'BE/BTech or MBBS'] as Parameters<typeof checkCond>[0];
+    expect(checkCond(sci, student({ stream: 'Medical' })).ok).toBe(false);
+    expect(checkCond(sci, student({ stream: 'Sciences' })).ok).toBe(true);
+    expect(checkCond(engMed, student({ stream: 'Medical' })).ok).toBe(true);
+    expect(checkCond(engMed, student({ stream: 'Engineering' })).ok).toBe(true);
+    expect(checkCond(engMed, student({ stream: 'Law' })).ok).toBe(false);
   });
   it('keeps state schemes to students of that state', () => {
     const res = evalAll(student({ homeState: 'Kerala', incomeInr: 100000, class12Pct: 92 }));

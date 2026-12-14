@@ -265,7 +265,9 @@ export const TAIL_QUESTIONS: Question[] = [
     title: () => 'What do you want to do after college?',
     why: (p) => (streamOf(p) === 'Law'
       ? 'Law schools differ a lot: some are known for corporate recruitment, others for moots, litigation or judiciary results. This lets us point you to the ones that fit.'
-      : 'Colleges are strong at different things. Placements, a good base for an MBA, or a path to MS and research each favour different colleges, so we rank yours by what you want.'),
+      : streamOf(p) === 'Medical'
+        ? 'Medical colleges differ in hospital exposure, how their students do in NEET PG, and fees. This lets us point you to the ones that fit what you want after MBBS or BDS.'
+        : 'Colleges are strong at different things. Placements, a good base for an MBA, or a path to MS and research each favour different colleges, so we rank yours by what you want.'),
     optional: true,
     valid: () => true,
     render: (p, set) => {

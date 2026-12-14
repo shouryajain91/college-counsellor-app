@@ -47,3 +47,4 @@ IISER IAT|[["2027-03-05","2027-04-13"]]|2027-06-07|2027-06-30|tentative|186000|E
 BUMAT|[["2026-11-15","2027-06-05"]]|2027-06-12|2027-06-19|estimated||Estimated from 2026.
 KLEE|[["2027-06-10","2027-06-17"]]|2027-06-28|2027-07-16|estimated||Kerala 5-yr LLB entrance. Estimated from 2026.
 IIMB DBE Test|[["2027-04-13","2027-06-30"]]|2027-07-25|2027-08-10|estimated||Estimated from 2026.
+NEET UG|[["2027-02-08","2027-03-08"]]|2027-05-02|2027-06-14|estimated|1999895|MBBS, BDS, AYUSH. NTA notice not out; Careers360 expects 2 May 2027. Moving to a computer-based test from 2027, possibly over several days.

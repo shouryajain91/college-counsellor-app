@@ -12,7 +12,7 @@ const law: Profile = { name: 'A', stream: 'Law', classLevel: '12', homeState: 'D
 describe('college pages beyond placements', () => {
   it('has law facts for NLU Delhi', () => {
     const f = collegeFacts(3021, 'Law')!;
-    expect(f.lawRank).toBe(2);
+    expect(f.streamRank).toBe(2);
     expect(f.intake).toBe(120);
     expect(f.yrs).toBe(5);
   });

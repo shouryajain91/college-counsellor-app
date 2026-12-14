@@ -38,8 +38,8 @@ export interface Dataset {
 export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categoryRank?: number; percentile?: number; score?: number }
 export interface Profile {
   name: string;
-  /** Broad stream: Engineering, Design, Law, Sciences or Commerce. Older profiles have none and count as Engineering. */
-  stream?: 'Engineering' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
+  /** Broad stream: Engineering, Medical, Design, Law, Sciences or Commerce. Older profiles have none and count as Engineering. */
+  stream?: 'Engineering' | 'Medical' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
   /** 10-digit Indian mobile number, for alerts. */
   phone?: string;
   /** The student ticked the WhatsApp consent box; the time they did. Unticking clears both. */

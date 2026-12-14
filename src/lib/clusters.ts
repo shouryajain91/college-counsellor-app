@@ -11,7 +11,7 @@ import type { College, Cutoff, Profile } from './types';
 export interface Cluster { key: string; title: string; note?: string; colleges: College[]; km?: Map<number, number> }
 
 const byNirf = (a: College, b: College) => (a.nirf ?? 999) - (b.nirf ?? 999);
-const isGovt = (c: College) => c.ownership === 'Public/Government' || ['IIT', 'NIT', 'IIIT', 'IISc', 'IISER', 'NID', 'NIFT', 'NLU', 'Government'].includes(c.kind);
+const isGovt = (c: College) => c.ownership === 'Public/Government' || ['IIT', 'NIT', 'IIIT', 'IISc', 'IISER', 'NID', 'NIFT', 'NLU', 'AIIMS', 'Government'].includes(c.kind);
 const isPrivate = (c: College) => c.kind === 'Private' || c.ownership === 'Private';
 
 /** Streams where students choose on placements. For law, design and sciences, other things matter more. */
@@ -44,7 +44,7 @@ export function clusters(p: Profile): Cluster[] {
     return rows.length ? Math.min(...rows.map((k) => k.s ?? k.a)) : null;
   };
   const demand = placementsMatter(stream) ? null : { key: 'demand', title: 'Hardest to get into', note: 'Lowest closing rank last year (General)', colleges: pool.filter((c) => closing(c) != null).sort((a, b) => closing(a)! - closing(b)!) };
-  const research = stream === 'Law' || stream === 'Design' ? null : { key: 'research', title: 'Strong for higher studies', note: 'National institutes and top NIRF ranks', colleges: pool.filter((c) => ['IIT', 'IISc', 'IISER', 'NIT'].includes(c.kind) || (c.nirf ?? 999) <= 50).sort(byNirf) };
+  const research = stream === 'Law' || stream === 'Design' || stream === 'Medical' ? null : { key: 'research', title: 'Strong for higher studies', note: 'National institutes and top NIRF ranks', colleges: pool.filter((c) => ['IIT', 'IISc', 'IISER', 'NIT'].includes(c.kind) || (c.nirf ?? 999) <= 50).sort(byNirf) };
   const govt = { key: 'govt', title: 'Government colleges', note: 'Usually lower fees', colleges: pool.filter(isGovt).sort(byNirf) };
   const priv = { key: 'private', title: 'Private colleges', colleges: pool.filter(isPrivate).sort(byNirf) };
   const limit = p.budgetLakh ?? 15;

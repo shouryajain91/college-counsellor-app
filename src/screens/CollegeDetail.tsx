@@ -254,12 +254,12 @@ function Kpis({ c, stream, facts }: { c: College; stream: ReturnType<typeof stre
       </div>
     );
   }
-  const rank = stream === 'Law' ? facts?.lawRank : null;
+  const rank = stream === 'Law' || stream === 'Medical' ? facts?.streamRank : null;
   return (
     <div className="kpis">
       {fees}
-      {stream === 'Law'
-        ? <div><Award size={16} /><strong>{rank ? `#${rank}` : c.nirf ? `#${c.nirf}` : '—'}</strong><small>{rank ? 'NIRF law rank' : 'NIRF rank'}</small></div>
+      {stream === 'Law' || stream === 'Medical'
+        ? <div><Award size={16} /><strong>{rank ? `#${rank}` : stream === 'Law' && c.nirf ? `#${c.nirf}` : '—'}</strong><small>{rank ? `NIRF ${stream.toLowerCase()} rank` : 'NIRF rank'}</small></div>
         : stream === 'Sciences' && facts?.higherStudies
           ? <div><TrendingUp size={16} /><strong>{facts.higherStudies}%</strong><small>Go on to study</small></div>
           : <div><Award size={16} /><strong>{facts?.rating?.replace('/5', '') ?? '—'}</strong><small>Student rating /5</small></div>}
@@ -274,7 +274,7 @@ const covers = (s: string) => s.replace(/\s*\((?:as reported|official|Careers360
 function AboutCollege({ facts, stream }: { facts: CollegeFacts; stream: ReturnType<typeof streamOf> }) {
   const rows: [string, string][] = [];
   if (facts.progs.length) rows.push([facts.progs.length > 1 ? 'Programmes' : 'Programme', facts.progs.join(', ')]);
-  if (facts.lawRank) rows.push(['NIRF law rank', `#${facts.lawRank}`]);
+  if (facts.streamRank) rows.push([`NIRF ${stream.toLowerCase()} rank`, `#${facts.streamRank}`]);
   if (facts.yrs) rows.push(['Course length', `${facts.yrs} years`]);
   if (facts.intake) rows.push(['Seats a year', fmtNum(facts.intake)]);
   if (facts.rating) rows.push(['Student rating', facts.rating]);

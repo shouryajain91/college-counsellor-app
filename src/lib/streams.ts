@@ -3,7 +3,7 @@
 import { defaultStatus } from './scores';
 import type { Profile } from './types';
 
-export type Stream = 'Engineering' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
+export type Stream = 'Engineering' | 'Medical' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
 
 export interface StreamInfo {
   id: Stream;
@@ -57,6 +57,20 @@ export const STREAMS: StreamInfo[] = [
     headline: { key: 'Computer Science', label: 'Computer Science', short: 'CSE' },
     specWhy: 'Computer Science closes at much better ranks than other branches. Telling us lets us show your chances for the branch you want, not just any seat.',
     example: 'JEE Main rank 20000, OBC, CSE under 15 lakh',
+  },
+  {
+    id: 'Medical', label: 'Medical', sub: 'MBBS and BDS through NEET UG',
+    main: ['NEET UG'],
+    groups: [['Main exam', ['NEET UG']]],
+    routes: ['MCC (NEET UG)'],
+    specialisations: [
+      { key: 'MBBS', label: 'MBBS', sub: 'Doctor of medicine, 5½ years with internship' },
+      { key: 'BDS', label: 'BDS', sub: 'Dentistry, 5 years with internship' },
+      { key: 'Any', label: 'Not sure yet' },
+    ],
+    headline: { key: 'MBBS', label: 'MBBS', short: 'MBBS' },
+    specWhy: 'MBBS closes at much better ranks than BDS at the same college. Telling us lets us show your chances for the course you want.',
+    example: 'NEET rank 45000, OBC, MBBS',
   },
   {
     id: 'Design', label: 'Design', sub: 'B.Des at NID, NIFT and the IITs',
@@ -155,6 +169,13 @@ export function goalOptions(stream: Stream): { value: string; label: string; sub
       { value: 'llm', label: 'LLM or study abroad' },
       { value: 'govt', label: 'Civil services or policy' }, common,
     ];
+    case 'Medical': return [
+      { value: 'pg', label: 'MD or MS after MBBS', sub: 'Through NEET PG' },
+      { value: 'govt', label: 'Government doctor', sub: 'State health services, armed forces' },
+      { value: 'practice', label: 'My own clinic or hospital job' },
+      { value: 'abroad', label: 'Practise or study abroad', sub: 'USMLE, PLAB' },
+      { value: 'research', label: 'Research' }, common,
+    ];
     case 'Design': return [
       { value: 'placements', label: 'Job at a design company', sub: 'Studios, tech firms, fashion houses' },
       { value: 'business', label: 'My own studio or label' },
@@ -179,16 +200,16 @@ export function goalOptions(stream: Stream): { value: string; label: string; sub
   }
 }
 
-/** Exams outside the five streams, shown on the Exams screen under Other with their own field. */
+/** Exams outside the streams, shown on the Exams screen under Other with their own field. */
 export const OTHER_EXAMS: [string, string[]][] = [
-  ['Medical', ['NEET UG', 'AIIMS B.Sc Nursing']],
+  ['Nursing', ['AIIMS B.Sc Nursing']],
   ['Architecture', ['JEE Main Paper 2', 'NATA']],
   ['Hotel management', ['NCHM JEE']],
   ['Merchant navy', ['IMU CET']],
   ['Defence', ['NDA']],
 ];
 const OTHER_FIELD = new Map(OTHER_EXAMS.flatMap(([field, list]) => list.map((e) => [e, field] as const)));
-/** The field of an exam outside the five streams (Medical for NEET UG), or null. */
+/** The field of an exam outside the streams (Nursing for AIIMS B.Sc Nursing), or null. */
 export const otherField = (exam: string): string | null => OTHER_FIELD.get(exam) ?? null;
 
 /** Every stream an exam belongs to (CUET UG serves both Sciences and Commerce). */
@@ -226,6 +247,7 @@ export function ensureMainExams(p: Profile): Profile {
 /** Headline programme matcher for live cutoff rows, by route. */
 export function headlinePattern(route: string): RegExp | null {
   switch (route) {
+    case 'MCC (NEET UG)': return /\bMBBS\b/i;
     case 'NIFT': return /communication/i;
     case 'CLAT': case 'AILET': return /(^|[^B])B\.?\s?A\.?,?\s*LL\.?\s?B/i;
     case 'IISER IAT': case 'IISc BS (IAT)': return /computer|data/i;

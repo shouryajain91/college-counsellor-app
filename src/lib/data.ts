@@ -81,6 +81,7 @@ export const EXAM_INPUTS: { exam: string; kind: 'rank' | 'percentile' | 'mark' |
   { exam: 'SRMJEEE', kind: 'rank', hint: 'Rank', routes: ['SRMJEEE (own test)'] },
   { exam: 'AEEE', kind: 'rank', hint: 'Amrita AEEE rank', routes: ['AEEE (own test)'] },
   { exam: 'VITEEE', kind: 'rank', hint: 'Rank', routes: ['VITEEE (own test)'] },
+  { exam: 'NEET UG', kind: 'rank', hint: 'All-India rank (AIR)', routes: ['MCC (NEET UG)'] },
   { exam: 'UCEED', kind: 'rank', hint: 'Rank', routes: ['UCEED'] },
   { exam: 'NID DAT', kind: 'rank', hint: 'Rank', routes: ['NID DAT'] },
   { exam: 'NIFT', kind: 'rank', hint: 'Rank', routes: ['NIFT'] },

@@ -70,6 +70,8 @@ function unitOf(u: string): Unit | null {
 }
 
 export function kindOf(name: string): string {
+  if (/All India Institute of Medical Sciences|^AIIMS\b/i.test(name)) return 'AIIMS';
+  if (/Medical|Dental|Health Sciences/i.test(name) && /\bGovernment\b|\bGovt\.?\b|^GMC\b/i.test(name)) return 'Government';
   if (/National Institute of Design/i.test(name)) return 'NID';
   if (/National Institute of Fashion Technology|^NIFT\b/i.test(name)) return 'NIFT';
   if (/National Law (University|School)|NALSAR|Law University|University of Law/i.test(name)) return 'NLU';

@@ -21,7 +21,7 @@ function item(c: College, s: AppState): SharedCollege {
   const stream = streamOf(p);
   const facts = collegeFacts(c.id, stream);
   const stats: string[] = [];
-  if (stream === 'Law' && facts?.lawRank) stats.push(`NIRF law rank #${facts.lawRank}`);
+  if ((stream === 'Law' || stream === 'Medical') && facts?.streamRank) stats.push(`NIRF ${stream.toLowerCase()} rank #${facts.streamRank}`);
   else if (c.nirf) stats.push(`NIRF ${c.nirfBand ?? `#${c.nirf}`}`);
   if (placementsMatter(stream) && c.salaryLpa != null) stats.push(`${fmtNum(c.salaryLpa)} LPA median`);
   if (facts?.intake) stats.push(`${fmtNum(facts.intake)} seats a year`);

@@ -188,7 +188,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   );
 }
 
-const KIND_ORDER = ['NID', 'NIFT', 'NLU', 'IISER', 'IISc', 'IIT', 'NIT', 'IIIT', 'Government', 'Private'];
+const KIND_ORDER = ['AIIMS', 'NID', 'NIFT', 'NLU', 'IISER', 'IISc', 'IIT', 'NIT', 'IIIT', 'Government', 'Private'];
 type Sort = 'nirf' | 'fee' | 'salary' | 'chance';
 const SORTS: { v: Sort; label: string }[] = [{ v: 'chance', label: 'My chances' }, { v: 'nirf', label: 'NIRF rank' }, { v: 'fee', label: 'Lowest fees' }, { v: 'salary', label: 'Highest salary' }];
 

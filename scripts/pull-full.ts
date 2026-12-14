@@ -13,7 +13,7 @@ const ROUTES = [
   'AEEE (own test)', 'AILET', 'AP EAPCET', 'BITSAT (own test)', 'CLAT', 'COMEDK', 'DU CSAS (CUET UG)', 'DU CSAS B.Com (CUET UG)',
   'GGSIPU', 'Gujarat ACPC', 'HBTU', 'IISc BS (IAT)', 'IISER IAT', 'JAC Chandigarh', 'JAC Delhi', 'JIPMAT', 'JoSAA (IIT)',
   'JoSAA (NIT/IIIT/GFTI)', 'KCET (KEA)', 'KEAM', 'Maharashtra CAP', 'Maharashtra CAP (AI, JEE Main)', 'MET (own test)', 'MMMUT',
-  'MP DTE', 'NID DAT', 'NIFT', 'SRMJEEE (own test)', 'TG EAPCET', 'TNEA', 'UCEED', 'UPTAC', 'VITEEE (own test)', 'WBJEE',
+  'MCC (NEET UG)', 'MP DTE', 'NID DAT', 'NIFT', 'SRMJEEE (own test)', 'TG EAPCET', 'TNEA', 'UCEED', 'UPTAC', 'VITEEE (own test)', 'WBJEE',
   'WBJEE (JEE Main seats)',
 ];
 const CATS = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
