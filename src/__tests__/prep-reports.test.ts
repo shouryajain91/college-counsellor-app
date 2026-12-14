@@ -1,9 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushReports, reportBody, setReportSend } from '../lib/prep/reports';
 import { getPrep, reportQuestion, resetPrep } from '../lib/prep/store';
 import { groupPrepReports, setReviewPost, setAdminPassword, listPrepReports, decidePrepReport, type PrepReport } from '../lib/review';
 
-afterEach(() => { setReportSend(null); setReviewPost(null); setAdminPassword(''); resetPrep(); });
+const ls = new Map<string, string>();
+beforeEach(() => { ls.clear(); vi.stubGlobal('localStorage', { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k) }); });
+afterEach(() => { setReportSend(null); setReviewPost(null); resetPrep(); vi.unstubAllGlobals(); });
 
 describe('students report a wrong question', () => {
   it('sends each note once, with its chapter, and keeps it when offline', async () => {
