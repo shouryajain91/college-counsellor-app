@@ -159,8 +159,9 @@ export function toCourses(rows: CutoffRow[]): Course[] {
 interface CollegeRow {
   id: number; name: string; city: string | null; state: string | null; tier: string | null; nirf: string | null; nirf_rank: number | null;
   median_salary_lpa: number | string | null; placement_pct: number | string | null; fee_4yr_lakh: number | string | null;
-  ownership?: string | null;
 }
+// The server does not share ownership; keep what the bundled list knows (government medical colleges, design and law schools).
+const ownershipOf = new Map(bundled.colleges.filter((c) => c.ownership).map((c) => [c.id, c.ownership]));
 const n = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 export function toCollege(r: CollegeRow): College {
   const name = (r.name ?? '').replace(/\s+/g, ' ').replace(/`/g, "'").trim();
@@ -170,7 +171,7 @@ export function toCollege(r: CollegeRow): College {
     id: r.id, name, city: r.city ?? '', state: r.state ?? '', tier: r.tier ?? '',
     nirf: n(r.nirf_rank), nirfBand: band ? `${band[1]}-${band[2]}` : null,
     salaryLpa: n(r.median_salary_lpa), placementPct: pl == null ? null : Math.min(100, pl),
-    fee4yLakh: n(r.fee_4yr_lakh), ownership: r.ownership || null, kind: kindOf(name),
+    fee4yLakh: n(r.fee_4yr_lakh), ownership: ownershipOf.get(r.id) ?? null, kind: kindOf(name),
   };
 }
 
@@ -249,7 +250,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     const chunk = ids.slice(i, i + 150);
     const got = await getJson<CollegeRow[]>(
       f,
-      `colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh,ownership:extra->>ownership&id=${q(inList(chunk))}`,
+      `colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&id=${q(inList(chunk))}`,
       signal,
     );
     colleges.push(...got.map(toCollege).filter((c) => c.name));
