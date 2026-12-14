@@ -644,3 +644,12 @@ p { margin: 0; }
 .why-get .why b, .why-get .get b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
 .get { display: flex; gap: 10px; align-items: flex-start; background: var(--green-soft); color: #1d5c41; border-radius: var(--r-sm); padding: 11px 13px; font-size: 13.5px; line-height: 1.5; }
 .get svg { color: var(--green); margin-top: 2px; flex-shrink: 0; }
+
+/* Admin: updates to review */
+.review-card { margin-bottom: 10px; }
+.review-card p { margin: 6px 0; }
+.review-card .fine { text-align: left; }
+.review-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.review-change { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+.review-actions { display: flex; gap: 8px; margin-top: 8px; }
+.review-actions .btn { flex: 1; }

@@ -56,6 +56,11 @@ export function Admin() {
     <>
       <TopBar title="Admin" back />
       <div className="page">
+        <Section title="Exam and college updates">
+          <p className="muted small">New exam dates and college facts the server found. Approve or skip each one here; nothing changes for students until you approve.</p>
+          <button className="btn btn-primary btn-block" onClick={() => nav.push({ name: 'review' })}>Review updates</button>
+        </Section>
+
         <Section title="Admin panel">
           <p className="muted small">Alerts waiting for your OK, WhatsApp templates, API credits, the chat model and students. It asks for the server admin password the first time.</p>
           <button className="btn btn-primary btn-block" onClick={() => openExternal(ADMIN_PANEL_URL)}>Open admin panel</button>

@@ -9,6 +9,7 @@ import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
 import { Admin } from './screens/Admin';
 import { ServerAdmin } from './screens/ServerAdmin';
+import { Review } from './screens/Review';
 import { Alerts } from './screens/Alerts';
 import { Chat } from './screens/Chat';
 import { CollegeDetail } from './screens/CollegeDetail';
@@ -53,6 +54,7 @@ function render(s: Screen) {
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return <Admin />;
     case 'serverAdmin': return <ServerAdmin />;
+    case 'review': return <Review />;
     case 'shortlist': return <Saved />;
     case 'similar': return <Similar id={s.id} route={s.route} branch={s.key} />;
   }
