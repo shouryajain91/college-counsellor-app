@@ -120,8 +120,15 @@ export const FALLBACK_TEXT: Record<FallbackWhy, string> = {
   nophone: 'Add your mobile number to use the online counsellor, the same one as on WhatsApp and the website. Until then, answers come from the app\'s own data.',
 };
 
+/** A student who isn't sure of a stream is sent without one (and without branches), so the counsellor asks which
+ *  streams they're considering and what they enjoy, instead of taking the engineering the app shows meanwhile. */
+export function forServer(profile: Profile | null): Profile | null {
+  if (!profile?.streamUnsure) return profile;
+  return { ...profile, stream: undefined, branches: [] };
+}
+
 export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null): Promise<AiAnswer> {
-  const r = await post<{ text?: string; chips?: string[]; limited?: boolean }>({ action: 'chat', id: acct.id, token: acct.token, text, profile });
+  const r = await post<{ text?: string; chips?: string[]; limited?: boolean }>({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile) });
   if (r.status === 401) return { kind: 'signup' };
   if (r.status === 0) return { kind: 'fail', why: 'offline' };
   if (r.status === 429) return { kind: 'fail', why: 'busy' };
@@ -188,7 +195,7 @@ export async function aiAskLive(acct: AiAccount, text: string, profile: Profile 
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   let timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : undefined;
   try {
-    const res = await f(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', id: acct.id, token: acct.token, text, profile, stream: true }), signal: ctl?.signal });
+    const res = await f(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), stream: true }), signal: ctl?.signal });
     const type = res.headers?.get?.('content-type') ?? '';
     if (res.status === 200 && type.includes('ndjson')) {
       // a long answer may take longer than the usual wait, as long as words keep coming

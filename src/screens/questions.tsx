@@ -24,6 +24,7 @@ export interface Question {
   summary: (p: Profile) => string;
 }
 
+const UNSURE = 'unsure';
 const first = (p: Profile) => p.name.trim().split(' ')[0];
 const n = (x: number) => x.toLocaleString('en-IN');
 
@@ -169,15 +170,18 @@ export const CORE_QUESTIONS: Question[] = [
   {
     id: 'stream',
     title: () => 'What do you want to study after school?',
-    why: (p) => p.stream
+    why: (p) => p.streamUnsure
+      ? "That's fine. Until you pick, you'll see engineering, the most common choice. Ask the counsellor in Chat and it will suggest a stream from the subjects and things you enjoy. You can change this any time in your profile."
+      : p.stream
       ? 'Your exams, colleges, dates and scholarships all follow this. Changing it resets your exams and specialisation to the new stream.'
       : 'Your exams, colleges, dates and scholarships all follow this, so you only see what fits you.',
     valid: (p) => !!p.stream,
     render: (p, set) => (
-      <Choice options={STREAMS.map((x) => ({ value: x.id, label: x.label, sub: x.sub }))} value={p.stream}
-        onChange={(v) => set(withStream(p, v as Stream))} />
+      <Choice<string> options={[...STREAMS.map((x) => ({ value: x.id as string, label: x.label, sub: x.sub })), { value: UNSURE, label: 'Not sure yet', sub: 'The counsellor asks what you enjoy and suggests a stream' }]}
+        value={p.streamUnsure ? UNSURE : p.stream}
+        onChange={(v) => set(v === UNSURE ? { ...withStream(p, 'Engineering'), streamUnsure: true } : { ...withStream(p, v as Stream), streamUnsure: undefined })} />
     ),
-    summary: (p) => streamOf(p),
+    summary: (p) => (p.streamUnsure ? 'Not sure yet (showing engineering)' : streamOf(p)),
   },
   {
     id: 'state',

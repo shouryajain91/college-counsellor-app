@@ -41,6 +41,9 @@ export interface Profile {
   name: string;
   /** Broad stream: Engineering, Medical, Design, Law, Sciences or Commerce. Older profiles have none and count as Engineering. */
   stream?: 'Engineering' | 'Medical' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
+  /** The student said "Not sure yet" to the stream question. The app then shows engineering until they pick, and the
+   *  online counsellor asks which streams they're considering and what they enjoy, and suggests one. */
+  streamUnsure?: boolean;
   /** 10-digit Indian mobile number, for alerts. */
   phone?: string;
   /** The student ticked the WhatsApp consent box; the time they did. Unticking clears both. */

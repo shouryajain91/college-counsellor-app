@@ -148,6 +148,7 @@ export function examAdvice(stream: Stream, profile: Profile | null): BotReply {
 
 /** Starter questions for the chat, in the student's stream. */
 export function starters(profile: Profile | null): string[] {
+  if (profile?.streamUnsure) return ['Help me pick a stream', 'Suggest colleges for me', 'Scholarships for me', 'Upcoming deadlines'];
   return ['Suggest colleges for me', 'Scholarships for me', 'Upcoming deadlines', streamInfo(streamOf(profile)).example];
 }
 
