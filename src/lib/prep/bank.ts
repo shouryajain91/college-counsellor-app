@@ -22,6 +22,22 @@ export function visiblePacks(): (PackMeta & { local: boolean })[] {
 
 export const hasPrep = () => visiblePacks().some((p) => p.count > 0);
 
+/** The subjects a student's stream is tested on, in the order to show them. Others still show, after these. */
+const STREAM_SUBJECTS: Record<string, string[]> = {
+  Engineering: ['Physics', 'Chemistry', 'Mathematics'],
+  Medical: ['Biology', 'Physics', 'Chemistry'],
+  Sciences: ['Physics', 'Chemistry', 'Mathematics', 'Biology'],
+  Design: ['Quantitative Aptitude', 'Logical Reasoning', 'English'],
+  Law: ['English', 'Logical Reasoning', 'Quantitative Aptitude'],
+  Commerce: ['Quantitative Aptitude', 'Logical Reasoning', 'English'],
+};
+
+/** The student's own subjects among those in the bank; all of them when none match (e.g. a pack of other subjects). */
+export function subjectsFor(stream: string | undefined, available: string[]): string[] {
+  const mine = (STREAM_SUBJECTS[stream ?? 'Engineering'] ?? []).filter((x) => available.includes(x));
+  return mine.length ? mine : available;
+}
+
 /** The Prep tab shows for students in class 11 and 12 once practice questions are in the app,
  *  and on phones with admin on, to try loaded questions. */
 export const showPrepTab = (classLevel: string | undefined, admin = !!getUi().adminUnlocked) =>

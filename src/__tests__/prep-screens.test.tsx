@@ -2,13 +2,16 @@ import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext } from '../components/ui';
-import { BUNDLED, clearBankCache, loadBank, removeLocalPack, saveLocalPack, showPrepTab, visiblePacks } from '../lib/prep/bank';
+import { BUNDLED, clearBankCache, loadBank, removeLocalPack, saveLocalPack, showPrepTab, subjectsFor, visiblePacks } from '../lib/prep/bank';
+import { buildSession } from '../screens/prep/PrepPractice';
 import { importRows } from '../lib/prep/importBank';
 import { makePack } from '../lib/prep/importBank';
 import { resetPrep } from '../lib/prep/store';
 import { resetUi, setUi } from '../lib/ui';
 import { PrepImport } from '../screens/prep/PrepImport';
 import { TrendChart } from '../screens/prep/PrepProgress';
+import { Home } from '../screens/Home';
+import { setState } from '../lib/store';
 
 const nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
 const pack = (audience: 'testers' | 'everyone') => makePack(
@@ -33,13 +36,16 @@ describe('prep tab and question bank screen', () => {
     expect(visiblePacks().map((p) => p.id)).toContain('local-test');
   });
 
-  it('bundles the class 12 PCM set for all students, and every question in it is valid', async () => {
-    const meta = BUNDLED.find((p) => p.id === 'class12-pcm-original');
-    expect(meta).toMatchObject({ audience: 'everyone', count: 296 });
+  it('bundles PCM, Biology and Aptitude for all students, and every question in them is valid', async () => {
+    expect(BUNDLED.map((p) => [p.id, p.audience, p.count])).toEqual([
+      ['class12-pcm-original', 'everyone', 444], ['class12-biology-original', 'everyone', 157], ['aptitude-original', 'everyone', 180],
+    ]);
     clearBankCache();
     const bank = await loadBank();
-    expect(bank.questions).toHaveLength(296);
+    expect(bank.questions).toHaveLength(781);
+    expect(new Set(bank.questions.map((q) => q.id)).size).toBe(781);
     expect(bank.chapters.Physics?.length).toBe(14);
+    expect(bank.chapters.Biology?.length).toBe(13);
     const again = importRows(bank.questions.map((q) => ({ ...q, question: q.text, solution_image: q.solutionImage, source_url: q.source })) as never[]);
     expect(again.problems).toEqual([]);
   });
@@ -54,5 +60,26 @@ describe('prep tab and question bank screen', () => {
   it('keeps the daily practice reminder when exam reminders are planned again', () => {
     const src = readFileSync(new URL('../lib/notify.ts', import.meta.url), 'utf8');
     expect(src).toContain('n.id !== PREP_REMINDER_ID');
+  });
+
+  it('puts each stream's own subjects first and in its Daily 10', async () => {
+    const all = ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'Quantitative Aptitude', 'Logical Reasoning', 'English'];
+    expect(subjectsFor('Engineering', all)).toEqual(['Physics', 'Chemistry', 'Mathematics']);
+    expect(subjectsFor(undefined, all)).toEqual(['Physics', 'Chemistry', 'Mathematics']);
+    expect(subjectsFor('Medical', all)).toEqual(['Biology', 'Physics', 'Chemistry']);
+    expect(subjectsFor('Law', all)[0]).toBe('English');
+    expect(subjectsFor('Medical', ['Quantitative Aptitude'])).toEqual(['Quantitative Aptitude']);
+    clearBankCache();
+    const bank = await loadBank();
+    const ids = buildSession(bank, 'daily', '2099-01-01', undefined, undefined, 'Medical').ids;
+    expect(ids.length).toBe(10);
+    expect(ids.every((id) => ['Biology', 'Physics', 'Chemistry'].includes(bank.byId.get(id)!.subject))).toBe(true);
+  });
+
+  it('offers Daily practice on Home to every student, including those without the Prep tab', () => {
+    setState((x) => ({ ...x, profile: { name: 'Ravi', classLevel: 'dropper', stream: 'Law', homeState: 'Delhi', category: 'OPEN', gender: 'male', scores: {}, branches: [] } }));
+    const html = renderToString(<NavContext.Provider value={nav}><Home /></NavContext.Provider>).replace(/<!-- -->/g, '');
+    expect(html).toContain('Daily practice');
+    expect(showPrepTab('dropper', false)).toBe(false);
   });
 });

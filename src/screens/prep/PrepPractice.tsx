@@ -4,6 +4,8 @@ import { Badge, Empty, Field, Progress, Sheet, SourceLink, TopBar, useNav } from
 import { todayISO } from '../../lib/format';
 import { chapterOrder, checkAnswer, dayOf, dueMistakes, marksFor, mistakes, pickDaily, DAILY_SIZE } from '../../lib/prep/engine';
 import { flushReports } from '../../lib/prep/reports';
+import { subjectsFor } from '../../lib/prep/bank';
+import { getState } from '../../lib/store';
 import { getPrep, recordAttempt, reportQuestion, setDaily } from '../../lib/prep/store';
 import type { Bank } from '../../lib/prep/bank';
 import type { PrepMode, Question } from '../../lib/prep/types';
@@ -14,13 +16,14 @@ const SESSION = 10;
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** The questions for this session, and how many of them were already done (Daily 10 picks up where it stopped). */
-export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string): { ids: string[]; start: number } {
+export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string, stream = getState().profile?.stream): { ids: string[]; start: number } {
+  const mine = subjectsFor(stream, [...new Set(bank.questions.map((q) => q.subject))]);
   const attempts = getPrep().attempts.filter((a) => bank.byId.has(a.q));
   if (mode === 'daily') {
     const saved = getPrep().daily;
     let ids = saved?.date === today ? saved.ids.filter((id) => bank.byId.has(id)) : [];
     if (!ids.length) {
-      ids = pickDaily(bank.questions, attempts, today);
+      ids = pickDaily(bank.questions, attempts, today, { subjects: mine });
       setDaily(today, ids);
     }
     const done = new Set(attempts.filter((a) => a.mode === 'daily' && dayOf(a.at) === today).map((a) => a.q));
@@ -33,7 +36,7 @@ export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?
     return { ids: [...due, ...rest].filter((id) => bank.byId.has(id)).slice(0, SESSION), start: 0 };
   }
   if (subject && chapter) return { ids: chapterOrder(bank.questions, attempts, subject, chapter).slice(0, SESSION).map((q) => q.id), start: 0 };
-  return { ids: pickDaily(bank.questions, attempts, today, { seed: `more${Date.now()}`, size: SESSION }), start: 0 };
+  return { ids: pickDaily(bank.questions, attempts, today, { subjects: mine, seed: `more${Date.now()}`, size: SESSION }), start: 0 };
 }
 
 const titleOf = (mode: PrepMode, chapter?: string) => (mode === 'daily' ? 'Daily 10' : mode === 'mistakes' ? 'Redo mistakes' : chapter ?? 'Practice');

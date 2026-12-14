@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, CalendarDays, Crown, Heart, MessageCircle, Sparkles, Wallet } from 'lucide-react';
+import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Crown, Heart, MessageCircle, Sparkles, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
 import { Badge, Section, SourceLink, TopBar, useNav } from '../components/ui';
@@ -16,6 +16,9 @@ import { matches } from '../lib/why';
 import { useState } from 'react';
 import { ScoreSheet } from './ScoreSheet';
 import { shortName } from '../lib/names';
+import { hasPrep, showPrepTab } from '../lib/prep/bank';
+import { dayOf } from '../lib/prep/engine';
+import { usePrep } from '../lib/prep/store';
 
 export function Home() {
   const nav = useNav();
@@ -32,6 +35,11 @@ export function Home() {
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
   const schemes = evalAll(p).filter((r) => r.verdict === 'Eligible').length;
+  // Prep is open to every student from here; the bottom tab shows it only for class 11 and 12.
+  usePrep((x) => x.imported);
+  const dailyToday = usePrep((x) => x.attempts.filter((a) => a.mode === 'daily' && dayOf(a.at) === todayISO()).length);
+  const prepOn = hasPrep();
+  const openPrep = () => (showPrepTab(p.classLevel) ? nav.tab({ name: 'prep' }) : nav.push({ name: 'prep', from: 'home' }));
 
   return (
     <>
@@ -95,6 +103,14 @@ export function Home() {
           <span><strong>My colleges and exams</strong><small className="muted">{s.shortlist.length} shortlisted · {Object.keys(p.scores).length} {Object.keys(p.scores).length === 1 ? 'exam' : 'exams'}</small></span>
           <ArrowRight size={18} />
         </button>
+
+        {prepOn && (
+          <button className="card card-btn saved-entry" onClick={openPrep}>
+            <BookOpenCheck size={20} />
+            <span><strong>Daily practice</strong><small className="muted">{dailyToday >= 10 ? 'Daily 10 done today. Nice work!' : dailyToday ? `${dailyToday} of 10 done today` : 'Ten questions a day, with full solutions'}</small></span>
+            <ArrowRight size={18} />
+          </button>
+        )}
 
         <div className="quick">
           <button className="quick-tile t-blue" onClick={() => nav.tab({ name: 'scholarships' })}><Wallet size={22} /><strong>Scholarships</strong><small>{schemes ? `${schemes} you qualify for` : `${data.scholarships.length} schemes`}</small></button>

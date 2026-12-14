@@ -3,12 +3,34 @@
     "id": "class12-pcm-original",
     "title": "Class 12 PCM practice",
     "audience": "everyone",
-    "count": 296,
-    "made": "2026-12-14T13:30:07.553Z",
+    "count": 444,
+    "made": "2026-12-14T13:54:45.580Z",
     "subjects": [
       "Physics",
       "Chemistry",
       "Mathematics"
+    ]
+  },
+  {
+    "id": "class12-biology-original",
+    "title": "Class 12 Biology practice",
+    "audience": "everyone",
+    "count": 157,
+    "made": "2026-12-14T13:54:45.858Z",
+    "subjects": [
+      "Biology"
+    ]
+  },
+  {
+    "id": "aptitude-original",
+    "title": "Aptitude practice (CUET, CLAT, design, commerce)",
+    "audience": "everyone",
+    "count": 180,
+    "made": "2026-12-14T13:54:46.079Z",
+    "subjects": [
+      "Quantitative Aptitude",
+      "Logical Reasoning",
+      "English"
     ]
   }
 ]

@@ -49,7 +49,7 @@ const TOUR: Record<TabName, string> = {
   colleges: 'Colleges shows where you can get in, with your chances. Search any college, even by a short name like DTU.',
   exams: 'Exams has the dates for every exam. Follow one to get reminders before each deadline.',
   scholarships: 'Scholarships lists the schemes you qualify for and how much each one pays.',
-  prep: 'Prep has past paper questions with full solutions. Do the Daily 10 each day and watch your scores climb.',
+  prep: 'Prep has practice questions with full solutions. Do the Daily 10 each day and watch your scores climb.',
   chat: 'Counsellor answers any question about colleges, cutoffs or exams, any time.',
 };
 
@@ -70,7 +70,7 @@ function render(s: Screen) {
     case 'review': return <Review />;
     case 'shortlist': return <Saved />;
     case 'similar': return <Similar id={s.id} route={s.route} branch={s.key} />;
-    case 'prep': return <PrepHome />;
+    case 'prep': return <PrepHome back={s.from === 'home'} />;
     case 'prepSubject': return <PrepSubject subject={s.subject} />;
     case 'prepPractice': return <PrepPractice mode={s.mode} subject={s.subject} chapter={s.chapter} />;
     case 'prepProgress': return <PrepProgress />;

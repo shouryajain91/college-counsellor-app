@@ -6,6 +6,8 @@ import { chapterStats, dayOf, dueMistakes, mistakes, practiceDays, streak, summa
 import { flushReports } from '../../lib/prep/reports';
 import { setDailyReminder } from '../../lib/prep/remind';
 import { usePrep } from '../../lib/prep/store';
+import { subjectsFor } from '../../lib/prep/bank';
+import { useStore } from '../../lib/store';
 import { pct, useBank } from './useBank';
 import './prep.css';
 
@@ -20,20 +22,21 @@ export function dailyDoneDays(attempts: { at: string; mode: string }[]) {
   return new Set([...n].filter(([, c]) => c >= 10).map(([d]) => d));
 }
 
-export function PrepHome() {
+export function PrepHome({ back }: { back?: boolean } = {}) {
   const nav = useNav();
   const { bank, error } = useBank();
   const attempts = usePrep((s) => s.attempts);
   const daily = usePrep((s) => s.daily);
   const reminder = usePrep((s) => s.reminder);
+  const stream = useStore((x) => x.profile?.stream);
   const today = todayISO();
   // Reports that couldn't go when they were made (no internet) are sent when Prep opens.
   useEffect(() => { void flushReports(); }, []);
 
-  if (error) return (<><TopBar title="Prep" /><div className="page"><Empty icon={<BookOpen />}>The practice questions could not be opened. Close the app and open it again.</Empty></div></>);
-  if (!bank) return (<><TopBar title="Prep" /><div className="page"><p className="muted">Loading questions…</p></div></>);
+  if (error) return (<><TopBar title="Prep" back={back} /><div className="page"><Empty icon={<BookOpen />}>The practice questions could not be opened. Close the app and open it again.</Empty></div></>);
+  if (!bank) return (<><TopBar title="Prep" back={back} /><div className="page"><p className="muted">Loading questions…</p></div></>);
   if (!bank.questions.length) {
-    return (<><TopBar title="Prep" /><div className="page"><Empty icon={<BookOpen />}>Practice questions from past papers are on their way. They'll show here soon.</Empty></div></>);
+    return (<><TopBar title="Prep" back={back} /><div className="page"><Empty icon={<BookOpen />}>Practice questions from past papers are on their way. They'll show here soon.</Empty></div></>);
   }
 
   const known = attempts.filter((a) => bank.byId.has(a.q));
@@ -43,13 +46,35 @@ export function PrepHome() {
   const due = dueMistakes(known, today).filter((m) => bank.byId.has(m.q)).length;
   const open = mistakes(known).filter((m) => !m.mastered && bank.byId.has(m.q)).length;
   const stats = chapterStats(bank.questions, known);
-  const subjects = syllabus(bank.questions, bank.chapters);
+  const all = syllabus(bank.questions, bank.chapters);
+  const mine = subjectsFor(stream, all.map((x) => x.subject));
+  const subjects = mine.map((m) => all.find((x) => x.subject === m)!).filter(Boolean);
+  const others = all.filter((x) => !mine.includes(x.subject));
   const target = daily?.date === today && daily.ids.length ? daily.ids.length : 10;
   const dailyDone = doneToday >= target;
 
+  const subjectCard = ({ subject, chapters }: { subject: string; chapters: string[] }) => {
+    const ss = stats.filter((c) => c.subject === subject);
+    const total = ss.reduce((n, c) => n + c.total, 0);
+    const seen = ss.reduce((n, c) => n + c.seen, 0);
+    const weak = ss.filter((c) => c.strength === 'weak').length;
+    return (
+      <Card key={subject} onClick={() => nav.push({ name: 'prepSubject', subject })}>
+        <div className="prep-row">
+          <span><strong>{subject}</strong><br /><small className="muted">{chapters.length} chapters, {total} questions</small></span>
+          <span className="prep-meta">{weak > 0 && <Badge tone="red">{weak} need work</Badge>}<ChevronRight size={18} /></span>
+        </div>
+        <div className="prep-row" style={{ marginTop: 8 }}>
+          <div className="prep-bar"><span style={{ width: `${total ? Math.round((seen / total) * 100) : 0}%` }} /></div>
+          <small className="muted">{seen}/{total} tried</small>
+        </div>
+      </Card>
+    );
+  };
+
   return (
     <>
-      <TopBar title="Prep" sub="Past paper questions with full solutions" />
+      <TopBar title="Prep" back={back} sub="Practice questions with full solutions" />
       <div className="page">
         <div className="prep-hero">
           <div className="prep-row">
@@ -87,26 +112,15 @@ export function PrepHome() {
           </div>
         </Card>
 
-        <Section title="Practise by chapter">
-          {subjects.map(({ subject, chapters }) => {
-            const ss = stats.filter((c) => c.subject === subject);
-            const total = ss.reduce((n, c) => n + c.total, 0);
-            const seen = ss.reduce((n, c) => n + c.seen, 0);
-            const weak = ss.filter((c) => c.strength === 'weak').length;
-            return (
-              <Card key={subject} onClick={() => nav.push({ name: 'prepSubject', subject })}>
-                <div className="prep-row">
-                  <span><strong>{subject}</strong><br /><small className="muted">{chapters.length} chapters, {total} questions</small></span>
-                  <span className="prep-meta">{weak > 0 && <Badge tone="red">{weak} need work</Badge>}<ChevronRight size={18} /></span>
-                </div>
-                <div className="prep-row" style={{ marginTop: 8 }}>
-                  <div className="prep-bar"><span style={{ width: `${total ? Math.round((seen / total) * 100) : 0}%` }} /></div>
-                  <small className="muted">{seen}/{total} tried</small>
-                </div>
-              </Card>
-            );
-          })}
+        <Section title={others.length ? 'Your subjects' : 'Practise by chapter'}>
+          {subjects.map(subjectCard)}
         </Section>
+
+        {others.length > 0 && (
+          <Section title="More subjects">
+            {others.map(subjectCard)}
+          </Section>
+        )}
 
         <Section title="Daily reminder">
           <label className="toggle">
