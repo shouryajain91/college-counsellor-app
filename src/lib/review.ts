@@ -16,17 +16,18 @@ export interface Proposal {
 }
 export type Decided = { ok: true; applied: boolean; alerted: number | null } | { ok: false; error: string };
 
-type Post = (body: unknown, pw: string) => Promise<{ status: number; json: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
+export const APPROVE_URL = `${SERVER}/api/approve`;
+type Post = (body: unknown, pw: string, url?: string, method?: 'GET' | 'POST') => Promise<{ status: number; json: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const safeJson = (t: string) => { try { return JSON.parse(t); } catch { return null; } };
 const underTest = !!(globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITEST;
-const realPost: Post = async (body, pw) => {
+const realPost: Post = async (body, pw, url = DATA_URL, method = 'POST') => {
   const headers = { 'content-type': 'application/json', 'x-admin': pw };
   try {
     if (Capacitor.isNativePlatform()) {
-      const r = await CapacitorHttp.post({ url: DATA_URL, headers, data: body, connectTimeout: 20000, readTimeout: 60000 });
+      const r = await CapacitorHttp.request({ url, method, headers, data: method === 'POST' ? body : undefined, connectTimeout: 20000, readTimeout: 60000 });
       return { status: r.status, json: typeof r.data === 'string' ? safeJson(r.data) : r.data };
     }
-    const r = await fetch(DATA_URL, { method: 'POST', headers, body: JSON.stringify(body) });
+    const r = await fetch(url, { method, headers, body: method === 'POST' ? JSON.stringify(body) : undefined });
     return { status: r.status, json: safeJson(await r.text()) };
   } catch {
     return { status: 0, json: null };
@@ -45,11 +46,11 @@ export function setAdminPassword(pw: string) {
 
 export class ReviewError extends Error { constructor(msg: string, readonly kind: 'password' | 'offline' | 'server') { super(msg); } }
 
-async function call(body: Record<string, unknown>) {
+async function call(body: Record<string, unknown>, url?: string, method?: 'GET' | 'POST') {
   const pw = getAdminPassword();
   if (!pw) throw new ReviewError('Enter the server admin password', 'password');
   if (!post) throw new ReviewError('Could not reach college-finder', 'offline');
-  const r = await post({ by: 'admin (app)', ...body }, pw);
+  const r = await post(url === APPROVE_URL ? body : { by: 'admin (app)', ...body }, pw, url, method);
   if (r.status === 401) throw new ReviewError('Wrong server admin password', 'password');
   if (r.status === 0) throw new ReviewError('Could not reach college-finder. Check the internet and try again', 'offline');
   return r;
@@ -90,3 +91,30 @@ export function showValue(v: unknown): string {
 }
 /** Where the update came from, in words. */
 export const foundBy = (p: Proposal) => (p.origin === 'notice' ? 'from a notice the watcher found' : p.target_table === 'colleges' ? 'from the yearly college check' : 'from the weekly search');
+
+// Exam and college alerts waiting for the admin's OK before they go to following students (watch_events). The
+// website lists them on /admin.html, through /api/approve with the same password. Reports of one event from several
+// sites come as one group; Send or Skip acts on the whole group.
+export interface AlertGroup {
+  id: number; title: string; url: string | null; kind: string; exams: string[]; colleges: string[]; created_at: string;
+  source: string | null; outlet: string | null; outlets?: string[]; reports?: { id: number; title: string; url: string | null; outlet: string | null }[];
+}
+/** Alerts waiting for a Send or Skip, newest first. */
+export async function listAlerts(): Promise<AlertGroup[]> {
+  const r = await call({}, APPROVE_URL, 'GET');
+  if (r.status !== 200 || !Array.isArray(r.json?.pending)) throw new ReviewError(r.json?.error || `Server error (${r.status})`, 'server');
+  return r.json.pending as AlertGroup[];
+}
+/** Send an alert to the students who follow its exam or college, or skip it. */
+export async function decideAlert(id: number, send: boolean): Promise<{ ok: true; sentTo: number | null } | { ok: false; error: string }> {
+  try {
+    const r = await call({ action: send ? 'send' : 'skip', id }, APPROVE_URL, 'POST');
+    if (r.status === 200 && r.json?.ok) return { ok: true, sentTo: typeof r.json.sent_to === 'number' ? r.json.sent_to : null };
+    if (r.status === 409) return { ok: false, error: 'Already sent or skipped' };
+    return { ok: false, error: String(r.json?.error || `Server error (${r.status})`) };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+const KIND: Record<string, string> = { admit_card: 'Admit card', answer_key: 'Answer key', result: 'Result', allotment: 'Seat allotment', schedule: 'Dates', new_rule: 'Rule change' };
+export const alertKind = (a: AlertGroup) => KIND[a.kind] || a.kind.replace(/_/g, ' ');

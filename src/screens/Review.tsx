@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Badge, Card, Empty, Field, TopBar, useNav } from '../components/ui';
 import { openExternal } from '../lib/sources';
-import { decide, foundBy, getAdminPassword, listPending, ReviewError, setAdminPassword, showValue, whatChanges, type Proposal } from '../lib/review';
+import { alertKind, decide, decideAlert, foundBy, getAdminPassword, listAlerts, listPending, ReviewError, setAdminPassword, showValue, whatChanges, type AlertGroup, type Proposal } from '../lib/review';
 
 type Done = { applied: boolean; alerted: number | null } | { error: string };
 
-/** Exam and college updates waiting for the admin's OK: the same list as the website's data admin page. */
+/** Everything waiting for the admin's OK: exam and college alerts before they reach students (the website's admin
+ *  page) and data updates (the website's data admin page). */
 export function Review() {
   const nav = useNav();
   const [pw, setPw] = useState(getAdminPassword());
@@ -16,10 +17,15 @@ export function Review() {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
   const [done, setDone] = useState<Record<number, Done>>({});
+  const [alerts, setAlerts] = useState<AlertGroup[] | null>(null);
+  const [sent, setSent] = useState<Record<number, { sentTo: number | null; skipped: boolean } | { error: string }>>({});
 
   const load = async () => {
     setLoading(true); setErr('');
-    try { setItems(await listPending()); setDone({}); }
+    try {
+      const [a, p] = await Promise.all([listAlerts(), listPending()]);
+      setAlerts(a); setItems(p); setDone({}); setSent({});
+    }
     catch (e) {
       const x = e as ReviewError;
       if (x.kind === 'password') { setAdminPassword(''); setPw(''); }
@@ -36,6 +42,14 @@ export function Review() {
     if (r.ok) nav.toast(r.applied ? 'Approved' : 'Skipped');
   };
 
+  const actAlert = async (a: AlertGroup, send: boolean) => {
+    setBusy(a.id);
+    const r = await decideAlert(a.id, send);
+    setBusy(null);
+    setSent((d) => ({ ...d, [a.id]: r.ok ? { sentTo: r.sentTo, skipped: !send } : { error: r.error } }));
+    if (r.ok) nav.toast(send ? 'Sent' : 'Skipped');
+  };
+
   if (!pw) {
     return (
       <>
@@ -50,16 +64,51 @@ export function Review() {
     );
   }
 
-  const open = (items ?? []).filter((p) => !done[p.id] || 'error' in done[p.id]);
+  const open = (items ?? []).filter((p) => !done[p.id] || 'error' in done[p.id]).length + (alerts ?? []).filter((a) => !sent[a.id] || 'error' in sent[a.id]).length;
   return (
     <>
-      <TopBar title="Updates to review" back sub={items ? `${open.length} waiting` : undefined}
+      <TopBar title="Updates to review" back sub={items ? `${open} waiting` : undefined}
         right={<button className="icon-btn" aria-label="Refresh" disabled={loading} onClick={() => void load()}><RefreshCw size={20} /></button>} />
       <div className="page">
-        <p className="muted small">New exam dates and college facts found by the server. Nothing changes for students until you approve it. Approved updates reach the app and website within about 10 minutes.</p>
         {err && <Card><p className="small">{err}</p><button className="btn btn-soft btn-block" onClick={() => void load()}>Try again</button></Card>}
         {loading && !items && <p className="muted small">Getting the list…</p>}
-        {items && items.length === 0 && <Empty>Nothing is waiting for your OK.</Empty>}
+
+        <h3 className="review-title">Exam alerts for students{alerts ? ` (${alerts.length})` : ''}</h3>
+        <p className="muted small">News about an exam or college that followers would get by app and WhatsApp. Admit cards, answer keys, results and allotments confirmed by the official site or two news sites go out by themselves; the rest wait here.</p>
+        {alerts && alerts.length === 0 && <Empty>No alerts are waiting right now.</Empty>}
+        {(alerts ?? []).map((a) => {
+          const d = sent[a.id];
+          const outlets = a.outlets?.filter(Boolean) ?? [];
+          return (
+            <Card key={`a${a.id}`} className="review-card">
+              <div className="review-head">
+                <strong>{[...a.exams, ...a.colleges].join(', ') || 'Alert'}</strong>
+                <Badge tone={a.source === 'official' ? 'green' : 'amber'}>{a.source === 'official' ? 'Official' : 'News'}</Badge>
+              </div>
+              <p><strong>{a.title}</strong></p>
+              <p className="fine">
+                {alertKind(a)}{outlets.length ? ` · reported by ${outlets.join(', ')}` : ''}
+                {a.url && <> · <a href={a.url} onClick={(e) => { e.preventDefault(); openExternal(a.url!); }}>Open source</a></>}
+                {' · '}{new Date(a.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+              </p>
+              {d && !('error' in d) ? (
+                <p className="small"><strong>{d.skipped ? 'Skipped' : `Sent${d.sentTo != null ? ` to ${d.sentTo} students` : ''}`}</strong></p>
+              ) : (
+                <>
+                  {d && 'error' in d && <p className="small">{d.error}</p>}
+                  <div className="review-actions">
+                    <button className="btn btn-primary" disabled={busy !== null} onClick={() => void actAlert(a, true)}>{busy === a.id ? 'Working…' : 'Send'}</button>
+                    <button className="btn btn-ghost" disabled={busy !== null} onClick={() => void actAlert(a, false)}>Skip</button>
+                  </div>
+                </>
+              )}
+            </Card>
+          );
+        })}
+
+        <h3 className="review-title">Exam dates and college facts{items ? ` (${items.length})` : ''}</h3>
+        <p className="muted small">Changes to the app's data found by the server. Nothing changes until you approve; approved updates reach the app and website within about 10 minutes.</p>
+        {items && items.length === 0 && <Empty>No data updates are waiting.</Empty>}
         {(items ?? []).map((p) => {
           const d = done[p.id];
           return (

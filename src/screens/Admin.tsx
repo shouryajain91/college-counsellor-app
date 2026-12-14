@@ -56,9 +56,9 @@ export function Admin() {
     <>
       <TopBar title="Admin" back />
       <div className="page">
-        <Section title="Exam and college updates">
-          <p className="muted small">New exam dates and college facts the server found. Approve or skip each one here; nothing changes for students until you approve.</p>
-          <button className="btn btn-primary btn-block" onClick={() => nav.push({ name: 'review' })}>Review updates</button>
+        <Section title="Waiting for your OK">
+          <p className="muted small">Exam alerts before they go to students, and new exam dates and college facts. Send, approve or skip each one here.</p>
+          <button className="btn btn-primary btn-block" onClick={() => nav.push({ name: 'review' })}>Review alerts and updates</button>
         </Section>
 
         <Section title="Admin panel">

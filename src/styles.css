@@ -653,3 +653,4 @@ p { margin: 0; }
 .review-change { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin: 6px 0; }
 .review-actions { display: flex; gap: 8px; margin-top: 8px; }
 .review-actions .btn { flex: 1; }
+.review-title { font-size: 15px; margin: 16px 0 4px; }

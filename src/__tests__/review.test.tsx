@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { createElement } from 'react';
 import { NavContext, type Nav } from '../components/ui';
-import { decide, getAdminPassword, listPending, setAdminPassword, setReviewPost, showValue, whatChanges, type Proposal } from '../lib/review';
+import { APPROVE_URL, decide, decideAlert, getAdminPassword, listAlerts, listPending, setAdminPassword, setReviewPost, showValue, whatChanges, type Proposal } from '../lib/review';
 import { Review } from '../screens/Review';
 
 const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
@@ -42,6 +42,24 @@ describe('updates to review in the app admin', () => {
     setReviewPost(async () => ({ status: 401, json: { error: 'wrong password' } }));
     await expect(listPending()).rejects.toThrow('Wrong server admin password');
     expect(await decide(35, true)).toEqual({ ok: false, error: 'Wrong server admin password' });
+  });
+  test('lists exam alerts from the approve route and sends or skips them', async () => {
+    setAdminPassword('secret');
+    const calls: [unknown, string, string | undefined, string | undefined][] = [];
+    setReviewPost(async (body, pw, url, method) => {
+      calls.push([body, pw, url, method]);
+      if (method === 'GET') return { status: 200, json: { pending: [{ id: 20, title: 'JEE Main shift timings out', kind: 'schedule', exams: ['JEE Main'], colleges: [], url: null, created_at: '2026-12-12T18:00:00Z', source: 'news', outlet: 'Careers360' }] } };
+      return { status: 200, json: { ok: true, sent_to: 4 } };
+    });
+    const a = await listAlerts();
+    expect(a[0].title).toBe('JEE Main shift timings out');
+    expect(calls[0].slice(1)).toEqual(['secret', APPROVE_URL, 'GET']);
+    expect(await decideAlert(20, true)).toEqual({ ok: true, sentTo: 4 });
+    expect(calls[1]).toEqual([{ action: 'send', id: 20 }, 'secret', APPROVE_URL, 'POST']);
+    await decideAlert(20, false);
+    expect(calls[2][0]).toEqual({ action: 'skip', id: 20 });
+    setReviewPost(async () => ({ status: 409, json: { error: 'already decided' } }));
+    expect(await decideAlert(20, true)).toEqual({ ok: false, error: 'Already sent or skipped' });
   });
   test('keeps the password only until it is forgotten', () => {
     setAdminPassword('secret'); expect(getAdminPassword()).toBe('secret');
