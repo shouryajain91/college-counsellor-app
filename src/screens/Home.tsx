@@ -44,7 +44,7 @@ export function Home() {
   const openPrep = () => (showPrepTab(p.classLevel) ? nav.tab({ name: 'prep' }) : nav.push({ name: 'prep', from: 'home' }));
 
   const scored = hasAnyScore(p);
-  const chances = () => (scored ? nav.tab({ name: 'colleges', mode: 'foryou' }) : awaitingScore(p).length ? setScoreOpen(true) : nav.push({ name: 'profile' }));
+  const chances = () => (scored ? nav.tab({ name: 'colleges', mode: 'foryou' }) : awaitingScore(p).length ? setScoreOpen(true) : nav.push({ name: 'profile', why: 'Pick the exams you are taking, so we can show where your rank or score gets you in.' }));
   const tile: Record<HomeTask, { icon: ReactNode; title: string; sub: string; tone: string; go: () => void }> = {
     practise: { icon: <BookOpenCheck size={20} />, title: 'Practise daily', tone: 't-green', go: openPrep,
       sub: dailyToday >= 10 ? 'Daily 10 done today. Nice work!' : dailyToday ? `${dailyToday} of 10 done today` : 'Ten questions a day, and timed mock tests' },
@@ -81,7 +81,7 @@ export function Home() {
             <ArrowRight size={22} />
           </div>
         ) : hasAnyScore(p) || awaitingScore(p).length > 0 ? (
-          <button className="hero-stat" onClick={() => hasAnyScore(p) ? nav.push({ name: 'profile' }) : setScoreOpen(true)}>
+          <button className="hero-stat" onClick={() => setScoreOpen(true)}>
             {hasAnyScore(p)
               ? <div><small>No matches for this score yet</small><strong className="sm">Add more exams</strong><span>Another rank or score can open more colleges.</span></div>
               : <div><small>{awaitingScore(p)[0]} result is out</small><strong className="sm">Add your rank</strong><span>See where you can get in.</span></div>}

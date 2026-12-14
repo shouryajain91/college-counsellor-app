@@ -123,7 +123,7 @@ export function Chat({ prompt }: { prompt?: string }) {
           <div className="chat-fallback" role="status">
             <Info size={16} />
             <span>{FALLBACK_TEXT[why]}</span>
-            {why === 'nophone' && <button className="btn btn-soft btn-sm" onClick={() => nav.push({ name: 'profile' })}>Add number</button>}
+            {why === 'nophone' && <button className="btn btn-soft btn-sm" onClick={() => nav.push({ name: 'profile', why: 'Add your mobile number so the counsellor can answer you. You come back to the chat once it is saved.' })}>Add number</button>}
           </div>
         )}
         {s.chat.length === 0 && (

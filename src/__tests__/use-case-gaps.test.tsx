@@ -163,3 +163,24 @@ describe('new screens render', () => {
     expect(chs).toMatch(/Make my .+ list/);
   });
 });
+
+describe('screens bring the student back where they started', () => {
+  it('choice list asks for a score on the same page and gives the college name its own line', async () => {
+    const { Choices } = await import('../screens/Choices');
+    setState((x) => ({ ...x, profile: student({ classLevel: 'other', scores: {} }), choices: undefined }));
+    const empty = renderToString(<NavContext.Provider value={nav}><Choices /></NavContext.Provider>).replace(/<!-- -->/g, '');
+    expect(empty).toContain('Your list is built from your rank or score');
+    expect(empty).toContain('You stay on this page');
+    setState((x) => ({ ...x, profile: student({ classLevel: 'other', scores: { 'JEE Main': { rank: 5000 } } }),
+      choices: { route: 'GGSIPU', items: [{ c: 3, course: 'Computer Science and Engineering', v: 4200, chance: 'Good' }], at: '2026-12-15' } }));
+    const html = renderToString(<NavContext.Provider value={nav}><Choices /></NavContext.Provider>).replace(/<!-- -->/g, '');
+    expect(html).toMatch(/choice-top[\s\S]*choice-no[\s\S]*choice-main[\s\S]*choice-foot[\s\S]*Move up/);
+  });
+  it('profile opened for one thing says so', async () => {
+    const { Profile } = await import('../screens/Profile');
+    setState((x) => ({ ...x, profile: student() }));
+    const html = renderToString(<NavContext.Provider value={nav}><Profile why="Add your mobile number to get WhatsApp alerts." /></NavContext.Provider>);
+    expect(html).toContain('Add your mobile number to get WhatsApp alerts.');
+    expect(renderToString(<NavContext.Provider value={nav}><Profile /></NavContext.Provider>)).not.toContain('profile-why');
+  });
+});

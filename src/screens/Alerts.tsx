@@ -62,7 +62,7 @@ export function Alerts() {
               <label className="toggle">
                 <span>WhatsApp alerts{s.profile?.phone && validPhone(s.profile.phone) ? ` to +91 ${s.profile.phone.replace(/\D/g, '').slice(-10)}` : ''}</span>
                 <input type="checkbox" checked={!!s.profile?.whatsapp} onChange={(e) => {
-                  if (e.target.checked && !validPhone(s.profile?.phone)) { nav.push({ name: 'profile' }); nav.toast('Add your mobile number first'); return; }
+                  if (e.target.checked && !validPhone(s.profile?.phone)) { nav.push({ name: 'profile', why: 'Add your mobile number to get WhatsApp alerts. You come back here once it is saved.' }); return; }
                   setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, whatsapp: e.target.checked, whatsappAt: e.target.checked ? new Date().toISOString() : undefined } : x.profile }));
                 }} />
               </label>

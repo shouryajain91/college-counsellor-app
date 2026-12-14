@@ -34,7 +34,7 @@ export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onCl
           nav.toast('Updated your college matches');
         }}>Save</button>
       )}
-      <button className="btn btn-ghost btn-block" onClick={() => { onClose(); nav.push({ name: 'profile' }); }}>Change exams, category or home state</button>
+      <button className="btn btn-ghost btn-block" onClick={() => { onClose(); nav.push({ name: 'profile', why: 'Change your exams, category or home state. You come back once it is saved.' }); }}>Change exams, category or home state</button>
     </>}>
       {exams.length === 0 ? (
         <p className="muted">Pick the exams you're taking first, then add a rank or score for each.</p>

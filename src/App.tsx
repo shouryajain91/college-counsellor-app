@@ -70,7 +70,7 @@ function render(s: Screen) {
     case 'scholarships': return <Scholarships />;
     case 'alerts': return <Alerts />;
     case 'chat': return <Chat prompt={s.prompt} />;
-    case 'profile': return <Profile />;
+    case 'profile': return <Profile why={s.why} />;
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return <Admin />;
     case 'about': return <About />;

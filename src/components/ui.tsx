@@ -7,7 +7,7 @@ import { CHANCE_LABEL, type Reason } from '../lib/why';
 export type Screen =
   | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean } | { name: 'college'; id: number }
   | { name: 'exams' } | { name: 'exam'; exam: string } | { name: 'scholarships' } | { name: 'alerts' }
-  | { name: 'chat'; prompt?: string } | { name: 'profile' } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
+  | { name: 'chat'; prompt?: string } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
   | { name: 'similar'; id: number; route?: string; key?: string } | { name: 'compare' } | { name: 'choices' }
   | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepExams' } | { name: 'prepPapers' } | { name: 'prepImport' }
   | { name: 'prepPractice'; mode: 'daily' | 'chapter' | 'mistakes'; subject?: string; chapter?: string } | { name: 'prepMock' };

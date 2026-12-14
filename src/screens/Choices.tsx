@@ -11,6 +11,7 @@ import { canUse } from '../lib/plan';
 import { chanceFor } from '../lib/predict';
 import { setState, useStore } from '../lib/store';
 import { openWhatsApp } from '../lib/share';
+import { ScoreSheet, sheetExams } from './ScoreSheet';
 import type { Category } from '../lib/types';
 
 export function Choices() {
@@ -22,6 +23,7 @@ export function Choices() {
   const [route, setRoute] = useState<string | null>(saved && routes.includes(saved.route) ? saved.route : routes[0] ?? null);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
+  const [scoreOpen, setScoreOpen] = useState(false);
   const predictorOn = canUse(s, 'predictor');
   const list = saved && saved.route === route ? saved : null;
   const rc = useMemo(() => (route ? routeCuts(p, route) : null), [p, route]);
@@ -61,8 +63,9 @@ export function Choices() {
       <div className="page">
         {routes.length === 0 ? (
           <Empty icon={<ListOrdered size={28} />}>
-            Add your rank or score first. The list is built from it.
-            <br /><button className="btn btn-primary" onClick={() => nav.push({ name: 'profile' })}>Add my score</button>
+            Your list is built from your rank or score, so add it first. Your expected score is fine. You stay on this page.
+            <br /><button className="btn btn-primary" onClick={() => sheetExams(p).length ? setScoreOpen(true)
+              : nav.push({ name: 'profile', why: 'Pick the exams you are taking. You come back to your choice-filling list once it is saved.' })}>Add my score</button>
           </Empty>
         ) : (
           <>
@@ -90,18 +93,22 @@ export function Choices() {
                 {!predictorOn && <p className="muted small">Premium shows the chance for each option.</p>}
                 {list.items.length === 0 && <p className="muted small">No options yet. Search below to add colleges.</p>}
                 {list.items.map((x, i) => (
-                  <div className="card saved-row choice-row" key={x.c}>
-                    <span className="choice-no">{i + 1}</span>
-                    <button className="saved-main" onClick={() => nav.push({ name: 'college', id: x.c })}>
-                      <strong>{name(x.c)}</strong>
-                      <small className="muted">{x.course}{x.v != null ? ` · closed at ${fmtNum(x.v)}` : ''}</small>
-                    </button>
-                    {predictorOn && x.chance && <ChanceBadge chance={x.chance} />}
+                  <div className="card choice-row" key={x.c}>
+                    <div className="choice-top">
+                      <span className="choice-no">{i + 1}</span>
+                      <button className="choice-main" onClick={() => nav.push({ name: 'college', id: x.c })}>
+                        <strong>{name(x.c)}</strong>
+                        <small className="muted">{x.course}{x.v != null ? ` · closed at ${fmtNum(x.v)}` : ''}</small>
+                      </button>
+                    </div>
+                    <div className="choice-foot">
+                    {predictorOn && x.chance ? <ChanceBadge chance={x.chance} /> : <span />}
                     <span className="choice-btns">
                       <button className="icon-btn" aria-label="Move up" disabled={i === 0} onClick={() => update(moveChoice(list.items, i, -1))}><ArrowUp size={16} /></button>
                       <button className="icon-btn" aria-label="Move down" disabled={i === list.items.length - 1} onClick={() => update(moveChoice(list.items, i, 1))}><ArrowDown size={16} /></button>
                       <button className="icon-btn" aria-label={`Remove ${name(x.c)}`} onClick={() => update(list.items.filter((y) => y.c !== x.c))}><X size={16} /></button>
                     </span>
+                    </div>
                   </div>
                 ))}
                 <div className="search-box"><Search size={16} /><input type="search" value={q} placeholder="Add a college" onChange={(e) => setQ(e.target.value)} /></div>
@@ -124,6 +131,7 @@ export function Choices() {
           </>
         )}
       </div>
+      <ScoreSheet open={scoreOpen} onClose={() => setScoreOpen(false)} title="Add your score to make your list" />
     </>
   );
 }

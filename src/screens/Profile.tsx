@@ -92,7 +92,9 @@ export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose
 /** How long to press and hold the name on My profile to open the admin PIN screen. */
 export const ADMIN_HOLD_MS = 900;
 
-export function Profile() {
+/** `why` is set when another screen sent the student here for one thing (add a score, a mobile number): the page says so,
+ * and saving that answer takes them back to that screen. */
+export function Profile({ why }: { why?: string } = {}) {
   const nav = useNav();
   const s = useStore((x) => x);
   const st = planStatus(s);
@@ -141,6 +143,7 @@ export function Profile() {
           <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
           <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {p.homeState} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
         </div>
+        {why && <p className="note profile-why">{why}</p>}
         <PlanBanner />
         <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
@@ -161,10 +164,10 @@ export function Profile() {
         <p className="fine">App build {APP_BUILD || 'dev'}{!adminUnlocked && <> · <button className="link small" onClick={() => nav.push({ name: 'admin' })}>Admin</button></>}</p>
       </div>
       <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {
-        if (editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing)) {
-          nav.toast('Updated your college matches');
-          nav.tab({ name: 'colleges', mode: 'foryou' });
-        } else nav.toast('Saved');
+        const matches = !!editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing);
+        nav.toast(matches ? 'Saved. Your college matches are updated' : 'Saved');
+        // Sent here from another screen: go back to it once they've saved, rather than to some other list.
+        if (why) nav.back();
       }} />
     </>
   );

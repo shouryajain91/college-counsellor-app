@@ -688,10 +688,15 @@ p { margin: 0; }
 /* Choice-filling list */
 .choice-help { gap: 6px; }
 .choice-help ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
-.choice-row { flex-direction: row; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; }
-.choice-row .saved-main { flex: 1; min-width: 0; }
-.choice-no { font-weight: 800; color: var(--brand); min-width: 20px; }
+/* Choice-filling rows: the college name gets the full width on top; chance and the move buttons sit on a line below. */
+.choice-row { display: block; padding: 10px 10px 6px 12px; }
+.choice-top { display: flex; align-items: flex-start; gap: 10px; }
+.choice-main { flex: 1; min-width: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 0; color: var(--text); }
+.choice-main strong { overflow-wrap: anywhere; line-height: 1.3; }
+.choice-no { font-weight: 800; color: var(--brand); min-width: 20px; line-height: 1.3; }
+.choice-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding-left: 30px; }
 .choice-btns { display: flex; gap: 0; }
+.profile-why { margin: 0 0 12px; }
 .choice-btns .icon-btn:disabled { opacity: .3; }
 .tasks > .task-tile:last-child:nth-child(odd) { grid-column: span 2; min-height: 0; }
 
