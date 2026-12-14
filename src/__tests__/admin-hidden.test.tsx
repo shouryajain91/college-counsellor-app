@@ -2,7 +2,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext } from '../components/ui';
 import { setState } from '../lib/store';
-import { resetUi, setUi } from '../lib/ui';
+import { getUi, PIN_TRIES, resetUi, setUi, tryAdminPin } from '../lib/ui';
 import type { Profile as P } from '../lib/types';
 import { Admin } from '../screens/Admin';
 import { ADMIN_HOLD_MS, Profile } from '../screens/Profile';
@@ -37,5 +37,15 @@ describe('admin is hidden from students', () => {
   });
   it('opens with a short press and hold on the name', () => {
     expect(ADMIN_HOLD_MS).toBeLessThanOrEqual(1000);
+  });
+  it('locks the PIN screen after too many wrong tries', () => {
+    resetUi();
+    const t = 1_000_000;
+    for (let i = 1; i < PIN_TRIES; i++) expect(tryAdminPin('0000', '9999', t)).toEqual({ result: 'wrong', left: PIN_TRIES - i });
+    expect(tryAdminPin('0000', '9999', t).result).toBe('locked');
+    expect(tryAdminPin('9999', '9999', t + 60_000).result).toBe('locked');
+    expect(getUi().adminUnlocked).toBeFalsy();
+    expect(tryAdminPin('9999', '9999', t + 16 * 60_000)).toEqual({ result: 'ok' });
+    expect(getUi().adminUnlocked).toBe(true);
   });
 });

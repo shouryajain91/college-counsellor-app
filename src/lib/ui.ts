@@ -15,6 +15,8 @@ export interface UiState {
   tour?: number | 'done';
   /** Set once the admin PIN was entered on this phone; only then does Profile show the Admin panel row. */
   adminUnlocked?: boolean;
+  /** Wrong admin PIN tries in a row, and until when the PIN screen is locked after too many. */
+  adminFails?: { n: number; until?: number };
 }
 
 const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', 'admin', 'serverAdmin', 'review', 'shortlist', 'prep', 'prepSubject', 'prepProgress']);
@@ -56,4 +58,19 @@ export function savedStack(): Screen[] | null {
   if (!Array.isArray(st) || !st.length || st.length > 12) return null;
   if (!st.every((x) => x && typeof x === 'object' && SCREENS.has((x as Screen).name))) return null;
   return st.map((x) => (x.name === 'colleges' ? { ...x, fresh: undefined } : x));
+}
+
+/** Wrong PIN tries allowed before the admin PIN screen locks, and for how long. */
+export const PIN_TRIES = 5;
+export const PIN_LOCK_MS = 15 * 60 * 1000;
+
+/** Checks an admin PIN with a lockout: 'ok', 'wrong' (tries left), or 'locked' (minutes left). */
+export function tryAdminPin(pin: string, expected: string, now = Date.now()): { result: 'ok' } | { result: 'wrong'; left: number } | { result: 'locked'; minutes: number } {
+  const f = ui.adminFails ?? { n: 0 };
+  if (f.until && f.until > now) return { result: 'locked', minutes: Math.ceil((f.until - now) / 60000) };
+  if (pin === expected) { setUi({ adminUnlocked: true, adminFails: undefined }); return { result: 'ok' }; }
+  const n = (f.until ? 0 : f.n) + 1;
+  if (n >= PIN_TRIES) { setUi({ adminFails: { n: 0, until: now + PIN_LOCK_MS } }); return { result: 'locked', minutes: PIN_LOCK_MS / 60000 }; }
+  setUi({ adminFails: { n } });
+  return { result: 'wrong', left: PIN_TRIES - n };
 }

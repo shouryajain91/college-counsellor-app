@@ -6,7 +6,7 @@ import { dataSourceLine, getLiveStatus, refreshLive, useLiveStatus } from '../li
 import { uid } from '../lib/format';
 import { showNow } from '../lib/notify';
 import { getState, setState, useStore } from '../lib/store';
-import { getUi, setUi } from '../lib/ui';
+import { getUi, setUi, tryAdminPin } from '../lib/ui';
 import { openExternal } from '../lib/sources';
 import { ADMIN_PANEL_URL } from './ServerAdmin';
 import type { PlanSettings } from '../lib/types';
@@ -38,7 +38,13 @@ export function Admin() {
         <div className="page">
           <p className="muted">Enter the admin PIN.</p>
           <Field label="PIN"><input inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value)} /></Field>
-          <button className="btn btn-primary btn-block" onClick={() => (pin === settings.adminPin ? (setUi({ adminUnlocked: true }), setOk(true)) : nav.toast('Wrong PIN'))}>Open admin</button>
+          <button className="btn btn-primary btn-block" disabled={!pin} onClick={() => {
+            const r = tryAdminPin(pin, settings.adminPin);
+            setPin('');
+            if (r.result === 'ok') setOk(true);
+            else if (r.result === 'wrong') nav.toast(`Wrong PIN. ${r.left} ${r.left === 1 ? 'try' : 'tries'} left`);
+            else nav.toast(`Too many wrong tries. Try again in ${r.minutes} minutes`);
+          }}>Open admin</button>
           <p className="fine">This PIN opens the admin screen on this phone. The admin panel inside it also asks for the server admin password.</p>
         </div>
       </>
