@@ -62,7 +62,7 @@ describe('prep tab and question bank screen', () => {
     expect(src).toContain('n.id !== PREP_REMINDER_ID');
   });
 
-  it('puts each stream's own subjects first and in its Daily 10', async () => {
+  it("puts each stream's own subjects first and in its Daily 10", async () => {
     const all = ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'Quantitative Aptitude', 'Logical Reasoning', 'English'];
     expect(subjectsFor('Engineering', all)).toEqual(['Physics', 'Chemistry', 'Mathematics']);
     expect(subjectsFor(undefined, all)).toEqual(['Physics', 'Chemistry', 'Mathematics']);
