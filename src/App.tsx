@@ -8,6 +8,7 @@ import { accountOf, fetchAnnouncements, syncNow } from './lib/sync';
 import { alertsKey, syncAlerts } from './lib/alerts';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
+import { screensForLink } from './lib/applink';
 import { Admin } from './screens/Admin';
 import { About } from './screens/About';
 import { ServerAdmin } from './screens/ServerAdmin';
@@ -134,6 +135,21 @@ export default function App() {
     });
     return () => { void sub.then((h) => h.remove()); };
   }, [nav, adminFromWelcome]);
+
+  // A link from a WhatsApp message (https://<site>/app/...) opens the matching screen, both when it starts the app
+  // and when the app is already open. Before sign-up there is nothing to show, so the link is ignored.
+  const linkCtx = useRef({ hasProfile, prep: TABS.some((t) => t.name === 'prep') });
+  linkCtx.current = { hasProfile, prep: TABS.some((t) => t.name === 'prep') };
+  useEffect(() => {
+    const open = (url?: string) => {
+      if (!url || !linkCtx.current.hasProfile) return;
+      const screens = screensForLink(url, linkCtx.current.prep);
+      if (screens) { keyRef.current++; setStack(screens); }
+    };
+    void CapApp.getLaunchUrl().then((r) => open(r?.url)).catch(() => {});
+    const sub = CapApp.addListener('appUrlOpen', (e) => open(e.url));
+    return () => { void sub.then((h) => h.remove()); };
+  }, []);
 
   // Load live college-finder data for the student's exams; the bundled sample stays in use if this fails.
   useEffect(() => {
