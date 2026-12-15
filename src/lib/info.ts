@@ -1,39 +1,105 @@
 // What a college offers beyond cutoffs and placements: its programmes, seats a year, course length, student rating,
-// what its fees cover, its placement record as reported, and what stands out. Read from college-finder's records.
+// its fees and what they cover, hostel and mess costs, its NIRF standing, its placement record as reported, and what
+// stands out. Bundled from college-finder's records, then refreshed live when a college page opens.
 import raw from '../data/college-info.json';
 import type { Stream } from './streams';
 
-interface Part { progs?: string[]; intake?: number; yrs?: number; nirf?: number; rating?: string; feeyr?: string; feeinc?: string; plc?: string; med?: number; hs?: string | number; exams?: string[] }
-interface Entry { medical?: Part; law?: Part; design?: Part; science?: Part; commerce?: Part; usp?: string[]; feeinc?: string; feeyear?: string }
+export interface Part {
+  progs?: string[]; intake?: number; yrs?: number; rating?: string; feeyr?: string; feeinc?: string; plc?: string; med?: number;
+  hs?: string | number; exams?: string[];
+  /** NIRF rank in the stream's own list (law, medical); commerce keeps its NIRF College rank or band here too. */
+  nirf?: number | string; nirfr?: number; nirfs?: number;
+  /** NIRF College rank or band, for sciences. */
+  nirfc?: number | string;
+  /** Total fees in lakh over feeyrs years (fee4: four years, for sciences). */
+  fee?: number; fee4?: number; feeyrs?: number; tui?: number; hostel?: number; mess?: number; feesrc?: string;
+  type?: string; kind?: string; short?: string; sal?: number; plcpct?: number;
+}
+export interface Entry { medical?: Part; law?: Part; design?: Part; science?: Part; commerce?: Part; usp?: string[]; feeinc?: string; feeyear?: string }
 
 const all = raw as unknown as Record<string, Entry>;
+/** Facts read live this session, which win over the bundled copy. */
+const live = new Map<number, Entry>();
 const KEY: Partial<Record<Stream, keyof Entry>> = { Medical: 'medical', Law: 'law', Design: 'design', Sciences: 'science', Commerce: 'commerce' };
+
+/** Puts one college's live facts in use. Bundled fields the live copy lacks stay. */
+export function setLiveFacts(id: number, e: Entry) {
+  const base = all[String(id)] ?? {};
+  const merged: Entry = { ...base };
+  for (const k of ['medical', 'law', 'design', 'science', 'commerce'] as const) {
+    if (e[k]) merged[k] = { ...(base[k] ?? {}), ...e[k] };
+  }
+  if (e.usp?.length) merged.usp = e.usp;
+  live.set(id, merged);
+}
 
 export interface CollegeFacts {
   progs: string[]; intake: number | null; yrs: number | null; /** The college's NIRF rank in its stream's own list (law or medical). */
   streamRank: number | null; rating: string | null;
   feeYear: string | null; feeCovers: string | null; placements: string | null; higherStudies: string | null; standsOut: string[];
+  /** Total fees in lakh, and the years they cover. */
+  fee: number | null; feeYears: number | null;
+  /** Tuition, hostel rent and mess, each in rupees a year. */
+  tuition: number | null; hostel: number | null; mess: number | null;
+  /** Where the fee comes from: the college itself, or a listing site. */
+  feeSource: 'official' | 'listed' | null;
+  /** NIRF standing in words, like "NIRF Law #3" or "NIRF College 101-150". */
+  nirfLabel: string | null;
+  /** National Law University, Institute of National Importance and the like. */
+  tags: string[];
 }
 
 const year = (s?: string) => (s && /\d{4}/.test(s) ? s : null);
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+
+function nirfLabel(stream: Stream, part: Part): string | null {
+  if (stream === 'Law') {
+    const r = part.nirfr ?? (typeof part.nirf === 'number' ? part.nirf : null);
+    return r ? `NIRF Law #${r}` : null;
+  }
+  if (stream === 'Medical') return typeof part.nirf === 'number' ? `NIRF Medical #${part.nirf}` : null;
+  const c = stream === 'Commerce' ? part.nirf : stream === 'Sciences' ? part.nirfc : null;
+  if (c == null || c === '') return null;
+  return /^\d+$/.test(String(c)) ? `NIRF College #${c}` : `NIRF College ${c}`;
+}
+
+function tagsOf(part: Part): string[] {
+  const t: string[] = [];
+  if (part.type === 'NLU') t.push('National Law University');
+  if (/\bINI\b/.test(part.type ?? '')) t.push('Institute of National Importance');
+  return t;
+}
 
 export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
-  const e = all[String(id)];
+  const e = live.get(id) ?? all[String(id)];
   if (!e) return null;
   const k = KEY[stream];
   const part = (k ? (e[k] as Part | undefined) : undefined) ?? {};
+  const fee = num(part.fee);
+  const src = part.feesrc ?? '';
+  const streamRank = stream === 'Law' ? part.nirfr ?? (typeof part.nirf === 'number' ? part.nirf : null)
+    : stream === 'Medical' && typeof part.nirf === 'number' ? part.nirf : null;
   const facts: CollegeFacts = {
     progs: part.progs ?? [],
-    intake: part.intake ?? null,
-    yrs: part.yrs ?? null,
-    streamRank: stream === 'Law' || stream === 'Medical' ? part.nirf ?? null : null,
+    intake: num(part.intake),
+    yrs: num(part.yrs),
+    streamRank: streamRank ?? null,
     rating: part.rating ?? null,
     feeYear: year(part.feeyr) ?? year(e.feeyear),
     feeCovers: part.feeinc ?? e.feeinc ?? null,
     placements: part.plc ?? null,
     higherStudies: part.hs != null ? String(part.hs) : null,
     standsOut: e.usp ?? [],
+    fee,
+    feeYears: num(part.feeyrs) ?? num(part.yrs),
+    tuition: num(part.tui),
+    hostel: num(part.hostel),
+    mess: num(part.mess),
+    feeSource: fee == null || !src ? null : /^official/i.test(src) ? 'official' : 'listed',
+    nirfLabel: nirfLabel(stream, part),
+    tags: tagsOf(part),
   };
-  const any = facts.progs.length || facts.intake || facts.yrs || facts.streamRank || facts.rating || facts.feeCovers || facts.placements || facts.higherStudies || facts.standsOut.length;
+  const any = facts.progs.length || facts.intake || facts.yrs || facts.streamRank || facts.rating || facts.feeCovers || facts.placements
+    || facts.higherStudies || facts.standsOut.length || facts.fee || facts.hostel || facts.nirfLabel;
   return any ? facts : null;
 }

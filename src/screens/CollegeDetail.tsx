@@ -11,18 +11,19 @@ import { useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
 import { examsOf, routeStream, streamOf } from '../lib/streams';
 import { courseWord, whyFits } from '../lib/why';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { courseLabel, GROUP_LABEL, groupCourses, type EngGroup } from '../lib/courses';
 import { rowView } from '../lib/cutoffs';
 import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranches } from '../lib/similar';
-import { loadCollegeCourses, useLiveStatus } from '../lib/live';
+import { loadCollegeCourses, loadCollegeFacts, useLiveStatus } from '../lib/live';
+import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
 import { shortName } from '../lib/names';
 import { collegeFacts, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
-import { Award, Columns3, Scale, Share2, Users } from 'lucide-react';
+import { Award, Columns3, Gauge, Landmark, Scale, Share2, Trophy, Users } from 'lucide-react';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
 
 const UNIT_LABEL: Record<Unit, string> = {
@@ -44,6 +45,8 @@ export function CollegeDetail({ id }: { id: number }) {
     loadCollegeCourses(id, s.profile).finally(() => { if (live) setCourseState('done'); });
     return () => { live = false; };
   }, [id, profileCat]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Fees, hostel costs, NIRF standing and seats, as stored now.
+  useEffect(() => { void loadCollegeFacts(id); }, [id]);
   const c = collegeById.get(id);
   if (!c) return <><TopBar title="College" back /><div className="page"><p className="empty">This college is not in the data.</p></div></>;
   const p = s.profile!;
@@ -73,6 +76,7 @@ export function CollegeDetail({ id }: { id: number }) {
   // The route the student's chance is worked out on leads; else the first one.
   const firstMain = mains.find((r) => r.r === pred?.route) ?? mains[0];
   const facts = collegeFacts(id, stream);
+  const standing = collegeStanding(id, stream, facts, c.kind);
   const loadingCourses = rows.length > 0 && !rows.some((r) => rowView(r).courses.length) && courseState === 'loading';
 
   const follow = () => {
@@ -94,7 +98,7 @@ export function CollegeDetail({ id }: { id: number }) {
           <h2 className="detail-title">{shortName(c)}</h2>
           {shortName(c) !== c.name && <p className="full-name">{c.name}</p>}
           <p className="muted"><MapPin size={14} /> {c.city}, {c.state}</p>
-          <Kpis c={c} stream={stream} facts={facts} />
+          <Kpis c={c} stream={stream} facts={facts} standing={standing} />
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
             <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(shortlistToast(id))}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
@@ -119,6 +123,8 @@ export function CollegeDetail({ id }: { id: number }) {
             <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
           )}
         </Section>
+
+        {hasStanding(standing) && <StandingCard s={standing} />}
 
         {facts && <AboutCollege facts={facts} stream={stream} />}
 
@@ -252,32 +258,60 @@ function CourseLists({ rows, profile, predictorOn, word }: { rows: Cutoff[]; pro
   );
 }
 
-/** The three numbers at the top of a college page. Placements lead for engineering and commerce; for law, design and
- *  sciences the course's own standing, seats and rating matter more. */
-function Kpis({ c, stream, facts }: { c: College; stream: ReturnType<typeof streamOf>; facts: CollegeFacts | null }) {
-  const fees = <div><IndianRupee size={16} /><strong>{c.fee4yLakh != null ? `${fmtNum(c.fee4yLakh)}L` : '—'}</strong><small>{stream === 'Engineering' || stream === 'Design' ? '4-year fees' : 'Total fees'}</small></div>;
-  if (placementsMatter(stream)) {
-    return (
-      <div className="kpis">
-        {fees}
-        <div><TrendingUp size={16} /><strong>{c.salaryLpa != null ? `${fmtNum(c.salaryLpa)}` : '—'}</strong><small>Median LPA</small></div>
-        <div><Briefcase size={16} /><strong>{c.placementPct != null ? `${fmtNum(c.placementPct)}%` : '—'}</strong><small>Placed</small></div>
-      </div>
-    );
-  }
-  const rank = stream === 'Law' || stream === 'Medical' ? facts?.streamRank : null;
+/** Up to three numbers at the top of a college page, picked by what matters in the stream and shown only when we
+ *  have them. Placements lead for engineering and commerce; for law, medicine, design and sciences the course's own
+ *  standing, seats and how hard it is to get in matter more. */
+function Kpis({ c, stream, facts, standing }: { c: College; stream: ReturnType<typeof streamOf>; facts: CollegeFacts | null; standing: Standing }) {
+  type Tile = { icon: ReactNode; value: string; label: string };
+  const fee = c.fee4yLakh ?? facts?.fee ?? null;
+  const yrs = c.fee4yLakh != null ? (stream === 'Engineering' || stream === 'Design' ? 4 : null) : facts?.feeYears ?? null;
+  const tiles: (Tile | null)[] = [];
+  const feeTile: Tile | null = fee != null ? { icon: <IndianRupee size={16} />, value: `${fmtNum(fee)}L`, label: yrs ? `${yrs}-year fees` : 'Total fees' } : null;
+  const salary: Tile | null = c.salaryLpa != null ? { icon: <TrendingUp size={16} />, value: fmtNum(c.salaryLpa), label: 'Median LPA' } : null;
+  const placed: Tile | null = c.placementPct != null ? { icon: <Briefcase size={16} />, value: `${fmtNum(c.placementPct)}%`, label: 'Placed' } : null;
+  const seats: Tile | null = facts?.intake ? { icon: <Users size={16} />, value: fmtNum(facts.intake), label: 'Seats a year' } : null;
+  const rating: Tile | null = facts?.rating ? { icon: <Award size={16} />, value: facts.rating.replace('/5', ''), label: 'Student rating /5' } : null;
+  const study: Tile | null = facts?.higherStudies ? { icon: <TrendingUp size={16} />, value: `${facts.higherStudies}%`, label: 'Go on to study' } : null;
+  const rank = facts?.streamRank ?? (stream === 'Law' ? c.nirf : null);
+  const nirf: Tile | null = rank ? { icon: <Award size={16} />, value: `#${rank}`, label: `NIRF ${stream.toLowerCase()} rank` } : null;
+  const hard: Tile | null = standing.hardness ? { icon: <Gauge size={16} />, value: standing.hardness.line.replace(/ of .*/, ''), label: standing.hardness.line.replace(/^.*? of /, 'of ') } : null;
+  const cl = standing.closing;
+  const closingTile: Tile | null = cl && cl.unit === 'rank' ? { icon: <Gauge size={16} />, value: fmtNum(cl.value), label: `${cl.course ? courseLabel(cl.course) : 'General'} closing rank` } : null;
+  const pr = standing.peers;
+  const peerTile: Tile | null = pr ? { icon: <Trophy size={16} />, value: `#${pr.place} of ${pr.total}`, label: `hardest on ${pr.exam}` } : null;
+  const length: Tile | null = facts?.yrs ? { icon: <Award size={16} />, value: `${facts.yrs} yrs`, label: 'Course length' } : null;
+  if (placementsMatter(stream)) tiles.push(feeTile, salary, placed, seats, peerTile, rating);
+  else if (stream === 'Law' || stream === 'Medical') tiles.push(feeTile, nirf, seats, hard, closingTile, peerTile, rating, length);
+  else if (stream === 'Sciences') tiles.push(feeTile, study, seats, rating, hard, peerTile, length);
+  else tiles.push(feeTile, rating, seats, hard, peerTile, length);
+  const shown = tiles.filter((t): t is Tile => t != null).slice(0, 3);
+  if (!shown.length) return null;
   return (
-    <div className="kpis">
-      {fees}
-      {stream === 'Law' || stream === 'Medical'
-        ? <div><Award size={16} /><strong>{rank ? `#${rank}` : stream === 'Law' && c.nirf ? `#${c.nirf}` : '—'}</strong><small>{rank ? `NIRF ${stream.toLowerCase()} rank` : 'NIRF rank'}</small></div>
-        : stream === 'Sciences' && facts?.higherStudies
-          ? <div><TrendingUp size={16} /><strong>{facts.higherStudies}%</strong><small>Go on to study</small></div>
-          : <div><Award size={16} /><strong>{facts?.rating?.replace('/5', '') ?? '—'}</strong><small>Student rating /5</small></div>}
-      <div><Users size={16} /><strong>{facts?.intake ? fmtNum(facts.intake) : '—'}</strong><small>Seats a year</small></div>
+    <div className={`kpis kpis-${shown.length}`}>
+      {shown.map((t) => <div key={t.label}>{t.icon}<strong>{t.value}</strong><small>{t.label}</small></div>)}
     </div>
   );
 }
+
+/** How hard it is to get in, where it ranks among peers, its NIRF standing and labels, each with what it rests on. */
+function StandingCard({ s }: { s: Standing }) {
+  const rows: { icon: ReactNode; line: string; detail?: string }[] = [];
+  if (s.hardness) rows.push({ icon: <Gauge size={18} />, ...s.hardness });
+  if (s.peers) rows.push({ icon: <Trophy size={18} />, ...s.peers });
+  if (s.nirf) rows.push({ icon: <Award size={18} />, line: s.nirf, detail: "India's government ranking of colleges." });
+  return (
+    <Section title="Standing">
+      <Card className="facts-card standing-card">
+        {s.tags.length > 0 && <div className="stats">{s.tags.map((t) => <Badge key={t} tone="purple"><Landmark size={13} /> {t}</Badge>)}</div>}
+        {rows.map((r) => (
+          <div key={r.line} className="standing-row">{r.icon}<div><strong>{r.line}</strong>{r.detail && <small className="muted">{r.detail}</small>}</div></div>
+        ))}
+      </Card>
+    </Section>
+  );
+}
+
+const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 const covers = (s: string) => s.replace(/\s*\((?:as reported|official|Careers360[^)]*)\)/gi, '').replace(/\(official\)/gi, '').replace(/\+/g, ', ');
 
@@ -285,11 +319,16 @@ const covers = (s: string) => s.replace(/\s*\((?:as reported|official|Careers360
 function AboutCollege({ facts, stream }: { facts: CollegeFacts; stream: ReturnType<typeof streamOf> }) {
   const rows: [string, string][] = [];
   if (facts.progs.length) rows.push([facts.progs.length > 1 ? 'Programmes' : 'Programme', facts.progs.join(', ')]);
-  if (facts.streamRank) rows.push([`NIRF ${stream.toLowerCase()} rank`, `#${facts.streamRank}`]);
   if (facts.yrs) rows.push(['Course length', `${facts.yrs} years`]);
   if (facts.intake) rows.push(['Seats a year', fmtNum(facts.intake)]);
   if (facts.rating) rows.push(['Student rating', facts.rating]);
   if (facts.higherStudies) rows.push(['Go on to further study', `${facts.higherStudies}% of graduates`]);
+  if (facts.fee != null) {
+    const src = facts.feeSource === 'official' ? 'from the college' : facts.feeSource === 'listed' ? 'as listed online' : null;
+    rows.push(['Total fees', `${fmtNum(facts.fee)} lakh${facts.feeYears ? ` over ${facts.feeYears} years` : ''}${src ? `, ${src}` : ''}`]);
+  }
+  if (facts.tuition) rows.push(['Tuition', `${rupees(facts.tuition)} a year`]);
+  if (facts.hostel || facts.mess) rows.push(['Hostel and food', [facts.hostel && `Hostel ${rupees(facts.hostel)} a year`, facts.mess && `mess ${rupees(facts.mess)} a year`].filter(Boolean).join(', ')]);
   if (facts.feeCovers) rows.push(['Fees cover', covers(facts.feeCovers) + (facts.feeYear ? ` (${facts.feeYear})` : '')]);
   // For law, design and sciences placements come last: they're one point among several, not the main one.
   if (facts.placements) rows.push([placementsMatter(stream) ? 'Placements' : 'Placements, as reported', facts.placements]);

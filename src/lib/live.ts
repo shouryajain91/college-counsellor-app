@@ -6,6 +6,7 @@ import { bundled, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
 import { headlinePattern, routeInStream, streamOf } from './streams';
 import type { CalEvent, Category, College, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
+import { setLiveFacts, type Entry } from './info';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
@@ -470,6 +471,65 @@ export function loadCollegeCourses(collegeId: number, profile: Profile | null, o
       coursesInflight.delete(key);
     });
   coursesInflight.set(key, p);
+  return p;
+}
+
+// ---- one college's facts (fees, hostel, NIRF, seats), read when its page opens -----------------
+
+const FACTS_KEY = 'cc-facts-v1';
+type FactsCache = Record<string, { at: string; facts: Entry }>;
+function readFactsCache(): FactsCache {
+  try { return JSON.parse(localStorage.getItem(FACTS_KEY) ?? '{}') as FactsCache; } catch { return {}; }
+}
+const factsInflight = new Map<number, Promise<void>>();
+const factsApplied = new Map<number, string>();
+
+/** The college's stored facts, through a read-only function that leaves out links and internal notes. */
+export async function fetchCollegeFacts(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<Entry> {
+  const r = await getJson<{ parts?: Entry; usp?: string[] } | null>(f, `rpc/college_facts?cid=${collegeId}`, signal);
+  return { ...(r?.parts ?? {}), ...(r?.usp?.length ? { usp: r.usp } : {}) };
+}
+
+/** Makes sure a college page shows the latest fees, hostel costs and NIRF standing. Uses a copy saved in the last day; never throws. */
+export function loadCollegeFacts(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<void> {
+  const now = opts.now ?? new Date();
+  const cached = readFactsCache()[String(collegeId)];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) {
+    if (factsApplied.get(collegeId) === cached.at) return Promise.resolve();
+    setLiveFacts(collegeId, cached.facts);
+    factsApplied.set(collegeId, cached.at);
+    setStatus({ courses: status.courses + 1 });
+    return Promise.resolve();
+  }
+  const running = factsInflight.get(collegeId);
+  if (running) return running;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
+  const p = fetchCollegeFacts(collegeId, opts.f ?? fetch, ctl?.signal)
+    .then((facts) => {
+      if (!Object.keys(facts).length) return;
+      setLiveFacts(collegeId, facts);
+      factsApplied.set(collegeId, now.toISOString());
+      setStatus({ courses: status.courses + 1 });
+      try {
+        // Keep the last 30 colleges opened.
+        const all = readFactsCache();
+        all[String(collegeId)] = { at: now.toISOString(), facts };
+        const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+        for (const k of keys.slice(30)) delete all[k];
+        localStorage.setItem(FACTS_KEY, JSON.stringify(all));
+      } catch {
+        // Storage full: the facts still show until the app closes.
+      }
+    })
+    .catch(() => {
+      // Offline or an older server: the page keeps the bundled facts.
+    })
+    .finally(() => {
+      if (timer) clearTimeout(timer);
+      factsInflight.delete(collegeId);
+    });
+  factsInflight.set(collegeId, p);
   return p;
 }
 

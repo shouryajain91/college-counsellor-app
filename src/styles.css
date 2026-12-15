@@ -93,6 +93,8 @@ p { margin: 0; }
 .college-top strong { line-height: 1.3; }
 .stats { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--muted); }
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpis.kpis-2 { grid-template-columns: repeat(2, 1fr); }
+.kpis.kpis-1 { grid-template-columns: 1fr; }
 .kpis > div {
   background: var(--bg); border-radius: var(--r-sm); padding: 10px 6px; text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 1px;
@@ -729,3 +731,11 @@ p { margin: 0; }
 .state-ask p { margin: 0; font-size: 14px; }
 .state-ask strong { display: flex; align-items: center; gap: 6px; }
 .also-states { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+
+/* Standing: how hard to get in, rank among peers, NIRF and labels */
+.standing-card .stats { margin: 0; }
+.standing-row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.standing-row > svg { color: var(--brand); flex: none; margin-top: 2px; }
+.standing-row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.standing-row + .standing-row, .standing-card .stats + .standing-row { padding-top: 10px; border-top: 1px solid var(--gray-soft); }
+.standing-card .badge svg { vertical-align: -2px; }
