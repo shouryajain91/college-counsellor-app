@@ -88,3 +88,20 @@ export function setImported(list: PackMeta[]) {
 export function recordMock(m: MockRecord, attempts: Attempt[]) {
   setPrep((s) => ({ ...s, attempts: [...s.attempts, ...attempts].slice(-MAX_ATTEMPTS), mocks: [...(s.mocks ?? []), m].slice(-100) }));
 }
+
+/** Saves the student's board, coaching and chapter ticks. Today's Daily 10 is picked again if none of it was answered yet. */
+export function setPacing(fn: (p: NonNullable<PrepState['pacing']>) => NonNullable<PrepState['pacing']>, today: string) {
+  setPrep((s) => {
+    const started = s.attempts.some((a) => a.mode === 'daily' && dayOf(a.at) === today);
+    return { ...s, pacing: fn(s.pacing ?? {}), daily: started ? s.daily : undefined };
+  });
+}
+
+/** "Haven't studied this yet" on a question: the chapter stays out of practice for a while (coverage.ts says how long). */
+export function markNotYet(key: string, today: string) {
+  setPrep((s) => {
+    const finished = { ...(s.pacing?.finished ?? {}) };
+    delete finished[key];
+    return { ...s, pacing: { ...s.pacing, finished, notYet: { ...(s.pacing?.notYet ?? {}), [key]: today } } };
+  });
+}

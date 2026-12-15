@@ -32,5 +32,27 @@
       "Logical Reasoning",
       "English"
     ]
+  },
+  {
+    "id": "class11-pcm-original",
+    "title": "Class 11 PCM practice",
+    "audience": "everyone",
+    "count": 222,
+    "made": "2026-12-15T07:33:50.491Z",
+    "subjects": [
+      "Physics",
+      "Chemistry",
+      "Mathematics"
+    ]
+  },
+  {
+    "id": "class11-biology-original",
+    "title": "Class 11 Biology practice",
+    "audience": "everyone",
+    "count": 114,
+    "made": "2026-12-15T07:33:50.579Z",
+    "subjects": [
+      "Biology"
+    ]
   }
 ]

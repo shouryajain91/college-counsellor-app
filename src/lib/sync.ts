@@ -51,7 +51,7 @@ export function localSections(s: AppState = getState(), p: PrepState = getPrep()
     follows: s.follows,
     choices: s.choices ?? null,
     compare: s.compare ?? [],
-    prepSettings: { exams: p.exams ?? null, examSubjects: p.examSubjects ?? null, reminder: p.reminder ?? null },
+    prepSettings: { exams: p.exams ?? null, examSubjects: p.examSubjects ?? null, reminder: p.reminder ?? null, ...(p.pacing ? { pacing: p.pacing } : {}) },
     attempts: p.attempts.slice(-SYNC_ATTEMPTS),
     mocks: p.mocks ?? [],
   };
@@ -142,11 +142,11 @@ export function applyDoc(doc: Doc) {
       ...(compare && Array.isArray(compare.data) ? { compare: compare.data as number[] } : {}),
     }));
   }
-  const ps = take('prepSettings')?.data as { exams: string[] | null; examSubjects: Record<string, string[]> | null; reminder: PrepState['reminder'] | null } | undefined;
+  const ps = take('prepSettings')?.data as { exams: string[] | null; examSubjects: Record<string, string[]> | null; reminder: PrepState['reminder'] | null; pacing?: PrepState['pacing'] } | undefined;
   const ra = (doc.sections?.attempts?.data as Attempt[]) ?? [], rm = (doc.sections?.mocks?.data as MockRecord[]) ?? [];
   setPrep((p) => ({
     ...p,
-    ...(ps ? { exams: ps.exams ?? undefined, examSubjects: ps.examSubjects ?? undefined, reminder: ps.reminder ?? undefined } : {}),
+    ...(ps ? { exams: ps.exams ?? undefined, examSubjects: ps.examSubjects ?? undefined, reminder: ps.reminder ?? undefined, ...(ps.pacing ? { pacing: ps.pacing } : {}) } : {}),
     attempts: ra.length ? mergeAttempts(p.attempts, ra) : p.attempts,
     mocks: rm.length ? mergeMocks(p.mocks ?? [], rm) : p.mocks,
   }));

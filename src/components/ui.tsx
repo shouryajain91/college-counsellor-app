@@ -10,7 +10,7 @@ export type Screen =
   | { name: 'chat'; prompt?: string } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
   | { name: 'similar'; id: number; route?: string; key?: string } | { name: 'compare' } | { name: 'choices' }
   | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepExams' } | { name: 'prepPapers' } | { name: 'prepImport' }
-  | { name: 'prepPractice'; mode: 'daily' | 'chapter' | 'mistakes'; subject?: string; chapter?: string } | { name: 'prepMock' };
+  | { name: 'prepPractice'; mode: 'daily' | 'chapter' | 'mistakes'; subject?: string; chapter?: string; cls?: '11' | '12' } | { name: 'prepMock' };
 
 export interface Nav { push: (s: Screen) => void; back: () => void; tab: (s: Screen) => void; toast: (msg: string) => void }
 export const NavContext = createContext<Nav>({ push: () => {}, back: () => {}, tab: () => {}, toast: () => {} });

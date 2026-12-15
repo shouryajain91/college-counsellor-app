@@ -134,7 +134,8 @@ export async function loadBank(): Promise<Bank> {
       byId.set(q.id, q);
       questions.push(q);
     }
-    for (const [s, list] of Object.entries(pack.chapters ?? {})) chapters[s] ??= list;
+    // Join each subject's chapter order across packs (class 12 first, then class 11 chapters not named there).
+    for (const [s, list] of Object.entries(pack.chapters ?? {})) chapters[s] = [...(chapters[s] ?? []), ...list.filter((c) => !chapters[s]?.includes(c))];
   }
   const bank = { questions, byId, chapters, packs: packs.map((p) => p.id) };
   cache = { key, bank };

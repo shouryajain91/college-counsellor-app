@@ -93,6 +93,8 @@ export interface PrepState {
   reports: Report[];
   /** Finished timed mock tests, newest last. */
   mocks?: import('./mock').MockRecord[];
+  /** Board, coaching and the chapters the student says they have or haven't studied (coverage.ts). */
+  pacing?: import('./coverage').Pacing;
 }
 
 /** A student's "Report a problem" on one question, kept on the phone until the server has it. */

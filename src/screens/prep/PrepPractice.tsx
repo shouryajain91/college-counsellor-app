@@ -15,7 +15,7 @@ const SESSION = 10;
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** The questions for this session, and how many of them were already done (Daily 10 picks up where it stopped). */
-export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string): { ids: string[]; start: number } {
+export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string, cls?: '11' | '12'): { ids: string[]; start: number } {
   const mine = prepSubjects([...new Set(bank.questions.map((q) => q.subject))]);
   const attempts = getPrep().attempts.filter((a) => bank.byId.has(a.q));
   if (mode === 'daily') {
@@ -34,13 +34,13 @@ export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?
     const rest = mistakes(attempts).filter((m) => !m.mastered && !due.includes(m.q)).map((m) => m.q);
     return { ids: [...due, ...rest].filter((id) => bank.byId.has(id)).slice(0, SESSION), start: 0 };
   }
-  if (subject && chapter) return { ids: chapterOrder(bank.questions, attempts, subject, chapter).slice(0, SESSION).map((q) => q.id), start: 0 };
+  if (subject && chapter) return { ids: chapterOrder(bank.questions, attempts, subject, chapter, cls).slice(0, SESSION).map((q) => q.id), start: 0 };
   return { ids: pickDaily(bank.questions, attempts, today, { subjects: mine, seed: `more${Date.now()}`, size: SESSION }), start: 0 };
 }
 
 const titleOf = (mode: PrepMode, chapter?: string) => (mode === 'daily' ? 'Daily 10' : mode === 'mistakes' ? 'Redo mistakes' : chapter ?? 'Practice');
 
-export function PrepPractice({ mode, subject, chapter }: { mode: PrepMode; subject?: string; chapter?: string }) {
+export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; subject?: string; chapter?: string; cls?: '11' | '12' }) {
   const nav = useNav();
   const { bank } = useBank();
   const [session, setSession] = useState<{ ids: string[]; start: number } | null>(null);
@@ -57,11 +57,11 @@ export function PrepPractice({ mode, subject, chapter }: { mode: PrepMode; subje
 
   useEffect(() => {
     if (bank && !session) {
-      const s = buildSession(bank, mode, today, subject, chapter);
+      const s = buildSession(bank, mode, today, subject, chapter, cls);
       setSession(s);
       setIdx(s.start);
     }
-  }, [bank, session, mode, today, subject, chapter]);
+  }, [bank, session, mode, today, subject, chapter, cls]);
   useEffect(() => { shownAt.current = Date.now(); }, [idx]);
 
   const title = titleOf(mode, chapter);

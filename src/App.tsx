@@ -83,7 +83,7 @@ function render(s: Screen) {
     case 'prepMock': return <PrepMock />;
     case 'prep': return <PrepHome back={s.from === 'home'} />;
     case 'prepSubject': return <PrepSubject subject={s.subject} />;
-    case 'prepPractice': return <PrepPractice mode={s.mode} subject={s.subject} chapter={s.chapter} />;
+    case 'prepPractice': return <PrepPractice mode={s.mode} subject={s.subject} chapter={s.chapter} cls={s.cls} />;
     case 'prepProgress': return <PrepProgress />;
     case 'prepExams': return <PrepExams />;
     case 'prepPapers': return <PrepPapers />;
@@ -166,7 +166,7 @@ export default function App() {
   // Announcements from the counsellor are fetched at the same times and shown as phone notifications.
   const acctId = useStore((x) => accountOf(x)?.id ?? '');
   const syncSig = useStore((x) => (x.profile ? JSON.stringify([x.profile, x.shortlist, x.follows, x.choices ?? null, x.compare ?? []]) : ''));
-  const prepSig = usePrep((p) => JSON.stringify([p.attempts.length, p.attempts[p.attempts.length - 1]?.at ?? '', p.mocks?.length ?? 0, p.exams ?? null, p.examSubjects ?? null, p.reminder ?? null]));
+  const prepSig = usePrep((p) => JSON.stringify([p.attempts.length, p.attempts[p.attempts.length - 1]?.at ?? '', p.mocks?.length ?? 0, p.exams ?? null, p.examSubjects ?? null, p.reminder ?? null, p.pacing ?? null]));
   useEffect(() => {
     if (!hasProfile) return;
     const fresh = () => { void syncNow({ pull: true }); void fetchAnnouncements(showNow); };

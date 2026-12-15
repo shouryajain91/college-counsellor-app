@@ -84,18 +84,25 @@ export function mistakes(attempts: Attempt[]): MistakeInfo[] {
 export const dueMistakes = (attempts: Attempt[], today: string) => mistakes(attempts).filter((m) => !m.mastered && m.due <= today);
 
 export type Strength = 'new' | 'weak' | 'average' | 'strong';
-export interface ChapterStat { subject: string; chapter: string; total: number; seen: number; attempts: number; recentScore: number | null; strength: Strength }
+export interface ChapterStat { subject: string; chapter: string; classLevel?: '11' | '12'; total: number; seen: number; attempts: number; recentScore: number | null; strength: Strength }
+
+/** One chapter of one class. Class 11 and class 12 Maths both have "Probability" and "Relations and Functions",
+ *  so a chapter is told apart by subject, class and name together. */
+export interface ChapterRef { subject: string; chapter: string; classLevel?: '11' | '12' }
+export const chapterKey = (c: ChapterRef) => `${c.subject}\u0000${c.classLevel ?? ''}\u0000${c.chapter}`;
+/** True when a question belongs to the chapter. A chapter with no class matches questions of that name in any class. */
+export const inChapter = (q: Question, c: ChapterRef) => q.subject === c.subject && q.chapter === c.chapter && (!c.classLevel || q.classLevel === c.classLevel);
 
 /** How the student is doing in each chapter, from the last 20 answers there. Fewer than 5 answers counts as new. */
 export function chapterStats(questions: Question[], attempts: Attempt[]): ChapterStat[] {
   const qById = new Map(questions.map((q) => [q.id, q]));
   const stats = new Map<string, ChapterStat & { recent: number[] }>();
-  const keyOf = (q: Question) => `${q.subject}\u0000${q.chapter}`;
+  const keyOf = chapterKey;
   for (const q of questions) {
     const k = keyOf(q);
     const s = stats.get(k);
     if (s) s.total++;
-    else stats.set(k, { subject: q.subject, chapter: q.chapter, total: 1, seen: 0, attempts: 0, recentScore: null, strength: 'new', recent: [] });
+    else stats.set(k, { subject: q.subject, chapter: q.chapter, ...(q.classLevel ? { classLevel: q.classLevel } : {}), total: 1, seen: 0, attempts: 0, recentScore: null, strength: 'new', recent: [] });
   }
   const seen = new Set<string>();
   const sorted = [...attempts].sort((a, b) => a.at.localeCompare(b.at));
@@ -135,11 +142,22 @@ export function shuffle<T>(list: T[], rand: () => number): T[] {
 
 export const DAILY_SIZE = 10;
 
+/** What the Daily 10 needs to know about a chapter from the coverage guess (coverage.ts). */
+export interface DailyCover { state: 'done' | 'now' | 'next' | 'later'; month?: number }
+
 /** Today's Daily 10: up to 4 mistakes that are due, up to 4 from weak chapters, the rest new questions, then anything left.
- *  Only questions that can be marked on the phone (not written answers). Subjects limits it to the ones the student picked. */
-export function pickDaily(questions: Question[], attempts: Attempt[], today: string, opts: { subjects?: string[]; size?: number; seed?: string } = {}): string[] {
+ *  Only questions that can be marked on the phone (not written answers). Subjects limits it to the ones the student picked.
+ *  With cover (which chapters the student has likely studied), it keeps to chapters they have reached and mixes:
+ *  2 mistakes due, 2 from weak done chapters, 2 easy ones from this month's chapters, 3 from done chapters not practised
+ *  for longest, 1 revision (class 11 for a class 12 student, else the oldest done chapter), then fills from what's left.
+ *  Chapters not reached yet come in only with ahead, or when nothing else is left. */
+export function pickDaily(questions: Question[], attempts: Attempt[], today: string, opts: { subjects?: string[]; size?: number; seed?: string; cover?: Map<string, DailyCover>; ahead?: boolean; classLevel?: string } = {}): string[] {
   const size = opts.size ?? DAILY_SIZE;
-  const pool = questions.filter((q) => isObjective(q) && (!opts.subjects?.length || opts.subjects.includes(q.subject)));
+  const objective = questions.filter((q) => isObjective(q) && (!opts.subjects?.length || opts.subjects.includes(q.subject)));
+  const cover = opts.cover;
+  const stateOf = (q: Question) => cover?.get(chapterKey(q))?.state ?? 'done';
+  const reached = cover && !opts.ahead ? objective.filter((q) => stateOf(q) !== 'later' && stateOf(q) !== 'next') : objective;
+  const pool = reached.length ? reached : objective;
   if (!pool.length) return [];
   const rand = seeded(`${opts.seed ?? ''}|${today}`);
   const inPool = new Set(pool.map((q) => q.id));
@@ -150,11 +168,36 @@ export function pickDaily(questions: Question[], attempts: Attempt[], today: str
       if (!picked.includes(id) && inPool.has(id)) { picked.push(id); max--; }
     }
   };
-  take(dueMistakes(attempts, today).map((m) => m.q), 4);
-  const weak = new Set(chapterStats(pool, attempts).filter((c) => c.strength === 'weak').map((c) => `${c.subject}\u0000${c.chapter}`));
   const answered = new Set(attempts.map((a) => a.q));
-  const weakQs = shuffle(pool.filter((q) => weak.has(`${q.subject}\u0000${q.chapter}`)), rand);
-  take([...weakQs.filter((q) => !answered.has(q.id)), ...weakQs.filter((q) => answered.has(q.id))].map((q) => q.id), 4);
+  const freshFirst = (qs: Question[]) => [...qs.filter((q) => !answered.has(q.id)), ...qs.filter((q) => answered.has(q.id))].map((q) => q.id);
+  const weak = new Set(chapterStats(pool, attempts).filter((c) => c.strength === 'weak').map(chapterKey));
+
+  if (!cover) {
+    take(dueMistakes(attempts, today).map((m) => m.q), 4);
+    const weakQs = shuffle(pool.filter((q) => weak.has(chapterKey(q))), rand);
+    take(freshFirst(weakQs), 4);
+    take(shuffle(pool.filter((q) => !answered.has(q.id)), rand).map((q) => q.id), size);
+    take(shuffle(pool, rand).map((q) => q.id), size);
+    return picked;
+  }
+
+  const done = pool.filter((q) => stateOf(q) === 'done');
+  take(dueMistakes(attempts, today).map((m) => m.q), 2);
+  take(freshFirst(shuffle(done.filter((q) => weak.has(chapterKey(q))), rand)), 2);
+  const easyRank = (q: Question) => (q.difficulty === 'easy' ? 0 : q.difficulty === 'hard' ? 2 : 1);
+  take(freshFirst(shuffle(pool.filter((q) => stateOf(q) === 'now'), rand).sort((a, b) => easyRank(a) - easyRank(b))), 2);
+  // Done chapters practised least lately first (never practised first), so older chapters don't fade.
+  const lastSeen = new Map<string, string>();
+  const qById = new Map(questions.map((q) => [q.id, q]));
+  for (const a of attempts) { const q = qById.get(a.q); if (q) { const k = chapterKey(q); if ((lastSeen.get(k) ?? '') < a.at) lastSeen.set(k, a.at); } }
+  const byChapter = new Map<string, Question[]>();
+  for (const q of shuffle(done, rand)) { const k = chapterKey(q); (byChapter.get(k) ?? byChapter.set(k, []).get(k)!).push(q); }
+  const month = (k: string) => cover.get(k)?.month ?? 0;
+  const stale = [...byChapter.keys()].sort((a, b) => (lastSeen.get(a) ?? '').localeCompare(lastSeen.get(b) ?? '') || ((month(a) + 8) % 12) - ((month(b) + 8) % 12));
+  take(stale.flatMap((k) => freshFirst(byChapter.get(k)!).slice(0, 1)), 3);
+  // One revision question.
+  const revision = opts.classLevel === '12' ? done.filter((q) => q.classLevel === '11') : stale.slice(0, 3).flatMap((k) => byChapter.get(k)!);
+  take(shuffle(revision, rand).map((q) => q.id), 1);
   take(shuffle(pool.filter((q) => !answered.has(q.id)), rand).map((q) => q.id), size);
   take(shuffle(pool, rand).map((q) => q.id), size);
   return picked;
@@ -252,6 +295,34 @@ export function syllabus(questions: Question[], order?: Record<string, string[]>
   });
 }
 
+/** Chapters of each subject as separate class 11 and class 12 entries, in syllabus order, the student's class first.
+ *  A name used in both classes (e.g. Probability) gives two entries; label() adds the class to tell them apart. */
+export function chapterList(questions: Question[], order?: Record<string, string[]>, classFirst?: '11' | '12'): { subject: string; chapters: ChapterRef[] }[] {
+  const subjects: string[] = [];
+  const bySubject = new Map<string, ChapterRef[]>();
+  const seen = new Set<string>();
+  for (const q of questions) {
+    if (!bySubject.has(q.subject)) { subjects.push(q.subject); bySubject.set(q.subject, []); }
+    const ref: ChapterRef = { subject: q.subject, chapter: q.chapter, ...(q.classLevel ? { classLevel: q.classLevel } : {}) };
+    const k = chapterKey(ref);
+    if (!seen.has(k)) { seen.add(k); bySubject.get(q.subject)!.push(ref); }
+  }
+  return subjects.map((s) => {
+    const list = bySubject.get(s)!;
+    const pos = (c: ChapterRef) => { const i = order?.[s]?.indexOf(c.chapter) ?? -1; return i < 0 ? 1e6 : i; };
+    const rank = (c: ChapterRef) => (!classFirst ? 0 : c.classLevel === classFirst ? 0 : c.classLevel ? 2 : 1);
+    const cls = (c: ChapterRef) => (c.classLevel === '11' ? 0 : c.classLevel === '12' ? 1 : 2);
+    const sorted = list.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || cls(a.c) - cls(b.c) || pos(a.c) - pos(b.c) || a.i - b.i).map((x) => x.c);
+    return { subject: s, chapters: sorted };
+  });
+}
+
+/** A chapter's name for showing, with its class added when the other class has a chapter of the same name. */
+export function chapterLabel(c: ChapterRef, all: ChapterRef[]): string {
+  const twin = c.classLevel && all.some((x) => x.subject === c.subject && x.chapter === c.chapter && x.classLevel && x.classLevel !== c.classLevel);
+  return twin ? `${c.chapter} (class ${c.classLevel})` : c.chapter;
+}
+
 /** The class each chapter of a subject belongs to, by most of its questions; none when its questions don't say. */
 function chapterClass(questions: Question[], subject: string): Map<string, '11' | '12'> {
   const n = new Map<string, { '11': number; '12': number }>();
@@ -268,12 +339,12 @@ function chapterClass(questions: Question[], subject: string): Map<string, '11' 
 export const classFirstFor = (classLevel: string | undefined): '11' | '12' => (classLevel === '11' ? '11' : '12');
 
 /** Questions of a chapter in practice order: not yet answered first, then the ones got wrong, then the rest. */
-export function chapterOrder(questions: Question[], attempts: Attempt[], subject: string, chapter: string): Question[] {
+export function chapterOrder(questions: Question[], attempts: Attempt[], subject: string, chapter: string, classLevel?: '11' | '12'): Question[] {
   const last = new Map<string, number>();
   for (const a of [...attempts].sort((x, y) => x.at.localeCompare(y.at))) last.set(a.q, a.score);
   const rank = (q: Question) => (!last.has(q.id) ? 0 : (last.get(q.id)! < 1 ? 1 : 2));
   return questions
-    .filter((q) => q.subject === subject && q.chapter === chapter)
+    .filter((q) => inChapter(q, { subject, chapter, classLevel }))
     .map((q, i) => ({ q, i }))
     .sort((a, b) => rank(a.q) - rank(b.q) || (a.q.year ?? 0) - (b.q.year ?? 0) || a.i - b.i)
     .map((x) => x.q);

@@ -1,6 +1,6 @@
 import { Badge, Card, Empty, Section, TopBar, useNav } from '../../components/ui';
 import { fmtShort, todayISO } from '../../lib/format';
-import { avgSeconds, chapterStats, dayOf, summary, weeklyTrend, type WeekPoint } from '../../lib/prep/engine';
+import { avgSeconds, chapterKey, chapterLabel, chapterStats, dayOf, summary, weeklyTrend, type WeekPoint } from '../../lib/prep/engine';
 import { usePrep } from '../../lib/prep/store';
 import { STRENGTH_LABEL, STRENGTH_TONE } from './PrepHome';
 import { pct, useBank } from './useBank';
@@ -85,9 +85,9 @@ export function PrepProgress() {
         {weakest.length > 0 && (
           <Section title="Practise these next">
             {weakest.map((c) => (
-              <Card key={`${c.subject}|${c.chapter}`} onClick={() => nav.push({ name: 'prepPractice', mode: 'chapter', subject: c.subject, chapter: c.chapter })}>
+              <Card key={chapterKey(c)} onClick={() => nav.push({ name: 'prepPractice', mode: 'chapter', subject: c.subject, chapter: c.chapter, cls: c.classLevel })}>
                 <div className="prep-row">
-                  <span><strong>{c.chapter}</strong><br /><small className="muted">{c.subject}, {pct(c.recentScore)} right lately</small></span>
+                  <span><strong>{chapterLabel(c, stats)}</strong><br /><small className="muted">{c.subject}, {pct(c.recentScore)} right lately</small></span>
                   <Badge tone={STRENGTH_TONE[c.strength]}>{STRENGTH_LABEL[c.strength]}</Badge>
                 </div>
               </Card>
@@ -102,8 +102,8 @@ export function PrepProgress() {
             <Section key={s} title={s}>
               <Card>
                 {list.map((c) => (
-                  <div key={c.chapter} className="prep-row" style={{ padding: '6px 0' }}>
-                    <span className="small" style={{ flex: 1.4 }}>{c.chapter}</span>
+                  <div key={chapterKey(c)} className="prep-row" style={{ padding: '6px 0' }}>
+                    <span className="small" style={{ flex: 1.4 }}>{chapterLabel(c, stats)}</span>
                     <div className="prep-bar"><span style={{ width: `${Math.round((c.recentScore ?? 0) * 100)}%`, background: `var(--${c.strength === 'strong' ? 'green' : c.strength === 'weak' ? 'red' : c.strength === 'average' ? 'amber' : 'brand'})` }} /></div>
                     <small className="muted" style={{ width: 38, textAlign: 'right' }}>{pct(c.recentScore)}</small>
                   </div>
