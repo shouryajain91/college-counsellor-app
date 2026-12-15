@@ -8,6 +8,7 @@ import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
 import { estimateNote, noCutoffNote } from '../lib/estimate';
+import { listedStream } from '../lib/pool';
 import { describeTier } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
@@ -131,7 +132,7 @@ export function CollegeDetail({ id }: { id: number }) {
         <AboutCollege c={c} facts={facts} stream={stream} />
 
         <Section title="Last year's cutoffs">
-          {rows.length === 0 && <p className="empty">{noCutoffNote(id, exams, (cutoffsByCollege.get(id) ?? []).length > 0)}</p>}
+          {rows.length === 0 && <p className="empty">{noCutoffNote(id, exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG'], (cutoffsByCollege.get(id) ?? []).length > 0)}</p>}
           {rows.length > 0 && (
             <div className="table table-3 cut-table">
               <div className="tr th"><span>Route</span><span>Seats</span><span>{picked.length > 1 ? 'Your branches' : picked.length ? branchName(stream, picked[0]) : `Easiest ${word}`}</span></div>

@@ -18,7 +18,7 @@ import { ScoreSheet } from './ScoreSheet';
 import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
-import { NOUN, noMatchReason, streamPool } from '../lib/pool';
+import { NOUN, noCutoffYet, noMatchReason, streamPool } from '../lib/pool';
 import { fullName, matchesCollege, shortName } from '../lib/names';
 import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
@@ -74,6 +74,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
         {placementsMatter(stream) && c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
       </div>
       {entry && <small className="entry-line">{entry}</small>}
+      {!entry && noCutoffYet(c, stream) && <small className="entry-line muted">No cutoff yet</small>}
     </button>
   );
 }
@@ -295,7 +296,8 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         const cb = b.p ? CHANCE_ORDER.indexOf(b.p.chance) : unknown;
         return ca - cb || nirf(a.c) - nirf(b.c);
       }
-      return nirf(a.c) - nirf(b.c);
+      // Colleges with a cutoff come before those with none yet, among equals.
+      return nirf(a.c) - nirf(b.c) || Number(noCutoffYet(a.c, stream)) - Number(noCutoffYet(b.c, stream));
     });
     return list;
   }, [q, kind, state, sort, withinBudget, exam, near, profile, predictorOn, pool]);

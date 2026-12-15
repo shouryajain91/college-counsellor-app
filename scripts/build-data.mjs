@@ -115,6 +115,26 @@ if (existsSync(fullFile)) {
   };
   for (const c of out.colleges) known.add(c.id);
 }
+// Colleges with no cutoff yet, by stream (colleges.extra.stream in college-finder, read-only on 15 Dec 2026), so each
+// stream lists them too, marked "No cutoff yet". Kept as id ranges; ownership fills in where the college has none.
+const listed = {};
+const streamFile = JSON.parse(readFileSync(new URL('../data/raw/college-streams.json', import.meta.url), 'utf8'));
+const byIdOut = new Map(out.colleges.map((c) => [c.id, c]));
+for (const [stream, owners] of Object.entries(streamFile)) {
+  if (stream.startsWith('_')) continue;
+  for (const [own, ranges] of Object.entries(owners)) {
+    for (const part of ranges.split(',')) {
+      const [a, b] = part.split('-').map(Number);
+      for (let id = a; id <= (b || a); id++) {
+        const c = byIdOut.get(id);
+        if (!c) continue;
+        listed[id] = stream;
+        if (own && !c.ownership) c.ownership = own;
+      }
+    }
+  }
+}
+writeFileSync(new URL('../src/data/college-streams.json', import.meta.url), JSON.stringify(listed));
 writeFileSync(new URL('../src/data/dataset.json', import.meta.url), JSON.stringify(out));
 // Course facts beyond placements (programmes, seats, rating, what stands out), kept apart so live data never overwrites them.
 const info = JSON.parse(readFileSync(new URL('../data/raw/college-extra.json', import.meta.url), 'utf8'));
@@ -125,4 +145,4 @@ writeFileSync(new URL('../src/data/college-info.json', import.meta.url), JSON.st
 const examsOf = JSON.parse(readFileSync(new URL('../data/raw/college-exams.json', import.meta.url), 'utf8'));
 for (const id of Object.keys(examsOf)) if (!known.has(Number(id))) delete examsOf[id];
 writeFileSync(new URL('../src/data/college-exams.json', import.meta.url), JSON.stringify(examsOf));
-console.log(`dataset (${out.source}): ${out.colleges.length} colleges, ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);
+console.log(`dataset (${out.source}): ${out.colleges.length} colleges (${Object.keys(listed).length} with no cutoff yet), ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);
