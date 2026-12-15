@@ -52,3 +52,12 @@ describe('colleges that pick by their own test, an interview or marks', () => {
     expect(rows.find((r) => r.key === 'closing')!.cells[0]).toBe('No cutoff. Picks by its own test, VITEEE');
   });
 });
+
+describe('the colleges list', () => {
+  it('says how a college picks beside its missing cutoff, instead of "No cutoff yet"', async () => {
+    const { Colleges } = await import('../screens/Colleges');
+    setState((x) => ({ ...x, profile: p }));
+    const html = renderToString(<NavContext.Provider value={nav}><Colleges mode="explore" /></NavContext.Provider>).replace(/<!-- -->/g, '');
+    expect(html).toMatch(/No cutoff · Picks by its own test, [A-Z]/);
+  });
+});

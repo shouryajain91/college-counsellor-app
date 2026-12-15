@@ -19,6 +19,7 @@ import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 import { NOUN, noCutoffYet, noMatchReason, streamPool } from '../lib/pool';
+import { admissionGuide, modeShort } from '../lib/admission';
 import { fullName, matchesCollege, shortName } from '../lib/names';
 import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
@@ -74,7 +75,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
         {placementsMatter(stream) && c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
       </div>
       {entry && <small className="entry-line">{entry}</small>}
-      {!entry && noCutoffYet(c, stream) && <small className="entry-line muted">No cutoff yet</small>}
+      {!entry && noCutoffYet(c, stream) && <small className="entry-line muted">{noCutoffLine(c.id)}</small>}
     </button>
   );
 }
@@ -360,4 +361,10 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       </Sheet>
     </>
   );
+}
+
+/** "No cutoff yet", or, for a college that picks by its own test, an interview or marks, how it picks (lib/admission.ts). */
+function noCutoffLine(id: number): string {
+  const g = admissionGuide(id);
+  return g ? `No cutoff · ${modeShort(g)}` : 'No cutoff yet';
 }
