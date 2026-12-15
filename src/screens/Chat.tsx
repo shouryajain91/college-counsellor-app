@@ -147,7 +147,7 @@ export function Chat({ prompt }: { prompt?: string }) {
               return c ? (
                 <button key={id} className="mini-college" onClick={() => nav.push({ name: 'college', id })}>
                   <span><strong>{shortName(c)}</strong><small>{c.city}{c.fee4yLakh != null ? ` · ₹${fmtNum(c.fee4yLakh)}L` : ''}</small></span>
-                  {showChances && p ? <ChanceBadge chance={p.chance} /> : <ChevronRight size={16} />}
+                  {showChances && p ? <ChanceBadge chance={p.chance} estimated={!!p.estimated} /> : <ChevronRight size={16} />}
                 </button>
               ) : null;
             })}

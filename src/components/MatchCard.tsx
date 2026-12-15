@@ -17,7 +17,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
     <div className={`card match${other ? ' match-other' : ''}`} role="button" tabIndex={0} onClick={() => nav.push({ name: 'college', id: c.id })} onKeyDown={(e) => e.key === 'Enter' && nav.push({ name: 'college', id: c.id })}>
       <div className="match-head">
         <div className="match-title">
-          <ChanceBadge chance={pred.chance} />
+          <ChanceBadge chance={pred.chance} estimated={!!pred.estimated} />
           <strong>{shortName(c)}</strong>
           {shortName(c) !== c.name && <small className="full-name">{c.name}</small>}
           <small className="muted"><MapPin size={12} /> {c.city}, {c.state}</small>

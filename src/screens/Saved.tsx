@@ -54,7 +54,7 @@ export function Saved() {
                       <small className="muted">{c.city}</small>
                     </button>
                     {bell(s.follows.colleges.includes(c.id))}
-                    {pred && <ChanceBadge chance={pred.chance} />}
+                    {pred && <ChanceBadge chance={pred.chance} estimated={!!pred.estimated} />}
                     <button className="slim-x" aria-label={`Remove ${shortName(c)}`} onClick={() => { toggleShortlist(c.id); nav.toast(`Removed ${shortName(c)}. Its alerts are off.`); }}><X size={16} /></button>
                   </div>
                 );

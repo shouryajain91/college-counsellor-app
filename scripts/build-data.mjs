@@ -114,4 +114,9 @@ writeFileSync(new URL('../src/data/dataset.json', import.meta.url), JSON.stringi
 const info = JSON.parse(readFileSync(new URL('../data/raw/college-extra.json', import.meta.url), 'utf8'));
 for (const id of Object.keys(info)) if (!known.has(Number(id))) delete info[id];
 writeFileSync(new URL('../src/data/college-info.json', import.meta.url), JSON.stringify(info));
+// Exams each college with no published cutoff says it admits through (colleges.extra.exams in college-finder, read-only
+// on 15 Dec 2026), so the app can estimate a cutoff on a state exam it tracks.
+const examsOf = JSON.parse(readFileSync(new URL('../data/raw/college-exams.json', import.meta.url), 'utf8'));
+for (const id of Object.keys(examsOf)) if (!known.has(Number(id))) delete examsOf[id];
+writeFileSync(new URL('../src/data/college-exams.json', import.meta.url), JSON.stringify(examsOf));
 console.log(`dataset (${out.source}): ${out.colleges.length} colleges, ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);

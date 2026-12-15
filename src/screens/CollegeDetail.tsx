@@ -1,11 +1,12 @@
 import { Bell, BellRing, Heart, IndianRupee, MapPin, MessageCircle, Briefcase, TrendingUp } from 'lucide-react';
-import { Badge, Card, ChanceBadge, ChanceMeter, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
+import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
 import { fmtNum } from '../lib/format';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
-import { chanceFor, predictCollege, scoreForRoute } from '../lib/predict';
+import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
+import { estimateNote, noCutoffNote } from '../lib/estimate';
 import { describeTier } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
@@ -114,10 +115,10 @@ export function CollegeDetail({ id }: { id: number }) {
             <LockCard title="See your chances and why it fits" body="Premium compares your rank with last year's closing ranks here and explains what works for you and what doesn't." reason="predictor" />
           ) : pred ? (
             <Card className="why-card">
-              <div className="college-top"><span className="muted small">Your chance{pred.expected ? ' (from your expected score)' : ''}</span><ChanceBadge chance={pred.chance} /></div>
+              <div className="college-top"><span className="muted small">Your chance{pred.expected ? ' (from your expected score)' : ''}</span><ChanceBadge chance={pred.chance} estimated={!!pred.estimated} /></div>
               <ChanceMeter chance={pred.chance} />
               <ReasonList reasons={whyFits(p, pred)} />
-              <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {cutoffsByCollege.get(pred.college.id)?.find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota)?.y ?? routeByName.get(pred.route)?.year} cutoffs.</small>
+              <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {cutoffsByCollege.get(pred.college.id)?.find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota)?.y ?? routeByName.get(pred.route)?.year} {pred.estimated ? 'cutoffs, estimated for this college' : 'cutoffs'}.</small>
             </Card>
           ) : (
             <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
@@ -129,7 +130,7 @@ export function CollegeDetail({ id }: { id: number }) {
         {facts && <AboutCollege facts={facts} stream={stream} />}
 
         <Section title="Last year's cutoffs">
-          {rows.length === 0 && <p className="empty">No cutoffs for your category in the sample data.</p>}
+          {rows.length === 0 && <p className="empty">{noCutoffNote(id, exams, (cutoffsByCollege.get(id) ?? []).length > 0)}</p>}
           {rows.length > 0 && (
             <div className="table table-3 cut-table">
               <div className="tr th"><span>Route</span><span>Seats</span><span>{picked.length > 1 ? 'Your branches' : picked.length ? branchName(stream, picked[0]) : `Easiest ${word}`}</span></div>
@@ -138,7 +139,23 @@ export function CollegeDetail({ id }: { id: number }) {
                 const unit = route?.unit ?? 'rank';
                 const v = rowView(r);
                 const mine = scoreForRoute(p, r.r, r.k !== 'OPEN');
-                const badge = (n: number | null) => (predictorOn && mine && n != null ? <ChanceBadge chance={chanceFor(unit, mine, n)} /> : null);
+                const badge = (n: number | null) => (predictorOn && mine && n != null ? <ChanceBadge chance={chanceForRow(unit, mine, n, r)} /> : null);
+                if (r.e) {
+                  // The app's estimate: one number, plainly marked, with how it was worked out under it.
+                  const v0 = r.e === 'model' ? r.m : r.a;
+                  return (
+                    <div className="tr-block" key={i}>
+                      <div className="tr">
+                        <span>{r.r}<small>{r.y ?? route?.year} · {UNIT_LABEL[unit].toLowerCase()}</small></span>
+                        <span>{r.k}<small>{QUOTA[r.q]}</small></span>
+                        <span className="cut-cell">
+                          <span className="cut-line"><strong>about {fmtNum(v0)}</strong><small>{r.e === 'model' ? `typical ${word}` : `easiest ${word}`}</small><EstimatedTag />{badge(v0)}</span>
+                        </span>
+                      </div>
+                      <small className="muted est-note">{estimateNote(r)}</small>
+                    </div>
+                  );
+                }
                 // One number per picked branch, each with the exact course it is for.
                 const cuts = picked.map((k) => branchCut(r, k));
                 const anyCut = cuts.some((x) => x.v != null);
@@ -192,7 +209,7 @@ export function CollegeDetail({ id }: { id: number }) {
             </button>
           )}
           <CourseLists rows={rows} profile={p} predictorOn={predictorOn} word={word} />
-          <p className="fine">Each number is where that exact {word} closed last year: the last {rows.some((r) => (routeByName.get(r.r)?.unit ?? 'rank') === 'rank') ? 'rank' : 'score'} that got a seat. For ranks a lower number is harder. For percentile, mark and score cutoffs a higher number is harder.</p>
+          <p className="fine">Each number is where that exact {word} closed last year: the last {rows.some((r) => (routeByName.get(r.r)?.unit ?? 'rank') === 'rank') ? 'rank' : 'score'} that got a seat. For ranks a lower number is harder. For percentile, mark and score cutoffs a higher number is harder.{rows.some((r) => r.e) ? ' Numbers marked Estimated were worked out by the app because none is published, and the chance next to them is shown one step lower.' : ''}</p>
         </Section>
 
         {exams.length > 0 && (

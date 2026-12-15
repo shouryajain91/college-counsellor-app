@@ -44,8 +44,15 @@ export function Chip({ label, active, onClick, sub }: { label: string; active?: 
 }
 
 const CHANCE_CLASS: Record<Chance, string> = { Safe: 'c-safe', Good: 'c-good', Reach: 'c-reach', Unlikely: 'c-no' };
-export function ChanceBadge({ chance, prefix }: { chance: Chance; prefix?: string }) {
-  return <span className={`chance ${CHANCE_CLASS[chance]}`}><i />{prefix ? `${prefix}: ` : ''}{CHANCE_LABEL[chance]}</span>;
+/** estimated: the cutoff behind the chance is the app's estimate, not a published number; it says so next to the chance. */
+export function ChanceBadge({ chance, prefix, estimated }: { chance: Chance; prefix?: string; estimated?: boolean }) {
+  const badge = <span className={`chance ${CHANCE_CLASS[chance]}`}><i />{prefix ? `${prefix}: ` : ''}{CHANCE_LABEL[chance]}</span>;
+  return estimated ? <span className="chance-wrap">{badge}<EstimatedTag /></span> : badge;
+}
+
+/** The "Estimated" mark on any cutoff or chance that comes from the app's estimate (lib/estimate.ts). */
+export function EstimatedTag() {
+  return <span className="est-tag" title="No published cutoff: worked out by the app">Estimated</span>;
 }
 
 /** A bar from "out of reach" to "comfortable", with the student's position marked. */

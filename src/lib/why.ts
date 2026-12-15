@@ -14,9 +14,19 @@ const QUOTA: Record<string, string> = { A: '', H: ' for home-state seats', O: ' 
 /** The word for one programme at a college: branch for engineering, course for the rest. */
 export const courseWord = (p: Profile | null) => (streamOf(p) === 'Engineering' ? 'branch' : 'course');
 
-function chanceReason(p: Pick<Prediction, 'unit' | 'mine' | 'closing' | 'chance' | 'expected' | 'quota' | 'category'>, word = 'branch'): Reason {
+function chanceReason(p: Pick<Prediction, 'unit' | 'mine' | 'closing' | 'chance' | 'expected' | 'quota' | 'category' | 'estimated'>, word = 'branch'): Reason {
   const your = p.expected ? 'Your expected' : 'Your';
   const seats = `${p.category !== 'OPEN' ? ` (${p.category} seats)` : ''}${QUOTA[p.quota] ?? ''}`;
+  if (p.estimated) {
+    // No published number here: say it is our estimate, and that the chance is shown one step lower for it.
+    const what = p.unit === 'rank' ? 'rank' : p.unit === 'pct' ? 'percentile' : p.unit === 'mark' ? 'cutoff mark' : 'score';
+    const inside = p.unit === 'rank' ? p.mine <= p.closing : p.mine >= p.closing;
+    const est = `${p.unit === 'rank' ? 'rank ' : ''}${n(p.closing)}`;
+    return {
+      kind: 'chance', tone: inside ? 'neutral' : 'warn',
+      text: `No closing ${what} is published here${seats}, so this is our estimate: about ${est}. ${your} ${what} ${n(p.mine)} is ${inside ? 'inside' : 'past'} it. Estimates can be well off, so the chance shown is one step lower.`,
+    };
+  }
   if (p.unit === 'rank') {
     const gap = Math.round(Math.abs(1 - p.mine / p.closing) * 100);
     if (p.chance === 'Safe') return { kind: 'chance', tone: 'good', text: `${your} rank ${n(p.mine)} is ${gap}% inside the rank where a typical ${word} here closed last year (${n(p.closing)}${seats}).` };
@@ -46,10 +56,10 @@ export function whyFits(profile: Profile, pred: Prediction): Reason[] {
   const stream = streamOf(profile);
   const headLabel = streamInfo(stream).headline.label;
   const out: Reason[] = [chanceReason(pred, word)];
-  const anyR = anyBranchReason(pred, word);
+  const anyR = pred.estimated ? null : anyBranchReason(pred, word);
   if (anyR && !(wantsHeadline(profile) && pred.cseChance && (pred.cseChance === 'Safe' || pred.cseChance === 'Good'))) out.push(anyR);
 
-  if (wantsHeadline(profile) && pred.cseClosing != null && pred.cseChance) {
+  if (wantsHeadline(profile) && pred.cseClosing != null && pred.cseChance && !pred.estimated) {
     const closed = pred.unit === 'rank' ? `rank ${n(pred.cseClosing)}` : n(pred.cseClosing);
     // Name the exact course, so "Computer Science" never hides which programme the number is for.
     const head = pred.cseName ?? headLabel;

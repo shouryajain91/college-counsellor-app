@@ -739,3 +739,8 @@ p { margin: 0; }
 .standing-row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .standing-row + .standing-row, .standing-card .stats + .standing-row { padding-top: 10px; border-top: 1px solid var(--gray-soft); }
 .standing-card .badge svg { vertical-align: -2px; }
+
+/* Estimated cutoffs (lib/estimate.ts): a dashed outline, so it never reads as a published number. */
+.chance-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.est-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; border: 1px dashed currentColor; color: var(--muted, #6b7280); white-space: nowrap; }
+.est-note { display: block; margin-top: 4px; }

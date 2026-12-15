@@ -1,4 +1,6 @@
 import raw from '../data/dataset.json';
+import collegeExams from '../data/college-exams.json';
+import { estimateAll } from './estimate';
 import type { College, Course, Cutoff, Dataset, Exam, Route } from './types';
 
 export const data = raw as unknown as Dataset;
@@ -14,6 +16,8 @@ export const coursesByRow = new Map<string, Course[]>();
 export const rowKey = (x: { c: number; r: string; k: string; q: string }) => `${x.c}|${x.r}|${x.k}|${x.q}`;
 /** Goes up every time the data changes, so derived values can be recomputed. */
 export let dataVersion = 0;
+/** Cutoffs the app estimated because none were published (lib/estimate.ts). */
+export let estimatedRows: Cutoff[] = [];
 
 function indexCourses(list: Course[]) {
   for (const c of list) {
@@ -46,6 +50,15 @@ export function reindex() {
   cutoffsByCollege.clear();
   for (const c of data.cutoffs) {
     const list = cutoffsByCollege.get(c.c) ?? [];
+    list.push(c);
+    cutoffsByCollege.set(c.c, list);
+  }
+  // Estimated rows go with the real ones on every screen, but never into data.cutoffs, so live data can replace the
+  // real rows freely and the estimates are worked out again from whatever is current.
+  estimatedRows = estimateAll(data.colleges, data.cutoffs, routeByName, collegeExams as Record<string, string[]>);
+  for (const c of estimatedRows) {
+    const list = cutoffsByCollege.get(c.c) ?? [];
+    if (list.some((x) => x.r === c.r && x.k === c.k && x.q === c.q)) continue;
     list.push(c);
     cutoffsByCollege.set(c.c, list);
   }

@@ -12,7 +12,9 @@ export interface Route { name: string; unit: Unit; year: number }
 /** a = most lenient branch closing, m = typical (median) branch closing, s = closing for the stream's headline programme (e.g. Computer Science).
  *  an and sn name the exact courses behind a and s, when course-level data is known. */
 /** y is the year of these numbers when older than the route's latest (a quota not yet published for that year). */
-export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null; an?: string | null; sn?: string | null; y?: number }
+export interface Cutoff { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; a: number; m: number; s: number | null; an?: string | null; sn?: string | null; y?: number;
+  /** Set when the app worked the row out itself because nothing was published (see lib/estimate.ts). */
+  e?: 'quota' | 'model' }
 /** One course's closing at one college, for one route, category and quota. n is the course name as published. */
 export interface Course { c: number; r: string; k: Category; q: 'A' | 'H' | 'O'; n: string; v: number }
 export interface Exam {
@@ -108,5 +110,5 @@ export interface AppState {
   /** Colleges picked to compare side by side, at most 3. */
   compare?: number[];
   /** The student's ordered choice-filling list for one counselling route. */
-  choices?: { route: string; items: { c: number; course: string; v: number | null; chance: Chance | null; o?: 1 }[]; at: string };
+  choices?: { route: string; items: { c: number; course: string; v: number | null; chance: Chance | null; o?: 1; e?: 'quota' | 'model' }[]; at: string };
 }

@@ -1,9 +1,9 @@
 // Side-by-side compare of 2 or 3 colleges, and the ordered choice list for counselling. Both reuse the
 // prediction and cutoff helpers: nothing here has its own idea of what a cutoff or a chance is.
-import { collegeById, cutoffsByCollege, routeByName } from './data';
+import { collegeById, cutoffsByCollege, estimatedRows, routeByName } from './data';
 import { collegeFacts } from './info';
 import { kmFrom, placePoints } from './geo';
-import { chanceFor, CHANCE_ORDER, homeStates, predictCollege, quotaApplies, scoreForRoute } from './predict';
+import { chanceFor, chanceForRow, CHANCE_ORDER, homeStates, predictCollege, quotaApplies, scoreForRoute } from './predict';
 import { branchCut, branchName, cutsFromCourses, cutsFromRows, inSameGroup, pickedBranches } from './similar';
 import { routeInStream, routeStream, streamInfo, streamOf } from './streams';
 import { data } from './data';
@@ -25,7 +25,7 @@ export function bestOf(values: (number | null)[], better: 'low' | 'high'): numbe
 
 const fmt = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
-export interface ClosingFor { route: string; unit: Unit; v: number; course: string }
+export interface ClosingFor { route: string; unit: Unit; v: number; course: string; /** The number is the app's estimate. */ estimated?: boolean }
 
 /** The closing number for the student's first picked branch on the route that gives them their best chance there,
  *  falling back to the typical branch when the college has no number for that branch. */
@@ -34,6 +34,7 @@ export function closingFor(p: Profile, id: number): ClosingFor | null {
   if (!pred) return null;
   const row = (cutoffsByCollege.get(id) ?? []).find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota);
   const key = pickedBranches(p)[0];
+  if (pred.estimated) return { route: pred.route, unit: pred.unit, v: pred.closing, course: 'no published cutoff', estimated: true };
   if (row && key) {
     const b = branchCut(row, key);
     if (b.v != null) return { route: pred.route, unit: pred.unit, v: b.v, course: b.course ?? branchName(streamOf(p), key) };
@@ -50,7 +51,7 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
   const preds = cols.map((c) => predictCollege(p, c!.id));
   if (predictorOn) {
     const rank = preds.map((x) => (x ? CHANCE_ORDER.indexOf(x.chance) : null));
-    rows.push({ key: 'chance', label: 'Your chance', cells: preds.map((x) => x?.chance ?? 'No data'), best: bestOf(rank, 'low') });
+    rows.push({ key: 'chance', label: 'Your chance', cells: preds.map((x) => (x ? `${x.chance}${x.estimated ? ' (estimated)' : ''}` : 'No data')), best: bestOf(rank, 'low') });
   } else {
     rows.push({ key: 'chance', label: 'Your chance', cells: cols.map(() => 'Premium'), best: [], note: 'locked' });
   }
@@ -60,7 +61,7 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
   const unit = closes[0]?.unit ?? 'rank';
   rows.push({
     key: 'closing', label: 'Last year closing',
-    cells: closes.map((x) => (x ? `${unit === 'rank' && x.unit === 'rank' ? fmt(Math.round(x.v)) : fmt(x.v)} (${x.route}, ${x.course})` : 'No data')),
+    cells: closes.map((x) => (x ? `${x.estimated ? 'Estimated: about ' : ''}${unit === 'rank' && x.unit === 'rank' ? fmt(Math.round(x.v)) : fmt(x.v)} (${x.route}, ${x.course})` : 'No data')),
     // Easiest to get into is best: the highest closing rank, or the lowest closing score. Only like with like.
     best: oneRoute ? bestOf(closes.map((x) => x?.v ?? null), unit === 'rank' ? 'high' : 'low') : [],
   });
@@ -97,7 +98,7 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
 // ---- choice-filling list ---------------------------------------------------------------------
 
 /** o is set when the option is in a branch the student didn't pick, because none of their picked branches is within reach there. */
-export interface Choice { c: number; course: string; v: number | null; chance: Chance | null; o?: 1 }
+export interface Choice { c: number; course: string; v: number | null; chance: Chance | null; o?: 1; /** v is the app's estimate (lib/estimate.ts). */ e?: 'quota' | 'model' }
 export interface ChoiceList { route: string; items: Choice[]; at: string }
 
 /** The counselling routes in the student's stream that they have a number for. */
@@ -117,7 +118,7 @@ export function orderChoices(items: Choice[], unit: Unit): Choice[] {
   return [...items].sort((a, b) => band(a) - band(b) || hard(a) - hard(b));
 }
 
-export interface Cut { v: number; course: string; /** Only another branch is within reach at this college. */ o?: true }
+export interface Cut { v: number; course: string; /** Only another branch is within reach at this college. */ o?: true; /** Estimated, not published. */ e?: 'quota' | 'model' }
 export interface RouteCuts { k: string; mine: number | null; unit: Unit; cuts: Map<number, Cut>; branch: string | null }
 
 /** One number per college on a route, in the student's own category when it has rows (else General), on the quota that
@@ -154,6 +155,14 @@ export function routeCuts(p: Profile, route: string, courses: Course[] = []): Ro
       else if (mineCuts.length) cuts.set(id, mineCuts[0]);
       else if (e && !known) cuts.set(id, e);
     }
+    // Colleges with no published number on this route and quota get the app's estimate, marked as one.
+    for (const r of estimatedRows) {
+      if (r.r !== route || r.k !== k || r.q !== q || cuts.has(r.c)) continue;
+      if (!(cutoffsByCollege.get(r.c) ?? []).includes(r)) continue; // a published row took its place
+      const c = collegeById.get(r.c);
+      if (!c || !quotaApplies(q, homeStates(p), c)) continue;
+      cuts.set(r.c, { v: r.e === 'model' ? r.m : r.a, course: r.e === 'model' ? 'typical branch' : 'easiest course', e: r.e });
+    }
   }
   return { k, mine, unit, cuts, branch: keys[0] ? branchName(stream, keys[0]) : null };
 }
@@ -186,7 +195,10 @@ export function suggestChoices(
 
 /** A college's cut on a route as a list option, with the student's chance and the other-branch mark. */
 export function cutToChoice(rc: RouteCuts, id: number, cut: Cut): Choice {
-  return { c: id, course: cut.course, v: cut.v, chance: rc.mine != null ? chanceFor(rc.unit, rc.mine, cut.v) : null, ...(cut.o ? { o: 1 as const } : {}) };
+  return {
+    c: id, course: cut.course, v: cut.v, chance: rc.mine != null ? chanceForRow(rc.unit, rc.mine, cut.v, cut) : null,
+    ...(cut.o ? { o: 1 as const } : {}), ...(cut.e ? { e: cut.e } : {}),
+  };
 }
 
 /** Adds one option where the usual order would put it, leaving the student's own order of the rest alone. */
@@ -207,6 +219,6 @@ export function moveChoice(items: Choice[], i: number, by: -1 | 1): Choice[] {
 
 /** The list as plain text, to copy or send. */
 export function choicesText(list: ChoiceList, name: (id: number) => string): string {
-  const lines = list.items.map((x, i) => `${i + 1}. ${name(x.c)}, ${x.course}${x.chance ? ` (${x.chance})` : ''}`);
+  const lines = list.items.map((x, i) => `${i + 1}. ${name(x.c)}, ${x.course}${x.chance ? ` (${x.chance}${x.e ? ', estimated cutoff' : ''})` : ''}`);
   return `My ${list.route} choice list:\n${lines.join('\n')}`;
 }

@@ -62,7 +62,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
     <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
       <div className="college-top">
         <strong>{shortName(c)}</strong>
-        {showChance && p && <ChanceBadge chance={p.chance} />}
+        {showChance && p && <ChanceBadge chance={p.chance} estimated={!!p.estimated} />}
       </div>
       {shortName(c) !== c.name && <small className="full-name">{c.name}</small>}
       <small className="muted">{place}</small>

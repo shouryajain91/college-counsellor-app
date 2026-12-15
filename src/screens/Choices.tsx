@@ -130,11 +130,11 @@ export function Choices() {
                       <span className="choice-no">{i + 1}</span>
                       <button className="choice-main" onClick={() => nav.push({ name: 'college', id: x.c })}>
                         <strong>{name(x.c)}</strong>
-                        <small className="muted">{x.o && <span className="tag-other">Other branch</span>}{x.course}{x.v != null ? ` · closed at ${fmtNum(x.v)}` : ''}</small>
+                        <small className="muted">{x.o && <span className="tag-other">Other branch</span>}{x.course}{x.v != null ? (x.e ? ` · estimated about ${fmtNum(x.v)}, none published` : ` · closed at ${fmtNum(x.v)}`) : ''}</small>
                       </button>
                     </div>
                     <div className="choice-foot">
-                    {predictorOn && x.chance ? <ChanceBadge chance={x.chance} /> : <span />}
+                    {predictorOn && x.chance ? <ChanceBadge chance={x.chance} estimated={!!x.e} /> : <span />}
                     <span className="choice-btns">
                       <button className="icon-btn" aria-label="Move up" disabled={i === 0} onClick={() => update(moveChoice(list.items, i, -1))}><ArrowUp size={16} /></button>
                       <button className="icon-btn" aria-label="Move down" disabled={i === list.items.length - 1} onClick={() => update(moveChoice(list.items, i, 1))}><ArrowDown size={16} /></button>

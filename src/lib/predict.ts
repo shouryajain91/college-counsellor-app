@@ -31,6 +31,20 @@ export function chanceFor(unit: Unit, mine: number, closing: number): Chance {
   return 'Unlikely';
 }
 
+/** An estimated cutoff (lib/estimate.ts) can be well off, so the chance shown is one step lower: a quota estimate is
+ *  never Safe, and a worked-out estimate drops Safe to Good and Good to Reach. */
+export function softenChance(chance: Chance, e: Cutoff['e']): Chance {
+  if (!e) return chance;
+  if (chance === 'Safe') return 'Good';
+  if (chance === 'Good' && e === 'model') return 'Reach';
+  return chance;
+}
+
+/** chanceFor on a cutoff row, lowered when the row is estimated. */
+export function chanceForRow(unit: Unit, mine: number, closing: number, row: Pick<Cutoff, 'e'>): Chance {
+  return softenChance(chanceFor(unit, mine, closing), row.e);
+}
+
 const better = (a: Chance, b: Chance) => CHANCE_ORDER.indexOf(a) < CHANCE_ORDER.indexOf(b);
 
 /** Which quotas a student can use at a college: A always, H in their home state, O outside it. */
@@ -80,6 +94,8 @@ export interface Prediction {
   mine: number;
   expected: boolean;
   exam: string;
+  /** Set when the cutoff behind this chance is the app's estimate, not a published number. */
+  estimated?: 'quota' | 'model';
   /** Only some course is in reach, not the usual branch: the chance is that course's (as on the choice-filling list). */
   someCourse?: boolean;
 }
@@ -100,17 +116,21 @@ export function predictCollege(profile: Profile, collegeId: number): Prediction 
     if (mine == null || !Number.isFinite(mine) || mine <= 0) continue;
     const unit = routeByName.get(row.r)?.unit ?? 'rank';
     const v = rowView(row);
-    const chance = chanceFor(unit, mine, row.m);
-    const anyChance = chanceFor(unit, mine, v.a);
-    const cseChance = v.s != null ? chanceFor(unit, mine, v.s) : null;
+    const chance = chanceForRow(unit, mine, row.m, row);
+    const anyChance = chanceForRow(unit, mine, v.a, row);
+    const cseChance = v.s != null ? chanceForRow(unit, mine, v.s, row) : null;
     const exam = ROUTE_EXAM.get(row.r) ?? '';
     const cand: Prediction = {
       college, chance, route: row.r, unit, closing: row.m, anyClosing: v.a, anyChance, cseClosing: v.s, cseChance, cseName: v.sn, anyName: v.an, category: row.k, quota: row.q,
-      mine, expected: isExpected(profile.scores[exam]), exam,
+      mine, expected: isExpected(profile.scores[exam]), exam, ...(row.e ? { estimated: row.e } : {}),
     };
-    if (!best || better(chance, best.chance) || (chance === best.chance && cseChance && (!best.cseChance || better(cseChance, best.cseChance)))
+    // A published cutoff wins over an estimate that gives the same chance, and an estimate never displaces one.
+    const sameChance = best != null && chance === best.chance;
+    const keepPublished = sameChance && !!row.e && !best!.estimated;
+    if (!best || better(chance, best.chance) || (sameChance && best.estimated && !row.e)
+      || (!keepPublished && sameChance && cseChance && (!best.cseChance || better(cseChance, best.cseChance)))
       // when no route gets the usual branch, keep the route where some course is easiest to get
-      || (chance === 'Unlikely' && best.chance === 'Unlikely' && better(anyChance, best.anyChance))) {
+      || (!keepPublished && chance === 'Unlikely' && best.chance === 'Unlikely' && better(anyChance, best.anyChance))) {
       best = cand;
     }
   }
@@ -124,7 +144,8 @@ export function predictAll(profile: Profile): Prediction[] {
     if (p) out.push(p);
   }
   return out.sort(
-    (a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || (a.college.nirf ?? 999) - (b.college.nirf ?? 999),
+    (a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || Number(!!a.estimated) - Number(!!b.estimated)
+      || (a.college.nirf ?? 999) - (b.college.nirf ?? 999),
   );
 }
 
