@@ -55,6 +55,18 @@ describe('richer college pages', () => {
     expect(t).toContain('Service bond');
     expect(t).toContain('from NMC');
   });
+  it('shows the internship stipend only where the college reported a clear figure', () => {
+    const f = collegeFacts(8329, 'Medical')!;
+    expect(f.stipend).toEqual({ amount: 25000, stateRate: 26000, da: false });
+    expect(collegeFacts(8364, 'Medical')!.stipend?.stateRate).toBeNull();
+    expect(collegeFacts(8431, 'Medical')!.stipend).toBeNull();
+    setState((s) => ({ ...s, profile: { ...law, stream: 'Medical', branches: ['MBBS'] } }));
+    const t = text(8329);
+    expect(t).toContain('Internship stipend');
+    expect(t).toContain('a month');
+    expect(t).toContain('The state rate is');
+    expect(text(8431)).not.toContain('Internship stipend');
+  });
   it('words small shares sensibly', () => {
     expect(pctLine(0.004)).toBe('0.01%');
     expect(pctLine(0.09)).toBe('0.09%');

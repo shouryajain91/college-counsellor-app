@@ -378,6 +378,11 @@ function AboutCollege({ c, facts, stream }: { c: College; facts: CollegeFacts | 
     const note = facts.bondSource === 'listed' ? ' (as listed online for 2026; the counselling notice has the final rule)' : '';
     rows.push(['Service bond', facts.bond + note]);
   }
+  if (facts.stipend) {
+    const st = facts.stipend;
+    const state = st.stateRate && st.stateRate !== st.amount ? `. The state rate is ${rupees(st.stateRate)}` : '';
+    rows.push(['Internship stipend', `${rupees(st.amount)} a month${st.da ? ' plus DA' : ''}, as the college told NMC for 2025-26${state}`]);
+  }
   if (facts.feeCovers) rows.push(['Fees cover', covers(facts.feeCovers) + (facts.feeYear ? ` (${facts.feeYear})` : '')]);
   // For law, design and sciences placements come last: they're one point among several, not the main one.
   if (facts.placements) rows.push([placementsMatter(stream) ? 'Placements' : 'Placements, as reported', facts.placements]);

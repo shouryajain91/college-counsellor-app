@@ -18,6 +18,8 @@ export interface Part {
   intakesrc?: string;
   /** The service bond after the course, in words, and where it was read. */
   bond?: string; bondsrc?: string;
+  /** MBBS internship stipend a month in rupees as the college told NMC, the state rate where it differs, and whether DA is added. */
+  stipend?: number; stipendstate?: number; stipendda?: boolean; stipendsrc?: string;
 }
 export interface Entry { medical?: Part; law?: Part; design?: Part; science?: Part; commerce?: Part; usp?: string[]; feeinc?: string; feeyear?: string }
 
@@ -55,6 +57,8 @@ export interface CollegeFacts {
   intakeSource: 'official' | 'listed' | null;
   /** The service bond after the course, in words (medical), and whether it is the official rule or as listed. */
   bond: string | null; bondSource: 'official' | 'listed' | null;
+  /** MBBS internship stipend a month in rupees, as the college reported it to NMC (medical). */
+  stipend: { amount: number; stateRate: number | null; da: boolean } | null;
 }
 
 const srcKind = (s?: string): 'official' | 'listed' | null => (!s ? null : /^official/i.test(s) ? 'official' : 'listed');
@@ -110,8 +114,9 @@ export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
     intakeSource: num(part.intake) ? srcKind(part.intakesrc) : null,
     bond: part.bond?.trim() || null,
     bondSource: part.bond?.trim() ? srcKind(part.bondsrc) : null,
+    stipend: num(part.stipend) ? { amount: num(part.stipend)!, stateRate: num(part.stipendstate) ?? null, da: part.stipendda === true } : null,
   };
   const any = facts.progs.length || facts.intake || facts.yrs || facts.streamRank || facts.rating || facts.feeCovers || facts.placements
-    || facts.higherStudies || facts.standsOut.length || facts.fee || facts.hostel || facts.nirfLabel || facts.bond;
+    || facts.higherStudies || facts.standsOut.length || facts.fee || facts.hostel || facts.nirfLabel || facts.bond || facts.stipend;
   return any ? facts : null;
 }
