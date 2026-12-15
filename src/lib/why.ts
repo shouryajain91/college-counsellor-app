@@ -117,8 +117,11 @@ export function fitScore(profile: Profile, pred: Prediction): number {
 }
 
 /** Colleges the student has a real chance at, best fits first within each level of chance. */
+// A college whose usual branch is out of reach still matches when some course there is in reach, the same rule the
+// choice-filling list uses (Shourya 15 Dec 2026); it carries that course's chance and is marked as another branch.
 export function matches(profile: Profile): Prediction[] {
   return predictAll(profile)
-    .filter((p) => p.chance !== 'Unlikely')
-    .sort((a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || fitScore(profile, b) - fitScore(profile, a));
+    .map((p): Prediction | null => (p.chance !== 'Unlikely' ? p : p.anyChance !== 'Unlikely' ? { ...p, chance: p.anyChance, someCourse: true } : null))
+    .filter((p): p is Prediction => p != null)
+    .sort((a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || Number(!!a.someCourse) - Number(!!b.someCourse) || fitScore(profile, b) - fitScore(profile, a));
 }

@@ -10,6 +10,11 @@ import type { Profile } from './types';
 /** The course within reach when only another branch is, or null: in a picked branch, no picked branch, or not known. */
 export function otherBranchOnly(p: Profile, m: Prediction): string | null {
   const keys = pickedBranches(p);
+  if (m.someCourse) { // only some course is in reach (lib/why.ts matches): marked unless no branch was picked or it is a picked one,
+    if (!keys.length) return null; // as on the choice-filling list
+    const name = m.anyName ?? 'another branch';
+    return keys.some((key) => inSameGroup(name, routeStream(m.route), key)) ? null : name;
+  }
   if (!keys.length || m.anyChance === 'Unlikely') return null;
   const row = cutoffsByCollege.get(m.college.id)?.find((r) => r.r === m.route && r.k === m.category && r.q === m.quota);
   if (!row) return null;

@@ -80,6 +80,8 @@ export interface Prediction {
   mine: number;
   expected: boolean;
   exam: string;
+  /** Only some course is in reach, not the usual branch: the chance is that course's (as on the choice-filling list). */
+  someCourse?: boolean;
 }
 
 /** Best chance at one college across every route and category the student can use, within their stream. */
@@ -106,7 +108,9 @@ export function predictCollege(profile: Profile, collegeId: number): Prediction 
       college, chance, route: row.r, unit, closing: row.m, anyClosing: v.a, anyChance, cseClosing: v.s, cseChance, cseName: v.sn, anyName: v.an, category: row.k, quota: row.q,
       mine, expected: isExpected(profile.scores[exam]), exam,
     };
-    if (!best || better(chance, best.chance) || (chance === best.chance && cseChance && (!best.cseChance || better(cseChance, best.cseChance)))) {
+    if (!best || better(chance, best.chance) || (chance === best.chance && cseChance && (!best.cseChance || better(cseChance, best.cseChance)))
+      // when no route gets the usual branch, keep the route where some course is easiest to get
+      || (chance === 'Unlikely' && best.chance === 'Unlikely' && better(anyChance, best.anyChance))) {
       best = cand;
     }
   }

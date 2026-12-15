@@ -13,6 +13,7 @@ import { myScholarships } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import { streamInfo, streamOf } from '../lib/streams';
 import { matches } from '../lib/why';
+import { otherBranchOnly } from '../lib/otherBranch';
 import { useState } from 'react';
 import { ScoreSheet } from './ScoreSheet';
 import { hasPrep, showPrepTab } from '../lib/prep/bank';
@@ -120,7 +121,7 @@ export function Home() {
         {top.length > 0 && (
           <Section title="Best fits for you" action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>See all</button>}>
             <div className="carousel">
-              {top.slice(0, predictorOn ? 6 : 2).map((m) => <div className="slide" key={m.college.id}><MatchCard pred={m} reasons={2} /></div>)}
+              {top.slice(0, predictorOn ? 6 : 2).map((m) => <div className="slide" key={m.college.id}><MatchCard pred={m} reasons={2} other={otherBranchOnly(p, m)} /></div>)}
               {!predictorOn && <div className="slide"><button className="card card-btn more-slide" onClick={() => nav.push({ name: 'paywall', reason: 'predictor' })}><Crown size={22} /><strong>{top.length - 2} more matches</strong><small>Unlock with Premium</small></button></div>}
             </div>
           </Section>
