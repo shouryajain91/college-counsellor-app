@@ -1,5 +1,6 @@
 // Side-by-side compare of 2 or 3 colleges, and the ordered choice list for counselling. Both reuse the
 // prediction and cutoff helpers: nothing here has its own idea of what a cutoff or a chance is.
+import { feeWords, fmtYears } from './fees';
 import { collegeById, cutoffsByCollege, estimatedRows, routeByName } from './data';
 import { collegeFacts } from './info';
 import { kmFrom, placePoints } from './geo';
@@ -67,7 +68,12 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
   });
 
   const fees = cols.map((c) => c!.fee4yLakh);
-  rows.push({ key: 'fees', label: 'Fees, 4 years', cells: fees.map((f) => (f != null ? `₹${fmt(f)} lakh` : 'Not known')), best: bestOf(fees, 'low') });
+  const feeCell = (c: NonNullable<(typeof cols)[number]>) => {
+    if (c.fee4yLakh == null) return 'Not known';
+    const yrs = c.feeYears && c.feeYears !== 4 ? ` for ${fmtYears(c.feeYears)} years` : '';
+    return `${c.feeConf === 'estimate' ? 'Estimated: about ' : ''}${feeWords(c.fee4yLakh)}${yrs}`;
+  };
+  rows.push({ key: 'fees', label: 'Fees, whole course', cells: cols.map((c) => feeCell(c!)), best: bestOf(fees, 'low') });
 
   const sal = cols.map((c) => c!.salaryLpa);
   rows.push({ key: 'salary', label: 'Median salary', cells: sal.map((s) => (s != null ? `${fmt(s)} LPA` : 'Not known')), best: bestOf(sal, 'high') });

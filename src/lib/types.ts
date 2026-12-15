@@ -7,7 +7,17 @@ export interface College {
   id: number; name: string; city: string; state: string; tier: string;
   nirf: number | null; nirfBand: string | null; salaryLpa: number | null; placementPct: number | null;
   fee4yLakh: number | null; ownership: string | null; kind: string;
+  /** How sure the fee is: the college's or counselling body's own figure, a figure listed online, or an estimate from
+   *  similar colleges nearby. Missing on older data, which shows the fee as before. */
+  feeConf?: FeeConf;
+  /** Years the fee covers, when known. */
+  feeYears?: number;
+  /** Where the fee comes from, in a few words (never a link). */
+  feeSrc?: string;
+  /** A short note on the fee, e.g. how an estimate was made. */
+  feeNote?: string;
 }
+export type FeeConf = 'official' | 'listed' | 'estimate';
 export interface Route { name: string; unit: Unit; year: number }
 /** a = most lenient branch closing, m = typical (median) branch closing, s = closing for the stream's headline programme (e.g. Computer Science).
  *  an and sn name the exact courses behind a and s, when course-level data is known. */

@@ -156,7 +156,7 @@ describe('new screens render', () => {
     const { Choices } = await import('../screens/Choices');
     setState((x) => ({ ...x, profile: student({ classLevel: 'other', scores: { 'JEE Main': { rank: 5000 } } }), compare: [3, 138], shortlist: [138], choices: undefined }));
     const cmp = renderToString(<NavContext.Provider value={nav}><Compare /></NavContext.Provider>).replace(/<!-- -->/g, '');
-    expect(cmp).toContain('Fees, 4 years');
+    expect(cmp).toContain('Fees, whole course');
     expect(cmp).toContain('IIT Delhi');
     const chs = renderToString(<NavContext.Provider value={nav}><Choices /></NavContext.Provider>).replace(/<!-- -->/g, '');
     expect(chs).toContain('How choice filling works');

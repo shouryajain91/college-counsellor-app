@@ -32,7 +32,8 @@ function item(c: College, s: AppState): SharedCollege {
     ...(short !== fullName(c) ? { f: fullName(c) } : {}),
     p: `${c.city}, ${c.state}`,
     ...(c.kind !== 'Other' ? { k: c.kind } : {}),
-    ...(c.fee4yLakh != null ? { fee: c.fee4yLakh } : {}),
+    // An estimated fee stays in the app, where it is marked as one; a shared page shows only quoted fees.
+    ...(c.fee4yLakh != null && c.feeConf !== 'estimate' ? { fee: c.fee4yLakh } : {}),
     ...(entryLine(c, p) ? { e: entryLine(c, p)! } : {}),
     ...(stats.length ? { s: stats.join(' · ') } : {}),
     ...(pred ? { c: `${CHANCE_LABEL[pred.chance]}${pred.expected ? ' (expected score)' : ''}` } : {}),

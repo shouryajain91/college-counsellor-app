@@ -1,4 +1,5 @@
-import { Heart, IndianRupee, MapPin, TrendingUp } from 'lucide-react';
+import { feeChip } from '../lib/fees';
+import { Heart, MapPin, TrendingUp } from 'lucide-react';
 import { shortlistToast } from '../lib/follow';
 import { fmtNum } from '../lib/format';
 import type { Prediction } from '../lib/predict';
@@ -34,7 +35,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
       {reasons > 0 && <ReasonList reasons={topReasons(profile, pred, reasons)} compact />}
       <div className="match-stats">
         {c.nirf != null && <span className="stat"><TrendingUp size={13} /> NIRF {c.nirfBand ?? `#${c.nirf}`}</span>}
-        {c.fee4yLakh != null && <span className="stat"><IndianRupee size={13} /> {fmtNum(c.fee4yLakh)}L fees</span>}
+        {c.fee4yLakh != null && <span className="stat">{feeChip(c)}</span>}
         {c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA median</span>}
       </div>
     </div>

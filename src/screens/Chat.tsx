@@ -1,3 +1,4 @@
+import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, GraduationCap, Info, SendHorizontal, Sparkles } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
@@ -5,7 +6,7 @@ import { collegeById } from '../lib/data';
 import { reply, starters } from '../lib/chat';
 import { aiAskLive, aiClear, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type FallbackWhy } from '../lib/ai';
 import { validPhone } from './questions';
-import { fmtNum, uid } from '../lib/format';
+import { uid } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { predictCollege } from '../lib/predict';
 import { getState, setState, useStore } from '../lib/store';
@@ -146,7 +147,7 @@ export function Chat({ prompt }: { prompt?: string }) {
               const p = s.profile ? predictCollege(s.profile, id) : null;
               return c ? (
                 <button key={id} className="mini-college" onClick={() => nav.push({ name: 'college', id })}>
-                  <span><strong>{shortName(c)}</strong><small>{c.city}{c.fee4yLakh != null ? ` · ₹${fmtNum(c.fee4yLakh)}L` : ''}</small></span>
+                  <span><strong>{shortName(c)}</strong><small>{c.city}{c.fee4yLakh != null ? ` · ${feeChip(c)}` : ''}</small></span>
                   {showChances && p ? <ChanceBadge chance={p.chance} estimated={!!p.estimated} /> : <ChevronRight size={16} />}
                 </button>
               ) : null;

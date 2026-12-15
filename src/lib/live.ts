@@ -4,13 +4,13 @@
 import { useSyncExternalStore } from 'react';
 import { bundled, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
 import { headlinePattern, routeInStream, streamOf } from './streams';
-import type { CalEvent, Category, College, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
+import type { CalEvent, Category, College, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
-const CACHE_KEY = 'cc-live-v4';
+const CACHE_KEY = 'cc-live-v5';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
@@ -184,6 +184,54 @@ export function toCollege(r: CollegeRow): College {
   };
 }
 
+/** Fee labels kept beside each college: how sure the fee is, the years it covers, where it comes from, and, for
+ *  colleges with no published fee, an estimate from similar colleges (kept apart so it is never shown as a fact). */
+export interface FeeRow {
+  id: number; fee_est_lakh?: number | string | null; fee_conf?: string | null; fee_years?: number | string | null;
+  fee_source?: string | null; fee_note?: string | null;
+}
+const FEE_CONF: Record<string, FeeConf> = { official: 'official', 'proxy-high': 'listed', 'proxy-low': 'estimate' };
+const plain = (s: string | null | undefined, max: number) => {
+  const t = (s ?? '').replace(/https?:\/\/\S+/gi, '').replace(/\s+/g, ' ').trim();
+  return t ? (t.length > max ? `${t.slice(0, max - 1).trim()}…` : t) : undefined;
+};
+/** Adds fee labels to colleges in place. An estimate fills in only where the college has no fee of its own. */
+export function applyFees(colleges: College[], rows: FeeRow[]): void {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const c of colleges) {
+    const r = byId.get(c.id);
+    if (!r) continue;
+    const est = n(r.fee_est_lakh);
+    let conf: FeeConf | undefined = r.fee_conf ? FEE_CONF[r.fee_conf] : undefined;
+    if (c.fee4yLakh == null) {
+      if (est == null || est <= 0) continue;
+      c.fee4yLakh = est;
+      conf = 'estimate';
+    } else if (conf === 'estimate') conf = 'listed'; // a stored fee is never shown as an estimate
+    if (conf) c.feeConf = conf;
+    const yrs = n(r.fee_years);
+    if (yrs != null && yrs > 0 && yrs <= 7) c.feeYears = yrs;
+    const src = plain(r.fee_source, 60);
+    if (src) c.feeSrc = src;
+    const note = plain(r.fee_note, 140);
+    if (note) c.feeNote = note;
+  }
+}
+export const FEE_SELECT = 'id,fee_est_lakh,fee_conf,fee_years,fee_source,fee_note';
+/** Fee labels for these colleges. Optional: if the server does not share them yet, fees show as before. */
+async function addFees(f: Fetch, colleges: College[], signal?: AbortSignal) {
+  try {
+    const ids = colleges.map((c) => c.id);
+    const rows: FeeRow[] = [];
+    for (let i = 0; i < ids.length; i += 150) {
+      rows.push(...(await getJson<FeeRow[]>(f, `colleges?select=${FEE_SELECT}&id=${q(inList(ids.slice(i, i + 150)))}`, signal)));
+    }
+    applyFees(colleges, rows);
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw e;
+  }
+}
+
 interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null; source?: string | null }
 export function toExam(r: ExamRow): Exam {
   const apply = Array.isArray(r.apply)
@@ -283,6 +331,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     );
     colleges.push(...got.map(toCollege).filter((c) => c.name));
   }
+  await addFees(f, colleges, signal);
   const known = new Set(colleges.map((c) => c.id));
   return {
     routesKey: routesKeyFor(profile),

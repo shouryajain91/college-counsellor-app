@@ -4,7 +4,7 @@
 // scripts/build-data.mjs bundles the sample as before. Run: npx vite-node scripts/pull-full.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { EXAM_INPUTS } from '../src/lib/data';
-import { aggregateCutoffs, LIVE_KEY, LIVE_URL, toCollege, toEvent, toExam, toScholarship, type CutoffRow } from '../src/lib/live';
+import { aggregateCutoffs, applyFees, FEE_SELECT, LIVE_KEY, LIVE_URL, toCollege, toEvent, toExam, toScholarship, type CutoffRow, type FeeRow } from '../src/lib/live';
 import type { CalEvent, Route, Scholarship, Unit } from '../src/lib/types';
 
 const PAGE = 1000;
@@ -50,6 +50,13 @@ const scholarships = (await getAll<Parameters<typeof toScholarship>[0]>('scholar
 const colleges = (await getAll<Parameters<typeof toCollege>[0]>(
   'colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&order=id',
 )).map(toCollege).filter((c) => c.name);
+// Fee labels (how sure, years, source) and estimates for colleges with no published fee. Optional: an older server
+// without them leaves fees as they were.
+try {
+  applyFees(colleges, await getAll<FeeRow>(`colleges?select=${FEE_SELECT}&order=id`));
+} catch {
+  console.log('no fee labels on the server yet; fees stay as they were');
+}
 
 const catFilter = inList(CATS.flatMap((k) => [k, `${k}|H`, `${k}|O`, `${k}|S`]));
 const routes: Route[] = [];

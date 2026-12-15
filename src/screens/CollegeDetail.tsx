@@ -3,6 +3,7 @@ import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonLi
 import { collegeById, cutoffsByCollege, data, routeByName } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
 import { fmtNum } from '../lib/format';
+import { feeAmount, feeSourceLine, feeWords, fmtYears, isEstimate } from '../lib/fees';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
@@ -127,7 +128,7 @@ export function CollegeDetail({ id }: { id: number }) {
 
         {hasStanding(standing) && <StandingCard s={standing} />}
 
-        {facts && <AboutCollege facts={facts} stream={stream} />}
+        <AboutCollege c={c} facts={facts} stream={stream} />
 
         <Section title="Last year's cutoffs">
           {rows.length === 0 && <p className="empty">{noCutoffNote(id, exams, (cutoffsByCollege.get(id) ?? []).length > 0)}</p>}
@@ -281,9 +282,12 @@ function CourseLists({ rows, profile, predictorOn, word }: { rows: Cutoff[]; pro
 function Kpis({ c, stream, facts, standing }: { c: College; stream: ReturnType<typeof streamOf>; facts: CollegeFacts | null; standing: Standing }) {
   type Tile = { icon: ReactNode; value: string; label: string };
   const fee = c.fee4yLakh ?? facts?.fee ?? null;
-  const yrs = c.fee4yLakh != null ? (stream === 'Engineering' || stream === 'Design' ? 4 : null) : facts?.feeYears ?? null;
+  const yrs = c.fee4yLakh != null ? c.feeYears ?? (stream === 'Engineering' || stream === 'Design' ? 4 : null) : facts?.feeYears ?? null;
   const tiles: (Tile | null)[] = [];
-  const feeTile: Tile | null = fee != null ? { icon: <IndianRupee size={16} />, value: `${fmtNum(fee)}L`, label: yrs ? `${yrs}-year fees` : 'Total fees' } : null;
+  const est = c.fee4yLakh != null && isEstimate(c);
+  const feeTile: Tile | null = fee != null
+    ? { icon: <IndianRupee size={16} />, value: `${est ? '~' : ''}${feeAmount(fee).replace('₹', '')}`, label: `${yrs ? `${fmtYears(yrs)}-year fees` : 'Total fees'}${est ? ', estimate' : ''}` }
+    : null;
   const salary: Tile | null = c.salaryLpa != null ? { icon: <TrendingUp size={16} />, value: fmtNum(c.salaryLpa), label: 'Median LPA' } : null;
   const placed: Tile | null = c.placementPct != null ? { icon: <Briefcase size={16} />, value: `${fmtNum(c.placementPct)}%`, label: 'Placed' } : null;
   const seats: Tile | null = facts?.intake ? { icon: <Users size={16} />, value: fmtNum(facts.intake), label: 'Seats a year' } : null;
@@ -330,17 +334,30 @@ function StandingCard({ s }: { s: Standing }) {
 
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
+/** The fee with where it comes from and how sure it is. Only for colleges whose fee carries a label. */
+function feeRows(c: College): [string, string][] {
+  if (c.fee4yLakh == null || !c.feeConf) return [];
+  const est = isEstimate(c);
+  const amount = `${est ? 'About ' : ''}${feeWords(c.fee4yLakh)}${c.feeYears ? ` over ${fmtYears(c.feeYears)} years` : ''}`;
+  return [[est ? 'Total fees (estimate)' : 'Total fees', amount], ['How sure', feeSourceLine(c)!]];
+}
+
 const covers = (s: string) => s.replace(/\s*\((?:as reported|official|Careers360[^)]*)\)/gi, '').replace(/\(official\)/gi, '').replace(/\+/g, ', ');
 
 /** Programmes, seats, course length, rating, what fees cover, placements as reported and what stands out. */
-function AboutCollege({ facts, stream }: { facts: CollegeFacts; stream: ReturnType<typeof streamOf> }) {
+function AboutCollege({ c, facts, stream }: { c: College; facts: CollegeFacts | null; stream: ReturnType<typeof streamOf> }) {
   const rows: [string, string][] = [];
+  if (!facts) {
+    const fee = feeRows(c);
+    return fee.length ? <Section title="Fees"><Card className="facts-card">{fee.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card></Section> : null;
+  }
   if (facts.progs.length) rows.push([facts.progs.length > 1 ? 'Programmes' : 'Programme', facts.progs.join(', ')]);
   if (facts.yrs) rows.push(['Course length', `${facts.yrs} years`]);
   if (facts.intake) rows.push(['Seats a year', fmtNum(facts.intake)]);
   if (facts.rating) rows.push(['Student rating', facts.rating]);
   if (facts.higherStudies) rows.push(['Go on to further study', `${facts.higherStudies}% of graduates`]);
-  if (facts.fee != null) {
+  if (c.feeConf) rows.push(...feeRows(c));
+  else if (facts.fee != null) {
     const src = facts.feeSource === 'official' ? 'from the college' : facts.feeSource === 'listed' ? 'as listed online' : null;
     rows.push(['Total fees', `${fmtNum(facts.fee)} lakh${facts.feeYears ? ` over ${facts.feeYears} years` : ''}${src ? `, ${src}` : ''}`]);
   }

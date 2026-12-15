@@ -92,7 +92,13 @@ const fullFile = new URL('../data/full/snapshot.json', import.meta.url);
 if (existsSync(fullFile)) {
   const full = JSON.parse(readFileSync(fullFile, 'utf8'));
   const byId = new Map(full.colleges.map((c) => [c.id, c]));
-  for (const c of colleges) byId.set(c.id, { ...byId.get(c.id), ...c });
+  // The sample's hand-checked rows win, but a fee the sample lacks keeps the full pull's fee and its labels.
+  const FEE_KEYS = ['fee4yLakh', 'feeConf', 'feeYears', 'feeSrc', 'feeNote'];
+  for (const c of colleges) {
+    const prev = byId.get(c.id);
+    const keepFee = prev && c.fee4yLakh == null && prev.fee4yLakh != null;
+    byId.set(c.id, { ...prev, ...c, ...(keepFee ? Object.fromEntries(FEE_KEYS.filter((k) => k in prev).map((k) => [k, prev[k]])) : {}) });
+  }
   const fullRoutes = new Set(full.routes.map((r) => r.name));
   const ids = new Set(byId.keys());
   const exSrc = new Map(exams.filter((e) => e.source).map((e) => [e.name, e.source]));

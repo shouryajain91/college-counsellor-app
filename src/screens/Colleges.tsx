@@ -1,3 +1,4 @@
+import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Columns3, Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
@@ -69,7 +70,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
       <div className="match-stats">
         {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
         {c.kind !== 'Other' && <Badge>{c.kind}</Badge>}
-        {c.fee4yLakh != null && <span className="stat">₹{fmtNum(c.fee4yLakh)}L fees</span>}
+        {c.fee4yLakh != null && <span className="stat">{feeChip(c)}</span>}
         {placementsMatter(stream) && c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
       </div>
       {entry && <small className="entry-line">{entry}</small>}

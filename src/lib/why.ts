@@ -1,3 +1,4 @@
+import { feeWords, fmtYears } from './fees';
 import { data } from './data';
 import { CHANCE_ORDER, homeStates, predictAll, type Prediction } from './predict';
 import { describeTier, evalScholarship } from './scholarships';
@@ -73,16 +74,20 @@ export function whyFits(profile: Profile, pred: Prediction): Reason[] {
     out.push({ kind: 'branch', tone, text });
   }
 
-  const years = stream === 'Engineering' || stream === 'Design' ? ' for 4 years' : ' in all';
+  const yrs = c.feeYears ?? (stream === 'Engineering' || stream === 'Design' ? 4 : null);
+  const years = yrs ? ` for ${fmtYears(yrs)} years` : ' in all';
   if (c.fee4yLakh != null) {
+    // An estimate says so, so a student never plans around it as a quoted fee.
+    const about = c.feeConf === 'estimate' ? 'an estimated' : 'about';
+    const amt = feeWords(c.fee4yLakh);
     if (profile.budgetLakh) {
       out.push(
         c.fee4yLakh <= profile.budgetLakh
-          ? { kind: 'budget', tone: 'good', text: `Fees of about ₹${n(c.fee4yLakh)} lakh${years} fit your ₹${profile.budgetLakh} lakh budget.` }
-          : { kind: 'budget', tone: 'warn', text: `Fees of about ₹${n(c.fee4yLakh)} lakh are above your ₹${profile.budgetLakh} lakh budget.` },
+          ? { kind: 'budget', tone: 'good', text: `Fees of ${about} ${amt}${years} fit your ₹${profile.budgetLakh} lakh budget.` }
+          : { kind: 'budget', tone: 'warn', text: `Fees of ${about} ${amt} are above your ₹${profile.budgetLakh} lakh budget.` },
       );
     } else if (c.fee4yLakh <= 6) {
-      out.push({ kind: 'budget', tone: 'good', text: `Low fees: about ₹${n(c.fee4yLakh)} lakh${years}.` });
+      out.push({ kind: 'budget', tone: 'good', text: `Low fees: ${about} ${amt}${years}.` });
     }
   }
 
