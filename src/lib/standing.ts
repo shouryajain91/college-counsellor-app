@@ -25,7 +25,8 @@ const lowerIsHarder = (u: Unit) => u === 'rank';
 
 /** The General-seat row the standing rests on: the stream's own route, All India seats first. */
 function headRow(id: number, stream: Stream): Cutoff | null {
-  const rows = (cutoffsByCollege.get(id) ?? []).filter((r) => r.k === 'OPEN' && routeInStream(r.r, stream) && closing(r) != null);
+  // Published rows only: an estimated cutoff (lib/estimate.ts) never stands in for how hard a college is to get into.
+  const rows = (cutoffsByCollege.get(id) ?? []).filter((r) => !r.e && r.k === 'OPEN' && routeInStream(r.r, stream) && closing(r) != null);
   for (const q of QUOTA_ORDER) {
     const hit = rows.filter((r) => r.q === q);
     if (hit.length) return hit.sort((a, b) => (lowerIsHarder(routeByName.get(a.r)?.unit ?? 'rank') ? closing(a) - closing(b) : closing(b) - closing(a)))[0];
