@@ -1,9 +1,23 @@
 {
-  "_about": "Colleges in college-finder with no cutoff yet, by stream and ownership, as id ranges. Read-only from colleges.extra (stream, ownership) on 15 Dec 2026, after the 403 NMC MBBS colleges (ids 8513-8915) were added. Lets each stream list these colleges, marked as having no cutoff yet.",
-  "Engineering": { "": "2270-2638" },
-  "Medical": { "Private": "8513-8566,8575-8577,8579-8585,8588-8915", "Public/Government": "8018,8029,8397,8506,8567-8574,8578,8586-8587" },
-  "Design": { "": "2664-3020" },
-  "Law": { "": "3029-3032,3052-4268" },
-  "Sciences": { "": "5005,5011,5014,5016,5018-5020,5022-5023,5030,5045,5047-5078,5094,5102-5806" },
-  "Commerce": { "": "6012-6022,6024-6026,6029,6048-6143,6145-6148,6150-6151,6156-6157,6159,6161-6162,6166,6169-6171,6173-6767,6769-6770,6773-6792,6794-6797,6799-6800,6802-6805,6807-7783" }
+ "_about": "Every active college in college-finder, by stream, as id ranges (read-only from colleges.extra.stream on 15 Dec 2026). Each stream lists all of them, so a college whose cutoffs the app doesn't track (like VIT Vellore, admitted through VITEEE) still shows, marked as having no cutoff yet. Ranges under an ownership key also fill that ownership where the app has none (the NMC MBBS colleges added 15 Dec, ids 8513-8915); ranges under \"\" fill nothing.",
+ "Engineering": {
+  "": "0-2638"
+ },
+ "Medical": {
+  "": "8001-8512",
+  "Private": "8513-8566,8575-8577,8579-8585,8588-8915",
+  "Public/Government": "8018,8029,8397,8506,8567-8574,8578,8586-8587"
+ },
+ "Design": {
+  "": "2639-3020"
+ },
+ "Law": {
+  "": "3021-4268"
+ },
+ "Sciences": {
+  "": "5000-5806"
+ },
+ "Commerce": {
+  "": "6000-7783"
+ }
 }

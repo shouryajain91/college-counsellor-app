@@ -7,10 +7,10 @@ import type { College, Profile } from './types';
 
 export const NOUN: Record<string, string> = { Engineering: 'engineering', Medical: 'medical', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
 
-/** Colleges in college-finder that have no cutoff yet, by id: the stream they belong to (built from data/raw/college-streams.json). */
+/** Every college in college-finder, by id: the stream it belongs to (built from data/raw/college-streams.json). */
 const listed = listedRaw as Record<string, string>;
 
-/** The stream a college with no cutoff yet belongs to, if college-finder lists it in one. */
+/** The stream college-finder puts a college in, if any. */
 export const listedStream = (id: number): string | undefined => listed[id];
 
 /** True when the college has a cutoff (published or estimated) on one of this stream's routes. */
@@ -19,7 +19,7 @@ export const hasStreamCutoff = (c: College, stream: string) => (cutoffsByCollege
 /** True when the college is in this stream but no cutoff is known for it yet, so lists can say so. */
 export const noCutoffYet = (c: College, stream: string) => listed[c.id] === stream && !hasStreamCutoff(c, stream);
 
-/** Colleges in this stream: those with at least one cutoff on its routes, and those listed in it with no cutoff yet. */
+/** Colleges in this stream: those with at least one cutoff on its routes, and every college college-finder puts in it. */
 export function streamPool(stream: string): College[] {
   return data.colleges.filter((c) => hasStreamCutoff(c, stream) || listed[c.id] === stream);
 }

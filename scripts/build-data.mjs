@@ -115,8 +115,9 @@ if (existsSync(fullFile)) {
   };
   for (const c of out.colleges) known.add(c.id);
 }
-// Colleges with no cutoff yet, by stream (colleges.extra.stream in college-finder, read-only on 15 Dec 2026), so each
-// stream lists them too, marked "No cutoff yet". Kept as id ranges; ownership fills in where the college has none.
+// Every college by stream (colleges.extra.stream in college-finder, read-only on 15 Dec 2026), so each stream lists
+// all of them, and those with no cutoff the app tracks are marked "No cutoff yet". Kept as id ranges; ownership fills in
+// where the college has none.
 const listed = {};
 const streamFile = JSON.parse(readFileSync(new URL('../data/raw/college-streams.json', import.meta.url), 'utf8'));
 const byIdOut = new Map(out.colleges.map((c) => [c.id, c]));
@@ -151,4 +152,4 @@ const guide = JSON.parse(readFileSync(new URL('../data/raw/admission-guide.json'
   .filter((g) => known.has(g.id))
   .map(({ sources, ...g }) => ({ ...g, src: [...new Set(sources.map((x) => x.name))] }));
 writeFileSync(new URL('../src/data/admission-guide.json', import.meta.url), JSON.stringify(guide));
-console.log(`dataset (${out.source}): ${out.colleges.length} colleges (${Object.keys(listed).length} with no cutoff yet), ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);
+console.log(`dataset (${out.source}): ${out.colleges.length} colleges (${Object.keys(listed).length} with a stream), ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);
