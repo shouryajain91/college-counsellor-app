@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { cutoffsByCollege, data, examByName, ROUTE_EXAM } from './data';
 import { todayISO } from './format';
+import { shortName } from './names';
 import { PREP_REMINDER_ID } from './prep/ids';
 import { eventSource, examSource, hostOf, isUrl, openExternal } from './sources';
 import type { AppState } from './types';
@@ -49,7 +50,8 @@ export function followedTimeline(s: AppState, from = todayISO()): TimelineItem[]
   };
   s.follows.exams.forEach((e) => add(e));
   s.follows.colleges.forEach((id) => {
-    const name = data.colleges.find((c) => c.id === id)?.name;
+    const college = data.colleges.find((c) => c.id === id);
+    const name = college ? shortName(college) : undefined;
     examsForCollege(id).forEach((e) => add(e, name ? `For ${name}` : undefined));
   });
   return [...seen.values()].sort((a, b) => a.date.localeCompare(b.date));

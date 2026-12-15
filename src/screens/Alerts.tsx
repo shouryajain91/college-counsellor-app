@@ -9,6 +9,7 @@ import { planStatus } from '../lib/plan';
 import { setState, useStore } from '../lib/store';
 import { validPhone } from './questions';
 import { openExternal } from '../lib/sources';
+import { shortName } from '../lib/names';
 
 export function Alerts() {
   const nav = useNav();
@@ -48,8 +49,8 @@ export function Alerts() {
                     const c = data.colleges.find((x) => x.id === id);
                     return c ? (
                       <div className="follow-row" key={id}>
-                        <button className="link" onClick={() => nav.push({ name: 'college', id })}>{c.name}</button>
-                        <button className="btn btn-ghost btn-sm" onClick={() => { toggleFollow('colleges', id); nav.toast(`Alerts off for ${c.name}`); }}>Stop alerts</button>
+                        <button className="link" onClick={() => nav.push({ name: 'college', id })}>{shortName(c)}</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => { toggleFollow('colleges', id); nav.toast(`Alerts off for ${shortName(c)}`); }}>Stop alerts</button>
                       </div>
                     ) : null;
                   })}

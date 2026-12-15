@@ -5,7 +5,7 @@ import { canUse } from './plan';
 import { entryLine, placementsMatter } from './clusters';
 import { collegeFacts } from './info';
 import { fmtNum } from './format';
-import { shortName } from './names';
+import { fullName, shortName } from './names';
 import { predictCollege } from './predict';
 import { streamOf } from './streams';
 import { CHANCE_LABEL } from './why';
@@ -29,7 +29,7 @@ function item(c: College, s: AppState): SharedCollege {
   const short = shortName(c);
   return {
     n: short,
-    ...(short !== c.name ? { f: c.name } : {}),
+    ...(short !== fullName(c) ? { f: fullName(c) } : {}),
     p: `${c.city}, ${c.state}`,
     ...(c.kind !== 'Other' ? { k: c.kind } : {}),
     ...(c.fee4yLakh != null ? { fee: c.fee4yLakh } : {}),

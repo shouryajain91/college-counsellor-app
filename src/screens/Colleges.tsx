@@ -18,7 +18,7 @@ import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 import { NOUN, noMatchReason, streamPool } from '../lib/pool';
-import { matchesCollege, shortName } from '../lib/names';
+import { fullName, matchesCollege, shortName } from '../lib/names';
 import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 export { NOUN, noMatchReason, streamPool };
@@ -64,7 +64,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
         <strong>{shortName(c)}</strong>
         {showChance && p && <ChanceBadge chance={p.chance} estimated={!!p.estimated} />}
       </div>
-      {shortName(c) !== c.name && <small className="full-name">{c.name}</small>}
+      {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
       <small className="muted">{place}</small>
       <div className="match-stats">
         {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}

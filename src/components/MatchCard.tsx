@@ -5,7 +5,7 @@ import type { Prediction } from '../lib/predict';
 import { useStore } from '../lib/store';
 import { topReasons } from '../lib/why';
 import { ChanceBadge, ReasonList, useNav } from './ui';
-import { shortName } from '../lib/names';
+import { fullName, shortName } from '../lib/names';
 
 /** other: the course within reach when only a branch the student didn't pick is; the card is marked in purple. */
 export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reasons?: number; other?: string | null }) {
@@ -19,7 +19,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
         <div className="match-title">
           <ChanceBadge chance={pred.chance} estimated={!!pred.estimated} />
           <strong>{shortName(c)}</strong>
-          {shortName(c) !== c.name && <small className="full-name">{c.name}</small>}
+          {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
           <small className="muted"><MapPin size={12} /> {c.city}, {c.state}</small>
           {other && <small className="other-line"><span className="tag-other">Other branch</span>{other === 'another branch' ? 'A seat in another branch is within reach' : `Within reach: ${other}`}</small>}
         </div>

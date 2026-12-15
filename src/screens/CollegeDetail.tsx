@@ -20,7 +20,7 @@ import { loadCollegeCourses, loadCollegeFacts, useLiveStatus } from '../lib/live
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
-import { shortName } from '../lib/names';
+import { fullName, shortName } from '../lib/names';
 import { collegeFacts, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
@@ -97,7 +97,7 @@ export function CollegeDetail({ id }: { id: number }) {
             {c.nirf && <Badge tone="purple">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
           </div>
           <h2 className="detail-title">{shortName(c)}</h2>
-          {shortName(c) !== c.name && <p className="full-name">{c.name}</p>}
+          {shortName(c) !== fullName(c) && <p className="full-name">{fullName(c)}</p>}
           <p className="muted"><MapPin size={14} /> {c.city}, {c.state}</p>
           <Kpis c={c} stream={stream} facts={facts} standing={standing} />
           <div className="row-btns">
@@ -226,7 +226,7 @@ export function CollegeDetail({ id }: { id: number }) {
           </Section>
         )}
 
-        <button className="btn btn-soft btn-block" onClick={() => nav.tab({ name: 'chat', prompt: `Is ${c.name} a good choice for me?` })}><MessageCircle size={17} /> Ask the counsellor about this college</button>
+        <button className="btn btn-soft btn-block" onClick={() => nav.tab({ name: 'chat', prompt: `Is ${fullName(c)} a good choice for me?` })}><MessageCircle size={17} /> Ask the counsellor about this college</button>
       </div>
       <ScoreSheet open={scoreOpen} only={exams} onClose={() => setScoreOpen(false)} />
     </>
