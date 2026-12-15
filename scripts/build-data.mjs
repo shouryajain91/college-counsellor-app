@@ -145,4 +145,10 @@ writeFileSync(new URL('../src/data/college-info.json', import.meta.url), JSON.st
 const examsOf = JSON.parse(readFileSync(new URL('../data/raw/college-exams.json', import.meta.url), 'utf8'));
 for (const id of Object.keys(examsOf)) if (!known.has(Number(id))) delete examsOf[id];
 writeFileSync(new URL('../src/data/college-exams.json', import.meta.url), JSON.stringify(examsOf));
+// How colleges with no rank cutoff pick students, and a rough guide to what admitted students usually have, researched
+// from each college's own pages and education sites on 15 Dec 2026. The app copy keeps source names, not links.
+const guide = JSON.parse(readFileSync(new URL('../data/raw/admission-guide.json', import.meta.url), 'utf8'))
+  .filter((g) => known.has(g.id))
+  .map(({ sources, ...g }) => ({ ...g, src: [...new Set(sources.map((x) => x.name))] }));
+writeFileSync(new URL('../src/data/admission-guide.json', import.meta.url), JSON.stringify(guide));
 console.log(`dataset (${out.source}): ${out.colleges.length} colleges (${Object.keys(listed).length} with no cutoff yet), ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);

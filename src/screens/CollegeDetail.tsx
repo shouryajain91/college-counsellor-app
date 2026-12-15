@@ -9,6 +9,7 @@ import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
 import { estimateNote, noCutoffNote } from '../lib/estimate';
 import { listedStream } from '../lib/pool';
+import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from '../lib/admission';
 import { describeTier } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
@@ -72,6 +73,8 @@ export function CollegeDetail({ id }: { id: number }) {
   const exams = streamExams.length ? streamExams : allExams;
   // Only this stream's admissions, unless the college has none in it (then show what there is).
   const rows = collegeRows(id, p);
+  // Colleges with no cutoff at all that pick by their own test, an interview or marks: say how, with a rough guide.
+  const guide = (cutoffsByCollege.get(id) ?? []).length ? null : admissionGuide(id);
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
   const picked = pickedBranches(p);
   const mains = mainRows(rows, p.category);
@@ -122,6 +125,8 @@ export function CollegeDetail({ id }: { id: number }) {
               <ReasonList reasons={whyFits(p, pred)} />
               <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {cutoffsByCollege.get(pred.college.id)?.find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota)?.y ?? routeByName.get(pred.route)?.year} {pred.estimated ? 'cutoffs, estimated for this college' : 'cutoffs'}.</small>
             </Card>
+          ) : guide ? (
+            <Card><span>This college publishes no cutoff to compare your score with, so the app can't work out a chance. {modeShort(guide)}: see How it picks below.</span></Card>
           ) : (
             <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
           )}
@@ -131,8 +136,10 @@ export function CollegeDetail({ id }: { id: number }) {
 
         <AboutCollege c={c} facts={facts} stream={stream} />
 
-        <Section title="Last year's cutoffs">
-          {rows.length === 0 && <p className="empty">{noCutoffNote(id, exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG'], (cutoffsByCollege.get(id) ?? []).length > 0)}</p>}
+        <Section title={guide ? 'How it picks' : "Last year's cutoffs"}>
+          {rows.length === 0 && (guide
+            ? <AdmissionGuideCard g={guide} />
+            : <p className="empty">{noCutoffNote(id, exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG'], (cutoffsByCollege.get(id) ?? []).length > 0)}</p>)}
           {rows.length > 0 && (
             <div className="table table-3 cut-table">
               <div className="tr th"><span>Route</span><span>Seats</span><span>{picked.length > 1 ? 'Your branches' : picked.length ? branchName(stream, picked[0]) : `Easiest ${word}`}</span></div>
@@ -383,5 +390,24 @@ function AboutCollege({ c, facts, stream }: { c: College; facts: CollegeFacts | 
         )}
       </Card>
     </Section>
+  );
+}
+
+/** How a college with no rank cutoff picks students, and a rough guide to what admitted students usually had, marked as not a cutoff. */
+function AdmissionGuideCard({ g }: { g: AdmissionGuide }) {
+  return (
+    <Card className="adm-guide">
+      <p><strong>{modeShort(g)}.</strong> {g.how}</p>
+      {g.eligibility && <p className="small muted">To apply: {g.eligibility}</p>}
+      {g.guide ? (
+        <div className="adm-rough">
+          <span className="cut-line"><strong>What admitted students usually have</strong><span className="est-tag">Rough guide</span></span>
+          <p>{g.guide}</p>
+          <small className="muted est-note">{guideSourceNote(g)}</small>
+        </div>
+      ) : (
+        <small className="muted est-note">No cutoff or typical score is published for this college, so we don't show one. Check its admission page for this year's rules.</small>
+      )}
+    </Card>
   );
 }

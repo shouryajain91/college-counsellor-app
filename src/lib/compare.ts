@@ -1,3 +1,4 @@
+import { admissionGuide, modeShort } from './admission';
 // Side-by-side compare of 2 or 3 colleges, and the ordered choice list for counselling. Both reuse the
 // prediction and cutoff helpers: nothing here has its own idea of what a cutoff or a chance is.
 import { feeWords, fmtYears } from './fees';
@@ -44,6 +45,12 @@ export function closingFor(p: Profile, id: number): ClosingFor | null {
 }
 
 /** The compare table. Chance is shown only when the student's plan includes the predictor, as on a college page. */
+/** A college with no cutoff: say how it picks when we know, so the cell isn't a bare "No data". */
+function noCutCell(id: number): string {
+  const g = (cutoffsByCollege.get(id) ?? []).length ? null : admissionGuide(id);
+  return g ? `No cutoff. ${modeShort(g)}` : 'No data';
+}
+
 export function compareColleges(p: Profile, ids: number[], predictorOn: boolean): CompareRow[] {
   const cols = ids.map((id) => collegeById.get(id)).filter((c) => !!c).slice(0, MAX_COMPARE);
   const stream = streamOf(p);
@@ -62,7 +69,7 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
   const unit = closes[0]?.unit ?? 'rank';
   rows.push({
     key: 'closing', label: 'Last year closing',
-    cells: closes.map((x) => (x ? `${x.estimated ? 'Estimated: about ' : ''}${unit === 'rank' && x.unit === 'rank' ? fmt(Math.round(x.v)) : fmt(x.v)} (${x.route}, ${x.course})` : 'No data')),
+    cells: closes.map((x, i) => (x ? `${x.estimated ? 'Estimated: about ' : ''}${unit === 'rank' && x.unit === 'rank' ? fmt(Math.round(x.v)) : fmt(x.v)} (${x.route}, ${x.course})` : noCutCell(cols[i]!.id))),
     // Easiest to get into is best: the highest closing rank, or the lowest closing score. Only like with like.
     best: oneRoute ? bestOf(closes.map((x) => x?.v ?? null), unit === 'rank' ? 'high' : 'low') : [],
   });

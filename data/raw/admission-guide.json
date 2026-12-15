@@ -1,0 +1,2418 @@
+[
+ {
+  "id": 2269,
+  "mode": "own_test",
+  "how": "You take VIT's own VITEEE test; seats are given in online counselling by VITEEE rank, where you pick campus, branch and fee category while seats last.",
+  "tests": [
+   "VITEEE"
+  ],
+  "interview": false,
+  "eligibility": "At least 60% aggregate in Physics, Chemistry and Maths with 50% in Maths (50% aggregate for SC/ST and J&K, Ladakh, North-East students).",
+  "guide": "For core CSE at Vellore, reported 2025 closing VITEEE ranks were about 600 in the cheapest fee category and up to about 31,500 in the costliest one.",
+  "numbers": [
+   {
+    "test": "VITEEE",
+    "unit": "rank",
+    "value": 600,
+    "what": "CSE core, Vellore, 2025, approx closing rank, fee Category 1",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "VITEEE",
+    "unit": "rank",
+    "value": 7700,
+    "what": "CSE core, Vellore, 2025, approx closing rank, fee Category 3",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "VITEEE",
+    "unit": "rank",
+    "value": 31500,
+    "what": "CSE core, Vellore, 2025, approx closing rank, fee Category 5",
+    "official": false,
+    "src": "Collegedunia"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://viteee.vit.ac.in/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/articles/e-58-viteee-2026-cutoff-for-vit-vellore-cse-closing-rank-and-category-wise-trend",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/viteee-2026",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2270,
+  "mode": "mixed",
+  "how": "Single-degree CSE/ECE seats go by JEE Main percentile rank; dual-degree seats go through IIIT's own UGEE test plus interview; smaller routes exist for Olympiad winners and others.",
+  "tests": [
+   "JEE Main",
+   "UGEE",
+   "Olympiads"
+  ],
+  "interview": null,
+  "eligibility": "For the JEE Main route: at least 60% aggregate in Physics, Chemistry and Maths in class 12. UGEE has a class 12 minimum that the page does not state.",
+  "guide": "Very competitive: for CSE via JEE Main, reported 2025 closing ranks were about 1,000 in round 1 and about 3,100 in round 2 (about 99.95 percentile in 2024).",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 1004,
+    "what": "CSE, 2025, round 1 closing rank",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 3104,
+    "what": "CSE, 2025, round 2 closing rank",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 2564,
+    "what": "ECE, 2025, round 1 closing rank",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 6304,
+    "what": "ECE, 2025, round 2 closing rank",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "percentile",
+    "value": 99.9551201,
+    "what": "CSE, 2024, round 1 closing percentile",
+    "official": false,
+    "src": "Careers360"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://iiit.ac.in/undergraduate-admissions/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://ugadmissions.iiit.ac.in/?p=752",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://ugadmissions.iiit.ac.in/ugee-process/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/iiit-hyderabad-cutoff-jee-main-2026-expected-rank-percentile",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2272,
+  "mode": "application_interview",
+  "how": "You apply online, Plaksha reviews your whole profile (marks, test scores, activities), and shortlisted students take a virtual interview with a maths and physics check.",
+  "tests": [
+   "JEE Main",
+   "SAT",
+   "ACT",
+   "Class 12 board marks"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with Maths (Physics and Biology without Maths allows only the BSE major); no minimum percent stated, but an offer made before final results needs 80% aggregate.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://resources.plaksha.edu.in/documents/Undergraduate_Admissions_Policy.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://plaksha.edu.in/admissions/undergraduate/domestic#eligibility-criteria",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://btech-admissions.plaksha.edu.in/",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2273,
+  "mode": "merit",
+  "how": "JMI runs its own counselling and makes selection lists purely by JEE Main rank, with separate seat shares for Muslim, Muslim women, Muslim OBC/ST and other categories.",
+  "tests": [
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths, with at least 55% in PCM combined (per an education portal).",
+  "guide": "In 2025, Computer Engineering closed around a JEE Main rank of 17,750 in round 1 for the general list, and late spot rounds closed near 55,600.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 17752,
+    "what": "Computer Engineering, general category, 2025, round 1 closing CRL rank",
+    "official": false,
+    "src": "CollegePravesh"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 32839,
+    "what": "Electronics and Communication Engineering, general category, 2025, round 1 closing CRL rank",
+    "official": false,
+    "src": "CollegePravesh"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 49616,
+    "what": "Mechanical Engineering, general category, 2025, round 1 closing CRL rank",
+    "official": false,
+    "src": "CollegePravesh"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 55603,
+    "what": "Computer Engineering, general category, 2025, late offline spot round closing CRL rank",
+    "official": false,
+    "src": "CollegePravesh"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://engineering.careers360.com/articles/jmi-btech-eligibility-criteria",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegepravesh.com/news/jamia-millia-islamia-btech-2025-1st-selection-list-announced/",
+    "official": false,
+    "name": "CollegePravesh"
+   },
+   {
+    "url": "https://www.collegepravesh.com/cutoff/jmi-delhi-cutoff-2025/",
+    "official": false,
+    "name": "CollegePravesh"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/jmi-jamia-millia-islamia-jee-main-cutoff",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2277,
+  "mode": "merit",
+  "how": "Seats are filled by JEE Main rank; some core branches (like Mechanical, Civil, Electrical) also take students on class 12 PCM marks, and Biotech can use NEET.",
+  "tests": [
+   "JEE Main",
+   "Class 12 marks",
+   "NEET"
+  ],
+  "interview": false,
+  "eligibility": "At least 60% aggregate in Physics, Maths and one of Chemistry/Biology/Biotech/technical subject (55% SC/ST); the class 12 marks route needs 70% (65% SC/ST).",
+  "guide": "For Computer Engineering (COPC) in 2026, reported closing JEE Main rank for general students from outside Punjab was about 54,000 (about 96.6 percentile).",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 53883,
+    "what": "COPC (Computer Engg), 2026, closing rank, outside Punjab general (96.58 percentile)",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 98314,
+    "what": "COPC, 2026, closing rank, Punjab general (93.71 percentile)",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 106367,
+    "what": "COE, 2026, closing rank, outside Punjab general (93.16 percentile)",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 147713,
+    "what": "ECE, 2026, closing rank, outside Punjab general (90.49 percentile)",
+    "official": false,
+    "src": "Careers360"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://thapar.edu/Apply/TIET-Admissions",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/tiet-btech-admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2279,
+  "mode": "merit",
+  "how": "Picks on MHT-CET or JEE Main merit; portals still describe the older state CAP rounds from its time as RCOEM, so check the current process on its site.",
+  "tests": [
+   "MHT-CET",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry or another listed subject, at least 45% (40% reserved); 60% for SAP/IBM programmes.",
+  "guide": "Before it became a university, CSE closed around JEE Main rank 37,000 and IT around 52,500 (2022, portal data), so treat this as very rough.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 37359,
+    "what": "CSE, closing all-India rank, 2022 (as RCOEM)",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 52552,
+    "what": "IT, closing all-India rank, 2022 (as RCOEM)",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 163845,
+    "what": "Mechanical, closing all-India rank, 2022 (as RCOEM)",
+    "official": false,
+    "src": "Careers360"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.rknec.edu/?p=153431",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/ramdeobaba-university-nagpur/cut-off",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.careers360.com/colleges/ramdeobaba-university-nagpur/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2280,
+  "mode": "own_test",
+  "how": "Banasthali (a women-only university) makes a merit list that counts its own aptitude test for 50% and your class 12 percentage for the other 50%.",
+  "tests": [
+   "Banasthali Vidyapith Aptitude Test"
+  ],
+  "interview": false,
+  "eligibility": "Women only; class 12 with Physics, Chemistry and Maths. Portals give different minimums (50% or 60%), so check the official prospectus.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://engineering.careers360.com/articles/banasthali-vidyapith-rajasthan-courses-fees-admission-2026-placement-review",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.careers360.com/university/banasthali-vidyapith-banasthali/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.careers360.com/question-what-is-the-branch-wise-expected-cutoff-percentile-or-marks-for-admission-in-banasthali-vidyapith-b-tech-entrance-examination-2021/amp",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2283,
+  "mode": "mixed",
+  "how": "You can apply with SIT's own SITEEE test, JEE Main or a state engineering CET; one merit list by entrance score decides branches, higher scores picking first.",
+  "tests": [
+   "SITEEE",
+   "JEE Main",
+   "MHT-CET / state CETs"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths plus one more listed subject (PCM for Civil, Mechanical, Robotics), at least 45% aggregate in them (40% reserved).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.sitpune.edu.in/b-tech-first-year-admission-procedure",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.sitpune.edu.in/first-add-admission-procedure",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/colleges/symbiosis-institute-of-technology-pune/cut-off",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2284,
+  "mode": "mixed",
+  "how": "You can apply with a JEE Main score, SAT or ACT, or take SNU's own online SNUSAT plus aptitude test; CUET applicants also face an interview. Decisions come in 2 to 4 weeks.",
+  "tests": [
+   "JEE Main",
+   "SNUSAT + APT",
+   "SAT",
+   "ACT",
+   "CUET"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths (PCM for Chemical Engineering), at least 65% aggregate.",
+  "guide": "SNU does not publish cutoffs; one portal reports a minimum of about 90 percentile for the JEE Main route, so treat that as a rough floor, not a guarantee.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "percentile",
+    "value": 90,
+    "what": "Reported minimum for BTech via JEE Main route, year not stated (portal citing another source)",
+    "official": false,
+    "src": "CollegeDekho"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://snu.edu.in/blogs/b.tech-admission-2026-eligibility-entrance-exams-important-dates/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/shiv-nadar-university-cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2285,
+  "mode": "own_test",
+  "how": "Admits through its own VUNET merit list; students with any MHT-CET or JEE Main score are exempt from the VUNET test and are placed on the same list.",
+  "tests": [
+   "VUNET",
+   "JEE Main",
+   "MHT-CET",
+   "PERA CET"
+  ],
+  "interview": false,
+  "eligibility": null,
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://vunet.vupune.ac.in/engineering-programmes",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/vishwakarma-university-pune/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2287,
+  "mode": "state_counselling",
+  "how": "Most seats are filled by Gujarat ACPC counselling on GUJCET/JEE-based merit; about 151 management/NRI seats use JEE (Computer) or GUJCET (other branches) merit.",
+  "tests": [
+   "GUJCET",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Maths, Physics and Chemistry/Biology/Biotech/technical subject (portal); no minimum percent found.",
+  "guide": "Through ACPC, 2025 home-state closing ranks for general students were about 833 for Computer Engineering, 2,400 for IT and 10,500 for Mechanical (portal data).",
+  "numbers": [
+   {
+    "test": "ACPC merit (GUJCET-based)",
+    "unit": "rank",
+    "value": 833,
+    "what": "Computer Engineering, general, home state, closing, 2025",
+    "official": false,
+    "src": "FindMyCollege"
+   },
+   {
+    "test": "ACPC merit (GUJCET-based)",
+    "unit": "rank",
+    "value": 2433,
+    "what": "Information Technology, general, home state, closing, 2025",
+    "official": false,
+    "src": "FindMyCollege"
+   },
+   {
+    "test": "ACPC merit (GUJCET-based)",
+    "unit": "rank",
+    "value": 3550,
+    "what": "Electronics & Communication, general, home state, closing, 2025",
+    "official": false,
+    "src": "FindMyCollege"
+   },
+   {
+    "test": "ACPC merit (GUJCET-based)",
+    "unit": "rank",
+    "value": 10548,
+    "what": "Mechanical, general, home state, closing, 2025",
+    "official": false,
+    "src": "FindMyCollege"
+   },
+   {
+    "test": "ACPC merit (GUJCET-based)",
+    "unit": "rank",
+    "value": 585,
+    "what": "Computer Engineering, general, closing, 2024",
+    "official": false,
+    "src": "FindMyCollege"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.ddu.ac.in/pdf/FoT/Admission2026-27/Admission Seat Matrix 2026.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.ddu.ac.in/pdf/FoT/Admission2026-27/website matters_B.Tech registration at DDU 2026.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://articles.findmycollege.com/ddu-gujcet-cutoff/",
+    "official": false,
+    "name": "FindMyCollege"
+   },
+   {
+    "url": "https://www.careers360.com/university/dharmsinh-desai-university-nadiad/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2291,
+  "mode": "own_test",
+  "how": "ITER fills B.Tech seats by rank in SOA's own test, SAAT, followed by online counselling where branch depends on your rank, choices and seats left.",
+  "tests": [
+   "SAAT"
+  ],
+  "interview": false,
+  "eligibility": "At least 60% in class 12 (55% for SC/ST/OBC), plus at least 50% in Physics and Maths (or Physics, Chemistry and Maths for Civil, Electrical, Mechanical).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.admission.soa.ac.in/engineering-2026",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.admission.soa.ac.in/new-page-1",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/articles/e-610-saat-2026-seat-matrix-branch-wise-seats-at-soa-university-iter-b-tech",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://www.careers360.com/question-what-is-saat-cse-branch-cutoff-in-iter-soa/amp",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2294,
+  "mode": "mixed",
+  "how": "You can get in through UPES's own UPESEAT test, or skip it using JEE Main, SAT, CUET or good class 12 board marks.",
+  "tests": [
+   "UPESEAT",
+   "JEE Main",
+   "SAT",
+   "CUET",
+   "Class 12 board marks"
+  ],
+  "interview": false,
+  "eligibility": "At least 50% in class 10 and 12, and 50% in Physics, Chemistry and Maths (70% in all three for BTech Maths and Computing).",
+  "guide": "For CSE, one portal reports 2025 general closing JEE Main ranks in a wide band of about 2.5 to 4.5 lakh, or a UPESEAT score of about 500 to 600 out of 800.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 450000,
+    "what": "CSE, 2025, general; upper end of reported closing band 250,000-450,000",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "UPESEAT",
+    "unit": "score",
+    "value": 500,
+    "what": "CSE, 2025, general; lower end of reported cutoff band 500-600 out of 800",
+    "official": false,
+    "src": "CollegeDekho"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.upes.ac.in/admissions/eligibility-and-selection-criteria",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.upes.ac.in/upeseat",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/upes-university-dehradun-cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2299,
+  "mode": "own_test",
+  "how": "Most seats go by rank in Manipal's own test, MET, through common counselling; 20% of general seats in each branch go by JEE Main rank for students with 75% in class 12 PCM.",
+  "tests": [
+   "MET",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Maths and English, with at least 50% in Physics, Maths and one optional subject; 75% needed for the JEE Main route.",
+  "guide": "For CSE in 2026, reported MET closing ranks were around 12,900 after round 5; in 2025 they were around 9,400.",
+  "numbers": [
+   {
+    "test": "MET",
+    "unit": "rank",
+    "value": 12890,
+    "what": "CSE at MIT Bengaluru, 2026, round 5 closing merit rank",
+    "official": false,
+    "src": "CollegePravesh"
+   },
+   {
+    "test": "MET",
+    "unit": "rank",
+    "value": 13156,
+    "what": "ECE at MIT Bengaluru, 2026, round 5 closing merit rank",
+    "official": false,
+    "src": "CollegePravesh"
+   },
+   {
+    "test": "MET",
+    "unit": "rank",
+    "value": 9362,
+    "what": "CSE at MIT Bengaluru, 2025, closing rank",
+    "official": false,
+    "src": "Careers360"
+   },
+   {
+    "test": "MET",
+    "unit": "rank",
+    "value": 34555,
+    "what": "Mechanical at MIT Bengaluru, 2025, closing rank",
+    "official": false,
+    "src": "Careers360"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.collegepravesh.com/cutoff/mit-bengaluru-cutoff-2026/",
+    "official": false,
+    "name": "CollegePravesh"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/manipal-2026-cutoff-for-met-2026-branch-wise-closing-ranks",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/met-eligibility-criteria",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://manipal.edu/met",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2303,
+  "mode": "own_test",
+  "how": "CU admits B.E. students through its own test, CUCET; you can skip CUCET if you have a JEE rank up to 50,000 or more than 90% in class 12.",
+  "tests": [
+   "CUCET",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths; minimum marks vary by branch, about 50% to 70% (e.g. 60% for CSE, 70% for CSE AI and ML) as listed by an education portal.",
+  "guide": "CU publishes no cutoff; a JEE rank up to 50,000 or over 90% in class 12 lets you skip CUCET, and CUCET marks mainly decide your scholarship.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 50000,
+    "what": "JEE rank up to which students are exempt from CUCET (exemption rule, not a closing rank)",
+    "official": true,
+    "src": "college website"
+   },
+   {
+    "test": "Class 12",
+    "unit": "percent",
+    "value": 90,
+    "what": "Class 12 marks above which students are exempt from CUCET",
+    "official": true,
+    "src": "college website"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://cucet.cuchd.in/about-us.php",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/university/25777-chandigarh-university-cu-chandigarh/admission",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2304,
+  "mode": "own_test",
+  "how": "SRM Sonepat ranks students by SRMJEEE (its own test) or JEE Main, then calls them to counselling where branches are given by rank and seats left.",
+  "tests": [
+   "SRMJEEE",
+   "JEE Main",
+   "SRMHCAT",
+   "IPU CET"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths and at least 50% marks (Biomedical also accepts Biology).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://careers360.com/university/srm-university-delhi-ncr-sonepat/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/srm-university-sonepat-admission",
+    "official": false,
+    "name": "CollegeDekho"
+   },
+   {
+    "url": "https://www.careers360.com/university/srm-university-delhi-ncr-sonepat/cut-off",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2305,
+  "mode": "own_test",
+  "how": "LPU ranks applicants mainly by their score in its own test, LPUNEST; a good enough JEE Main score can replace LPUNEST, and the LPUNEST score also sets your scholarship.",
+  "tests": [
+   "LPUNEST",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "At least 60% overall in class 12 with Physics, Maths and English (Chemistry also needed for core branches like Civil and Mechanical); a few CSE tracks add an interview.",
+  "guide": "LPU gives no admission cutoff; its tentative LPUNEST scholarship cutoffs are 150, 212 and 300 out of 400 for its three scholarship levels.",
+  "numbers": [
+   {
+    "test": "LPUNEST",
+    "unit": "score",
+    "value": 300,
+    "what": "Tentative cutoff out of 400 for top scholarship level (Category A), based on last year's applicants; not an admission cutoff",
+    "official": true,
+    "src": "college website"
+   },
+   {
+    "test": "LPUNEST",
+    "unit": "score",
+    "value": 212,
+    "what": "Tentative cutoff out of 400 for Category B scholarship",
+    "official": true,
+    "src": "college website"
+   },
+   {
+    "test": "LPUNEST",
+    "unit": "score",
+    "value": 150,
+    "what": "Tentative cutoff out of 400 for Category C scholarship",
+    "official": true,
+    "src": "college website"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.lpu.in/nest/btech/index.php",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.lpu.in/blog/btech-course-admission-entrance-exam-dates-eligibility-application/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.lpu.in/nest/btech/fee-and-scholarship.php",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/lpu/does-lpu-accept-jee-main-for-all-btech-specialisations-article-86129",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2306,
+  "mode": "merit",
+  "how": "Admits on the score in its own IUET test, JEE Main, CUET or a state engineering test, followed by document checks and fee payment.",
+  "tests": [
+   "IUET",
+   "JEE Main",
+   "CUET UG",
+   "State engineering entrance tests"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with at least 45%, with Physics and Maths plus one of Chemistry, Biotechnology or Computer Science.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.iul.ac.in/blogs/top-engineering-colleges-in-lucknow-uttar-pradesh.aspx",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/integral-university-lucknow/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://careers360.com/university/integral-university-lucknow/cut-off",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2307,
+  "mode": "own_test",
+  "how": "Seats go first by rank in NMIMS's own NMIMS-CET through counselling; only leftover seats go to others, ranked by class 12 PCM marks, with JEE/CUET/MHT-CET holders preferred.",
+  "tests": [
+   "NMIMS-CET",
+   "JEE Main (only for leftover seats)",
+   "CUET",
+   "MHT-CET"
+  ],
+  "interview": false,
+  "eligibility": "Pass class 12 with English and science, at least 45% in Physics, Chemistry and Maths, every subject passed in one attempt; age 25 or under.",
+  "guide": "One portal reports a 2024 NMIMS-CET cutoff of about 87 percentile for CSE at Mumbai; this is a portal figure, so treat it loosely.",
+  "numbers": [
+   {
+    "test": "NMIMS-CET",
+    "unit": "percentile",
+    "value": 87,
+    "what": "CSE, Mumbai, 2024, reported cutoff, general",
+    "official": false,
+    "src": "CollegeDekho"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://engineering.nmims.edu/wp-content/uploads/2026/05/B-Tech-MBATech-Non-CET-handout-sf.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/nmims-cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2311,
+  "mode": "application_interview",
+  "how": "Amity shortlists mainly on class 12 marks (JEE Main or CUET scores also count), then holds a personal interview on English and subject knowledge; students with over 80% in class 12 may get direct admission.",
+  "tests": [
+   "JEE Main",
+   "CUET UG",
+   "SAT"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths; portals give about 60% overall for most branches (some list 70% in class 12 for CSE). Check Amity's own page for your branch.",
+  "guide": "Amity publishes no cutoff; portals say over 80% in class 12 can skip the interview, and that the same broad process is used at Amity's other campuses.",
+  "numbers": [
+   {
+    "test": "Class 12",
+    "unit": "percent",
+    "value": 80,
+    "what": "Class 12 marks above which students can get direct admission without the interview (portal-reported, 2026 cycle)",
+    "official": false,
+    "src": "CollegeYaar"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://noida.amity.edu/blog/examination/btech-admission-2026-eligibility-exams-branch-choice",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/amity-jee-counselling-and-seat-allotment",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegeyaar.in/blog/private-university/amity-university-admission-2026/",
+    "official": false,
+    "name": "CollegeYaar"
+   },
+   {
+    "url": "https://getmyuni.com/college/amity-school-of-engineering-and-technology-aset-noida/admission",
+    "official": false,
+    "name": "GetMyUni"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2317,
+  "mode": "own_test",
+  "how": "AMU admits B.Tech students by merit in its own entrance test (AMUEEE), with about half the seats for 'internal' students who passed class 12 from AMU's own schools.",
+  "tests": [
+   "AMUEEE (AMU B.Tech admission test)"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Chemistry, Maths and English, about 50% aggregate (portals conflict between 45% and 50%).",
+  "guide": "In 2025, Computer Engineering's selection list closed around AMU test rank 175 after the mop-up rounds, so seats are very competitive.",
+  "numbers": [
+   {
+    "test": "AMUEEE",
+    "unit": "rank",
+    "value": 175,
+    "what": "Computer Engineering, 2025, selection list closing merit rank after Mop-Up 3 (regular seats)",
+    "official": false,
+    "src": "CollegePravesh"
+   },
+   {
+    "test": "AMUEEE",
+    "unit": "rank",
+    "value": 316,
+    "what": "Electronics and Communication Engineering, 2025, selection list closing merit rank after Mop-Up 3",
+    "official": false,
+    "src": "CollegePravesh"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.collegepravesh.com/cutoff/zhcet-amu-aligarh-cutoff-2025/",
+    "official": false,
+    "name": "CollegePravesh"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/amueee-eligibility-criteria",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://amucontrollerexams.com/uploads/files/59b28dabfeed86d0f93bc3ff517b9a0f.pdf",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2318,
+  "mode": "own_test",
+  "how": "Admits by rank in its own online entrance test (BV-BTECH, part of BVP CET), followed by counselling at the college.",
+  "tests": [
+   "BVP CET (BV-BTECH)"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Maths and one of Chemistry, Biotech, Biology or a technical subject, 50% aggregate (45% SC/ST) (portal).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.bvuniversity.edu.in/Uploads/Files/138uf_1.BV(DU)COEPB.Tech.AdmissionsBrochure2026-27.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/colleges/bharati-vidyapeeth-deemed-university-college-of-engineering-pune/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegesimplified.in/post/bvpcet-cutoff-analysis-2026-trends-branch-wise-data-and-admission-guide",
+    "official": false,
+    "name": "College Simplified"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2322,
+  "mode": "merit",
+  "how": "Seats go on merit: JEE scores first, then class 12 PCM marks for remaining seats; it also takes part in Haryana's HSTES counselling and accepts CUET.",
+  "tests": [
+   "JEE Main",
+   "CUET",
+   "HSTES counselling"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry or Computer Science, at least 50%.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.lingayasvidyapeeth.edu.in/course/btech-cse/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/lingayas-vidyapeeth-faridabad/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://jeecounselling.in/college/lingayas-vidyapeeth-faridabad",
+    "official": false,
+    "name": "JEE Counselling"
+   },
+   {
+    "url": "https://collegedunia.com/news/lingayas-vidyapeeth-begins-admission-2026-alertid-146185",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2331,
+  "mode": "own_test",
+  "how": "You take KIIT's own KIITEE test; seats are given in counselling by KIITEE rank.",
+  "tests": [
+   "KIITEE"
+  ],
+  "interview": false,
+  "eligibility": "At least 60% in class 12 with Physics and Maths plus one of Chemistry, Biology, Biotech, Computer Science, IT, IP or Engineering Graphics.",
+  "guide": "For CSE, reported closing KIITEE ranks were about 5,000 in 2025; ECE closed near 10,000 and Mechanical near 18,000.",
+  "numbers": [
+   {
+    "test": "KIITEE",
+    "unit": "rank",
+    "value": 5054,
+    "what": "CSE, 2025, approx closing rank, general",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "KIITEE",
+    "unit": "rank",
+    "value": 4800,
+    "what": "CSE, 2024, approx closing rank, general",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "KIITEE",
+    "unit": "rank",
+    "value": 10200,
+    "what": "ECE, 2025, approx closing rank, general",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "KIITEE",
+    "unit": "rank",
+    "value": 17744,
+    "what": "Mechanical, 2025, approx closing rank, general",
+    "official": false,
+    "src": "Collegedunia"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://kiitee.kiit.ac.in/eligibility-criteria/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/exams/kiitee/cutoff",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2346,
+  "mode": "mixed",
+  "how": "Admits on JEE Main or Chhattisgarh PET scores along with class 12 marks; students without these can take the university's own entrance test.",
+  "tests": [
+   "JEE Main",
+   "CG PET",
+   "ITM entrance test"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths; minimum percentage not stated.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/university/itm-university-raipur/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://uni-admission.aglasem.com/chhattisgarh/itmu-raipur/",
+    "official": false,
+    "name": "AglaSem"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2347,
+  "mode": "mixed",
+  "how": "Admits on a JEE Main score or its own ITM-NEST test along with class 12 marks, then calls ranked students for counselling.",
+  "tests": [
+   "JEE Main",
+   "ITM-NEST"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 Science with Maths (PCM for the ITM-NEST route) and at least 50% marks, per the official brochure; one portal says 55%.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://resources.itmuniversity.ac.in/newweb/brochure-school/SOET.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/itm-university-gwalior/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2360,
+  "mode": "merit",
+  "how": "Students are shortlisted on JEE Main rank or class 12 marks, with JEE scorers given priority, then counselling; the university says shortlisted students have an interview.",
+  "tests": [
+   "JEE Main"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths: 60% in PCM with a JEE Main score, or about 70% without JEE Main, per a portal.",
+  "guide": "No cutoff is published; a portal says students without JEE Main need about 70% in class 12, and 2026 counselling called 85+ percentile scorers first.",
+  "numbers": [
+   {
+    "test": "Class 12",
+    "unit": "percent",
+    "value": 70,
+    "what": "B.E./B.Tech, 2026, minimum aggregate or PCM for admission without JEE Main",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "Class 12",
+    "unit": "percent",
+    "value": 60,
+    "what": "B.E. CSE, minimum PCM aggregate",
+    "official": true,
+    "src": "college website"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.chitkara.edu.in/blogs/?p=3638",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/chitkara-university/chitkara-university-jee-main-2026-article-86285",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2362,
+  "mode": "merit",
+  "how": "Makes a merit list from JEE Main, SAT or its own MRNAT test score, after checking class 12 marks; no separate interview is listed for B.Tech.",
+  "tests": [
+   "JEE Main",
+   "SAT",
+   "MRNAT"
+  ],
+  "interview": false,
+  "eligibility": "Pass class 12 with subjects relevant to the branch and at least 60% marks (portal).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/colleges/school-of-engineering-and-technology-manav-rachna-international-institute-of-research-and-studies-faridabad/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2366,
+  "mode": "own_test",
+  "how": "Admission to B.Tech is by rank in the university's own entrance test, VEE, followed by offline counselling for those who qualify.",
+  "tests": [
+   "VEE"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry or another listed subject, at least 45% in those subjects (40% for reserved categories), per a portal.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://engineering.careers360.com/exams/vee",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2372,
+  "mode": "own_test",
+  "how": "Seats are given by rank in Sathyabama's own online test, SAEEE, followed by counselling; NRIs and diploma holders are exempt from the test.",
+  "tests": [
+   "SAEEE"
+  ],
+  "interview": null,
+  "eligibility": "Pass class 12 in first class with Maths/Biology, Physics and Chemistry and no backlogs; class 10 needs at least 60%.",
+  "guide": "A portal reports approximate SAEEE closing ranks for CSE of about 3,500 in 2024 and about 5,000 in 2025 (general category); core branches likely go deeper.",
+  "numbers": [
+   {
+    "test": "SAEEE",
+    "unit": "rank",
+    "value": 3500,
+    "what": "B.Tech CSE, general, 2024, approximate closing rank",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "SAEEE",
+    "unit": "rank",
+    "value": 5000,
+    "what": "B.Tech CSE, general, 2025, approximate closing rank",
+    "official": false,
+    "src": "Collegedunia"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://saeee2026.sathyabama.ac.in/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/articles/e-744-saeee-2026-is-50-marks-a-safe-score-for-cse-admission-at-sathyabama",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2376,
+  "mode": "mixed",
+  "how": "Ranks students on JEE Main or Chhattisgarh PET scores, or on its own OPJU test if they have neither, then fills seats through its counselling rounds.",
+  "tests": [
+   "JEE Main",
+   "CG PET",
+   "OPJU entrance test"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths and at least 50% marks (per education portals).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/colleges/school-of-engineering-op-jindal-university-raigarh/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.careers360.com/university/op-jindal-university-raigarh/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.opju.ac.in/documents/AdmissionNotification 2024-25.pdf",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2379,
+  "mode": "mixed",
+  "how": "Students can get in through the university's own SAGE Entrance Exam (SEE), a JEE Main score, or direct admission on class 12 marks, followed by counselling and document checks.",
+  "tests": [
+   "SEE (SAGE Entrance Exam)",
+   "JEE Main"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths, at least 50% (portal figure; some reserved-category relaxation mentioned).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://sageuniversity.in/blogs/btech-direct-admission-without-jee",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/sage-university-indore/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2381,
+  "mode": "own_test",
+  "how": "Most students take the university's own CUEE test and are given seats by rank and branch choice at counselling; JEE Main or OJEE scores and a direct class 12 merit route are also reported.",
+  "tests": [
+   "CUEE",
+   "JEE Main",
+   "OJEE"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths, at least 50% (5% lower for reserved categories).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/colleges/centurion-university-of-technology-and-management-bhubaneswar/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://collegedunia.com/articles/e-595-cuee-2026-low-score-b-tech-alternatives-at-centurion-university",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://collegedunia.com/articles/e-595-cuee-2026-cutoff-previous-year-trends-and-merit-list-marks",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://cuee.cutm.ac.in/",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2383,
+  "mode": "own_test",
+  "how": "Admits B.Tech students on its own VGUCET test or a JEE Main score; the official page lists no interview for B.Tech.",
+  "tests": [
+   "VGUCET",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths; no minimum percentage listed on the official page.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://vgu.ac.in/admission",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2394,
+  "mode": "merit",
+  "how": "Shortlists on merit from MRNAT, JEE Main, SAT, CUET or class 12 scores; you apply online and qualify through MRNAT or submit another valid score.",
+  "tests": [
+   "MRNAT",
+   "JEE Main",
+   "SAT",
+   "CUET"
+  ],
+  "interview": false,
+  "eligibility": "Pass class 12 with at least 60% aggregate in Physics, Maths, English and one of Chemistry, Computer Science, Biology or Biotechnology.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://rd.manavrachna.edu.in/mru/academics/btech-computer-science-engineering",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2402,
+  "mode": "own_test",
+  "how": "Students take the university's own GATA aptitude test or send JEE Main scores, then have a personal interview before getting an offer letter.",
+  "tests": [
+   "GATA",
+   "JEE Main"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry/CS/IT, at least 50% in these three subjects, and a pass in English.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://gdgoenkauniversity.com/course/btech-computer-science-and-engineering",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://gdgoenkauniversity.com/course/btech",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/university/25526-gd-goenka-university-gdgu-gurgaon/admission",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2405,
+  "mode": "own_test",
+  "how": "Students take the university's own CT-SET test, which is used for merit shortlisting and scholarships; JEE Main scores are also accepted.",
+  "tests": [
+   "CT-SET",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with PCM (PCB allowed for CSE branches), at least 45% per portals; some pages say 50%.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://university.careers360.com/articles/applications-invited-for-ct-university-admissions-2026",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://collegedunia.com/university/59329-ct-university-ctu-ludhiana/admission",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://www.collegebatch.com/exams/ct-set-eligibility-criteria",
+    "official": false,
+    "name": "CollegeBatch"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2406,
+  "mode": "merit",
+  "how": "Students apply with a JEE Main score and class 12 marks, then have an informal faculty interaction; a portal says seats go largely first come, first served.",
+  "tests": [
+   "JEE Main"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with English, Physics, Chemistry and Maths, at least 60% aggregate and at least 60% in Maths, per portals.",
+  "guide": "No cutoff is published; a portal lists scholarships starting at a JEE Main percentile of 70, which hints at the range of many admitted students.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "percentile",
+    "value": 70,
+    "what": "Lowest JEE Main percentile in scholarship bands (10% scholarship), year not stated; not an admission cutoff",
+    "official": false,
+    "src": "Collegedunia"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://jklu.edu.in/admissions/application-process",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://jklu.edu.in/admissions/entrance-exams",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/jk-lakshmipat-university-jaipur/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://collegedunia.com/university/25812-jk-lakshmipat-university-jklu-jaipur",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2412,
+  "mode": "application_interview",
+  "how": "Amity Gurugram looks at class 12 marks along with a JEE Main or other entrance score; Amity campuses generally add a personal interview unless class 12 marks are very high.",
+  "tests": [
+   "JEE Main",
+   "State engineering entrance exams",
+   "AMCAT"
+  ],
+  "interview": null,
+  "eligibility": "At least 60% overall in class 12 in the relevant subjects (per an education portal; Amity notes it can differ by campus).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/university/amity-university-gurugram/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://amity.edu/gurugram/btech-computer-science-and-engineering",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/amity-jee-counselling-and-seat-allotment",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2424,
+  "mode": "own_test",
+  "how": "Admits on a valid score in its own SUAT test; Karnataka students may also come through state CET.",
+  "tests": [
+   "SUAT",
+   "KCET"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths and at least 45% in PCM (40% for SC/ST); Karnataka quota needs 50%.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.srinivasuniversity.edu.in/Institute-Of-Engineering-Technology/Btech-Cse",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/srinivas-university-mangalore/btech-computer-science-and-engineering-course",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.promilo.com/courses-description/engineering/b-e-b-tech/bachelor-of-technology-b-tech/srinivas-university-1/eligibility",
+    "official": false,
+    "name": "Promilo"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2435,
+  "mode": "own_test",
+  "how": "Students sit AMET's entrance test (or use an IMU CET score), then a personal interview; marks, English, age and medical fitness are also checked.",
+  "tests": [
+   "AMET CET",
+   "IMU CET"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths; a portal says at least 50% aggregate in PCM. English marks, age and medical fitness also matter.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://ametuniv.ac.in/indian-students.html",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/exams/amet-entrance-exam",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2443,
+  "mode": "state_counselling",
+  "how": "Most seats are filled by Gujarat's ACPC counselling on JEE Main or GUJCET merit; remaining institute-level seats are given on the same scores at the campus.",
+  "tests": [
+   "GUJCET",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 Science with Physics and Maths plus Chemistry, Biology or a technical subject; minimum percentage not stated on the policy page.",
+  "guide": "Reported ACPC closing ranks for CSE were about 34,000 in 2025 and about 42,000 in 2026, so many admitted students are well outside the top 20,000.",
+  "numbers": [
+   {
+    "test": "GUJCET (ACPC merit)",
+    "unit": "rank",
+    "value": 41921,
+    "what": "B.Tech CSE closing rank, 2026",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "GUJCET (ACPC merit)",
+    "unit": "rank",
+    "value": 34072,
+    "what": "B.Tech CSE closing rank, 2025",
+    "official": false,
+    "src": "Collegedunia"
+   },
+   {
+    "test": "GUJCET (ACPC merit)",
+    "unit": "rank",
+    "value": 50502,
+    "what": "B.Tech closing rank, General category, all branches, 2026",
+    "official": false,
+    "src": "Collegedunia"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://nuv.ac.in/wp-content/uploads/pdf/admission/Admission_policy.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://nuv.ac.in/wp-content/uploads/B.Tech-VQ-Notice-seats-2026.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/university/25501-navrachana-university-nuv-vadodara/cutoff",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2455,
+  "mode": "mixed",
+  "how": "Admits on class 12 marks together with a score from its own SUNAT test, JEE Main or CUET UG, then a merit list and counselling call.",
+  "tests": [
+   "SUNAT",
+   "JEE Main",
+   "CUET UG"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths; portals list 45% to 50% marks (40% for SC/ST).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://collegedunia.com/university/57227-sanskriti-university-mathura",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://www.careers360.com/university/sanskriti-university-mathura/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://engineering.sanskriti.edu.in/eligibility-criteria/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedekho.com/colleges/sanskriti-mathura-cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2459,
+  "mode": "merit",
+  "how": "Admits on JEE Main score, or directly on class 12 marks for students without JEE; it holds no own B.Tech entrance test.",
+  "tests": [
+   "JEE Main",
+   "CUET",
+   "Class 12 marks (no test)"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry, Biology or Computer Science, at least 50% aggregate (portals say 60%).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://jecrcuniversity.edu.in/online-application-form-engineering",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/university/25820-jecrc-university-ju-jaipur/admission",
+    "official": false,
+    "name": "Collegedunia"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2461,
+  "mode": "mixed",
+  "how": "Merit list combines class 12 marks with the CIEAT entrance test score; students with a valid JEE Main score are exempt from CIEAT and selected directly.",
+  "tests": [
+   "CIEAT",
+   "JEE Main"
+  ],
+  "interview": null,
+  "eligibility": "Pass class 12 with at least 50% aggregate in Physics, Chemistry and Maths, studied in regular full-time schooling.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://crescent.education/ug",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://crescent.education/eligibility-cse/",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2465,
+  "mode": "merit",
+  "how": "Makes a merit list from JEE Main or MHT-CET scores; if seats remain, other state CETs, PERA CET or Uni-GAUGE scores may be used.",
+  "tests": [
+   "JEE Main",
+   "MHT-CET",
+   "PERA CET",
+   "Uni-GAUGE-E"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry, Biotech, Biology or a technical subject, at least 50% (45% for Maharashtra reserved and PwD).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://mituniversity.ac.in/academics/faculty/faculty-of-engineering/school-of-computing/programs-offered",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/mit-art-design-and-technology-university-pune/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/mit-art-design-and-technology-university/mit-adt-pune-mht-cet-cutoff-2026-expected-what-percentile-article-86351",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2477,
+  "mode": "own_test",
+  "how": "Students apply and take the university's own MU-SAT test, and seats are given on merit to those who meet the declared merit cutoff; some portals say JEE Main scores are also used.",
+  "tests": [
+   "MU-SAT",
+   "JEE Main"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths plus a third subject (PCM for Civil and Mechanical), at least 45% (40% for SC/ST/OBC).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://medicaps.ac.in/admission.php",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/medi-caps-university-indore/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/medi-caps-university-indore-cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2478,
+  "mode": "own_test",
+  "how": "You take Christ's own online entrance test, then a short written skill task, a 90-second talk and a 10-minute interview in person.",
+  "tests": [
+   "Christ University Entrance Test"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths, at least 50% aggregate in PCM and 50% in Maths (as reported by a portal).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://christuniversity.in/uploads/userfiles/file/ADMISSIONS/NEW/BKC/04-02-2026/BKC%20UG%20ET%20SP%202026.pdf",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://christuniversity.in/admission/2026-ugpgsp",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/christ-university-bangalore-btech-review-2026-campus-admission-placement",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2484,
+  "mode": "mixed",
+  "how": "Part of the seats are filled by Gujarat's ACPC counselling on a GUJCET plus class 12 merit rank; the rest are management seats given on GUJCET or JEE Main scores and class 12 marks.",
+  "tests": [
+   "GUJCET",
+   "JEE Main",
+   "ACPC counselling"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths; official CSE page says at least 50% in Maths and Physics, portals say 45% in PCM for management quota.",
+  "guide": "In ACPC 2025 round 1 (Gujarat quota), reported closing merit ranks were about 36,000 for CSE (AI and ML), 38,000 for IT and 50,000 for Civil.",
+  "numbers": [
+   {
+    "test": "ACPC merit (GUJCET + class 12)",
+    "unit": "rank",
+    "value": 36274,
+    "what": "B.Tech CSE (AI and ML), Gujarat home-state quota, 2025 round 1 closing rank",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "ACPC merit (GUJCET + class 12)",
+    "unit": "rank",
+    "value": 38022,
+    "what": "B.Tech IT, Gujarat home-state quota, 2025 round 1 closing rank",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "ACPC merit (GUJCET + class 12)",
+    "unit": "rank",
+    "value": 50080,
+    "what": "B.Tech Civil, Gujarat home-state quota, 2025 round 1 closing rank",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 36953,
+    "what": "B.Tech, general category, round 1 closing rank (branch and year not clearly stated)",
+    "official": false,
+    "src": "CollegeDekho"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.marwadiuniversity.ac.in/btech-in-cse-computer-science-and-engineering/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/university/marwadi-university-rajkot/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://engineering.careers360.com/articles/mu-rajkot-management-quota-admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/marwadi-university-cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2494,
+  "mode": "own_test",
+  "how": "Students take Vel Tech's own entrance test, VTUEEE, held in several phases, and are admitted to branches based on that result.",
+  "tests": [
+   "VTUEEE"
+  ],
+  "interview": null,
+  "eligibility": "Pass class 12 with at least 60% in Maths, Physics and Chemistry.",
+  "guide": "A portal lists 2024 VTUEEE rank ranges of up to about 5,000 for CSE and up to about 15,000 for Mechanical; treat these as very rough.",
+  "numbers": [
+   {
+    "test": "VTUEEE",
+    "unit": "rank",
+    "value": 5000,
+    "what": "B.Tech CSE, general, 2024, upper end of reported rank range",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "VTUEEE",
+    "unit": "rank",
+    "value": 15000,
+    "what": "B.Tech Mechanical, general, 2024, upper end of reported rank range",
+    "official": false,
+    "src": "CollegeDekho"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.veltech.edu.in/btech-admission/",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/veltech-institute-of-science-and-technology/cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   },
+   {
+    "url": "https://www.careers360.com/university/vel-tech-rangarajan-dr-sagunthala-r-and-d-institute-of-science-and-technology-chennai/cut-off",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2497,
+  "mode": "own_test",
+  "how": "The Karunya Entrance Exam (KEE) is required for all B.Tech courses; branches are then given in counselling by KEE rank and seat availability.",
+  "tests": [
+   "KEE"
+  ],
+  "interview": null,
+  "eligibility": "At least 60% in Physics, Chemistry and Maths (or Biology, where allowed) in class 12.",
+  "guide": "A portal reports 2025 KEE closing ranks of about 1,200 for CSE and about 2,500 for Mechanical (general category); figures may be inexact.",
+  "numbers": [
+   {
+    "test": "KEE",
+    "unit": "rank",
+    "value": 1200,
+    "what": "B.Tech CSE, general, 2025, phase 3 closing rank",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "KEE",
+    "unit": "rank",
+    "value": 2500,
+    "what": "B.Tech Mechanical, general, 2025, phase 3 closing rank",
+    "official": false,
+    "src": "CollegeDekho"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://admissions.karunya.edu/ug",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/karunya-university/cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2515,
+  "mode": "own_test",
+  "how": "Students are ranked on JEE Main, CUET or the university's own SPSAT test, then called for counselling; SPSAT is the route for those without a national exam score.",
+  "tests": [
+   "SPSAT",
+   "JEE Main",
+   "CUET"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry/Biology/Biotechnology, at least 50%.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/university/sir-padampat-singhania-university-udaipur/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://collegedunia.com/exams/spsat",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://www.spsu.ac.in/apply-now/fee-structure/",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2538,
+  "mode": "own_test",
+  "how": "Students get a seat on their score in the IEM-UEM group's own IEMJEE test or on a JEE Main score, then confirm by paying the fee and verifying documents.",
+  "tests": [
+   "IEMJEE",
+   "JEE Main",
+   "CUET-UG"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths; portals give 45% to 50% as the minimum.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/university/university-of-engineering-and-management-jaipur/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://university.careers360.com/articles/uem-jaipur-admission-2027-open",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/uem-jaipur-admission",
+    "official": false,
+    "name": "CollegeDekho"
+   },
+   {
+    "url": "https://exam.iem.edu.in/",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2547,
+  "mode": "mixed",
+  "how": "Admits on class 12 marks along with a JEE Main score or its group's own AJEE/AISECT entrance test; one portal also mentions a personal interview.",
+  "tests": [
+   "AJEE (AISECT entrance)",
+   "JEE Main"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 pass with at least 45% (40% for SC/ST) for several B.Tech programmes on the official page; some programmes ask 50%.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://rntu.ac.in/admission",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com:443/colleges/rabindranath-tagore-university-btech-dpid-166836",
+    "official": false,
+    "name": "CollegeDekho"
+   },
+   {
+    "url": "https://uni-admission.aglasem.com/madhya-pradesh/rtu-bhopal/",
+    "official": false,
+    "name": "AglaSem"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2548,
+  "mode": "mixed",
+  "how": "Students either pass Sharda's own test, SUAT, and then a personal interview, or qualify directly with a JEE rank of up to 3 lakh.",
+  "tests": [
+   "SUAT",
+   "JEE Main"
+  ],
+  "interview": true,
+  "eligibility": "Class 12 with at least 70% aggregate, 60% in PCM and 50% in Maths, plus 60% in class 10 and no gap between class 10 and 12.",
+  "guide": "A JEE rank of up to 3 lakh qualifies directly; merit scholarships start at about 78% in PCM or a JEE rank under 1.5 lakh.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 300000,
+    "what": "B.Tech, all branches, maximum JEE rank for direct admission route",
+    "official": true,
+    "src": "college website"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 150000,
+    "what": "B.Tech, rank limit for lowest merit scholarship band",
+    "official": true,
+    "src": "college website"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.sharda.ac.in/btech",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.sharda.ac.in/admissions/admission-criteria",
+    "official": true,
+    "name": "college website"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2563,
+  "mode": "merit",
+  "how": "Admits on JEE Main rank or on class 12 PCM marks through its own counselling; JEE is optional, and about 10% of seats go to class 12 board toppers.",
+  "tests": [
+   "JEE Main",
+   "Class 12 marks (no test)"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with PCM; portals give 50% to 60% minimum (the official page does not state a percentage).",
+  "guide": "Portal estimates put CSE around JEE Main rank 1 to 1.2 lakh (about 90 percentile) for general students, but many students get in on class 12 marks alone.",
+  "numbers": [
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 120000,
+    "what": "CSE, general category, upper end of reported closing range (portal estimate, 2026)",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "percentile",
+    "value": 90,
+    "what": "CSE, general category, approximate closing percentile (portal, 2026)",
+    "official": false,
+    "src": "CollegeDekho"
+   },
+   {
+    "test": "JEE Main",
+    "unit": "rank",
+    "value": 200000,
+    "what": "Mechanical, general category, upper end of reported closing range (portal estimate, 2026)",
+    "official": false,
+    "src": "CollegeDekho"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://www.dituniversity.edu.in/admission-procedure",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.collegedekho.com/colleges/dit-university-cutoff",
+    "official": false,
+    "name": "CollegeDekho"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2601,
+  "mode": "own_test",
+  "how": "Shortlists students on JEE Main or its own MUIT entrance test score; a 2023 notice said shortlisted students were also called for a personal interview.",
+  "tests": [
+   "MUIT entrance exam",
+   "JEE Main"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics, Chemistry and Maths and at least 45% marks (40% for SC/ST/PwD).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.careers360.com/university/maharishi-university-of-information-technology-lucknow/admission",
+    "official": false,
+    "name": "Careers360"
+   },
+   {
+    "url": "https://news.careers360.com/muit-lucknow-invites-applications-for-btech-2023-programme-apply-now",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2609,
+  "mode": "mixed",
+  "how": "A merit list is made from the GLAET entrance test or JEE Main score, whichever is higher, and seats are filled from the top in counselling.",
+  "tests": [
+   "GLAET",
+   "JEE Main"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry or Computer Science, with 50% in those subjects and 50% overall; CSE (AIML) and CSE Hons need 65% to 75%.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.gla.ac.in/admissions/eligibility-criteria",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://collegedunia.com/exams/glaet",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://www.careers360.com/university/gla-university-mathura/cut-off",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "medium",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2626,
+  "mode": "mixed",
+  "how": "Admits on JEE Main score or its own SRMU SET scholarship-cum-entrance test, along with class 12 marks.",
+  "tests": [
+   "JEE Main",
+   "SRMU SET",
+   "CUET UG (per one portal)"
+  ],
+  "interview": null,
+  "eligibility": "Class 12 with Physics and Maths plus Chemistry, Computer Science or a technical subject, with at least 45% (40% for SC/ST).",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://collegedunia.com/university/54934-shri-ramswaroop-memorial-university-srmu-lucknow/admission",
+    "official": false,
+    "name": "Collegedunia"
+   },
+   {
+    "url": "https://www.careers360.com/university/shri-ramswaroop-memorial-university-barabanki/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ },
+ {
+  "id": 2627,
+  "mode": "merit",
+  "how": "Students are admitted on a JEE Main or CUET score, or on their class 12 percentage, then attend counselling and pay the fee.",
+  "tests": [
+   "JEE Main",
+   "CUET"
+  ],
+  "interview": false,
+  "eligibility": "Class 12 with Physics, Maths and Chemistry (or Computer Science), at least 50%, and a pass in English.",
+  "guide": null,
+  "numbers": [],
+  "sources": [
+   {
+    "url": "https://www.tmu.ac.in/programme/b-tech-in-computer-science-and-engineering",
+    "official": true,
+    "name": "college website"
+   },
+   {
+    "url": "https://www.careers360.com/colleges/faculty-of-engineering-teerthanker-mahaveer-university-moradabad/admission",
+    "official": false,
+    "name": "Careers360"
+   }
+  ],
+  "confidence": "low",
+  "checked": "2026-12-15"
+ }
+]

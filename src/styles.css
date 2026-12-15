@@ -744,3 +744,7 @@ p { margin: 0; }
 .chance-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .est-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; border: 1px dashed currentColor; color: var(--muted, #6b7280); white-space: nowrap; }
 .est-note { display: block; margin-top: 4px; }
+/* How a college with no rank cutoff picks students (lib/admission.ts). */
+.adm-guide p { margin: 0 0 8px; }
+.adm-rough { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line, #e5e7eb); }
+.adm-rough .cut-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
