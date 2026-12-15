@@ -1,3 +1,4 @@
+import { nirfOf } from '../lib/nirf';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, ChanceBadge, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
@@ -85,7 +86,7 @@ export function Similar({ id, route, branch }: { id: number; route?: string; bra
                 <small className="muted">{h.college.city}, {h.college.state}</small>
                 <div className="match-stats">
                   <span className="stat"><strong>{fmtNum(h.v)}</strong> {h.course}</span>
-                  {h.college.nirf && <Badge tone="blue">NIRF {h.college.nirfBand ?? `#${h.college.nirf}`}</Badge>}
+                  {nirfOf(h.college.id, stream) && <Badge tone="blue">{nirfOf(h.college.id, stream)!.badge}</Badge>}
                 </div>
               </button>
             );

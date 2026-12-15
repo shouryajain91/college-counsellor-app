@@ -5,6 +5,7 @@ import { cutoffsByCollege, data, dataVersion, examByName, ROUTE_EXAM, routeByNam
 import { routeInStream, type Stream } from './streams';
 import type { Cutoff, Unit } from './types';
 import type { CollegeFacts } from './info';
+import { nirfOf } from './nirf';
 
 export interface Standing {
   /** e.g. "Top 0.3% of CLAT takers", with what it rests on. */
@@ -14,6 +15,8 @@ export interface Standing {
   /** Last year's General closing the standing rests on, for a top tile. */
   closing: { value: number; unit: Unit; course: string | null } | null;
   nirf: string | null;
+  /** Why this NIRF list is shown, when it isn't the stream's own (Design has none). */
+  nirfNote: string | null;
   tags: string[];
 }
 
@@ -111,7 +114,8 @@ export function collegeStanding(id: number, stream: Stream, facts: CollegeFacts 
   const tags = [...(facts?.tags ?? [])];
   if (!tags.includes('Institute of National Importance') && ['IIT', 'NIT', 'AIIMS', 'IISER', 'NID'].includes(kind ?? '')) tags.push('Institute of National Importance');
   if (!tags.includes('National Law University') && kind === 'NLU') tags.push('National Law University');
-  return { hardness, peers, closing: closingTile, nirf: facts?.nirfLabel ?? null, tags };
+  const nr = nirfOf(id, stream);
+  return { hardness, peers, closing: closingTile, nirf: nr?.label ?? null, nirfNote: nr?.note ?? null, tags };
 }
 
 export const hasStanding = (s: Standing) => !!(s.hardness || s.peers || s.nirf || s.tags.length);

@@ -1,3 +1,4 @@
+import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Columns3, Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
@@ -16,7 +17,7 @@ import { setState, useStore } from '../lib/store';
 import { getUi, setUi } from '../lib/ui';
 import { ScoreSheet } from './ScoreSheet';
 import type { Chance, College, Profile } from '../lib/types';
-import { examsOf, streamOf } from '../lib/streams';
+import { examsOf, streamOf, type Stream } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 import { NOUN, noCutoffYet, noMatchReason, streamPool } from '../lib/pool';
 import { admissionGuide, directColleges, modeShort, type DirectCollege } from '../lib/admission';
@@ -69,7 +70,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
       {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
       <small className="muted">{place}</small>
       <div className="match-stats">
-        {c.nirf && <Badge tone="blue">NIRF {c.nirfBand ?? `#${c.nirf}`}</Badge>}
+        {nirfOf(c.id, stream) && <Badge tone="blue">{nirfOf(c.id, stream)!.badge}</Badge>}
         {c.kind !== 'Other' && <Badge>{c.kind}</Badge>}
         {c.fee4yLakh != null && <span className="stat">{feeChip(c)}</span>}
         {placementsMatter(stream) && c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
@@ -111,7 +112,7 @@ function Clusters({ onExplore }: { onExplore: () => void }) {
 
 /** The stream's best-known colleges, for when there are no matches to show yet. */
 function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => void }) {
-  const pool = streamPool(stream).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
+  const pool = streamPool(stream).sort((a, b) => nirfSortKey(a.id, stream as Stream) - nirfSortKey(b.id, stream as Stream));
   return (
     <>
       <div className="list-meta"><span className="muted small">Top {Math.min(12, pool.length)} of {pool.length} {NOUN[stream] ?? ''} colleges</span></div>
@@ -322,7 +323,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       .filter((c) => !withinBudget || !profile.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= profile.budgetLakh)
       .map((c) => ({ c, p: predictCollege(profile, c.id), km: km.get(c.id) }));
     if (routes) list = list.filter((x) => (cutoffsByCollege.get(x.c.id) ?? []).some((k) => routes.includes(k.r)));
-    const nirf = (c: College) => c.nirf ?? 999;
+    const nirf = (c: College) => nirfSortKey(c.id, stream);
     list.sort((a, b) => {
       if (sort === 'fee') return (a.c.fee4yLakh ?? 999) - (b.c.fee4yLakh ?? 999);
       if (sort === 'salary') return (b.c.salaryLpa ?? 0) - (a.c.salaryLpa ?? 0);

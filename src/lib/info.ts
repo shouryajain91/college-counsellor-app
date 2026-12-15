@@ -1,6 +1,7 @@
 // What a college offers beyond cutoffs and placements: its programmes, seats a year, course length, student rating,
 // its fees and what they cover, hostel and mess costs, its NIRF standing, its placement record as reported, and what
 // stands out. Bundled from college-finder's records, then refreshed live when a college page opens.
+import { nirfOf } from './nirf';
 import raw from '../data/college-info.json';
 import type { Stream } from './streams';
 
@@ -65,17 +66,6 @@ const srcKind = (s?: string): 'official' | 'listed' | null => (!s ? null : /^off
 const year = (s?: string) => (s && /\d{4}/.test(s) ? s : null);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
 
-function nirfLabel(stream: Stream, part: Part): string | null {
-  if (stream === 'Law') {
-    const r = part.nirfr ?? (typeof part.nirf === 'number' ? part.nirf : null);
-    return r ? `NIRF Law #${r}` : null;
-  }
-  if (stream === 'Medical') return typeof part.nirf === 'number' ? `NIRF Medical #${part.nirf}` : null;
-  const c = stream === 'Commerce' ? part.nirf : stream === 'Sciences' ? part.nirfc : null;
-  if (c == null || c === '') return null;
-  return /^\d+$/.test(String(c)) ? `NIRF College #${c}` : `NIRF College ${c}`;
-}
-
 function tagsOf(part: Part): string[] {
   const t: string[] = [];
   if (part.type === 'NLU') t.push('National Law University');
@@ -90,8 +80,8 @@ export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
   const part = (k ? (e[k] as Part | undefined) : undefined) ?? {};
   const fee = num(part.fee);
   const src = part.feesrc ?? '';
-  const streamRank = stream === 'Law' ? part.nirfr ?? (typeof part.nirf === 'number' ? part.nirf : null)
-    : stream === 'Medical' && typeof part.nirf === 'number' ? part.nirf : null;
+  const nirf = nirfOf(id, stream);
+  const streamRank = nirf && !nirf.otherList ? nirf.rank : null;
   const facts: CollegeFacts = {
     progs: part.progs ?? [],
     intake: num(part.intake),
@@ -109,7 +99,7 @@ export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
     hostel: num(part.hostel),
     mess: num(part.mess),
     feeSource: fee == null || !src ? null : /^official/i.test(src) ? 'official' : 'listed',
-    nirfLabel: nirfLabel(stream, part),
+    nirfLabel: nirf?.label ?? null,
     tags: tagsOf(part),
     intakeSource: num(part.intake) ? srcKind(part.intakesrc) : null,
     bond: part.bond?.trim() || null,

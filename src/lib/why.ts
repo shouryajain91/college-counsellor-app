@@ -1,3 +1,4 @@
+import { nirfOf, nirfSortKey } from './nirf';
 import { feeWords, fmtYears } from './fees';
 import { data } from './data';
 import { CHANCE_ORDER, homeStates, predictAll, type Prediction } from './predict';
@@ -92,7 +93,8 @@ export function whyFits(profile: Profile, pred: Prediction): Reason[] {
   }
 
   if (homeStates(profile).includes(c.state)) out.push({ kind: 'home', tone: 'good', text: c.state === profile.homeState ? `It's in ${c.state}, your home state.` : `It's in ${c.state}, where you count as a home-state student.` });
-  if (stream === 'Engineering' && c.nirf != null && c.nirf <= 100) out.push({ kind: 'rank', tone: 'good', text: `Ranked #${c.nirf} in India for engineering (NIRF).` });
+  const nr = nirfOf(c.id, stream);
+  if (nr && !nr.otherList && nr.rank != null && nr.rank <= 100) out.push({ kind: 'rank', tone: 'good', text: `Ranked #${nr.rank} in India for ${nr.list === 'College' ? 'colleges' : nr.list.toLowerCase()} (NIRF ${nr.year}).` });
   if (c.salaryLpa != null) out.push({ kind: 'salary', tone: c.salaryLpa >= 8 ? 'good' : 'neutral', text: `Median package of ₹${n(c.salaryLpa)} lakh a year.` });
   if (c.placementPct != null && c.placementPct >= 80) out.push({ kind: 'placement', tone: 'good', text: `${n(c.placementPct)}% of students get placed.` });
 
@@ -119,7 +121,8 @@ export function topReasons(profile: Profile, pred: Prediction, max = 3): Reason[
 export function fitScore(profile: Profile, pred: Prediction): number {
   const c = pred.college;
   let s = 0;
-  if (c.nirf != null) s += Math.max(0, 200 - c.nirf) / 4;
+  const rank = nirfSortKey(c.id, streamOf(profile));
+  if (rank < 999) s += Math.max(0, 200 - rank) / 4;
   if (c.salaryLpa != null) s += Math.min(c.salaryLpa, 30) * 1.5;
   if (profile.budgetLakh && c.fee4yLakh != null) s += c.fee4yLakh <= profile.budgetLakh ? 15 : -25;
   if (wantsHeadline(profile) && pred.cseChance) s += pred.cseChance === 'Safe' || pred.cseChance === 'Good' ? 20 : pred.cseChance === 'Reach' ? 8 : -5;
@@ -127,7 +130,7 @@ export function fitScore(profile: Profile, pred: Prediction): number {
   // What they want after college: placements weigh salaries more; MBA, MS and research weigh the college's standing more.
   const goals = profile.goals ?? [];
   if ((goals.includes('placements') || goals.includes('corporate')) && c.salaryLpa != null) s += Math.min(c.salaryLpa, 30);
-  if (goals.some((g) => g === 'mba' || g === 'ms' || g === 'research' || g === 'llm') && c.nirf != null) s += Math.max(0, 100 - c.nirf) / 4;
+  if (goals.some((g) => g === 'mba' || g === 'ms' || g === 'research' || g === 'llm') && rank < 999) s += Math.max(0, 100 - rank) / 4;
   return s;
 }
 

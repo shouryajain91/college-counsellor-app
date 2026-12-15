@@ -17,7 +17,7 @@ describe('richer college pages', () => {
     expect(f.fee).toBe(15.2);
     expect(f.hostel).toBe(67000);
     expect(f.feeSource).toBe('official');
-    expect(f.nirfLabel).toBe('NIRF Law #3');
+    expect(f.nirfLabel).toBe('NIRF Law 2025 #3');
     expect(f.tags).toContain('National Law University');
   });
   it('works out how hard NALSAR is to get into and where it ranks on CLAT', () => {

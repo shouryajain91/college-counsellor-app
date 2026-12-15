@@ -1,6 +1,7 @@
 // Share a college or a shortlist on WhatsApp, say from a parent to their child. The link opens a page on the
 // college-finder website that shows what was shared, with a banner to get the app. Everything the page shows is
 // carried in the link itself, so nothing about the student is stored anywhere, and no phone number goes in it.
+import { nirfOf } from './nirf';
 import { canUse } from './plan';
 import { entryLine, placementsMatter } from './clusters';
 import { collegeFacts } from './info';
@@ -21,8 +22,8 @@ function item(c: College, s: AppState): SharedCollege {
   const stream = streamOf(p);
   const facts = collegeFacts(c.id, stream);
   const stats: string[] = [];
-  if ((stream === 'Law' || stream === 'Medical') && facts?.streamRank) stats.push(`NIRF ${stream.toLowerCase()} rank #${facts.streamRank}`);
-  else if (c.nirf) stats.push(`NIRF ${c.nirfBand ?? `#${c.nirf}`}`);
+  const nirf = nirfOf(c.id, stream);
+  if (nirf) stats.push(nirf.label);
   if (placementsMatter(stream) && c.salaryLpa != null) stats.push(`${fmtNum(c.salaryLpa)} LPA median`);
   if (facts?.intake) stats.push(`${fmtNum(facts.intake)} seats a year`);
   const pred = canUse(s, 'predictor') ? predictCollege(p, c.id) : null;

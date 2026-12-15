@@ -2,6 +2,7 @@
 // or JEE Main merit. Researched 15 Dec 2026 from each college's own pages and education sites (data/raw/admission-guide.json,
 // with links). The numbers are a rough guide to what admitted students usually had, never a cutoff, and most come from
 // education sites, so every screen says so.
+import { nirfSortKey } from './nirf';
 import guides from '../data/admission-guide.json';
 import { collegeById, cutoffsByCollege, data } from './data';
 import { chanceFor, softenChance } from './predict';
@@ -121,5 +122,5 @@ export function directColleges(p: Profile, today = new Date().toISOString().slic
     .filter((d) => d.chance !== 'Unlikely')
     .sort((a, b) => Number(!!a.below) - Number(!!b.below)
       || (a.chance ? order.indexOf(a.chance) : 9) - (b.chance ? order.indexOf(b.chance) : 9)
-      || (b.c.salaryLpa ?? 0) - (a.c.salaryLpa ?? 0) || (a.c.nirf ?? 999) - (b.c.nirf ?? 999));
+      || (b.c.salaryLpa ?? 0) - (a.c.salaryLpa ?? 0) || nirfSortKey(a.c.id, stream) - nirfSortKey(b.c.id, stream));
 }

@@ -1,6 +1,7 @@
 // Live data from the college-finder database (Supabase), read-only.
 // The publishable key is meant to ship inside apps: the database's access rules only let it read
 // public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
+import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
 import { headlinePattern, routeInStream, streamOf } from './streams';
@@ -25,6 +26,8 @@ export interface LivePayload {
   exams: Exam[];
   scholarships: Scholarship[];
   events?: CalEvent[];
+  /** NIRF ranks per list (nirf_ranks). Optional: an older saved copy, or a server without the table, keeps the bundled ranks. */
+  nirf?: NirfRow[];
 }
 interface Cached { at: string; payload: LivePayload }
 
@@ -333,6 +336,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   }
   await addFees(f, colleges, signal);
   const known = new Set(colleges.map((c) => c.id));
+  const nirf = await fetchNirf(f, signal);
   return {
     routesKey: routesKeyFor(profile),
     colleges,
@@ -342,7 +346,19 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     exams,
     scholarships,
     events,
+    ...(nirf ? { nirf } : {}),
   };
+}
+
+/** NIRF ranks per list. A separate, optional read: if it fails, the bundled ranks stay. */
+async function fetchNirf(f: Fetch, signal?: AbortSignal): Promise<NirfRow[] | null> {
+  try {
+    const rows = await getAll<NirfRow>(f, 'nirf_ranks?select=college_id,list,year,rank,band&order=college_id', signal);
+    const ok = Array.isArray(rows) ? rows.filter((r) => r && typeof r.college_id === 'number' && typeof r.list === 'string' && typeof r.year === 'number') : [];
+    return ok.length ? ok : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Source links for exam and event dates. A separate, optional read: if the server does not share them,
@@ -389,12 +405,14 @@ export function applyLive(p: LivePayload) {
   const dated = withSources(p.exams, p.events?.length ? p.events : bundled.events);
   data.exams = dated.exams;
   data.events = dated.events;
+  setLiveNirf(p.nirf);
   reindex();
 }
 
 /** Goes back to the bundled sample. */
 export function applyBundled() {
   Object.assign(data, bundled);
+  resetNirf();
   reindex();
 }
 

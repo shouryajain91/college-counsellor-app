@@ -1,3 +1,4 @@
+import { nirfSortKey } from './nirf';
 import { collegeById, cutoffsByCollege, data, EXAM_INPUTS, routeByName, ROUTE_EXAM } from './data';
 import { rowView } from './cutoffs';
 import { isExpected, rankFor } from './scores';
@@ -145,7 +146,7 @@ export function predictAll(profile: Profile): Prediction[] {
   }
   return out.sort(
     (a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || Number(!!a.estimated) - Number(!!b.estimated)
-      || (a.college.nirf ?? 999) - (b.college.nirf ?? 999),
+      || nirfSortKey(a.college.id, streamOf(profile)) - nirfSortKey(b.college.id, streamOf(profile)),
   );
 }
 

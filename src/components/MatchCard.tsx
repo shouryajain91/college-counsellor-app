@@ -1,3 +1,5 @@
+import { nirfOf } from '../lib/nirf';
+import { streamOf } from '../lib/streams';
 import { feeChip } from '../lib/fees';
 import { Heart, MapPin, TrendingUp } from 'lucide-react';
 import { shortlistToast } from '../lib/follow';
@@ -14,6 +16,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
   const profile = useStore((x) => x.profile)!;
   const listed = useStore((x) => x.shortlist.includes(pred.college.id));
   const c = pred.college;
+  const nirf = nirfOf(c.id, streamOf(profile));
   return (
     <div className={`card match${other ? ' match-other' : ''}`} role="button" tabIndex={0} onClick={() => nav.push({ name: 'college', id: c.id })} onKeyDown={(e) => e.key === 'Enter' && nav.push({ name: 'college', id: c.id })}>
       <div className="match-head">
@@ -34,7 +37,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
       </div>
       {reasons > 0 && <ReasonList reasons={topReasons(profile, pred, reasons)} compact />}
       <div className="match-stats">
-        {c.nirf != null && <span className="stat"><TrendingUp size={13} /> NIRF {c.nirfBand ?? `#${c.nirf}`}</span>}
+        {nirf && <span className="stat"><TrendingUp size={13} /> {nirf.badge}</span>}
         {c.fee4yLakh != null && <span className="stat">{feeChip(c)}</span>}
         {c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA median</span>}
       </div>

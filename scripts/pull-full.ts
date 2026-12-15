@@ -80,3 +80,16 @@ mkdirSync(new URL('../data/full/', import.meta.url), { recursive: true });
 const at = new Date().toISOString().slice(0, 10);
 writeFileSync(new URL('../data/full/snapshot.json', import.meta.url), JSON.stringify({ at, colleges, routes, cutoffs, exams, events, scholarships }));
 console.log(`pulled ${colleges.length} colleges, ${routes.length} routes, ${cutoffs.length} cutoffs, ${exams.length} exams, ${events.length} dates, ${scholarships.length} scholarships`);
+
+// NIRF ranks per list, refreshed into the bundled copy (src/data/nirf.json). Optional: on any problem the committed copy stays.
+try {
+  const nirf = await getAll<{ college_id: number; list: string; year: number; rank: number | null; band: string | null }>('nirf_ranks?select=college_id,list,year,rank,band&order=college_id');
+  const year = Math.max(...nirf.map((r) => r.year));
+  const ranks: Record<string, [string, number | string][]> = {};
+  for (const r of nirf) if (r.year === year && (r.rank ?? r.band) != null) (ranks[String(r.college_id)] ??= []).push([r.list, (r.rank ?? r.band)!]);
+  if (Object.keys(ranks).length < 500) throw new Error('too few NIRF ranks');
+  writeFileSync(new URL('../src/data/nirf.json', import.meta.url), JSON.stringify({ year, ranks }));
+  console.log(`pulled NIRF ${year} ranks for ${Object.keys(ranks).length} colleges`);
+} catch (e) {
+  console.log(`kept the bundled NIRF ranks: ${(e as Error).message}`);
+}

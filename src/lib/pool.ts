@@ -1,8 +1,9 @@
+import { nirfSortKey } from './nirf';
 import listedRaw from '../data/college-streams.json';
 import { cutoffsByCollege, data, EXAM_INPUTS } from './data';
 import { fmtNum } from './format';
 import { hasNumber } from './scores';
-import { examsOf, routeInStream, streamOf } from './streams';
+import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import type { College, Profile } from './types';
 
 export const NOUN: Record<string, string> = { Engineering: 'engineering', Medical: 'medical', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
@@ -25,7 +26,7 @@ export function streamPool(stream: string): College[] {
 }
 
 /** The stream's colleges, best NIRF first. */
-export const streamTop = (stream: string) => streamPool(stream).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
+export const streamTop = (stream: string) => streamPool(stream).sort((a, b) => nirfSortKey(a.id, stream as Stream) - nirfSortKey(b.id, stream as Stream));
 
 /** Why a score matched no college: how far last year's seats went, and which exams could open more. */
 export function noMatchReason(p: Profile): string {

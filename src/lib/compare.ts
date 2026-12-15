@@ -1,3 +1,4 @@
+import { nirfOf } from './nirf';
 import { admissionGuide, modeShort } from './admission';
 // Side-by-side compare of 2 or 3 colleges, and the ordered choice list for counselling. Both reuse the
 // prediction and cutoff helpers: nothing here has its own idea of what a cutoff or a chance is.
@@ -86,8 +87,12 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
   rows.push({ key: 'salary', label: 'Median salary', cells: sal.map((s) => (s != null ? `${fmt(s)} LPA` : 'Not known')), best: bestOf(sal, 'high') });
 
   const facts = cols.map((c) => collegeFacts(c!.id, stream));
-  const nirf = cols.map((c, i) => ((stream === 'Law' || stream === 'Medical') && facts[i]?.streamRank) || c!.nirf || null);
-  rows.push({ key: 'nirf', label: 'NIRF rank', cells: cols.map((c, i) => (nirf[i] != null ? `#${nirf[i]}` : c!.nirfBand ?? 'Not ranked')), best: bestOf(nirf, 'low') });
+  // Each college's rank in the NIRF list that fits this stream. Ranks in different lists aren't compared.
+  const nr = cols.map((c) => nirfOf(c!.id, stream));
+  const lists = new Set(nr.filter((r) => r?.rank != null).map((r) => r!.list));
+  const nirf = nr.map((r) => (lists.size === 1 ? r?.rank ?? null : null));
+  const cellOf = (r: (typeof nr)[number]) => (!r ? 'Not ranked' : `${r.rank != null ? `#${r.rank}` : r.band}${r.otherList ? ` (${r.list.toLowerCase()} list)` : ''}`);
+  rows.push({ key: 'nirf', label: `NIRF rank ${nr.find((r) => r)?.year ?? ''}`.trim(), cells: nr.map(cellOf), best: bestOf(nirf, 'low') });
 
   const seats = facts.map((f) => f?.intake ?? null);
   rows.push({ key: 'seats', label: 'Seats a year', cells: seats.map((s) => (s != null ? fmt(s) : 'Not known')), best: bestOf(seats, 'high') });

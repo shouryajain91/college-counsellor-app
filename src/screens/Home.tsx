@@ -1,3 +1,4 @@
+import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Columns3, Compass, Crown, Gauge, Heart, ListOrdered, MessageCircle, Sparkles, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
@@ -34,7 +35,7 @@ export function Home() {
   const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 3);
   const unread = s.inbox.filter((i) => !i.read).length;
   const top = hasAnyScore(p) ? matches(p) : [];
-  const pool = streamPool(streamOf(p)).sort((a, b) => (a.nirf ?? 999) - (b.nirf ?? 999));
+  const pool = streamPool(streamOf(p)).sort((a, b) => nirfSortKey(a.id, streamOf(p)) - nirfSortKey(b.id, streamOf(p)));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
   // The same schemes the Scholarships page lists, so the two numbers agree.
@@ -112,7 +113,7 @@ export function Home() {
             {pool.slice(0, 3).map((c) => (
               <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>
                 <div className="college-top"><strong>{shortName(c)}</strong></div>
-                <small className="muted">{placeOf(c)}{c.nirf ? ` · NIRF ${c.nirfBand ?? `#${c.nirf}`}` : ''}</small>
+                <small className="muted">{placeOf(c)}{nirfOf(c.id, streamOf(p)) ? ` · ${nirfOf(c.id, streamOf(p))!.badge}` : ''}</small>
               </button>
             ))}
           </Section>
