@@ -9,3 +9,6 @@ delta-encoded from the previous member).
 
 Confidence: `official` (the college or its counselling/fee body), `proxy-high` (listed online, or the same college's
 other year), `proxy-low` (an estimate from similar colleges in the same state; stored only in fee_est_lakh).
+
+`fees-mbbs-2026-12-15.json`: fees for the 403 MBBS colleges added from the NMC list (ids 8513-8915), as rows
+`[id, confidence, total lakh, years, source, url, fee year, covers, note]`.
