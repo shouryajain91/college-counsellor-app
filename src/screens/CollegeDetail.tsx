@@ -1,7 +1,7 @@
 import { Bell, BellRing, Heart, IndianRupee, MapPin, MessageCircle, Briefcase, TrendingUp } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName } from '../lib/data';
-import { toggleCompare, toggleFollow, toggleShortlist } from '../lib/follow';
+import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
 import { fmtNum } from '../lib/format';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
@@ -97,7 +97,7 @@ export function CollegeDetail({ id }: { id: number }) {
           <Kpis c={c} stream={stream} facts={facts} />
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
-            <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(toggleShortlist(id) ? 'Added to your shortlist' : 'Removed from shortlist')}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
+            <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(shortlistToast(id))}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
           </div>
           <div className="row-btns share-btn">
             <button className={`btn btn-soft ${comparing ? 'is-on' : ''}`} onClick={compare}><Columns3 size={17} /> {comparing ? 'In compare' : 'Compare'}</button>

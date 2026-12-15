@@ -1,10 +1,10 @@
 // Your saved colleges and your exams in one place, with add and remove.
 import { useState } from 'react';
-import { BellRing, Columns3, Heart, ListOrdered, Plus, Search, Share2, X } from 'lucide-react';
+import { BellRing, BellOff, Columns3, Heart, ListOrdered, Plus, Search, Share2, X } from 'lucide-react';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
 import { ChanceBadge, Chip, Empty, Section, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
-import { toggleShortlist } from '../lib/follow';
+import { followOff, followOn, toggleShortlist } from '../lib/follow';
 import { shortName } from '../lib/names';
 import { predictCollege } from '../lib/predict';
 import { defaultStatus } from '../lib/scores';
@@ -25,12 +25,17 @@ export function Saved() {
       delete scores[e];
       return { ...x, profile: { ...x.profile!, scores } };
     });
-    nav.toast(`Removed ${e}. Your matches are updated.`);
+    followOff('exams', e);
+    nav.toast(`Removed ${e}. Its alerts are off and your matches are updated.`);
   };
+  // adding an exam here also turns on its alerts (Shourya 15 Dec 2026)
   const addExam = (e: string) => {
     setState((x) => ({ ...x, profile: { ...x.profile!, scores: { ...x.profile!.scores, [e]: { status: defaultStatus(e) } } } }));
-    nav.toast(`Added ${e}`);
+    nav.toast(followOn('exams', e) === 'limit' ? `Added ${e}. Your free alerts are used up, so alerts for it are off.` : `Added ${e}. You will get its alerts.`);
   };
+  const bell = (on: boolean) => on
+    ? <BellRing size={14} className="slim-bell on" aria-label="Getting alerts" />
+    : <BellOff size={14} className="slim-bell" aria-label="No alerts" />;
 
   return (
     <>
@@ -38,19 +43,24 @@ export function Saved() {
       <div className="page">
         <Section title={`Shortlisted colleges (${colleges.length})`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}><Search size={14} /> Find more</button>}>
           {colleges.length === 0 && <Empty icon={<Heart size={28} />}>Tap the heart on any college to keep it here.</Empty>}
-          {colleges.map((c) => {
-            const pred = predictCollege(p, c.id);
-            return (
-              <div className="card saved-row" key={c.id}>
-                <button className="saved-main" onClick={() => nav.push({ name: 'college', id: c.id })}>
-                  <strong>{shortName(c)}</strong>
-                  <small className="muted">{c.city}, {c.state}</small>
-                </button>
-                {pred && <ChanceBadge chance={pred.chance} />}
-                <button className="icon-btn" aria-label={`Remove ${shortName(c)}`} onClick={() => { toggleShortlist(c.id); nav.toast(`Removed ${shortName(c)}`); }}><X size={18} /></button>
-              </div>
-            );
-          })}
+          {colleges.length > 0 && (
+            <div className="card slim-list">
+              {colleges.map((c) => {
+                const pred = predictCollege(p, c.id);
+                return (
+                  <div className="slim-row" key={c.id}>
+                    <button className="slim-main" onClick={() => nav.push({ name: 'college', id: c.id })}>
+                      <strong>{shortName(c)}</strong>
+                      <small className="muted">{c.city}</small>
+                    </button>
+                    {bell(s.follows.colleges.includes(c.id))}
+                    {pred && <ChanceBadge chance={pred.chance} />}
+                    <button className="slim-x" aria-label={`Remove ${shortName(c)}`} onClick={() => { toggleShortlist(c.id); nav.toast(`Removed ${shortName(c)}. Its alerts are off.`); }}><X size={16} /></button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {colleges.length > 0 && (
             <button className="btn btn-soft btn-block share-btn" onClick={() => openWhatsApp(shareText(payloadFor(s, { list: colleges, exams })))}><Share2 size={17} /> Share this list on WhatsApp</button>
           )}
@@ -61,15 +71,19 @@ export function Saved() {
         </Section>
 
         <Section title={`Your exams (${exams.length})`} action={<button className="link" onClick={() => setAdding(!adding)}><Plus size={14} /> {adding ? 'Done' : 'Add'}</button>}>
-          {exams.map((e) => (
-            <div className="card saved-row" key={e}>
-              <button className="saved-main" onClick={() => nav.push({ name: 'exam', exam: e })}>
-                <strong>{e}</strong>
-                <small className="muted">{s.follows.exams.includes(e) ? <><BellRing size={12} /> Getting alerts</> : 'No alerts'}</small>
-              </button>
-              <button className="icon-btn" aria-label={`Remove ${e}`} onClick={() => removeExam(e)}><X size={18} /></button>
+          {exams.length > 0 && (
+            <div className="card slim-list">
+              {exams.map((e) => (
+                <div className="slim-row" key={e}>
+                  <button className="slim-main" onClick={() => nav.push({ name: 'exam', exam: e })}>
+                    <strong>{e}</strong>
+                  </button>
+                  {bell(s.follows.exams.includes(e))}
+                  <button className="slim-x" aria-label={`Remove ${e}`} onClick={() => removeExam(e)}><X size={16} /></button>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
           {adding && info.groups.map(([g, list]) => {
             const rest = list.filter((e) => !exams.includes(e));
             if (!rest.length) return null;

@@ -1,5 +1,5 @@
 import { Heart, IndianRupee, MapPin, TrendingUp } from 'lucide-react';
-import { toggleShortlist } from '../lib/follow';
+import { shortlistToast } from '../lib/follow';
 import { fmtNum } from '../lib/format';
 import type { Prediction } from '../lib/predict';
 import { useStore } from '../lib/store';
@@ -26,7 +26,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
         <button
           className={`heart ${listed ? 'on' : ''}`}
           aria-label={listed ? 'Remove from shortlist' : 'Add to shortlist'}
-          onClick={(e) => { e.stopPropagation(); nav.toast(toggleShortlist(c.id) ? 'Added to your shortlist' : 'Removed from shortlist'); }}
+          onClick={(e) => { e.stopPropagation(); nav.toast(shortlistToast(c.id)); }}
         >
           <Heart size={20} fill={listed ? 'currentColor' : 'none'} />
         </button>

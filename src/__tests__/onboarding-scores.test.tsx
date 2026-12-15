@@ -41,6 +41,8 @@ describe('For you and Home before results', () => {
     test(`${s.id}: no push for a score while results are pending`, () => {
       const p = withStream(base(), s.id);
       for (const e of Object.keys(p.scores)) p.scores[e] = { status: 'upcoming' };
+      // the screens read today's date: once every picked exam's result date has passed, asking for a score is right
+      if (!Object.keys(p.scores).some((e) => !resultOut(e, undefined))) return;
       setState((x) => ({ ...x, profile: p }));
       const fy = plain(renderToString(createElement(Colleges, { mode: 'foryou' })));
       expect(fy).toContain('No score needed yet');

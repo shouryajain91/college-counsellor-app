@@ -578,6 +578,18 @@ p { margin: 0; }
 .saved-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .saved-main { flex: 1; min-width: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; padding: 0; color: var(--text); }
 .saved-main small { display: inline-flex; gap: 4px; align-items: center; }
+/* thin rows in one card, remove (X) at the right (Shourya 15 Dec 2026) */
+.slim-list { padding: 0 4px 0 12px; }
+.slim-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--line); }
+.slim-row:last-child { border-bottom: 0; }
+.slim-main { flex: 1; min-width: 0; border: 0; background: none; text-align: left; padding: 6px 0; color: var(--text); display: flex; align-items: baseline; gap: 6px; }
+.slim-main strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slim-main small { font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+.slim-bell { flex-shrink: 0; color: var(--muted, #8a94a6); }
+.slim-bell.on { color: var(--brand); }
+.slim-row .chance { flex-shrink: 0; font-size: 11px; padding: 2px 7px; }
+.slim-x { flex-shrink: 0; width: 36px; height: 36px; border: 0; background: none; border-radius: 10px; display: grid; place-items: center; color: var(--text); }
+.slim-x:active { background: var(--line); }
 
 /* College list groups and the admission line on cards */
 .entry-line { display: block; font-size: 12px; font-weight: 600; color: #35507a; line-height: 1.35; }
