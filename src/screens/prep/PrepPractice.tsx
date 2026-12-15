@@ -5,6 +5,7 @@ import { todayISO } from '../../lib/format';
 import { chapterKey, chapterOrder, checkAnswer, dayOf, dueMistakes, marksFor, mistakes, pickDaily, DAILY_SIZE, type DailyCover } from '../../lib/prep/engine';
 import { flushReports } from '../../lib/prep/reports';
 import { prepSubjects } from '../../lib/prep/bank';
+import { levelBadge, levelOf, levelScores, levelSummary } from '../../lib/prep/level';
 import { getPrep, markNotYet, recordAttempt, reportQuestion, setDaily } from '../../lib/prep/store';
 import type { Bank } from '../../lib/prep/bank';
 import type { PrepMode, Question } from '../../lib/prep/types';
@@ -86,8 +87,20 @@ export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; 
             <PartyPopper size={28} />
             <h2>{results.length ? `${Math.round(got * 10) / 10} of ${results.length} right` : mode === 'daily' ? "Today's Daily 10 is done" : 'All done'}</h2>
             {results.length > 0 && <small>{Math.round(marks * 10) / 10} of {out} marks{results.some((r) => r.marks < 0) ? ', after negative marking' : ''}</small>}
+            {results.length > 0 && <small>{levelSummary(results.map((r) => r.q))}</small>}
             <small>{mode === 'daily' ? 'Come back tomorrow to keep your streak going.' : 'Questions you got wrong come back in a day or two, until you get them right three times in a row.'}</small>
           </div>
+          {results.length > 0 && (
+            <div className="card">
+              <strong>How you did at each exam's level</strong>
+              {levelScores(results).map((x) => (
+                <div key={x.level} className="prep-row" style={{ marginTop: 8 }}>
+                  <span>{levelBadge(x.level)}</span>
+                  <small className="muted">{x.right} of {x.total} right</small>
+                </div>
+              ))}
+            </div>
+          )}
           <button className="btn btn-primary btn-block" onClick={() => nav.back()}>Back to Prep</button>
         </div>
       </>
@@ -156,6 +169,7 @@ export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; 
         <div className="prep-meta">
           {where && <Badge tone="blue">{where}</Badge>}
           <Badge tone="gray">{q.chapter}</Badge>
+          <Badge tone="amber">{levelBadge(levelOf(q))}</Badge>
           <Badge tone="purple">{q.marks} mark{q.marks === 1 ? '' : 's'}{q.negative ? `, −${q.negative} if wrong` : ''}</Badge>
           {q.type === 'multi' && <Badge tone="amber">More than one may be right</Badge>}
           {studyingNow && <Badge tone="blue">From what you're studying now</Badge>}

@@ -1,6 +1,7 @@
 // Reads a question bank file (CSV from a spreadsheet, or JSON) into questions, with a list of problems per row.
 // Used by Admin > Question bank on the phone and by scripts/prep-import.mjs, so it has no imports that run code:
 // Node runs this file directly (type stripping), and only type imports are allowed here.
+import { LEVELS } from './level';
 import type { Audience, Difficulty, Pack, QType, Question } from './types';
 
 export interface RowProblem { row: number; id?: string; message: string }
@@ -37,7 +38,7 @@ const ALIASES: Record<string, string> = {
   class_level: 'class', grade: 'class', question_text: 'question', text: 'question', correct: 'answer', correct_answer: 'answer', key: 'answer',
   explanation: 'solution', answer_solution: 'solution', negative_marks: 'negative', minus: 'negative', level: 'difficulty',
   question_image: 'image', image_url: 'image', solution_image_url: 'solution_image', source: 'source_url', link: 'source_url', checked: 'reviewed',
-  shift: 'paper', set: 'paper',
+  shift: 'paper', set: 'paper', like_exam: 'exam_level', difficulty_level: 'exam_level',
 };
 const key = (h: string) => { const k = norm(h); return ALIASES[k] ?? k; };
 
@@ -142,6 +143,9 @@ function rowToQuestion(r: Raw, row: number, problems: RowProblem[]): Question | 
   const diff = get('difficulty').toLowerCase();
   const difficulty: Difficulty | undefined = diff === 'easy' || diff === 'medium' || diff === 'hard' ? diff : diff === 'moderate' ? 'medium' : diff === 'difficult' || diff === 'tough' ? 'hard' : undefined;
   if (diff && !difficulty) return bad(`Difficulty "${get('difficulty')}" should be easy, medium or hard.`);
+  const lvl = get('exam_level');
+  const level = LEVELS.find((l) => l.toLowerCase() === lvl.toLowerCase());
+  if (lvl && !level) return bad(`Exam level "${lvl}" should be one of: ${LEVELS.join(', ')}.`);
   const cls = get('class').replace(/\D/g, '');
   const pic = (v: string) => (v && !/^(https:\/\/|data:image\/)/i.test(v) ? undefined : v || undefined);
   if (get('image') && !pic(get('image'))) return bad('The question image must be a web address starting with https:// or a data:image.');
@@ -168,6 +172,7 @@ function rowToQuestion(r: Raw, row: number, problems: RowProblem[]): Question | 
     answer,
     solution,
     difficulty,
+    level,
     image: pic(get('image')),
     solutionImage: pic(get('solution_image')),
     source: source || undefined,
@@ -247,5 +252,5 @@ export function makePack(questions: Question[], opts: { id: string; title: strin
 /** Columns of the CSV template, in order. */
 export const TEMPLATE_COLUMNS = [
   'id', 'exam', 'year', 'paper', 'qno', 'class', 'subject', 'chapter', 'topic', 'type', 'marks', 'negative',
-  'question', 'option_a', 'option_b', 'option_c', 'option_d', 'answer', 'solution', 'difficulty', 'image', 'solution_image', 'source_url', 'reviewed',
+  'question', 'option_a', 'option_b', 'option_c', 'option_d', 'answer', 'solution', 'difficulty', 'exam_level', 'image', 'solution_image', 'source_url', 'reviewed',
 ];

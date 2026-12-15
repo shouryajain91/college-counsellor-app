@@ -27,6 +27,7 @@ Column names are not case sensitive, and their order doesn't matter. Only the fo
 | answer | `single`: the letter, e.g. `B` (also `(B)` or `2`). `multi`: letters, e.g. `A,C`. `numeric`: the value `2.5`, or a range `2.4-2.6`. `written`: leave empty. | `B` |
 | **solution** | The worked solution or model answer. This is what the student sees after answering. | |
 | difficulty | `easy`, `medium` or `hard`. | `medium` |
+| exam_level | Which exam the question is like in difficulty: `Boards`, `CUET`, `JEE Main and NEET`, `JEE Main`, `NEET`, `CLAT and IPMAT` or `JEE Advanced`. Empty: worked out from difficulty and subject (easy is boards; medium is JEE Main, NEET or both; hard is JEE Advanced, or NEET for Biology; aptitude is CUET when easy, else CLAT and IPMAT). | `JEE Main` |
 | image | Picture for the question: a web address starting `https://`. | |
 | solution_image | Picture for the solution: a web address starting `https://`. | |
 | source_url | Page of the official paper the question comes from. | |

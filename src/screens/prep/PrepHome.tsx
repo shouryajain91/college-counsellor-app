@@ -4,6 +4,7 @@ import { Badge, Card, Empty, Progress, Section, TopBar, useNav } from '../../com
 import { todayISO } from '../../lib/format';
 import { chapterStats, dayOf, dueMistakes, mistakes, pickDaily, practiceDays, streak, summary, syllabus } from '../../lib/prep/engine';
 import { examsLine, subjectMix } from '../../lib/prep/exams';
+import { levelMix, levelName } from '../../lib/prep/level';
 import { flushReports } from '../../lib/prep/reports';
 import { setDailyReminder } from '../../lib/prep/remind';
 import { usePrep } from '../../lib/prep/store';
@@ -69,6 +70,7 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
   const todayIds = daily?.date === today && daily.ids.length ? daily.ids : pickDaily(bank.questions, known, today, { subjects: mine, ...dailyOpts(cov) });
   const mix = subjectMix(todayIds.map((id) => bank.byId.get(id)?.subject).filter((x): x is string => !!x));
   const forExams = examsLine(my.exams);
+  const topLevel = levelMix(todayIds.map((id) => bank.byId.get(id)).filter((q): q is NonNullable<typeof q> => !!q))[0];
   const tips = suggestions(cov.cover, bank.questions, known, cov.input, mine, today);
   const inClass = classLevel === '11' || classLevel === '12';
 
@@ -101,7 +103,7 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
             <span className="prep-streak"><Flame size={18} /> {st.current} day{st.current === 1 ? '' : 's'}</span>
           </div>
           <h2>{dailyDone ? 'Done for today. Nice work!' : doneToday ? `${doneToday} of ${target} done` : 'Ten questions, about 15 minutes'}</h2>
-          {!dailyDone && mix && <small>{mix}</small>}
+          {!dailyDone && mix && <small>{mix}{topLevel ? `. Mostly ${levelName(topLevel.level)}` : ''}</small>}
           <Progress value={Math.min(doneToday, target) / target} />
           {dailyDone ? (
             <button className="btn btn-block" onClick={() => nav.push({ name: 'prepPractice', mode: 'chapter' })}>Practise more</button>

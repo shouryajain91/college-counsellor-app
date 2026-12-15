@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Badge, Card, Section, TopBar, useNav } from '../../components/ui';
 import { chapterKey, chapterLabel, chapterList, chapterStats, classFirstFor, type ChapterRef } from '../../lib/prep/engine';
 import { MONTH_NAME } from '../../lib/prep/pacing';
+import { levelMix, levelName, levelShares } from '../../lib/prep/level';
 import { useStore } from '../../lib/store';
 import { usePrep } from '../../lib/prep/store';
 import { STRENGTH_LABEL, STRENGTH_TONE } from './PrepHome';
@@ -23,13 +24,15 @@ export function PrepSubject({ subject }: { subject: string }) {
   const stateOf = (c: ChapterRef) => cov.cover.get(chapterKey(c));
   const own = classLevel === '11' || classLevel === '12' ? classLevel : null;
 
+  const subjectQs = bank.questions.filter((q) => q.subject === subject);
   const row = (ch: ChapterRef, note?: string) => {
     const c = stats.get(chapterKey(ch));
     if (!c) return null;
+    const top = levelMix(subjectQs.filter((q) => q.chapter === ch.chapter && (!ch.classLevel || !q.classLevel || q.classLevel === ch.classLevel)))[0];
     return (
       <Card key={chapterKey(ch)} onClick={() => nav.push({ name: 'prepPractice', mode: 'chapter', subject, chapter: ch.chapter, cls: ch.classLevel })}>
         <div className="prep-row">
-          <span><strong>{chapterLabel(ch, chapters)}</strong><br /><small className="muted">{note ? `${note}. ` : ''}{c.seen}/{c.total} tried{c.recentScore != null ? `, ${pct(c.recentScore)} right lately` : ''}</small></span>
+          <span><strong>{chapterLabel(ch, chapters)}</strong><br /><small className="muted">{note ? `${note}. ` : ''}{c.seen}/{c.total} tried{c.recentScore != null ? `, ${pct(c.recentScore)} right lately` : ''}{top ? `. Mostly ${levelName(top.level)}` : ''}</small></span>
           <span className="prep-meta"><Badge tone={STRENGTH_TONE[c.strength]}>{STRENGTH_LABEL[c.strength]}</Badge><ChevronRight size={18} /></span>
         </div>
       </Card>
@@ -52,6 +55,7 @@ export function PrepSubject({ subject }: { subject: string }) {
     <>
       <TopBar title={subject} back sub={`${chapters.length} chapters`} />
       <div className="page">
+        <p className="muted small">Exam level of these questions: {levelShares(subjectQs)}. Levels are our estimate from each question's difficulty until a teacher checks them.</p>
         {own && (
           <Card onClick={() => nav.push({ name: 'prepChapters' })}>
             <div className="prep-row">

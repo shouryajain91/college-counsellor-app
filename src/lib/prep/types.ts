@@ -36,6 +36,8 @@ export interface Question {
   answer: string[];
   solution: string;
   difficulty?: Difficulty;
+  /** Which exam it is like in difficulty, if the content team set it: 'Boards', 'JEE Main', 'NEET', 'JEE Advanced', 'CUET'... Worked out from difficulty when left out. */
+  level?: string;
   /** Picture for the question or the solution: a web address (https) or a data: URI. */
   image?: string;
   solutionImage?: string;
