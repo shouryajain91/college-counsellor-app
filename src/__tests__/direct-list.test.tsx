@@ -1,7 +1,8 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { NavContext } from '../components/ui';
-import { admissionGuide, directColleges, minClass12, roughChance } from '../lib/admission';
+import rawGuides from '../../data/raw/admission-guide.json';
+import { admissionGuide, directColleges, minClass12, roughChance, type AdmissionGuide } from '../lib/admission';
 import { setState } from '../lib/store';
 import type { Profile } from '../lib/types';
 
@@ -35,11 +36,25 @@ describe('colleges you apply to directly', () => {
     expect(ids).toContain(2269); // VIT has no JEE Main closing rank, so it stays
   });
 
-  it('reads the class 12 minimum and leaves out a college whose rule the student misses', () => {
+  it('reads the class 12 minimum and puts a college whose rule the student misses last, saying so', () => {
     expect(minClass12(admissionGuide(2269)!)).toBe(60);
-    const low = directColleges({ ...base, class12Pct: 55 }).map((d) => d.c.id);
-    expect(low).not.toContain(2269);
-    expect(low).toContain(2283); // 45%
+    const low = directColleges({ ...base, class12Pct: 55 });
+    const vit = low.find((d) => d.c.id === 2269)!;
+    expect(vit.below).toBe(true);
+    expect(low.indexOf(vit)).toBeGreaterThan(low.findIndex((d) => d.c.id === 2283)); // 45%: fits, so it comes first
+  });
+
+  it('takes no minimum where the rule states none, or where the figure is for class 10', () => {
+    const raw = (id: number) => (rawGuides as unknown as AdmissionGuide[]).find((g) => g.id === id)!;
+    expect(minClass12(raw(2272))).toBeUndefined(); // Plaksha: 80% only for an offer made before results
+    expect(minClass12(raw(2372))).toBeUndefined(); // Sathyabama: 60% is for class 10
+    expect(minClass12(raw(2548))).toBe(70);
+  });
+
+  it('works out a rough chance from a JEE Main percentile, as the matches do', () => {
+    const pct = { ...base, scores: { 'JEE Main': { status: 'taken' as const, percentile: 99 } } }; // about rank 15,000
+    const jamia = directColleges(pct).find((d) => d.c.id === 2273);
+    expect(jamia?.chance).toBeDefined();
   });
 
   it('shows nothing for another stream', () => {

@@ -6,6 +6,7 @@ import guides from '../data/admission-guide.json';
 import { collegeById, cutoffsByCollege, data } from './data';
 import { chanceFor, softenChance } from './predict';
 import { listedStream } from './pool';
+import { rankFor } from './scores';
 import { streamOf } from './streams';
 import type { Chance, College, Profile } from './types';
 
@@ -66,16 +67,21 @@ export interface DirectCollege {
   deadline?: { date: string; label: string };
 }
 
-/** The first percentage the eligibility rule names: its main class 12 minimum (later ones are for reserved seats or other routes). */
+/** The first class 12 percentage the eligibility rule names: its main minimum (later ones are for reserved seats or other
+ *  routes). None when the rule says there is no minimum (Plaksha's 80% is only for an offer made before results), and a
+ *  figure for class 10 doesn't count. */
 export function minClass12(g: AdmissionGuide): number | undefined {
-  const m = g.eligibility?.match(/(\d{2})\s*%/);
-  return m ? Number(m[1]) : undefined;
+  const e = g.eligibility ?? '';
+  if (/no minimum/i.test(e)) return undefined;
+  for (const m of e.matchAll(/(\d{2})\s*%/g)) {
+    if (/class 10/i.test(e.slice(Math.max(0, m.index! - 30), m.index!))) continue;
+    return Number(m[1]);
+  }
+  return undefined;
 }
 
-function jeeRank(p: Profile): number | undefined {
-  const s = p.scores['JEE Main'];
-  return s?.rank ?? undefined;
-}
+/** The student's JEE Main rank, or one worked out from their percentile, as the matches above use. */
+const jeeRank = (p: Profile): number | undefined => rankFor('JEE Main', p.scores['JEE Main']);
 
 /** A rough chance on the easiest reported JEE Main closing rank (any branch or round) (the guide's numbers), one step lower, never Safe. */
 export function roughChance(g: AdmissionGuide, rank: number): { chance: Chance; ref: GuideNumber } | null {
@@ -107,10 +113,13 @@ export function directColleges(p: Profile, today = new Date().toISOString().slic
     }
     out.push(d);
   }
-  // Out of reach on the rough chance, or below the class 12 rule: left out. Then a rough chance first, then pay and fame.
+  // Out of reach on the rough chance: left out. Below the class 12 rule: kept, but last and said plainly, since the rules
+  // come partly from education sites and are often about a few subjects, not the overall mark the student entered.
+  // Then a rough chance first, then pay and fame.
   const order: Chance[] = ['Safe', 'Good', 'Reach'];
   return out
-    .filter((d) => d.chance !== 'Unlikely' && !d.below)
-    .sort((a, b) => (a.chance ? order.indexOf(a.chance) : 9) - (b.chance ? order.indexOf(b.chance) : 9)
+    .filter((d) => d.chance !== 'Unlikely')
+    .sort((a, b) => Number(!!a.below) - Number(!!b.below)
+      || (a.chance ? order.indexOf(a.chance) : 9) - (b.chance ? order.indexOf(b.chance) : 9)
       || (b.c.salaryLpa ?? 0) - (a.c.salaryLpa ?? 0) || (a.c.nirf ?? 999) - (b.c.nirf ?? 999));
 }

@@ -236,7 +236,7 @@ function DirectRow({ d, showChance }: { d: DirectCollege; showChance: boolean })
       {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
       <small className="muted">{placeOf(c)}</small>
       <small className="entry-line">{modeShort(g)}</small>
-      {d.minPct != null && <small className="muted">Class 12: at least about {d.minPct}%</small>}
+      {d.minPct != null && <small className="muted">Class 12: at least about {d.minPct}%{d.below ? ', above the mark you entered' : ''}</small>}
       {d.deadline && <small className="muted">Applications close {fmtDate(d.deadline.date)}</small>}
       {showChance && d.chance && d.ref && <small className="muted adm-rough">Rough chance: the easiest JEE Main closing rank reported was about {fmtNum(d.ref.value)} ({d.ref.src}). Not a cutoff the college publishes.</small>}
     </button>
