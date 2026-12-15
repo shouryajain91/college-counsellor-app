@@ -40,6 +40,21 @@ describe('richer college pages', () => {
     expect(collegeFacts(3023, 'Law')!.hostel).toBe(67000);
     setLiveFacts(3023, { law: { fee: 15.2 } });
   });
+  it('shows MBBS seats from NMC and the service bond on medical pages', () => {
+    const f = collegeFacts(8431, 'Medical')!;
+    expect(f.intake).toBe(250);
+    expect(f.intakeSource).toBe('official');
+    expect(f.bond).toMatch(/1 year of service/);
+    expect(f.bondSource).toBe('listed');
+    const aiims = collegeFacts(8018, 'Medical')!;
+    expect(aiims.intake).toBe(132);
+    expect(aiims.intakeSource).toBe('listed');
+    expect(aiims.bond).toBe('No service bond');
+    setState((s) => ({ ...s, profile: { ...law, stream: 'Medical', branches: ['MBBS'] } }));
+    const t = text(8431);
+    expect(t).toContain('Service bond');
+    expect(t).toContain('from NMC');
+  });
   it('words small shares sensibly', () => {
     expect(pctLine(0.004)).toBe('0.01%');
     expect(pctLine(0.09)).toBe('0.09%');

@@ -14,6 +14,10 @@ export interface Part {
   /** Total fees in lakh over feeyrs years (fee4: four years, for sciences). */
   fee?: number; fee4?: number; feeyrs?: number; tui?: number; hostel?: number; mess?: number; feesrc?: string;
   type?: string; kind?: string; short?: string; sal?: number; plcpct?: number;
+  /** Where the seat count comes from, like "official: NMC list of MBBS colleges, AY 2026-27". */
+  intakesrc?: string;
+  /** The service bond after the course, in words, and where it was read. */
+  bond?: string; bondsrc?: string;
 }
 export interface Entry { medical?: Part; law?: Part; design?: Part; science?: Part; commerce?: Part; usp?: string[]; feeinc?: string; feeyear?: string }
 
@@ -47,8 +51,13 @@ export interface CollegeFacts {
   nirfLabel: string | null;
   /** National Law University, Institute of National Importance and the like. */
   tags: string[];
+  /** Where the seat count comes from: the regulator's own list, or a listing site. */
+  intakeSource: 'official' | 'listed' | null;
+  /** The service bond after the course, in words (medical), and whether it is the official rule or as listed. */
+  bond: string | null; bondSource: 'official' | 'listed' | null;
 }
 
+const srcKind = (s?: string): 'official' | 'listed' | null => (!s ? null : /^official/i.test(s) ? 'official' : 'listed');
 const year = (s?: string) => (s && /\d{4}/.test(s) ? s : null);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
 
@@ -98,8 +107,11 @@ export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
     feeSource: fee == null || !src ? null : /^official/i.test(src) ? 'official' : 'listed',
     nirfLabel: nirfLabel(stream, part),
     tags: tagsOf(part),
+    intakeSource: num(part.intake) ? srcKind(part.intakesrc) : null,
+    bond: part.bond?.trim() || null,
+    bondSource: part.bond?.trim() ? srcKind(part.bondsrc) : null,
   };
   const any = facts.progs.length || facts.intake || facts.yrs || facts.streamRank || facts.rating || facts.feeCovers || facts.placements
-    || facts.higherStudies || facts.standsOut.length || facts.fee || facts.hostel || facts.nirfLabel;
+    || facts.higherStudies || facts.standsOut.length || facts.fee || facts.hostel || facts.nirfLabel || facts.bond;
   return any ? facts : null;
 }

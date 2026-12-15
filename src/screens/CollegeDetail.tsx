@@ -353,7 +353,10 @@ function AboutCollege({ c, facts, stream }: { c: College; facts: CollegeFacts | 
   }
   if (facts.progs.length) rows.push([facts.progs.length > 1 ? 'Programmes' : 'Programme', facts.progs.join(', ')]);
   if (facts.yrs) rows.push(['Course length', `${facts.yrs} years`]);
-  if (facts.intake) rows.push(['Seats a year', fmtNum(facts.intake)]);
+  if (facts.intake) {
+    const src = facts.intakeSource === 'official' ? (stream === 'Medical' ? ", from NMC's list" : ', official figure') : facts.intakeSource === 'listed' ? ', as listed online' : '';
+    rows.push(['Seats a year', fmtNum(facts.intake) + src]);
+  }
   if (facts.rating) rows.push(['Student rating', facts.rating]);
   if (facts.higherStudies) rows.push(['Go on to further study', `${facts.higherStudies}% of graduates`]);
   if (c.feeConf) rows.push(...feeRows(c));
@@ -363,6 +366,10 @@ function AboutCollege({ c, facts, stream }: { c: College; facts: CollegeFacts | 
   }
   if (facts.tuition) rows.push(['Tuition', `${rupees(facts.tuition)} a year`]);
   if (facts.hostel || facts.mess) rows.push(['Hostel and food', [facts.hostel && `Hostel ${rupees(facts.hostel)} a year`, facts.mess && `mess ${rupees(facts.mess)} a year`].filter(Boolean).join(', ')]);
+  if (facts.bond) {
+    const note = facts.bondSource === 'listed' ? ' (as listed online for 2026; the counselling notice has the final rule)' : '';
+    rows.push(['Service bond', facts.bond + note]);
+  }
   if (facts.feeCovers) rows.push(['Fees cover', covers(facts.feeCovers) + (facts.feeYear ? ` (${facts.feeYear})` : '')]);
   // For law, design and sciences placements come last: they're one point among several, not the main one.
   if (facts.placements) rows.push([placementsMatter(stream) ? 'Placements' : 'Placements, as reported', facts.placements]);
