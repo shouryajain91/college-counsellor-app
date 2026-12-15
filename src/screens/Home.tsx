@@ -4,7 +4,7 @@ import { MatchCard } from '../components/MatchCard';
 import { Badge, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
 import { dataSourceLine, useLiveStatus } from '../lib/live';
-import { EVENT_KIND, fmtShort, relDays, todayISO } from '../lib/format';
+import { EVENT_KIND, fmtShort, relDays, todayISO, placeOf } from '../lib/format';
 import { examTimeline, followedTimeline } from '../lib/notify';
 import { canUse, planStatus } from '../lib/plan';
 import { hasAnyScore, predictAll } from '../lib/predict';
@@ -112,7 +112,7 @@ export function Home() {
             {pool.slice(0, 3).map((c) => (
               <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>
                 <div className="college-top"><strong>{shortName(c)}</strong></div>
-                <small className="muted">{c.city}, {c.state}{c.nirf ? ` · NIRF ${c.nirfBand ?? `#${c.nirf}`}` : ''}</small>
+                <small className="muted">{placeOf(c)}{c.nirf ? ` · NIRF ${c.nirfBand ?? `#${c.nirf}`}` : ''}</small>
               </button>
             ))}
           </Section>

@@ -2,7 +2,7 @@ import { Bell, BellRing, Heart, IndianRupee, MapPin, MessageCircle, Briefcase, T
 import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
-import { fmtNum } from '../lib/format';
+import { fmtNum, placeOf } from '../lib/format';
 import { feeAmount, feeSourceLine, feeWords, fmtYears, isEstimate } from '../lib/fees';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
@@ -100,7 +100,7 @@ export function CollegeDetail({ id }: { id: number }) {
           </div>
           <h2 className="detail-title">{shortName(c)}</h2>
           {shortName(c) !== fullName(c) && <p className="full-name">{fullName(c)}</p>}
-          <p className="muted"><MapPin size={14} /> {c.city}, {c.state}</p>
+          <p className="muted"><MapPin size={14} /> {placeOf(c)}</p>
           <Kpis c={c} stream={stream} facts={facts} standing={standing} />
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>

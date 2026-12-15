@@ -22,3 +22,6 @@ export const EVENT_KIND: Record<string, string> = {
   allotment: 'Seat allotment', fee_close: 'Fee deadline', college_apply_close: 'College application closes',
   college_exam: 'College test', college_result: 'College result', broadcast: 'Announcement',
 };
+
+/** "City, State", or just the state when the city is not known (some newly added medical colleges). */
+export const placeOf = (c: { city: string; state: string }) => [c.city, c.state].filter(Boolean).join(', ');

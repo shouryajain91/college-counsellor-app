@@ -8,7 +8,7 @@ import { examHomeState, shouldAskState } from '../lib/homeStates';
 import { firstBranch, otherBranchOnly } from '../lib/otherBranch';
 import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { cutoffsByCollege, EXAM_INPUTS, STATES } from '../lib/data';
-import { fmtDate, fmtNum } from '../lib/format';
+import { fmtDate, fmtNum, placeOf } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
 import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult } from '../lib/scores';
@@ -58,7 +58,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
   const profile = useStore((x) => x.profile)!;
   const stream = streamOf(profile);
   const entry = entryLine(c, profile);
-  const place = km != null && from ? `${c.city} · ${km} km from ${from}` : `${c.city}, ${c.state}`;
+  const place = km != null && from ? `${c.city || c.state} · ${km} km from ${from}` : placeOf(c);
   return (
     <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
       <div className="college-top">

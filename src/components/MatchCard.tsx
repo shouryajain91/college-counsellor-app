@@ -1,7 +1,7 @@
 import { feeChip } from '../lib/fees';
 import { Heart, MapPin, TrendingUp } from 'lucide-react';
 import { shortlistToast } from '../lib/follow';
-import { fmtNum } from '../lib/format';
+import { fmtNum, placeOf } from '../lib/format';
 import type { Prediction } from '../lib/predict';
 import { useStore } from '../lib/store';
 import { topReasons } from '../lib/why';
@@ -21,7 +21,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
           <ChanceBadge chance={pred.chance} estimated={!!pred.estimated} />
           <strong>{shortName(c)}</strong>
           {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
-          <small className="muted"><MapPin size={12} /> {c.city}, {c.state}</small>
+          <small className="muted"><MapPin size={12} /> {placeOf(c)}</small>
           {other && <small className="other-line"><span className="tag-other">Other branch</span>{other === 'another branch' ? 'A seat in another branch is within reach' : `Within reach: ${other}`}</small>}
         </div>
         <button

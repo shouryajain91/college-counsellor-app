@@ -1,4 +1,5 @@
 // Two or three colleges side by side: chance, closing, fees, salary, rank, seats and place, with the best in each row marked.
+import { placeOf } from '../lib/format';
 import { useState } from 'react';
 import { Check, Columns3, Lock, Plus, Search, X } from 'lucide-react';
 import { Empty, Section, TopBar, useNav } from '../components/ui';
@@ -67,7 +68,7 @@ export function Compare() {
             {pool.map((c) => (
               <button key={c.id} className="card card-btn row-card" onClick={() => { add(c.id); setQ(''); }}>
                 <div className="college-top"><strong>{shortName(c)}</strong><Plus size={16} /></div>
-                <small className="muted">{c.city}, {c.state}</small>
+                <small className="muted">{placeOf(c)}</small>
               </button>
             ))}
             {q.trim().length >= 2 && pool.length === 0 && <p className="muted small">No college in your stream matches "{q}".</p>}
