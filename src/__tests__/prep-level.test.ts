@@ -38,7 +38,9 @@ describe('exam level of questions', () => {
     for (const p of BUNDLED) {
       const pack = JSON.parse(fs.readFileSync(new URL(`../data/prep/packs/${p.id}.json`, import.meta.url), 'utf8')) as { questions: Question[] };
       const levels = new Set(pack.questions.map((x) => levelOf(x)));
-      expect(levels.size).toBeGreaterThan(1);
+      // Packs whose questions name their own level (like the NEET-level Biology set) may all share one level.
+      if (pack.questions.every((x) => x.level)) expect(levels.size).toBeGreaterThan(0);
+      else expect(levels.size).toBeGreaterThan(1);
     }
   });
 
@@ -47,5 +49,13 @@ describe('exam level of questions', () => {
     const r = importCsv(csv);
     expect(r.questions[0].level).toBe('JEE Advanced');
     expect(r.problems.some((p) => p.message.includes('Exam level "Olympiad"'))).toBe(true);
+  });
+
+  it('reads a "level" column as an exam level when it names one, and as a difficulty otherwise', () => {
+    const csv = 'subject,chapter,question,option_a,option_b,answer,solution,difficulty,level\nPhysics,Optics,Q?,1,2,A,S,hard,NEET\nPhysics,Optics,Q2?,1,2,A,S,,easy';
+    const r = importCsv(csv);
+    expect(r.problems).toEqual([]);
+    expect([r.questions[0].difficulty, r.questions[0].level]).toEqual(['hard', 'NEET']);
+    expect([r.questions[1].difficulty, r.questions[1].level]).toEqual(['easy', undefined]);
   });
 });

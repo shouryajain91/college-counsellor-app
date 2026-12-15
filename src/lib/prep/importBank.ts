@@ -1,7 +1,7 @@
 // Reads a question bank file (CSV from a spreadsheet, or JSON) into questions, with a list of problems per row.
 // Used by Admin > Question bank on the phone and by scripts/prep-import.mjs, so it has no imports that run code:
 // Node runs this file directly (type stripping), and only type imports are allowed here.
-import { LEVELS } from './level';
+import { LEVELS } from './level.ts'; // .ts so scripts/prep-import.mjs can load it under plain Node
 import type { Audience, Difficulty, Pack, QType, Question } from './types';
 
 export interface RowProblem { row: number; id?: string; message: string }
@@ -36,7 +36,7 @@ const norm = (h: string) => h.trim().toLowerCase().replace(/[\s-]+/g, '_');
 const ALIASES: Record<string, string> = {
   question_id: 'id', q_id: 'id', source_exam: 'exam', question_no: 'qno', q_no: 'qno', number: 'qno', question_number: 'qno',
   class_level: 'class', grade: 'class', question_text: 'question', text: 'question', correct: 'answer', correct_answer: 'answer', key: 'answer',
-  explanation: 'solution', answer_solution: 'solution', negative_marks: 'negative', minus: 'negative', level: 'difficulty',
+  explanation: 'solution', answer_solution: 'solution', negative_marks: 'negative', minus: 'negative',
   question_image: 'image', image_url: 'image', solution_image_url: 'solution_image', source: 'source_url', link: 'source_url', checked: 'reviewed',
   shift: 'paper', set: 'paper', like_exam: 'exam_level', difficulty_level: 'exam_level',
 };
@@ -207,7 +207,14 @@ export function importRows(rows: Raw[], firstRow = 2): ImportResult {
   const items: { q: Question; row: number }[] = [];
   rows.forEach((raw, i) => {
     const r: Raw = {};
-    for (const [k, v] of Object.entries(raw ?? {})) r[key(k)] = v;
+    for (const [k, v] of Object.entries(raw ?? {})) {
+      let kk = key(k);
+      // A "level" column is an exam level when it names one (JEE Main, NEET...), otherwise a difficulty (easy, medium, hard).
+      if (kk === 'level') kk = LEVELS.some((l) => l.toLowerCase() === String(v ?? '').trim().toLowerCase()) ? 'exam_level' : 'difficulty';
+      // A column given by another name never overwrites one given by its own name.
+      if (kk !== norm(k) && r[kk] !== undefined && r[kk] !== null && String(r[kk]).trim() !== '') continue;
+      r[kk] = v;
+    }
     const q = rowToQuestion(r, firstRow + i, problems);
     if (q) items.push({ q, row: firstRow + i });
   });

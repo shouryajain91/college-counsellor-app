@@ -40,11 +40,12 @@ describe('prep tab and question bank screen', () => {
     expect(BUNDLED.map((p) => [p.id, p.audience, p.count])).toEqual([
       ['class12-pcm-original', 'everyone', 444], ['class12-biology-original', 'everyone', 157], ['aptitude-original', 'everyone', 180],
       ['class11-pcm-original', 'everyone', 222], ['class11-biology-original', 'everyone', 114],
+      ['class12-pcm-competitive', 'everyone', 1118], ['class12-biology-competitive', 'everyone', 392],
     ]);
     clearBankCache();
     const bank = await loadBank();
-    expect(bank.questions).toHaveLength(1117);
-    expect(new Set(bank.questions.map((q) => q.id)).size).toBe(1117);
+    expect(bank.questions).toHaveLength(2627);
+    expect(new Set(bank.questions.map((q) => q.id)).size).toBe(2627);
     expect(bank.chapters.Physics?.length).toBe(28);
     expect(bank.chapters.Biology?.length).toBe(32);
     expect(bank.chapters.Mathematics?.length).toBe(25);

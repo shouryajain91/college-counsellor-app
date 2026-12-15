@@ -54,5 +54,27 @@
     "subjects": [
       "Biology"
     ]
+  },
+  {
+    "id": "class12-pcm-competitive",
+    "title": "Class 12 PCM: JEE-level practice",
+    "audience": "everyone",
+    "count": 1118,
+    "made": "2026-12-15T17:31:43.907Z",
+    "subjects": [
+      "Physics",
+      "Chemistry",
+      "Mathematics"
+    ]
+  },
+  {
+    "id": "class12-biology-competitive",
+    "title": "Class 12 Biology: NEET-level practice",
+    "audience": "everyone",
+    "count": 392,
+    "made": "2026-12-15T17:31:44.054Z",
+    "subjects": [
+      "Biology"
+    ]
   }
 ]
