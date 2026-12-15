@@ -3,6 +3,11 @@
 // with links). The numbers are a rough guide to what admitted students usually had, never a cutoff, and most come from
 // education sites, so every screen says so.
 import guides from '../data/admission-guide.json';
+import { collegeById, cutoffsByCollege, data } from './data';
+import { chanceFor, softenChance } from './predict';
+import { listedStream } from './pool';
+import { streamOf } from './streams';
+import type { Chance, College, Profile } from './types';
 
 export type AdmissionMode = 'application_interview' | 'own_test' | 'merit' | 'state_counselling' | 'mixed';
 
@@ -44,4 +49,68 @@ export function guideSourceNote(g: AdmissionGuide): string {
 function checkedWords(iso: string): string {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+}
+
+// ---- "Colleges you apply to directly", under the student's matches ------------------------------------------------
+
+
+/** Deadline labels in the exam calendar that belong to a college here (the calendar names the college, not its id). */
+const DEADLINE_LABEL: Record<number, string> = { 2272: 'Plaksha', 2284: 'Shiv Nadar', 2270: 'IIIT Hyderabad' };
+
+export interface DirectCollege {
+  c: College; g: AdmissionGuide;
+  /** A rough chance from a reported JEE Main closing rank, never Safe; set only when the student has a JEE Main rank. */
+  chance?: Chance; ref?: GuideNumber;
+  /** The lowest class 12 percentage its rules name, and whether the student's own is below it. */
+  minPct?: number; below?: boolean;
+  deadline?: { date: string; label: string };
+}
+
+/** The first percentage the eligibility rule names: its main class 12 minimum (later ones are for reserved seats or other routes). */
+export function minClass12(g: AdmissionGuide): number | undefined {
+  const m = g.eligibility?.match(/(\d{2})\s*%/);
+  return m ? Number(m[1]) : undefined;
+}
+
+function jeeRank(p: Profile): number | undefined {
+  const s = p.scores['JEE Main'];
+  return s?.rank ?? undefined;
+}
+
+/** A rough chance on the easiest reported JEE Main closing rank (any branch or round) (the guide's numbers), one step lower, never Safe. */
+export function roughChance(g: AdmissionGuide, rank: number): { chance: Chance; ref: GuideNumber } | null {
+  // Only real closing ranks: some numbers are rules (a rank that skips the college's own test, a scholarship band).
+  const refs = g.numbers.filter((n) => n.unit === 'rank' && /^JEE Main/.test(n.test) && /closing/i.test(n.what) && !/exempt|scholarship/i.test(n.what));
+  if (!refs.length) return null;
+  const ref = refs.reduce((a, b) => (b.value > a.value ? b : a));
+  return { chance: softenChance(chanceFor('rank', rank, ref.value), 'model'), ref };
+}
+
+/** Colleges in the student's stream with no cutoff that the student applies to directly, with what the app can say about each. */
+export function directColleges(p: Profile, today = new Date().toISOString().slice(0, 10)): DirectCollege[] {
+  const stream = streamOf(p);
+  const rank = jeeRank(p);
+  const out: DirectCollege[] = [];
+  for (const g of guides as AdmissionGuide[]) {
+    const c = collegeById.get(g.id);
+    if (!c || (cutoffsByCollege.get(g.id) ?? []).length) continue;
+    // The college-finder stream list where it has one; the researched colleges with none are engineering colleges.
+    if ((listedStream(g.id) ?? 'Engineering') !== stream) continue;
+    const d: DirectCollege = { c, g };
+    if (rank) { const r = roughChance(g, rank); if (r) { d.chance = r.chance; d.ref = r.ref; } }
+    const min = minClass12(g);
+    if (min) { d.minPct = min; if (p.class12Pct != null) d.below = p.class12Pct < min; }
+    const key = DEADLINE_LABEL[g.id];
+    if (key) {
+      const next = data.events.filter((e) => e.kind === 'college_apply_close' && e.label.startsWith(key) && e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+      if (next) d.deadline = { date: next.date, label: next.label };
+    }
+    out.push(d);
+  }
+  // Out of reach on the rough chance, or below the class 12 rule: left out. Then a rough chance first, then pay and fame.
+  const order: Chance[] = ['Safe', 'Good', 'Reach'];
+  return out
+    .filter((d) => d.chance !== 'Unlikely' && !d.below)
+    .sort((a, b) => (a.chance ? order.indexOf(a.chance) : 9) - (b.chance ? order.indexOf(b.chance) : 9)
+      || (b.c.salaryLpa ?? 0) - (a.c.salaryLpa ?? 0) || (a.c.nirf ?? 999) - (b.c.nirf ?? 999));
 }

@@ -19,7 +19,7 @@ import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf } from '../lib/streams';
 import { CHANCE_LABEL, matches } from '../lib/why';
 import { NOUN, noCutoffYet, noMatchReason, streamPool } from '../lib/pool';
-import { admissionGuide, modeShort } from '../lib/admission';
+import { admissionGuide, directColleges, modeShort, type DirectCollege } from '../lib/admission';
 import { fullName, matchesCollege, shortName } from '../lib/names';
 import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
@@ -202,8 +202,44 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       {!unlocked && list.length > freeLimit && (
         <LockCard title={`${list.length - freeLimit} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />
       )}
+      <DirectList p={p} unlocked={unlocked} />
       {sheet}
     </>
+  );
+}
+
+/** Colleges that pick by their own test, an application or class 12 marks: they publish no cutoff, so they never come up
+ *  in the matches above or in a choice list. Shown here so the student knows to apply to them separately. */
+function DirectList({ p, unlocked }: { p: Profile; unlocked: boolean }) {
+  const list = useMemo(() => directColleges(p), [p]);
+  const [shown, setShown] = useState(8);
+  if (!list.length) return null;
+  return (
+    <section className="section direct-list">
+      <div className="section-head"><h2>Colleges you apply to directly</h2></div>
+      <p className="note">These colleges aren't part of counselling, so they don't appear in your matches or choice list. Each has its own application, and most have no published cutoff.</p>
+      {list.slice(0, shown).map((d) => <DirectRow key={d.c.id} d={d} showChance={unlocked} />)}
+      {list.length > shown && <button className="btn btn-soft btn-block" onClick={() => setShown(shown + 8)}>Show more ({list.length - shown} left)</button>}
+    </section>
+  );
+}
+
+function DirectRow({ d, showChance }: { d: DirectCollege; showChance: boolean }) {
+  const nav = useNav();
+  const { c, g } = d;
+  return (
+    <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
+      <div className="college-top">
+        <strong>{shortName(c)}</strong>
+        {showChance && d.chance && <ChanceBadge chance={d.chance} estimated />}
+      </div>
+      {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
+      <small className="muted">{placeOf(c)}</small>
+      <small className="entry-line">{modeShort(g)}</small>
+      {d.minPct != null && <small className="muted">Class 12: at least about {d.minPct}%</small>}
+      {d.deadline && <small className="muted">Applications close {fmtDate(d.deadline.date)}</small>}
+      {showChance && d.chance && d.ref && <small className="muted adm-rough">Rough chance: the easiest JEE Main closing rank reported was about {fmtNum(d.ref.value)} ({d.ref.src}). Not a cutoff the college publishes.</small>}
+    </button>
   );
 }
 

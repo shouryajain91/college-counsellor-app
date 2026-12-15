@@ -748,3 +748,4 @@ p { margin: 0; }
 .adm-guide p { margin: 0 0 8px; }
 .adm-rough { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line, #e5e7eb); }
 .adm-rough .cut-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.direct-list { margin-top: 18px; }
