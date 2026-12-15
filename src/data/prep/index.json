@@ -76,5 +76,39 @@
     "subjects": [
       "Biology"
     ]
+  },
+  {
+    "id": "class11-pcm-competitive",
+    "title": "Class 11 PCM: JEE-level practice",
+    "audience": "everyone",
+    "count": 1127,
+    "made": "2026-12-15T18:14:53.151Z",
+    "subjects": [
+      "Physics",
+      "Chemistry",
+      "Mathematics"
+    ]
+  },
+  {
+    "id": "class11-biology-competitive",
+    "title": "Class 11 Biology: NEET-level practice",
+    "audience": "everyone",
+    "count": 598,
+    "made": "2026-12-15T18:14:53.317Z",
+    "subjects": [
+      "Biology"
+    ]
+  },
+  {
+    "id": "aptitude-competitive",
+    "title": "Aptitude: CUET and CLAT-level practice",
+    "audience": "everyone",
+    "count": 556,
+    "made": "2026-12-15T18:14:53.496Z",
+    "subjects": [
+      "Quantitative Aptitude",
+      "Logical Reasoning",
+      "English"
+    ]
   }
 ]

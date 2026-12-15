@@ -41,11 +41,12 @@ describe('prep tab and question bank screen', () => {
       ['class12-pcm-original', 'everyone', 444], ['class12-biology-original', 'everyone', 157], ['aptitude-original', 'everyone', 180],
       ['class11-pcm-original', 'everyone', 222], ['class11-biology-original', 'everyone', 114],
       ['class12-pcm-competitive', 'everyone', 1118], ['class12-biology-competitive', 'everyone', 392],
+      ['class11-pcm-competitive', 'everyone', 1127], ['class11-biology-competitive', 'everyone', 598], ['aptitude-competitive', 'everyone', 556],
     ]);
     clearBankCache();
     const bank = await loadBank();
-    expect(bank.questions).toHaveLength(2627);
-    expect(new Set(bank.questions.map((q) => q.id)).size).toBe(2627);
+    expect(bank.questions).toHaveLength(4908);
+    expect(new Set(bank.questions.map((q) => q.id)).size).toBe(4908);
     expect(bank.chapters.Physics?.length).toBe(28);
     expect(bank.chapters.Biology?.length).toBe(32);
     expect(bank.chapters.Mathematics?.length).toBe(25);
