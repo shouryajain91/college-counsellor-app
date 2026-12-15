@@ -142,5 +142,11 @@ export async function loadBank(): Promise<Bank> {
   return bank;
 }
 
+/** The questions already loaded for the visible packs, if any, so a screen can show them at once without a loading step. */
+export function peekBank(): Bank | null {
+  const key = visiblePacks().map((p) => `${p.id}@${p.made}`).join('|');
+  return cache?.key === key ? cache.bank : null;
+}
+
 /** Forgets the loaded questions, e.g. after the admin PIN is entered or removed. */
 export const clearBankCache = () => { cache = null; };

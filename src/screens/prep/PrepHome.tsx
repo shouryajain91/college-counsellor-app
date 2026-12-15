@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { TrendingUp, BookOpen, ChevronRight, FileText, Flame, RotateCcw, Target, Timer } from 'lucide-react';
+import { TrendingUp, BookOpen, ChevronRight, FileText, Flame, GraduationCap, Lightbulb, RotateCcw, Target, Timer } from 'lucide-react';
 import { Badge, Card, Empty, Progress, Section, TopBar, useNav } from '../../components/ui';
 import { todayISO } from '../../lib/format';
 import { chapterStats, dayOf, dueMistakes, mistakes, pickDaily, practiceDays, streak, summary, syllabus } from '../../lib/prep/engine';
@@ -10,6 +10,9 @@ import { usePrep } from '../../lib/prep/store';
 import { myExams, prepSubjects } from '../../lib/prep/bank';
 import { useStore } from '../../lib/store';
 import { pct, useBank } from './useBank';
+import { dailyOpts, useCoverage } from './useCoverage';
+import { suggestions } from '../../lib/prep/suggest';
+import { BOARD_LABEL, COACHING_LABEL } from '../../lib/prep/pacing';
 import './prep.css';
 
 
@@ -26,6 +29,9 @@ export function dailyDoneDays(attempts: { at: string; mode: string }[]) {
 export function PrepHome({ back }: { back?: boolean } = {}) {
   const nav = useNav();
   const { bank, error } = useBank();
+  const cov = useCoverage(bank);
+  const pacing = usePrep((s) => s.pacing);
+  const classLevel = useStore((x) => x.profile?.classLevel);
   const attempts = usePrep((s) => s.attempts);
   const daily = usePrep((s) => s.daily);
   const reminder = usePrep((s) => s.reminder);
@@ -40,7 +46,7 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
   useEffect(() => { void flushReports(); }, []);
 
   if (error) return (<><TopBar title="Prep" back={back} /><div className="page"><Empty icon={<BookOpen />}>The practice questions could not be opened. Close the app and open it again.</Empty></div></>);
-  if (!bank) return (<><TopBar title="Prep" back={back} /><div className="page"><p className="muted">Loading questions…</p></div></>);
+  if (!bank || !cov) return (<><TopBar title="Prep" back={back} /><div className="page"><p className="muted">Loading questions…</p></div></>);
   if (!bank.questions.length) {
     return (<><TopBar title="Prep" back={back} /><div className="page"><Empty icon={<BookOpen />}>Practice questions from past papers are on their way. They'll show here soon.</Empty></div></>);
   }
@@ -60,9 +66,11 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
   const target = daily?.date === today && daily.ids.length ? daily.ids.length : 10;
   const dailyDone = doneToday >= target;
   // Same pick as the Daily 10 will make when it starts (it is seeded by the day), so the mix shown is the one they get.
-  const todayIds = daily?.date === today && daily.ids.length ? daily.ids : pickDaily(bank.questions, known, today, { subjects: mine });
+  const todayIds = daily?.date === today && daily.ids.length ? daily.ids : pickDaily(bank.questions, known, today, { subjects: mine, ...dailyOpts(cov) });
   const mix = subjectMix(todayIds.map((id) => bank.byId.get(id)?.subject).filter((x): x is string => !!x));
   const forExams = examsLine(my.exams);
+  const tips = suggestions(cov.cover, bank.questions, known, cov.input, mine, today);
+  const inClass = classLevel === '11' || classLevel === '12';
 
   const subjectCard = ({ subject, chapters }: { subject: string; chapters: string[] }) => {
     const ss = stats.filter((c) => c.subject === subject);
@@ -108,6 +116,28 @@ export function PrepHome({ back }: { back?: boolean } = {}) {
             <ChevronRight size={18} />
           </div>
         </Card>
+
+        {inClass && (
+          <Card onClick={() => nav.push({ name: 'prepChapters' })}>
+            <div className="prep-row">
+              <span className="ic-row"><GraduationCap size={18} /> <span><strong>{pacing?.board ? `${BOARD_LABEL[pacing.board]}, ${(pacing.coaching ?? 'none') === 'none' ? 'no coaching' : COACHING_LABEL[pacing.coaching!]}` : 'Where are you in class?'}</strong><br /><small className="muted">{pacing?.board ? 'Tap to change your board, coaching or finished chapters' : "Tell us your board and coaching, so practice only uses chapters you've studied"}</small></span></span>
+              <ChevronRight size={18} />
+            </div>
+          </Card>
+        )}
+
+        {tips.length > 0 && (
+          <Section title="Suggested for you">
+            {tips.map((t) => (
+              <Card key={t.text} onClick={() => nav.push(t.chapter ? { name: 'prepPractice', mode: 'chapter', subject: t.chapter.subject, chapter: t.chapter.chapter, cls: t.chapter.classLevel } : { name: 'prepPractice', mode: 'daily' })}>
+                <div className="prep-row">
+                  <span className="ic-row"><Lightbulb size={18} /> <span className="small">{t.text}</span></span>
+                  <ChevronRight size={18} />
+                </div>
+              </Card>
+            ))}
+          </Section>
+        )}
 
         <div className="kpis">
           <div><strong>{sum.week}</strong><small>Answered this week</small></div>

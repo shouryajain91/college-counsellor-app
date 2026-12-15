@@ -31,6 +31,7 @@ import { showPrepTab } from './lib/prep/bank';
 import { usePrep } from './lib/prep/store';
 import { PrepHome } from './screens/prep/PrepHome';
 import { PrepImport } from './screens/prep/PrepImport';
+import { PrepChapters } from './screens/prep/PrepChapters';
 import { PrepPractice } from './screens/prep/PrepPractice';
 import { PrepProgress } from './screens/prep/PrepProgress';
 import { PrepSubject } from './screens/prep/PrepSubject';
@@ -88,6 +89,7 @@ function render(s: Screen) {
     case 'prepExams': return <PrepExams />;
     case 'prepPapers': return <PrepPapers />;
     case 'prepImport': return <PrepImport />;
+    case 'prepChapters': return <PrepChapters />;
   }
 }
 

@@ -2,27 +2,30 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleCheck, CircleX, Flag, PartyPopper } from 'lucide-react';
 import { Badge, Empty, Field, Progress, Sheet, SourceLink, TopBar, useNav } from '../../components/ui';
 import { todayISO } from '../../lib/format';
-import { chapterOrder, checkAnswer, dayOf, dueMistakes, marksFor, mistakes, pickDaily, DAILY_SIZE } from '../../lib/prep/engine';
+import { chapterKey, chapterOrder, checkAnswer, dayOf, dueMistakes, marksFor, mistakes, pickDaily, DAILY_SIZE, type DailyCover } from '../../lib/prep/engine';
 import { flushReports } from '../../lib/prep/reports';
 import { prepSubjects } from '../../lib/prep/bank';
-import { getPrep, recordAttempt, reportQuestion, setDaily } from '../../lib/prep/store';
+import { getPrep, markNotYet, recordAttempt, reportQuestion, setDaily } from '../../lib/prep/store';
 import type { Bank } from '../../lib/prep/bank';
 import type { PrepMode, Question } from '../../lib/prep/types';
 import { useBank } from './useBank';
+import { dailyOpts, useCoverage } from './useCoverage';
+
+type DailyOpts = { cover?: Map<string, DailyCover>; ahead?: boolean; classLevel?: string };
 import './prep.css';
 
 const SESSION = 10;
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** The questions for this session, and how many of them were already done (Daily 10 picks up where it stopped). */
-export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string, cls?: '11' | '12'): { ids: string[]; start: number } {
+export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?: string, chapter?: string, cls?: '11' | '12', daily: DailyOpts = {}): { ids: string[]; start: number } {
   const mine = prepSubjects([...new Set(bank.questions.map((q) => q.subject))]);
   const attempts = getPrep().attempts.filter((a) => bank.byId.has(a.q));
   if (mode === 'daily') {
     const saved = getPrep().daily;
     let ids = saved?.date === today ? saved.ids.filter((id) => bank.byId.has(id)) : [];
     if (!ids.length) {
-      ids = pickDaily(bank.questions, attempts, today, { subjects: mine });
+      ids = pickDaily(bank.questions, attempts, today, { subjects: mine, ...daily });
       setDaily(today, ids);
     }
     const done = new Set(attempts.filter((a) => a.mode === 'daily' && dayOf(a.at) === today).map((a) => a.q));
@@ -35,14 +38,15 @@ export function buildSession(bank: Bank, mode: PrepMode, today: string, subject?
     return { ids: [...due, ...rest].filter((id) => bank.byId.has(id)).slice(0, SESSION), start: 0 };
   }
   if (subject && chapter) return { ids: chapterOrder(bank.questions, attempts, subject, chapter, cls).slice(0, SESSION).map((q) => q.id), start: 0 };
-  return { ids: pickDaily(bank.questions, attempts, today, { subjects: mine, seed: `more${Date.now()}`, size: SESSION }), start: 0 };
+  return { ids: pickDaily(bank.questions, attempts, today, { subjects: mine, seed: `more${Date.now()}`, size: SESSION, ...daily }), start: 0 };
 }
 
-const titleOf = (mode: PrepMode, chapter?: string) => (mode === 'daily' ? 'Daily 10' : mode === 'mistakes' ? 'Redo mistakes' : chapter ?? 'Practice');
+const titleOf = (mode: PrepMode, chapter?: string, cls?: string, twin?: boolean) => (mode === 'daily' ? 'Daily 10' : mode === 'mistakes' ? 'Redo mistakes' : chapter ? `${chapter}${twin && cls ? ` (class ${cls})` : ''}` : 'Practice');
 
 export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; subject?: string; chapter?: string; cls?: '11' | '12' }) {
   const nav = useNav();
   const { bank } = useBank();
+  const cov = useCoverage(bank);
   const [session, setSession] = useState<{ ids: string[]; start: number } | null>(null);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
@@ -56,16 +60,18 @@ export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; 
   const today = todayISO();
 
   useEffect(() => {
-    if (bank && !session) {
-      const s = buildSession(bank, mode, today, subject, chapter, cls);
+    if (bank && cov && !session) {
+      const s = buildSession(bank, mode, today, subject, chapter, cls, dailyOpts(cov));
       setSession(s);
       setIdx(s.start);
     }
-  }, [bank, session, mode, today, subject, chapter, cls]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bank, !!cov, session, mode, today, subject, chapter, cls]);
   useEffect(() => { shownAt.current = Date.now(); }, [idx]);
 
-  const title = titleOf(mode, chapter);
-  if (!bank || !session) return (<><TopBar title={title} back /><div className="page"><p className="muted">Loading questions…</p></div></>);
+  const twin = !!bank && !!cls && bank.questions.some((x) => x.subject === subject && x.chapter === chapter && x.classLevel && x.classLevel !== cls);
+  const title = titleOf(mode, chapter, cls, twin);
+  if (!bank || !cov || !session) return (<><TopBar title={title} back /><div className="page"><p className="muted">Loading questions…</p></div></>);
   if (!session.ids.length) return (<><TopBar title={title} back /><div className="page"><Empty>{mode === 'mistakes' ? 'No mistakes to redo. Well done!' : 'No questions here yet.'}</Empty></div></>);
 
   if (idx >= session.ids.length) {
@@ -107,6 +113,29 @@ export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; 
     setIdx((i) => i + 1);
     setPicked([]); setTyped(''); setScore(null); setShowSolution(false);
   };
+  const studyingNow = mode !== 'chapter' && cov.cover.get(chapterKey(q))?.state === 'now';
+  // "Haven't studied this yet": the chapter leaves practice for a while. In the Daily 10, its other questions are swapped
+  // for ones from chapters the student has studied, so it still has ten.
+  const notYet = () => {
+    const k = chapterKey(q);
+    markNotYet(k, today);
+    if (mode === 'chapter' && chapter) { nav.toast("Got it. This chapter stays out of your Daily 10 until you've studied it"); nav.back(); return; }
+    const done = session.ids.slice(0, idx);
+    const rest = session.ids.slice(idx).filter((id) => chapterKey(bank.byId.get(id)!) !== k);
+    const cover = new Map(cov.cover);
+    const c = cover.get(k);
+    if (c) cover.set(k, { ...c, state: 'later' });
+    const attempts = getPrep().attempts.filter((a) => bank.byId.has(a.q));
+    const mine = prepSubjects([...new Set(bank.questions.map((x) => x.subject))]);
+    const need = session.ids.length - done.length - rest.length;
+    const extra = pickDaily(bank.questions, attempts, today, { subjects: mine, ...dailyOpts(cov), cover, seed: `swap${Date.now()}`, size: 30 })
+      .filter((id) => !session.ids.includes(id)).slice(0, need);
+    const ids = [...done, ...rest, ...extra];
+    if (mode === 'daily') setDaily(today, ids);
+    setSession({ ids, start: session.start });
+    setPicked([]); setTyped('');
+    nav.toast("Got it. We'll keep this chapter out until you've studied it");
+  };
   const toggle = (l: string) => {
     if (answered) return;
     setPicked((p) => (q.type === 'multi' ? (p.includes(l) ? p.filter((x) => x !== l) : [...p, l]) : [l]));
@@ -129,6 +158,7 @@ export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; 
           <Badge tone="gray">{q.chapter}</Badge>
           <Badge tone="purple">{q.marks} mark{q.marks === 1 ? '' : 's'}{q.negative ? `, −${q.negative} if wrong` : ''}</Badge>
           {q.type === 'multi' && <Badge tone="amber">More than one may be right</Badge>}
+          {studyingNow && <Badge tone="blue">From what you're studying now</Badge>}
         </div>
         <p className="prep-q">{q.text}</p>
         {q.image && <img className="prep-img" src={q.image} alt="Figure for the question" />}
@@ -177,6 +207,7 @@ export function PrepPractice({ mode, subject, chapter, cls }: { mode: PrepMode; 
             </div>
           )}
           {objective && !answered && <button className="btn btn-primary btn-block" disabled={!canCheck} onClick={check}>Check</button>}
+          {!answered && !showSolution && mode !== 'mistakes' && q.classLevel && <button className="link small btn-block" onClick={notYet}>Haven't studied this yet</button>}
           {answered && <button className="btn btn-primary btn-block" onClick={next}>{idx + 1 >= session.ids.length ? 'Finish' : 'Next question'}</button>}
         </div>
       </div>

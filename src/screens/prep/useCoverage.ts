@@ -22,3 +22,7 @@ export function useCoverage(bank: Bank | null): { cover: Map<string, ChapterCove
     return { cover, input, line: coverageLine(cover, input, bank.chapters) };
   }, [bank, profile?.classLevel, profile?.homeState, pacing, attempts, today]);
 }
+
+/** The Daily 10's options from the coverage, so Prep home and the Daily 10 pick the same questions. */
+export const dailyOpts = (cov: ReturnType<typeof useCoverage>) =>
+  cov ? { cover: cov.cover, ahead: !!cov.input.pacing.ahead, classLevel: cov.input.classLevel } : {};

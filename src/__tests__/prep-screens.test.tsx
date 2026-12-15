@@ -36,16 +36,18 @@ describe('prep tab and question bank screen', () => {
     expect(visiblePacks().map((p) => p.id)).toContain('local-test');
   });
 
-  it('bundles PCM, Biology and Aptitude for all students, and every question in them is valid', async () => {
+  it('bundles class 11 and 12 PCM and Biology and Aptitude for all students, and every question in them is valid', async () => {
     expect(BUNDLED.map((p) => [p.id, p.audience, p.count])).toEqual([
       ['class12-pcm-original', 'everyone', 444], ['class12-biology-original', 'everyone', 157], ['aptitude-original', 'everyone', 180],
+      ['class11-pcm-original', 'everyone', 222], ['class11-biology-original', 'everyone', 114],
     ]);
     clearBankCache();
     const bank = await loadBank();
-    expect(bank.questions).toHaveLength(781);
-    expect(new Set(bank.questions.map((q) => q.id)).size).toBe(781);
-    expect(bank.chapters.Physics?.length).toBe(14);
-    expect(bank.chapters.Biology?.length).toBe(13);
+    expect(bank.questions).toHaveLength(1117);
+    expect(new Set(bank.questions.map((q) => q.id)).size).toBe(1117);
+    expect(bank.chapters.Physics?.length).toBe(28);
+    expect(bank.chapters.Biology?.length).toBe(32);
+    expect(bank.chapters.Mathematics?.length).toBe(25);
     const again = importRows(bank.questions.map((q) => ({ ...q, question: q.text, solution_image: q.solutionImage, source_url: q.source })) as never[]);
     expect(again.problems).toEqual([]);
   });
