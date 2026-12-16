@@ -5,17 +5,33 @@
 // Since Dec 2026 every student with a mobile number uses it, the same counsellor as WhatsApp and the website. On the
 // phone, calls go through Capacitor's native HTTP, so the web view's CORS rules can't get in the way.
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
-import type { Profile } from './types';
+import type { ChatOpen, Profile } from './types';
 
 export const AI_URL = 'https://college-finder-eosin.vercel.app/api/app-chat';
 const TIMEOUT_MS = 45000;
 
 export interface AiAccount { id: string; token: string; phone: string }
 export type AiAnswer =
-  | { kind: 'ok'; text: string; chips: string[] }
+  | { kind: 'ok'; text: string; chips: string[]; colleges?: AiCollege[]; open?: ChatOpen[] }
   | { kind: 'limited'; text: string }
   | { kind: 'signup' } // the saved account is no longer known to the server
   | { kind: 'fail'; why: FallbackWhy };
+
+/** A college the answer talked about, by its id in the college data, so the chat can show its page. */
+export interface AiCollege { id: number; name: string }
+const OPEN_KINDS = new Set(['exam', 'colleges', 'scholarships']);
+/** The answer with the colleges and screens the server offers under it, checked, so a bad value never breaks the chat. */
+export function okAnswer(j: { text?: unknown; chips?: unknown; colleges?: unknown; open?: unknown }): AiAnswer {
+  const chips = Array.isArray(j.chips) ? j.chips.filter((c): c is string => typeof c === 'string').slice(0, 3) : [];
+  const colleges = Array.isArray(j.colleges)
+    ? j.colleges.filter((c): c is AiCollege => !!c && typeof c === 'object' && Number.isInteger((c as AiCollege).id) && typeof (c as AiCollege).name === 'string').slice(0, 3)
+    : [];
+  const open = Array.isArray(j.open)
+    ? j.open.filter((o): o is ChatOpen => !!o && typeof o === 'object' && OPEN_KINDS.has((o as ChatOpen).kind) && typeof (o as ChatOpen).label === 'string')
+      .map((o) => ({ kind: o.kind, label: o.label.slice(0, 40), ...(typeof o.name === 'string' ? { name: o.name.slice(0, 80) } : {}) })).slice(0, 2)
+    : [];
+  return { kind: 'ok', text: String(j.text), chips, ...(colleges.length ? { colleges } : {}), ...(open.length ? { open } : {}) };
+}
 
 /** Why an answer came from the app's own data instead of the online counsellor. */
 export type FallbackWhy = 'offline' | 'off' | 'busy' | 'error' | 'limited' | 'nophone';
@@ -128,14 +144,14 @@ export function forServer(profile: Profile | null): Profile | null {
 }
 
 export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null): Promise<AiAnswer> {
-  const r = await post<{ text?: string; chips?: string[]; limited?: boolean }>({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile) });
+  const r = await post<{ text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown }>({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile) });
   if (r.status === 401) return { kind: 'signup' };
   if (r.status === 0) return { kind: 'fail', why: 'offline' };
   if (r.status === 429) return { kind: 'fail', why: 'busy' };
   if (r.status === 503) { status = 'off'; return { kind: 'fail', why: 'off' }; }
   if (r.status !== 200 || !r.json?.text) return { kind: 'fail', why: 'error' };
   if (r.json.limited) return { kind: 'limited', text: r.json.text };
-  return { kind: 'ok', text: r.json.text, chips: Array.isArray(r.json.chips) ? r.json.chips.filter((c) => typeof c === 'string').slice(0, 3) : [] };
+  return okAnswer(r.json);
 }
 
 /** The words of a reply that is still being written: the BUTTONS line and markdown stars are hidden, as in the final text. */
@@ -152,12 +168,12 @@ export async function readLive(res: Response, onWords: (text: string) => void): 
   let buf = '', round = -1, words = '', shown = false;
   const handle = (raw: string): AiAnswer | null | undefined => {
     if (!raw.trim()) return undefined;
-    let o: { d?: string; r?: number; done?: boolean; text?: string; chips?: unknown; error?: string };
+    let o: { d?: string; r?: number; done?: boolean; text?: string; chips?: unknown; colleges?: unknown; open?: unknown; error?: string };
     try { o = JSON.parse(raw); } catch { return undefined; }
     if (o.error) return { kind: 'fail', why: 'error' }; // the server couldn't answer: asking again would only fail again
     if (o.done) {
       if (typeof o.text !== 'string' || !o.text) return shown ? { kind: 'fail', why: 'error' } : null;
-      return { kind: 'ok', text: o.text, chips: Array.isArray(o.chips) ? o.chips.filter((c): c is string => typeof c === 'string').slice(0, 3) : [] };
+      return okAnswer(o);
     }
     if (typeof o.d === 'string') {
       if (typeof o.r === 'number' && o.r !== round) { round = o.r; words = ''; }
@@ -205,14 +221,14 @@ export async function aiAskLive(acct: AiAccount, text: string, profile: Profile 
       return aiAsk(acct, text, profile);
     }
     // plain answers: refusals, limits, sign-in or server errors
-    let json: { text?: string; chips?: string[]; limited?: boolean } | null = null;
+    let json: { text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown } | null = null;
     try { json = await res.json(); } catch { /* not JSON */ }
     if (res.status === 401) return { kind: 'signup' };
     if (res.status === 429) return { kind: 'fail', why: 'busy' };
     if (res.status === 503) { status = 'off'; return { kind: 'fail', why: 'off' }; }
     if (res.status !== 200 || !json?.text) return { kind: 'fail', why: 'error' };
     if (json.limited) return { kind: 'limited', text: json.text };
-    return { kind: 'ok', text: json.text, chips: Array.isArray(json.chips) ? json.chips.filter((c) => typeof c === 'string').slice(0, 3) : [] };
+    return okAnswer(json);
   } catch {
     // the web view couldn't reach the server (or was cut off before any words): ask the usual way
     return aiAsk(acct, text, profile);

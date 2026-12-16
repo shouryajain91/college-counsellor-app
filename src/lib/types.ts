@@ -98,8 +98,14 @@ export interface PlanState {
   installedAt: string; premiumUntil: string | null; premiumKind: 'monthly' | 'yearly' | null;
   usage: { date: string; searches: number; chats: number };
 }
+/** A screen a counsellor answer offers to open. */
+export interface ChatOpen { kind: 'exam' | 'colleges' | 'scholarships'; name?: string; label: string }
 export interface ChatMsg {
   id: string; from: 'me' | 'bot'; text: string; colleges?: number[]; chips?: string[];
+  /** Screens the online counsellor's answer talked about, shown as buttons under it (an exam's dates, all matches, scholarships). */
+  open?: ChatOpen[];
+  /** Names of the colleges in `colleges`, for one whose page data hasn't loaded on the phone yet. */
+  collegeNames?: Record<number, string>;
   /** Set when the answer came from the app's own data, not the online counsellor: why. */
   fallback?: 'offline' | 'off' | 'busy' | 'error' | 'limited' | 'nophone';
 }

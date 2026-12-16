@@ -11,7 +11,7 @@ import { estimateNote, noCutoffNote } from '../lib/estimate';
 import { listedStream } from '../lib/pool';
 import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from '../lib/admission';
 import { describeTier } from '../lib/scholarships';
-import { useStore } from '../lib/store';
+import { getState, useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
 import { examsOf, routeStream, streamOf } from '../lib/streams';
 import { courseWord, whyFits } from '../lib/why';
@@ -36,7 +36,7 @@ const UNIT_LABEL: Record<Unit, string> = {
 };
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
 
-export function CollegeDetail({ id }: { id: number }) {
+export function CollegeDetail({ id, from }: { id: number; from?: 'chat' }) {
   const nav = useNav();
   const [scoreOpen, setScoreOpen] = useState(false);
   const s = useStore((x) => x);
@@ -91,12 +91,20 @@ export function CollegeDetail({ id }: { id: number }) {
     const r = toggleFollow('colleges', id);
     if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
     else nav.toast(r === 'on' ? 'You will get alerts for this college' : 'Alerts turned off');
+    // opened from the counsellor chat: once the student acts here, they go back to the chat (Shourya's rule, 14 Dec)
+    if (r === 'on' && from === 'chat') nav.back();
+  };
+  const shortlist = () => {
+    const was = getState().shortlist.includes(id);
+    nav.toast(shortlistToast(id));
+    if (!was && from === 'chat') nav.back();
   };
 
   return (
     <>
       <TopBar title="College" back />
       <div className="page">
+        {from === 'chat' && <p className="note profile-why">From your chat. Shortlist it or get its alerts and you go back to the chat, or tap back any time.</p>}
         <div className="hero-card">
           <div className="stats">
             {c.kind !== 'Other' && <Badge tone="blue">{c.kind}</Badge>}
@@ -109,7 +117,7 @@ export function CollegeDetail({ id }: { id: number }) {
           <Kpis c={c} stream={stream} facts={facts} standing={standing} />
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
-            <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={() => nav.toast(shortlistToast(id))}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
+            <button className={`btn btn-soft ${listed ? 'is-on' : ''}`} onClick={shortlist}><Heart size={17} fill={listed ? 'currentColor' : 'none'} /> {listed ? 'Shortlisted' : 'Shortlist'}</button>
           </div>
           <div className="row-btns share-btn">
             <button className={`btn btn-soft ${comparing ? 'is-on' : ''}`} onClick={compare}><Columns3 size={17} /> {comparing ? 'In compare' : 'Compare'}</button>

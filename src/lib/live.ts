@@ -3,7 +3,7 @@
 // public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
 import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
-import { bundled, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
+import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
 import { headlinePattern, routeInStream, streamOf } from './streams';
 import type { CalEvent, Category, College, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
@@ -395,6 +395,7 @@ export function applyLive(p: LivePayload) {
   const liveRoutes = new Set(p.routes.map((r) => r.name));
   const colleges = new Map(bundled.colleges.map((c) => [c.id, c]));
   for (const c of p.colleges) colleges.set(c.id, c);
+  for (const c of fetchedForChat.values()) if (!colleges.has(c.id)) colleges.set(c.id, c);
   data.colleges = [...colleges.values()];
   data.routes = [...bundled.routes.filter((r) => !liveRoutes.has(r.name)), ...p.routes];
   data.cutoffs = [...bundled.cutoffs.filter((c) => !liveRoutes.has(c.r)), ...p.cutoffs];
@@ -555,6 +556,23 @@ const factsApplied = new Map<number, string>();
 export async function fetchCollegeFacts(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<Entry> {
   const r = await getJson<{ parts?: Entry; usp?: string[] } | null>(f, `rpc/college_facts?cid=${collegeId}`, signal);
   return { ...(r?.parts ?? {}), ...(r?.usp?.length ? { usp: r.usp } : {}) };
+}
+
+/** Colleges read one by one because the counsellor chat named them (kept when live data is applied again). */
+const fetchedForChat = new Map<number, College>();
+/**
+ * Makes sure these colleges are in the data, so their pages open from the counsellor chat: the chat can name any
+ * college, while the app holds only those on the student's routes. Reads the missing ones; never throws.
+ */
+export async function ensureColleges(ids: number[], f: Fetch = fetch): Promise<void> {
+  const missing = [...new Set(ids)].filter((id) => Number.isInteger(id) && !collegeById.has(id)).slice(0, 10);
+  if (!missing.length) return;
+  try {
+    const rows = await getJson<CollegeRow[]>(f, `colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&id=${q(inList(missing))}`);
+    const got = rows.map(toCollege).filter((c) => c.name);
+    await addFees(f, got);
+    for (const c of got) { fetchedForChat.set(c.id, c); data.colleges.push(c); collegeById.set(c.id, c); }
+  } catch { /* offline: the chat shows the name without the page */ }
 }
 
 /** Makes sure a college page shows the latest fees, hostel costs and NIRF standing. Uses a copy saved in the last day; never throws. */

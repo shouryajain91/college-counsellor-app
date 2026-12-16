@@ -26,7 +26,7 @@ import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 export { NOUN, noMatchReason, streamPool };
 
-export function Colleges({ mode, exam, fresh }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean }) {
+export function Colleges({ mode, exam, fresh, from }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat' }) {
   // Coming back from a college page (or reopening the app) keeps the tab the student was on.
   const [tab, setTabState] = useState<'foryou' | 'explore'>(exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
   const setTab = (t: 'foryou' | 'explore') => { setTabState(t); setUi({ collegesTab: t }); };
@@ -35,7 +35,7 @@ export function Colleges({ mode, exam, fresh }: { mode?: 'foryou' | 'explore'; e
   const picked = useStore((x) => (x.compare ?? []).length);
   return (
     <>
-      <TopBar title="Colleges" right={
+      <TopBar title="Colleges" back={from === 'chat'} right={
         <button className="btn btn-soft btn-sm" aria-label="Compare colleges" onClick={() => nav.push({ name: 'compare' })}><Columns3 size={16} /> Compare{picked ? ` (${picked})` : ''}</button>
       } />
       <div className="page">

@@ -2,15 +2,16 @@ import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, GraduationCap, Info, SendHorizontal, Sparkles } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
-import { collegeById } from '../lib/data';
+import { collegeById, examByName } from '../lib/data';
 import { reply, starters } from '../lib/chat';
-import { aiAskLive, aiClear, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type FallbackWhy } from '../lib/ai';
+import { aiAskLive, aiClear, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type AiAnswer, type FallbackWhy } from '../lib/ai';
+import { ensureColleges } from '../lib/live';
 import { validPhone } from './questions';
 import { uid } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { predictCollege } from '../lib/predict';
 import { getState, setState, useStore } from '../lib/store';
-import type { ChatMsg, Profile } from '../lib/types';
+import type { ChatMsg, ChatOpen, Profile } from '../lib/types';
 import { shortName } from '../lib/names';
 import { TYPING_TICK_MS, typingPieces, typingStep } from '../lib/typing';
 
@@ -27,6 +28,16 @@ function Typed({ text, onStep, onDone }: { text: string; onStep: () => void; onD
 }
 
 
+
+/** A message from the online counsellor, with the college cards and screen buttons it offers. */
+function botFromServer(a: Extract<AiAnswer, { kind: 'ok' }>): ChatMsg {
+  const ids = (a.colleges ?? []).map((c) => c.id);
+  return {
+    id: uid(), from: 'bot', text: a.text, chips: a.chips.length ? a.chips : undefined,
+    ...(ids.length ? { colleges: ids, collegeNames: Object.fromEntries((a.colleges ?? []).map((c) => [c.id, c.name])) } : {}),
+    ...(a.open?.length ? { open: a.open } : {}),
+  };
+}
 
 export function Chat({ prompt }: { prompt?: string }) {
   const nav = useNav();
@@ -85,11 +96,13 @@ export function Chat({ prompt }: { prompt?: string }) {
     setText('');
     setBusy(true);
     let streamed = false;
-    void askServer(msg, (t) => { streamed = true; setLiveText(t); }).then((a) => {
+    void askServer(msg, (t) => { streamed = true; setLiveText(t); }).then(async (a) => {
+      // the colleges the answer talked about open from cards under it, so their data has to be on the phone
+      if (a.kind === 'ok' && a.colleges?.length) await ensureColleges(a.colleges.map((c) => c.id));
       setBusy(false);
       setLiveText(null);
       // words already shown as they were written aren't typed out a second time
-      if (a.kind === 'ok') { setServer('on'); add([{ id: uid(), from: 'bot', text: a.text, chips: a.chips.length ? a.chips : undefined }], !streamed); }
+      if (a.kind === 'ok') { setServer('on'); add([botFromServer(a)], !streamed); }
       else if (a.kind === 'limited') add([{ id: uid(), from: 'bot', text: a.text }, local('limited')]);
       else { if (a.why === 'off' || a.why === 'offline') setServer(a.why); add([local(a.why)]); }
     });
@@ -113,6 +126,18 @@ export function Chat({ prompt }: { prompt?: string }) {
       setState((x) => ({ ...x, ai: undefined, account: undefined, alertsSynced: undefined }));
     }
     return { kind: 'fail', why: 'error' };
+  };
+
+  /** Opens a screen the answer offered; Back, or the action there, brings the student back to this chat. */
+  const openScreen = (o: ChatOpen) => {
+    if (o.kind === 'exam') nav.push(o.name && examByName.has(o.name) ? { name: 'exam', exam: o.name, from: 'chat' } : { name: 'exams' });
+    else if (o.kind === 'colleges') nav.push({ name: 'colleges', mode: 'foryou', from: 'chat' });
+    else nav.push({ name: 'scholarships', from: 'chat' });
+  };
+  const openCollege = async (id: number) => {
+    if (!collegeById.has(id)) await ensureColleges([id]);
+    if (collegeById.has(id)) nav.push({ name: 'college', id, from: 'chat' });
+    else nav.toast("That college's page needs the internet. Try again when you're online.");
   };
 
   const last = s.chat[s.chat.length - 1];
@@ -146,12 +171,21 @@ export function Chat({ prompt }: { prompt?: string }) {
               const c = collegeById.get(id);
               const p = s.profile ? predictCollege(s.profile, id) : null;
               return c ? (
-                <button key={id} className="mini-college" onClick={() => nav.push({ name: 'college', id })}>
+                <button key={id} className="mini-college" onClick={() => nav.push({ name: 'college', id, from: 'chat' })}>
                   <span><strong>{shortName(c)}</strong><small>{c.city}{c.fee4yLakh != null ? ` · ${feeChip(c)}` : ''}</small></span>
                   {showChances && p ? <ChanceBadge chance={p.chance} estimated={!!p.estimated} /> : <ChevronRight size={16} />}
                 </button>
+              ) : m.collegeNames?.[id] ? (
+                <button key={id} className="mini-college" onClick={() => void openCollege(id)}>
+                  <span><strong>{m.collegeNames[id]}</strong><small>Open its page</small></span><ChevronRight size={16} />
+                </button>
               ) : null;
             })}
+            {!isTyping && m.open?.map((o) => (
+              <button key={o.kind + (o.name ?? '')} className="mini-college chat-open" onClick={() => openScreen(o)}>
+                <span><strong>{o.label}</strong></span><ChevronRight size={16} />
+              </button>
+            ))}
             </div>
           </div>
           );

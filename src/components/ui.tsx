@@ -5,8 +5,8 @@ import type { Chance } from '../lib/types';
 import { CHANCE_LABEL, type Reason } from '../lib/why';
 
 export type Screen =
-  | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean } | { name: 'college'; id: number }
-  | { name: 'exams' } | { name: 'exam'; exam: string } | { name: 'scholarships' } | { name: 'alerts' }
+  | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat' } | { name: 'college'; id: number; from?: 'chat' }
+  | { name: 'exams' } | { name: 'exam'; exam: string; from?: 'chat' } | { name: 'scholarships'; from?: 'chat' } | { name: 'alerts' }
   | { name: 'chat'; prompt?: string } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
   | { name: 'similar'; id: number; route?: string; key?: string } | { name: 'compare' } | { name: 'choices' }
   | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepExams' } | { name: 'prepPapers' } | { name: 'prepImport' }
