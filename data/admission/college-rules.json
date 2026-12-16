@@ -5096,5 +5096,2975 @@
   ],
   "checked": "2026-12-16",
   "notes": "Page header also says CUET accepted, but CUET not in UG eligibility table. B.Arch: NATA/JEE Paper 2; law: CLAT/LSAT; B.Pharm: NEET; Agriculture: JET (other streams, not in todo)."
+ },
+ {
+  "id": 2314,
+  "name": "ITM VOCATIONAL UNIVERSITY, VADODARA",
+  "official_url": null,
+  "process": "B.Tech: merit-based on 10+2 PCM; JEE Main or GUJCET scores accepted (aggregator only)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "accepted for B.Tech (aggregator)"
+     },
+     {
+      "exam": "GUJCET",
+      "db": "GUJCET",
+      "use": "accepted for B.Tech (aggregator)"
+     }
+    ],
+    "class12_min": "50% PCM (aggregator)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/university/itm-vocational-university-vadodara/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official site itmvu.in could not be fetched (robots unreachable) and no official admission page surfaced in search. All facts from Careers360."
+ },
+ {
+  "id": 2340,
+  "name": "K. J. S. Educational Institute`s Trinity College of Engineering and Research",
+  "official_url": "https://fe2026.mahacet.org/CAP-I/CAPR-I_06184.pdf",
+  "process": "Maharashtra State CET Cell CAP: MHT-CET for state seats, JEE Main for All India seats",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "MHT-CET",
+      "db": "MHT CET",
+      "use": "Maharashtra State seats allotted by MHT-CET score through CAP"
+     },
+     {
+      "exam": "JEE (Main)",
+      "db": "JEE Main",
+      "use": "All India seats allotted by JEE Main score through CAP"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "CAP counselling by State CET Cell"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://fe2026.mahacet.org/CAP-I/CAPR-I_06184.pdf",
+   "https://fe2024.mahacet.org/CAP-I/CAPR-I_06184.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Institute code 06184 (Pisoli, Haveli). Confirmed from State CET Cell CAP Round-I allotment lists 2026-27 and 2024-25 (exam body site): Civil, Computer, IT, Electrical, E&TC, Mechanical; 2026-27 shows MHT-CET state (MS) seats and JEE Main All India (AI) seats per branch. College's own site not read."
+ },
+ {
+  "id": 2464,
+  "name": "Global Institute of Technology",
+  "official_url": "https://gitjaipur.com/admission",
+  "process": "I year B.Tech: 70% Rajasthan-domicile + 15% outside-Rajasthan via REAP counselling, 15% management quota; lateral entry via LEEP",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [],
+    "class12_min": "45% in Physics, Maths + one optional subject (AICTE norms)",
+    "other_steps": "REAP centralised counselling (state seats); management quota 15% direct"
+   },
+   {
+    "programs": [
+     "B.Tech Lateral Entry"
+    ],
+    "exams": [],
+    "class12_min": null,
+    "other_steps": "LEEP centralised counselling on polytechnic diploma"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.gitjaipur.com/",
+   "https://gitjaipur.com/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "College admission page names REAP counselling but no entrance exam; JEE Main (in todo) not mentioned on the page (home FAQ mentions scholarships on 12th % and JEE scores). REAP merit basis not read. Affiliated to RTU Kota."
+ },
+ {
+  "id": 2800,
+  "name": "Chandigarh University, Uttar Pradesh",
+  "official_url": "https://www.culko.in/design/bachelor-of-fashion-design.php",
+  "process": "Own test CUCET (eligibility + scholarship test), then admission application",
+  "rules": [
+   {
+    "programs": [
+     "Fashion and Design",
+     "Interior Design"
+    ],
+    "exams": [
+     {
+      "exam": "Chandigarh University Common Entrance Test (CUCET)",
+      "db": "CUCET",
+      "use": "own test; clear CUCET then apply; also decides merit scholarship"
+     }
+    ],
+    "class12_min": "50% in any stream (or 3-yr diploma in Engg/Tech/Arch with 50%)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.culko.in/design/bachelor-of-fashion-design.php",
+   "https://www.culko.in/design/bachelor-of-interior-design.php"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Programme pages for B.Des Fashion & Design and B.Des Interior Design; site banner says admissions open for 2027-28. NIFT/UCEED/NID not mentioned; no portfolio or interview mentioned."
+ },
+ {
+  "id": 2335,
+  "name": "BRAHMDEVDADA MANE INSTITUTE OF TECHNOLOGY",
+  "official_url": "https://fe2026.mahacet.org/CAP-I/CAPR-I_06293.pdf",
+  "process": "Maharashtra State CET Cell CAP: MHT-CET for state seats, JEE Main for All India seats",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "MHT-CET",
+      "db": "MHT CET",
+      "use": "Maharashtra State seats (and some All India seats) allotted by MHT-CET score through CAP"
+     },
+     {
+      "exam": "JEE (Main)",
+      "db": "JEE Main",
+      "use": "All India seats allotted by JEE Main score through CAP"
+     }
+    ],
+    "class12_min": "45% Science, Physics & Maths compulsory (aggregator)",
+    "other_steps": "CAP counselling by State CET Cell"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://fe2026.mahacet.org/CAP-I/CAPR-I_06293.pdf",
+   "https://www.careers360.com/colleges/brahmdevdada-mane-institute-of-technology-solapur/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Institute code 06293. Confirmed from State CET Cell CAP Round-I allotment list 2026-27 (exam body site): branches CSE, Electrical, E&TC, Mechanical, AI&DS. Own site bmit.ac.in not fetchable. Class 12 minimum from Careers360 only."
+ },
+ {
+  "id": 2356,
+  "name": "Nagpur Institute of Technology, Katol road",
+  "official_url": "https://fe2025.mahacet.org/CAP-IV/CAPR-IV_04144.pdf",
+  "process": "Maharashtra State CET Cell CAP: MHT-CET for state seats, JEE Main for All India seats",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "MHT-CET",
+      "db": "MHT CET",
+      "use": "Maharashtra State seats allotted by MHT-CET score through CAP"
+     },
+     {
+      "exam": "JEE (Main)",
+      "db": "JEE Main",
+      "use": "All India seats allotted by JEE Main score through CAP"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "CAP counselling by State CET Cell"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://fe2025.mahacet.org/CAP-IV/CAPR-IV_04144.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Institute code 04144 (Shri Sai Shikshan Sanstha's Nagpur Institute of Technology). Confirmed from State CET Cell CAP Round-IV list 2025-26: Civil, CSE, IT, Electrical, Mechanical. College's own site not read; 2026 assumed same."
+ },
+ {
+  "id": 2373,
+  "name": "Government College of Engineering (Academic Autonomous)",
+  "official_url": "https://fe2025.mahacet.org/CAP-IV/CAPR-IV_02008.pdf",
+  "process": "Maharashtra State CET Cell CAP on MHT-CET score (no All India seats); vacant seats via institute ACAP/spot round",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "MHT-CET",
+      "db": "MHT CET",
+      "use": "all CAP seats allotted by MHT-CET score; CAP list shows All India seats = 0"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "CAP counselling; institute-level ACAP/spot round for vacancies"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://fe2025.mahacet.org/CAP-IV/CAPR-IV_02008.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Institute code 02008, GCoE Chhatrapati Sambhajinagar (geca.ac.in). CAP Round-IV 2025-26 shows State seats on MHT-CET, AI seats 0 for every branch: Civil, CSE, IT, Electrical, E&TC, Mechanical. A college PDF on a Sept 2026 FY B.Tech ACAP spot round exists but could not be fetched, so spot-round eligibility (e.g. whether JEE Main holders are considered) is not confirmed."
+ },
+ {
+  "id": 2392,
+  "name": "Terna Public Charitable Trust's Terna Engineering College",
+  "official_url": "https://ternaengg.ac.in/admission/ug-first-year-indian-national/",
+  "process": "Maharashtra CAP: MHT-CET (state seats), JEE Main (All India seats); B.Design via MAH B.Design CET / UCEED; institutional quota after CAP",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "MHT-CET",
+      "db": "MHT CET",
+      "use": "Maharashtra State seats allotted by MHT-CET score through CAP"
+     },
+     {
+      "exam": "JEE (Main)",
+      "db": "JEE Main",
+      "use": "All India seats allotted by JEE Main score through CAP"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "CAP counselling; separate online registration for institutional-quota seats left after CAP"
+   },
+   {
+    "programs": [
+     "B.Design"
+    ],
+    "exams": [
+     {
+      "exam": "MAH-B.Design CET",
+      "db": "MAH B.Design CET",
+      "use": "State seats and some All India seats through B.Design CAP"
+     },
+     {
+      "exam": "UCEED",
+      "db": "UCEED",
+      "use": "All India seats for All India candidates through B.Design CAP"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "B.Design CAP by State CET Cell"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://ternaengg.ac.in/admission/ug-first-year-indian-national/",
+   "https://fe2025.mahacet.org/CAP-IV/CAPR-IV_03190.pdf",
+   "https://bdesigncap2025.mahacet.org/CAP-I/CAPR-I_03190.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Institute code 03190. College page (2025-26) says admission based on merit in MHT CET via CAP; CET Cell list confirms JEE Main All India seats. B.E. branches: Electronics, E&TC, Computer, IT, Mechanical, Mechatronics, Civil, AI&DS; plus Design (30). Class 12 % not stated on college page."
+ },
+ {
+  "id": 2448,
+  "name": "Karmaveer Bhaurao Patil College of Engineering",
+  "official_url": "https://fe2025.mahacet.org/CAP-IV/CAPR-IV_06270.pdf",
+  "process": "Maharashtra State CET Cell CAP: MHT-CET for state seats, JEE Main for All India seats",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "MHT-CET",
+      "db": "MHT CET",
+      "use": "Maharashtra State seats (85%) allotted by MHT-CET score through CAP"
+     },
+     {
+      "exam": "JEE (Main)",
+      "db": "JEE Main",
+      "use": "All India seats (15%) allotted by JEE Main score through CAP"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "CAP counselling by State CET Cell"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://fe2025.mahacet.org/CAP-IV/CAPR-IV_06270.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Institute code 06270 (Rayat Shikshan Sanstha, Satara). CAP Round-IV 2025-26: Civil, CSE, E&TC, Mechanical, AI&DS. Own site kbpcoes.edu.in not read."
+ },
+ {
+  "id": 2349,
+  "name": "Gandhi Institute of Technology And Management (GITAM), Bhubaneswar",
+  "official_url": null,
+  "process": "B.Tech through OJEE counselling on JEE Main or OJEE rank (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "OJEE",
+      "db": null,
+      "use": "primary basis via OJEE counselling (aggregator)"
+     },
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "accepted via OJEE counselling (aggregator)"
+     }
+    ],
+    "class12_min": "45% PCM (aggregator)",
+    "other_steps": "OJEE counselling"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "OJEE (Odisha Joint Entrance Examination)",
+    "body": "Odisha Joint Entrance Examination Committee, Govt of Odisha",
+    "url": "https://ojee.nic.in/"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/gandhi-institute-of-technology-and-management-bhubaneswar/admission",
+   "https://mail.odishajee.com/important_doc/Counselling_Brochure_26_12.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "College site gitam.edu.in could not be fetched. OJEE 2026 counselling brochure (exam body) confirms JEE Main merit-listed candidates get preference over 2nd/Special OJEE and 45% (40% reserved) in 10+2 qualifying subjects, but does not list colleges; college-specific facts from Careers360."
+ },
+ {
+  "id": 2364,
+  "name": "Trident Academy of Technology (TAT)",
+  "official_url": "https://tat.ac.in/admission/",
+  "process": "1st-year B.Tech via JEE Main (OJEE counselling); lateral entry via OJEE",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "JEE-Main",
+      "db": "JEE Main",
+      "use": "stated as the route for 1st-year B.Tech admission"
+     }
+    ],
+    "class12_min": "45% (40% reserved) in 10+2 Science with Physics & Maths + one of Chemistry/Biotech/Biology/technical vocational",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "B.Tech Lateral Entry"
+    ],
+    "exams": [
+     {
+      "exam": "OJEE",
+      "db": null,
+      "use": "2nd-year lateral entry for diploma / B.Sc holders"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "OJEE (Odisha Joint Entrance Examination)",
+    "body": "Odisha Joint Entrance Examination Committee, Govt of Odisha",
+    "url": "https://ojee.nic.in/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://tat.ac.in/admission/"
+  ],
+  "checked": "2026-12-16",
+  "notes": "College page lists only JEE-Main for 1st year (OJEE for lateral entry); state OJEE counselling also admits OJEE-ranked candidates to private colleges, but the college page does not say so. Biotechnology does not need Maths. Branches: Biotech, Civil, CSE, CSE(AIML), CSE(DS), ETC, Electronics (VLSI), EEE, Mechanical."
+ },
+ {
+  "id": 2438,
+  "name": "Silicon University,Odisha, Bhubaneswar",
+  "official_url": "https://silicon.ac.in/wp-content/uploads/2026/07/Admission-Brochure-2026-27-1.pdf",
+  "process": "B.Tech: 60% seats via Silicon University Level Counselling (JEE Main NTA score 60% + 12th 30% + 10th 10%), 40% via OJEE counselling (JEE Main or OJEE rank); iMCA on marks",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main 2026",
+      "db": "JEE Main",
+      "use": "60% seats: University counselling merit = 60% NTA score + 30% +2 Science marks + 10% class 10 marks; also used in OJEE counselling by CRL rank"
+     },
+     {
+      "exam": "OJEE 2026",
+      "db": null,
+      "use": "40% seats (incl. TFW) via OJEE counselling by OJEE CRL rank"
+     }
+    ],
+    "class12_min": "45% (40% SC/ST) in Physics, Maths + optional subject",
+    "other_steps": "document verification"
+   },
+   {
+    "programs": [
+     "B.Tech Lateral Entry"
+    ],
+    "exams": [
+     {
+      "exam": "OJEE 2026",
+      "db": null,
+      "use": "only route, OJEE counselling"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "Integrated MCA"
+    ],
+    "exams": [],
+    "class12_min": "50% with Maths/Statistics/IT (45% SC/ST)",
+    "other_steps": "merit = 70% class 12 + 30% class 10, university counselling"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "OJEE (Odisha Joint Entrance Examination)",
+    "body": "Odisha Joint Entrance Examination Committee, Govt of Odisha",
+    "url": "https://ojee.nic.in/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://silicon.ac.in/wp-content/uploads/2026/07/Admission-Brochure-2026-27-1.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Admission Brochure 2026-27. Own test SUAT is for M.Tech/Ph.D only. CUET not used."
+ },
+ {
+  "id": 2368,
+  "name": "XIM University",
+  "official_url": "https://xim.edu.in/admission/b-tech-computer-science-and-engineering/",
+  "process": "B.Tech CSE: own Xavier Engineering Selection Test (XEST) + personal interview + class 10/12 marks",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech CSE"
+    ],
+    "exams": [
+     {
+      "exam": "Xavier Engineering Selection Test (XEST)",
+      "db": null,
+      "use": "own test; merit = class 10 & 12 marks + XEST + personal interview"
+     }
+    ],
+    "class12_min": "60% aggregate, PCM",
+    "other_steps": "personal interview"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Xavier Engineering Selection Test (XEST)",
+    "body": "XIM University, Bhubaneswar",
+    "url": "https://xim.edu.in/admission/b-tech-computer-science-and-engineering/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://xim.edu.in/admission/b-tech-computer-science-and-engineering/",
+   "https://xim.edu.in/ug-admission-bulletin/"
+  ],
+  "checked": "2026-12-16",
+  "notes": "2026 cycle page. JEE Main not mentioned on the official page (todo listed JEE Main - not confirmed). Lateral entry: diploma 60%. Other UG programmes (B.Com/BBM, B.Sc Econ, BA LLB, BBA LLB etc.) exist but their test rules were not read."
+ },
+ {
+  "id": 2351,
+  "name": "Bennett University",
+  "official_url": null,
+  "process": "B.Tech: merit on 10+2 marks with JEE Main / CUET / SAT India / IB scores considered; JEE Main not mandatory (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "accepted route, not mandatory (aggregator)"
+     },
+     {
+      "exam": "CUET",
+      "db": "CUET UG",
+      "use": "accepted route (aggregator)"
+     },
+     {
+      "exam": "SAT India",
+      "db": null,
+      "use": "accepted route (aggregator)"
+     }
+    ],
+    "class12_min": "55% (60% for B.Tech AI), Physics & Maths compulsory (aggregator)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "SAT (College Board)",
+    "body": "College Board",
+    "url": "https://satsuite.collegeboard.org/sat"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://collegedunia.com/university/55776-bennett-university-greater-noida/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official site bennett.edu.in refused by the browser (blocked site); no other route tried. Facts from Collegedunia page describing 2027 admissions."
+ },
+ {
+  "id": 2355,
+  "name": "Shivalik College of Engineering",
+  "official_url": "https://sudoon.ac.in/admissions/admission-process",
+  "process": "Direct online application (now Shivalik University, Dehradun); no entrance exam named, national-level entrance scorecard optional",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [],
+    "class12_min": null,
+    "other_steps": "online application, document verification, counsellor call"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://sudoon.ac.in/",
+   "https://sudoon.ac.in/admissions/admission-process"
+  ],
+  "checked": "2026-12-16",
+  "notes": "sce.org.in redirects to sudoon.ac.in (Shivalik University). 2026-27 admission process page names no entrance exam and no class 12 %; lists 'National-Level Entrance Examination Scorecard (if applicable)' as optional document. JEE Main (in todo) not confirmed as required. B.Tech: CSE (+specialisations), ECE, Mechanical, Civil."
+ },
+ {
+  "id": 2360,
+  "name": "Chitkara University",
+  "official_url": "https://www.chitkara.edu.in/engineering/mechanical-engineering/",
+  "process": "B.E.: JEE Main 2027 AIR with 60% in class 12, or 70% in class 12 without JEE Main",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main 2027",
+      "db": "JEE Main",
+      "use": "Option 1: 60% aggregate/PCM + admission on JEE Main AIR; Option 2: 70% aggregate/PCM, JEE Main not mentioned; not required for NRI/international"
+     }
+    ],
+    "class12_min": "60% aggregate or PCM with JEE Main; 70% without",
+    "other_steps": "document verification, counselling and seat allocation"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.chitkara.edu.in/engineering/mechanical-engineering/"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Read on the B.E. Mechanical page (2027 intake); the page FAQ says general B.E. eligibility is the same. Page FAQ also calls JEE Main mandatory, which conflicts with the 70% option. Own test (CUEE) not mentioned on the page."
+ },
+ {
+  "id": 2366,
+  "name": "Vels Institute of Science Technology and Advanced Studies (VISTAS)",
+  "official_url": "https://vistas.ac.in/programmes/btech-computer-science-engineering/",
+  "process": "Merit on own Vels Entrance Examination (VEE) + qualifying exam %",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "Vels Entrance Examination (VEE)",
+      "db": null,
+      "use": "own test; merit = VEE + qualifying exam %"
+     }
+    ],
+    "class12_min": "45% (40% reserved) in PCM/allied subjects together",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Vels Entrance Examination (VEE)",
+    "body": "Vels Institute of Science, Technology & Advanced Studies",
+    "url": "https://vistas.ac.in/programmes/btech-computer-science-engineering/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://vistas.ac.in/programmes/btech-computer-science-engineering/",
+   "https://vistas.ac.in/admissions/eligibility-criteria/"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Read on B.Tech CSE page; assumed same for other B.Tech. JEE Main not mentioned. velsuniv.ac.in redirects to vistas.ac.in."
+ },
+ {
+  "id": 2372,
+  "name": "Sathyabama Institute of Science and Technology",
+  "official_url": "https://saeee2026.sathyabama.ac.in/",
+  "process": "Own test SAEEE 2026 + counselling; B.E./B.Tech/B.Arch admission based solely on SAEEE",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "Sathyabama All India Engineering Entrance Examination (SAEEE) 2026",
+      "db": "SAEEE",
+      "use": "admission to B.E./B.Tech/B.Arch based solely on SAEEE performance; shortlist for counselling (NRI, diploma and foreign-origin candidates exempt)"
+     }
+    ],
+    "class12_min": "first class in 12th with Maths or Biology, Physics, Chemistry; class 10 at least 60%",
+    "other_steps": "counselling, document verification"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://saeee2026.sathyabama.ac.in/"
+  ],
+  "checked": "2026-12-16",
+  "notes": "SAEEE 2026 portal: online 60-min test, 20 Qs per subject; applications closed 25 Apr 2026. JEE Main not mentioned. B.Arch NATA requirement not stated on the page."
+ },
+ {
+  "id": 2377,
+  "name": "Saveetha Institute of Medical and Technical Sciences",
+  "official_url": null,
+  "process": "B.E./B.Tech: own Saveetha Common Admission Test (SCAT) rank + qualifying marks (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "Saveetha Common Admission Test (SCAT)",
+      "db": null,
+      "use": "seat allotment on SCAT rank + qualifying marks + preference (aggregator)"
+     }
+    ],
+    "class12_min": "45% with relevant subjects (aggregator)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Saveetha Common Admission Test (SCAT)",
+    "body": "Saveetha Institute of Medical and Technical Sciences (SIMATS)",
+    "url": "https://www.saveetha.com/"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.saveetha.com/",
+   "https://admission.saveetha.com/",
+   "https://www.careers360.com/colleges/saveetha-school-of-engineering-chennai/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official SIMATS home page and admission portal (admission.saveetha.com, a JS app) gave no readable eligibility or exam details. SCAT name/role from Careers360 only. Do not confuse with Saveetha Engineering College (saveetha.ac.in, TNEA)."
+ },
+ {
+  "id": 2381,
+  "name": "Centurion University of Technology and Management",
+  "official_url": "https://cutm.ac.in/admission-process/",
+  "process": "Own test CUEE 2026 required, then provisional and final admission",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "Centurion University Entrance Examination (CUEE)",
+      "db": "CUEE",
+      "use": "required for all applicants; online proctored own test"
+     }
+    ],
+    "class12_min": "50% PCM (5% relaxation reserved); Agri/Dairy/Phytopharma B.Tech: 50% PCM or PCB",
+    "other_steps": "document verification"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://cutm.ac.in/admission-process/",
+   "https://cutm.ac.in/eligibility/",
+   "https://cutm.ac.in/"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Admission process page (2026) and eligibility page (2025-26) name only CUEE; JEE Main/OJEE (in todo) not mentioned on official pages. db 'CUEE' assumed to be the Centurion test (todo listed CUEE for this college). Site shows 2027 admissions open at admissions.cutm.ac.in."
+ },
+ {
+  "id": 2384,
+  "name": "GURU NANAK INSTITUTE OF TECHNOLOGY",
+  "official_url": null,
+  "process": "B.Tech via TS EAMCET / TG EAPCET rank through state convenor counselling (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "TS EAMCET (now TG EAPCET)",
+      "db": "TG EAPCET",
+      "use": "admission on rank through state counselling (aggregator)"
+     }
+    ],
+    "class12_min": "45% with PCM (aggregator)",
+    "other_steps": "TG EAPCET counselling"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/guru-nanak-institute-of-technology-ibrahimpatnam/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official site gniindia.org failed to load. Careers360 lists only TS EAMCET; management (B-category) route and JEE Main not confirmed."
+ },
+ {
+  "id": 2386,
+  "name": "Govt. S K S J Technological Institute, BANGALORE",
+  "official_url": null,
+  "process": "Government college: B.E. seats through KEA counselling on KCET rank (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "KCET",
+      "db": "KCET",
+      "use": "KEA counselling (aggregator)"
+     }
+    ],
+    "class12_min": "10+2 with PCM; % not stated (aggregator)",
+    "other_steps": "KEA counselling"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/government-sri-krishnarajendra-silver-jubilee-technological-institute-bangalore/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "No official college page found in search. Careers360 also names JEE Main as an example exam, not confirmed, so left out."
+ },
+ {
+  "id": 2389,
+  "name": "K N S Institute of Technology, BANGALORE",
+  "official_url": null,
+  "process": "KCET (government quota via KEA) and COMEDK UGET (management/COMEDK quota) (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "KCET",
+      "db": "KCET",
+      "use": "government-quota seats via KEA counselling (aggregator)"
+     },
+     {
+      "exam": "COMEDK UGET",
+      "db": "COMEDK",
+      "use": "COMEDK/management-quota seats via COMEDK counselling (aggregator)"
+     }
+    ],
+    "class12_min": "45% PCM (40% SC/ST/OBC Karnataka) (aggregator)",
+    "other_steps": "KEA / COMEDK counselling"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://collegedunia.com/college/13936-kns-institute-of-technology-knsit-bangalore/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official site knsit.ac.in could not be fetched (robots unreachable). JEE Main not mentioned."
+ },
+ {
+  "id": 2398,
+  "name": "UBDT College of Engineering, Davanagere",
+  "official_url": null,
+  "process": "Government (university) college: B.E. through KEA counselling on KCET rank (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "KCET",
+      "db": "KCET",
+      "use": "KEA counselling and seat allotment (aggregator)"
+     }
+    ],
+    "class12_min": "10+2 with PCM; % not stated (aggregator)",
+    "other_steps": "KEA counselling"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/university-bdt-college-of-engineering-davangere/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "No official college admission page found in search. COMEDK/JEE Main not mentioned."
+ },
+ {
+  "id": 2402,
+  "name": "G. D. Goenka University",
+  "official_url": null,
+  "process": "B.Tech on JEE Main or CUET UG score + counselling (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "either JEE Main or CUET UG (aggregator)"
+     },
+     {
+      "exam": "CUET UG",
+      "db": "CUET UG",
+      "use": "either JEE Main or CUET UG (aggregator)"
+     }
+    ],
+    "class12_min": "10+2 with PCM; % not stated (aggregator)",
+    "other_steps": "counselling, document verification (aggregator)"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.gdgu.org/",
+   "https://www.careers360.com/colleges/gd-goenka-school-of-engineering-and-sciences-gurgaon/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official site gdgu.org is a script-only page with no readable text. Careers360 also mentions GATA (Goenka Aptitude Test for Admission) for diplomas; PUEEE (in todo) appears only as a tag, not in admission criteria, so left out."
+ },
+ {
+  "id": 2414,
+  "name": "Tezpur University",
+  "official_url": "https://www.tezu.ernet.in/adm26/notice/Prospectus2026.pdf",
+  "process": "B.Tech on JEE Main 2026 rank: 40% All India via JoSAA/CSAB, 60% NE quota via TU's BSSC cell; FET also CUET-UG",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech Civil",
+     "B.Tech CSE",
+     "B.Tech EE",
+     "B.Tech ECE",
+     "B.Tech ME",
+     "B.Tech-MBA Dual Degree"
+    ],
+    "exams": [
+     {
+      "exam": "JEE (Main) 2026",
+      "db": "JEE Main",
+      "use": "all seats on JEE Main CRL: 40% All India via JoSAA/CSAB, 60% NE-resident quota via BSSC-TU counselling"
+     }
+    ],
+    "class12_min": "60% aggregate (5% relaxation reserved); Physics, Maths, language, one of Chem/Bio/Biotech/vocational",
+    "other_steps": "JoSAA/CSAB or BSSC-TU counselling"
+   },
+   {
+    "programs": [
+     "B.Tech Food Engineering & Technology"
+    ],
+    "exams": [
+     {
+      "exam": "JEE (Main) 2026",
+      "db": "JEE Main",
+      "use": "30% NE quota + 40% All India via JoSAA/CSAB"
+     },
+     {
+      "exam": "CUET-UG 2026",
+      "db": "CUET UG",
+      "use": "30% seats on CUET-UG score"
+     }
+    ],
+    "class12_min": "60% aggregate",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "B.Tech Lateral Entry"
+    ],
+    "exams": [
+     {
+      "exam": "Tezpur University Entrance Examination (TUEE) 2026",
+      "db": null,
+      "use": "2nd-year lateral entry for diploma holders (45%, 40% SC/ST)"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "B.Des"
+    ],
+    "exams": [
+     {
+      "exam": "UCEED 2026",
+      "db": "UCEED",
+      "use": "any one of"
+     },
+     {
+      "exam": "NID DAT 2026 Prelims",
+      "db": "NID DAT",
+      "use": "any one of"
+     },
+     {
+      "exam": "TUEE 2026",
+      "db": null,
+      "use": "any one of"
+     }
+    ],
+    "class12_min": "60%",
+    "other_steps": "60% NE domicile / 40% All India seats"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Tezpur University Entrance Examination (TUEE)",
+    "body": "Tezpur University",
+    "url": "https://www.tezu.ernet.in/adm26/notice/Prospectus2026.pdf"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.tezu.ernet.in/adm26/notice/Prospectus2026.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Prospectus 2026. Other UG: Integrated M.Sc (Chem, Life Sci, Maths, Physics), Integrated M.Com, Integrated MA English, BA Sociology, BA LLT via CUET-UG 2026 (60%); BA Chinese 30% CUET / 70% on 10+2 marks."
+ },
+ {
+  "id": 2420,
+  "name": "Padre Conceicao College of Engineering",
+  "official_url": "https://dte.goa.gov.in/institute/Degree/6268",
+  "process": "Goa DTE centralised admission via GCET or JEE Main (JEE Main preferred) (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "Goa Common Entrance Test (GCET)",
+      "db": null,
+      "use": "accepted (aggregator)"
+     },
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "accepted; JEE Main candidates get preference (aggregator)"
+     }
+    ],
+    "class12_min": "45% (aggregator)",
+    "other_steps": "DTE Goa merit list and choice filling"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Goa Common Entrance Test (GCET)",
+    "body": "Directorate of Technical Education, Goa",
+    "url": "https://dte.goa.gov.in/"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://dte.goa.gov.in/institute/Degree/6268",
+   "https://www.careers360.com/colleges/padre-conceicao-college-of-engineering-goa/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "DTE Goa (official) lists the institute (code 1008, Verna) with B.E. IT, Computer, E&TC, Mechanical but no admission rules. pccegoa.org now shows unrelated blog/gambling content, so no college page was usable. Exam facts from Careers360 (updated May 2025)."
+ },
+ {
+  "id": 2425,
+  "name": "Quantum University",
+  "official_url": "https://quantumuniversity.edu.in/admissions",
+  "process": "Own 60-min test Q-CARE 2026, then provisional admission letter and fee",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "Q-CARE (Quantum Entrance cum Scholarship Exam) 2026",
+      "db": null,
+      "use": "own test; result leads to Provision Letter of Admission; also decides scholarship"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "online application, slot booking, document submission"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Q-CARE (Quantum Entrance cum Scholarship Exam)",
+    "body": "Quantum University, Roorkee",
+    "url": "https://quantumuniversity.edu.in/care"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.quantumuniversity.edu.in/",
+   "https://quantumuniversity.edu.in/admissions"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Admission procedure page (2026) does not split by programme and does not mention JEE Main (in todo) or class 12 %."
+ },
+ {
+  "id": 2431,
+  "name": "Manakulavinayagar Institute of Technology",
+  "official_url": "https://mvit.edu.in/wp-content/Files/Aboutus/sop_and_policies/policies/MVIT_Admission.pdf",
+  "process": "50% government quota via CENTAC counselling; 50% management quota via CETPPEC merit",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "CENTAC counselling (Puducherry)",
+      "db": null,
+      "use": "50% government/university-quota seats; basis (class 12 marks or exam) not stated in the policy"
+     },
+     {
+      "exam": "Common Entrance Test for Pondicherry Private Engineering Colleges (CETPPEC)",
+      "db": null,
+      "use": "50% management-quota seats on merit"
+     }
+    ],
+    "class12_min": "45% (40% OBC/MBC/SC/ST) in Maths, Physics + one of Chem/Biotech/CS/Biology; age max 21 on 1 July",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Common Entrance Test for Pondicherry Private Engineering Colleges (CETPPEC-UG)",
+    "body": "Pondicherry Private Engineering Colleges Association",
+    "url": "https://smvec.ac.in/wp-content/uploads/2025/12/Schoolof-Engineering.pdf"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://mvit.edu.in/wp-content/Files/Aboutus/sop_and_policies/policies/MVIT_Admission.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "College admission policy notified May 2022 (latest found). CENTAC is a counselling body, not an exam; it is listed here only to describe the government quota. Lateral entry: diploma or B.Sc 45%."
+ },
+ {
+  "id": 2471,
+  "name": "Sri Manakula Vinayagar Engineering College",
+  "official_url": "https://smvec.ac.in/wp-content/uploads/2025/12/Schoolof-Engineering.pdf",
+  "process": "50% government quota via CENTAC counselling; 50% management quota via CETPPEC-UG rank and counselling",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "CENTAC counselling (Puducherry)",
+      "db": null,
+      "use": "50% government-quota seats; basis not stated"
+     },
+     {
+      "exam": "Common Entrance Test for Pondicherry Private Engineering Colleges (CETPPEC-UG)",
+      "db": null,
+      "use": "50% management-quota seats by entrance merit rank and counselling"
+     }
+    ],
+    "class12_min": "45% (40% reserved) in Maths, Physics + one optional (Chem/Biotech/CS/IT etc.); age under 21 on 1 July",
+    "other_steps": "counselling"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Common Entrance Test for Pondicherry Private Engineering Colleges (CETPPEC-UG)",
+    "body": "Pondicherry Private Engineering Colleges Association",
+    "url": "https://smvec.ac.in/wp-content/uploads/2025/12/Schoolof-Engineering.pdf"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.smvec.ac.in/",
+   "https://smvec.ac.in/wp-content/uploads/2025/12/Schoolof-Engineering.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "School of Engineering admission procedure (2025-26 seat matrix). Page says JEE Main is not used (todo listed JEE Main - not confirmed). Autonomous, affiliated to Pondicherry University."
+ },
+ {
+  "id": 2435,
+  "name": "Academy of Maritime Education and Training",
+  "official_url": null,
+  "process": "B.E./B.Tech via own AMET CET; IMU CET mentioned only for B.Sc Nautical Science (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "AMET CET (AMET Entrance Exam)",
+      "db": null,
+      "use": "required for B.E./B.Tech (aggregator)"
+     }
+    ],
+    "class12_min": "50% (PCM for B.E.) (aggregator)",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "B.Sc Nautical Science"
+    ],
+    "exams": [
+     {
+      "exam": "IMU CET",
+      "db": "IMU CET",
+      "use": "mentioned for B.Sc Nautical Science (aggregator)"
+     },
+     {
+      "exam": "AMET CET",
+      "db": null,
+      "use": "accepted (aggregator)"
+     }
+    ],
+    "class12_min": "60% English (aggregator)",
+    "other_steps": "medical certificate from DGS-approved hospital, interview (aggregator)"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "AMET CET (AMET Entrance Exam)",
+    "body": "Academy of Maritime Education and Training (AMET University)",
+    "url": "https://www.ametuniv.ac.in/"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.ametuniv.ac.in/",
+   "https://ametuniv.ac.in/Prospectus-General-2024-25.pdf",
+   "https://collegedunia.com/university/25860-academy-of-maritime-education-and-training-university-amet-chennai/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official site and 2024-25 prospectus link returned no readable text. Facts from Collegedunia (2025-era page with inconsistencies)."
+ },
+ {
+  "id": 2440,
+  "name": "M. I. E. T. Engineering College",
+  "official_url": null,
+  "process": "Class 12 merit + counselling (Tamil Nadu affiliated college; TNEA not confirmed) (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [],
+    "class12_min": "45% (aggregator)",
+    "other_steps": "counselling (aggregator)"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/miet-engineering-college-tiruchirappalli/admission"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official site (mietengg.org) could not be fetched. Careers360 says selection on class 12 marks then counselling; TNEA/management quota not confirmed."
+ },
+ {
+  "id": 2455,
+  "name": "Sanskriti University",
+  "official_url": null,
+  "process": "UG merit on qualifying exam; own SUNAT and CUET UG accepted (aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "Sanskriti University National Aptitude Test (SUNAT)",
+      "db": null,
+      "use": "accepted (aggregator)"
+     },
+     {
+      "exam": "CUET UG",
+      "db": "CUET UG",
+      "use": "accepted (aggregator)"
+     }
+    ],
+    "class12_min": "50% (aggregator)",
+    "other_steps": "document verification"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Sanskriti University National Aptitude Test (SUNAT)",
+    "body": "Sanskriti University, Mathura",
+    "url": "https://engineering.sanskriti.edu.in/eligibility-criteria/"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/university/sanskriti-university-mathura/admission",
+   "https://engineering.sanskriti.edu.in/eligibility-criteria/"
+  ],
+  "checked": "2026-12-16",
+  "notes": "Official engineering eligibility page covers only B.Tech lateral entry for working professionals (diploma + 1 yr experience, Jan-2027 intake). PUEEE (in todo) and JEE Main not mentioned. SUNAT URL is the university's engineering site, not an exam page."
+ },
+ {
+  "id": 2460,
+  "name": "Maharshi Dayanand University, Rohtak",
+  "official_url": "https://hstes.org.in/Documents/2026/Prospectus/BE-BTech-BArch-Prospectus-2026.pdf",
+  "process": "B.Tech at UIET MDU via Haryana HSTES online counselling on JEE Main 2026 rank; leftover seats by institute on JEE then 12th marks",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main 2026 (Paper 1)",
+      "db": "JEE Main",
+      "use": "HSTES counselling on JEE Main rank; vacant seats filled at institute level first on entrance merit, then on qualifying-exam marks"
+     }
+    ],
+    "class12_min": "45% (40% reserved) in required subjects (P+M for CSE/ECE/EE; PCM for Civil/Mech)",
+    "other_steps": "HSTES counselling (techadmissionshry.gov.in)"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://hstes.org.in/Documents/2026/Prospectus/BE-BTech-BArch-Prospectus-2026.pdf"
+  ],
+  "checked": "2026-12-16",
+  "notes": "HSTES 2026 B.E./B.Tech/B.Arch prospectus (exam body) mentions UIET MDU Rohtak (B.Tech Biotechnology seat note); full institute list (Appendix-G) not read. MDU's own site not read. Other MDU UG programmes not covered."
+ },
+ {
+  "id": 2478,
+  "name": "Christ University",
+  "official_url": "https://christuniversity.in/admission/2026-ugpgsp",
+  "process": "Own entrance test (CHRIST-CUET) + skill assessment + micro presentation + personal interview",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches, Kengeri campus: CSE and specialisations, AI&ML, ECE, EEE, Mechanical, Civil, Automobile, Robotics & Mechatronics, etc.)"
+    ],
+    "exams": [
+     {
+      "exam": "CHRIST University Entrance Test (CHRIST-CUET)",
+      "db": "Christ University Entrance",
+      "use": "own online entrance test (90 min), followed by SA, MP and PI"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "Skill Assessment (writing), Micro Presentation, Personal Interview, in person"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://christuniversity.in/uploads/userfiles/file/ADMISSIONS/NEW/BKC/BKC%20UG%20ET%20PROGRAMMES%202026.pdf",
+   "https://christuniversity.in/admission/2026-ugpgsp"
+  ],
+  "notes": "2026 Kengeri campus UG ET programmes PDF lists all B.Tech programmes under the ET route. No JEE/KCET/COMEDK mentioned. Class 12 minimum % not stated in the PDF read.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2483,
+  "name": "Guru Nanak Dev Engineering College",
+  "official_url": "https://www.gndec.ac.in/sites/default/files/IB26.pdf",
+  "process": "B.Tech via JEE Main / 10+2 as per IKGPTU norms; B.Arch via NATA + class 12 (50:50) through IKGPTU counselling; BBA/BCA on class 12",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech CSE",
+     "B.Tech IT",
+     "B.Tech Civil",
+     "B.Tech Electrical",
+     "B.Tech ECE",
+     "B.Tech Mechanical",
+     "B.Tech Robotics & AI"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "JEE Main or 10+2 (non-medical) as per IKGPTU norms; 85% state / 15% outside state"
+     }
+    ],
+    "class12_min": "10+2 with Physics, Maths + one of Chemistry/Biotech/CS/Biology (min % not stated)",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "B.Arch"
+    ],
+    "exams": [
+     {
+      "exam": "NATA",
+      "db": "NATA",
+      "use": "merit on NATA and qualifying exam marks 50:50; centralised IKGPTU counselling"
+     }
+    ],
+    "class12_min": "45% aggregate, PCM/Physics+Maths",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "BBA",
+     "BCA"
+    ],
+    "exams": [],
+    "class12_min": "10+2 any stream",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.gndec.ac.in/",
+   "https://www.gndec.ac.in/sites/default/files/IB26.pdf"
+  ],
+  "notes": "Information Brochure 2026. B.Arch section references session 2025-26. No entrance exam stated for BBA/BCA.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2488,
+  "name": "DELHI TECHNICAL CAMPUS",
+  "official_url": "https://delhitechnicalcampus.ac.in/admission-process/",
+  "process": "GGSIPU-affiliated: B.Tech through IPU counselling on JEE Main; BCA on IPU CET or CUET; plus management quota",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech CSE",
+     "B.Tech AI&ML",
+     "B.Tech CSE (AI&ML)",
+     "B.Tech CSE (Data Science)",
+     "other B.Tech"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "must have appeared in JEE (Main); IPU registration mandatory; admission through NLT/CET/CUET in order of priority (per IPU)"
+     }
+    ],
+    "class12_min": "55% aggregate in PCM, English pass",
+    "other_steps": "Management quota (MQ) round run by college"
+   },
+   {
+    "programs": [
+     "BCA"
+    ],
+    "exams": [
+     {
+      "exam": "GGSIPU CET (BCA)",
+      "db": null,
+      "use": "any one of GGSIPU CET or CUET"
+     },
+     {
+      "exam": "CUET UG",
+      "db": "CUET UG",
+      "use": "any one of GGSIPU CET or CUET"
+     }
+    ],
+    "class12_min": "50% aggregate with Maths/CS, English pass",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "BBA"
+    ],
+    "exams": [],
+    "class12_min": null,
+    "other_steps": "Not detailed on admission page"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "GGSIPU CET (BCA)",
+    "body": "Guru Gobind Singh Indraprastha University",
+    "url": "https://ipu.ac.in/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.delhitechnicalcampus.ac.in/",
+   "https://delhitechnicalcampus.ac.in/admission-process/"
+  ],
+  "notes": "Admission-process page still refers to 2025 exams (JEE-2025, CUET-2025); home page shows MQ admissions 2026-27. BBA rule not given on page.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2502,
+  "name": "DRIEMS University",
+  "official_url": "https://driems.ac.in/admission-overview",
+  "process": "Merit on entrance exam: own DRUET or JEE Main / OJEE (OJEE allotment also used)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "DRIEMS University Entrance Test (DRUET)",
+      "db": null,
+      "use": "own entrance test; any one of"
+     },
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "any one of (technical courses)"
+     },
+     {
+      "exam": "OJEE",
+      "db": null,
+      "use": "any one of; OJEE-allotted candidates report to university"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "DRUET",
+    "body": "DRIEMS University",
+    "url": "https://admissions.driems.ac.in/"
+   },
+   {
+    "exam": "OJEE",
+    "body": "Odisha Joint Entrance Examination Committee",
+    "url": "https://ojee.nic.in/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.driems.ac.in/",
+   "https://driems.ac.in/admission-overview"
+  ],
+  "notes": "Overview page names DRUET-2024 (likely not updated) and lists JEE Main, OJEE, NEET, CAT etc. generally, not per programme. Brochure 2026-27 PDF is image-only; per-programme rules not read. OJEE URL not opened.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2506,
+  "name": "Govt. Engineering College",
+  "official_url": "https://www.gecbh.ac.in/btech.php",
+  "process": "KEAM rank, allotment by CEE Kerala",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "KEAM",
+      "db": "KEAM",
+      "use": "all seats on the entrance exam conducted by the Commissioner for Entrance Examinations, Kerala"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.gecbh.ac.in/",
+   "https://www.gecbh.ac.in/btech.php"
+  ],
+  "notes": "Identified as Government Engineering College Barton Hill, Thiruvananthapuram (gecbh.ac.in). Page says admission to all seats via CEE entrance exam (KEAM).",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2510,
+  "name": "DAV Institute of Engineering & Technology",
+  "official_url": "https://davietjal.org/admissions-2/b-tech/",
+  "process": "B.Tech on JEE Main rank; LEET on qualifying exam merit",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "admission on the basis of JEE (Main) rank; 85% state / 15% outside state"
+     }
+    ],
+    "class12_min": "45% (40% reserved) in Physics, Maths + one optional subject",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "B.Tech Lateral Entry"
+    ],
+    "exams": [],
+    "class12_min": "Diploma/B.Sc 45%",
+    "other_steps": "inter-se merit in qualifying exam"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://davietjal.org/",
+   "https://davietjal.org/admissions-2/b-tech/"
+  ],
+  "notes": "BBA and BCA pages exist but were not read. Prospectus 2026 PDF not read.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2516,
+  "name": "Panipat Institute of Engineering & Technology",
+  "official_url": "https://www.piet.co.in/admissions/admission-process",
+  "process": "B.Tech on JEE Main + class 12 merit; BBA/BCA on college merit list",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "qualifying JEE Main score plus merit in qualifying exam"
+     }
+    ],
+    "class12_min": "45% PCM (40% SC/ST)",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "BBA",
+     "BCA"
+    ],
+    "exams": [],
+    "class12_min": "BBA 50% any stream",
+    "other_steps": "college merit list"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.piet.co.in/admissions/admission-process",
+   "https://www.careers360.com/colleges/panipat-institute-of-engineering-and-technology-panipat/admission"
+  ],
+  "notes": "Official admission-process page is script-rendered and returned no text; facts from Careers360. HSTES counselling role for B.Tech not confirmed.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2522,
+  "name": "Govt. Engineering College, Painavu P.O., ldukki- 685 603",
+  "official_url": "https://www.gecidukki.ac.in/Admission-procedure",
+  "process": "KEAM via CEE Kerala allotment",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech CSE",
+     "B.Tech IT",
+     "B.Tech ECE",
+     "B.Tech EEE",
+     "B.Tech Mechanical",
+     "B.Tech Robotics & AI"
+    ],
+    "exams": [
+     {
+      "exam": "KEAM",
+      "db": "KEAM",
+      "use": "allotment by Commissioner for Entrance Examinations, Kerala"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.gecidukki.ac.in/",
+   "https://www.gecidukki.ac.in/Admission-procedure"
+  ],
+  "notes": "College page says only 'Visit CEE Website for details'; KEAM is the CEE exam (inferred from CEE reference, not named on page).",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2498,
+  "name": "Geetanjali Institute of Technical Studies",
+  "official_url": null,
+  "process": "B.Tech through REAP (Rajasthan Engineering Admission Process): JEE Main score priority, else class 12 merit",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "REAP merit; JEE Main scorers get priority over class 12 merit"
+     }
+    ],
+    "class12_min": "45% (40% reserved)",
+    "other_steps": "REAP state counselling; seats also filled on class 12 merit (JEE Main scorers first)"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/geetanjali-institute-of-technical-studies-udaipur/admission"
+  ],
+  "notes": "Official site gitsudaipur.ac.in could not be fetched (robots unreachable). REAP is a counselling process, not an exam.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2529,
+  "name": "Gateway Institute Of Engineering & Technology",
+  "official_url": null,
+  "process": "B.Tech on JEE Main; BCA on class 12 merit",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "valid JEE Main score required"
+     }
+    ],
+    "class12_min": "50% with PCM",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "BCA"
+    ],
+    "exams": [],
+    "class12_min": "50% any stream",
+    "other_steps": "merit in qualifying exam"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/gateway-institute-of-engineering-and-technology-sonipat/admission"
+  ],
+  "notes": "Official website not found in search; facts from Careers360 only. HSTES counselling not mentioned.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2537,
+  "name": "Tamil Nadu Dr.J.Jayalalithaa Fisheries University",
+  "official_url": "https://admission.tnjfu.ac.in/admission-info",
+  "process": "Class 12 (HSC) merit, rank list on aggregate marks, counselling; no entrance exam",
+  "rules": [
+   {
+    "programs": [
+     "B.F.Sc",
+     "B.Tech Biotechnology"
+    ],
+    "exams": [],
+    "class12_min": "HSC with Physics, Chemistry + Biology & Maths / Biology & elective / Botany & Zoology",
+    "other_steps": "rank list + counselling"
+   },
+   {
+    "programs": [
+     "B.Tech Fisheries Engineering",
+     "B.Tech Food Technology"
+    ],
+    "exams": [],
+    "class12_min": "HSC with Physics, Chemistry + Biology & Maths or Maths & CS/IT",
+    "other_steps": "rank list + counselling"
+   },
+   {
+    "programs": [
+     "BBA (Fisheries Enterprise Management)",
+     "B.Voc (IFPT, IA, IFT)"
+    ],
+    "exams": [],
+    "class12_min": "HSC any stream",
+    "other_steps": "rank on aggregate/average of all subjects"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://admission.tnjfu.ac.in/admission-info"
+  ],
+  "notes": "Merit list based on aggregate HSC marks; no entrance exam mentioned. Age limit 21 (general). Application window 2026-05-15 to 2026-06-14 on page.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2541,
+  "name": "G S F C UNIVERSITY",
+  "official_url": "https://www.gsfcuniversity.ac.in/upload/file/Circular_Merit%20Lis_B.Tech%20Proram_19th%20June%202026.pdf",
+  "process": "B.Tech: separate JEE Main and GUJCET merit lists (2026-27)",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (School of Technology, all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "JEE merit list; any one of JEE Main or GUJCET"
+     },
+     {
+      "exam": "GUJCET",
+      "db": "GUJCET",
+      "use": "GUJCET merit list; any one of"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "branch by preference and seat availability"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.gsfcuniversity.ac.in/upload/file/Circular_Merit%20Lis_B.Tech%20Proram_19th%20June%202026.pdf"
+  ],
+  "notes": "2026-27 merit list circular. Other UG programmes (B.Sc, BBA, B.Com) not checked. 2025-26 B.Tech admission criteria PDF exists but not read.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2547,
+  "name": "Rabindranath Tagore University",
+  "official_url": "https://rntu.ac.in/admission",
+  "process": "Own AISECT Joint Entrance Examination (AJEE) for UG; class 12 eligibility",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "AISECT Joint Entrance Examination (AJEE)",
+      "db": null,
+      "use": "university's entrance exam for UG/PG programmes (AISECT group)"
+     }
+    ],
+    "class12_min": "B.Tech 45% (40% SC/ST); B.Tech ECE Semiconductor Design 50% (45% reserved); BBA Business Analytics 55%",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "AJEE (AISECT Joint Entrance Examination)",
+    "body": "AISECT Group of Universities",
+    "url": "https://rntu.ac.in/admission"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://rntu.ac.in/admission"
+  ],
+  "notes": "Page does not say whether JEE Main or class 12 merit is used as alternative to AJEE.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2552,
+  "name": "Baba Banda Singh Bahadur Engineering College, Fatehgarh Sahib",
+  "official_url": "https://bbsbec.edu.in/ug-programs-admission/",
+  "process": "JEE merit / qualifying exam marks; 2/3 seats via IKGPTU central counselling, 1/3 management quota (JEE merit first, then class 12)",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech CSE",
+     "B.Tech Mechanical",
+     "B.Tech Electrical",
+     "B.Tech ECE",
+     "B.Tech Civil",
+     "B.Tech Agriculture Engg",
+     "B.Tech CSE (AI&ML)",
+     "B.Tech AI&DS"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "JEE merit list (IKGPTU counselling and management quota first preference); else qualifying exam marks"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "20% LEET seats for diploma holders"
+   },
+   {
+    "programs": [
+     "BCA",
+     "BBA",
+     "B.Com Hons",
+     "B.Sc Non Medical",
+     "B.Voc"
+    ],
+    "exams": [],
+    "class12_min": null,
+    "other_steps": "marks in qualifying examination"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://bbsbec.edu.in/",
+   "https://bbsbec.edu.in/ug-programs-admission/"
+  ],
+  "notes": "One general policy for all programmes; eligibility refers to IKGPTU brochure.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2570,
+  "name": "Indira Gandhi Institute of Technology (IGIT), Sarang",
+  "official_url": "https://igitsarang.ac.in/",
+  "process": "B.Tech via OJEE counselling (JEE Main or OJEE rank); institute-level spot admission for vacancies",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "any one of; JEE Main score holders need not take OJEE; allotment via OJEE counselling"
+     },
+     {
+      "exam": "OJEE",
+      "db": null,
+      "use": "any one of; via OJEE counselling"
+     }
+    ],
+    "class12_min": "45% (per aggregator)",
+    "other_steps": "institute-level spot admission for vacant seats"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "OJEE",
+    "body": "Odisha Joint Entrance Examination Committee",
+    "url": "https://ojee.nic.in/"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://igitsarang.ac.in/",
+   "https://www.careers360.com/colleges/indira-gandhi-institute-of-technology-sarang/admission"
+  ],
+  "notes": "Official home page only shows 2026-27 B.Tech spot admission and counselling notices; exam rules come from Careers360.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2557,
+  "name": "Ambala College of Engineering & Applied Research",
+  "official_url": null,
+  "process": "B.Tech on JEE Main (+ class 12); LEET via HSTES; BBA on class 12 marks",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "valid JEE Main score; about 50% seats on JEE Main rank"
+     }
+    ],
+    "class12_min": "45%",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "B.Tech Lateral Entry"
+    ],
+    "exams": [
+     {
+      "exam": "OLET LEET (Engg) by HSTES",
+      "db": null,
+      "use": "lateral entry to 2nd year"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "BBA"
+    ],
+    "exams": [],
+    "class12_min": "45%",
+    "other_steps": "class 12 marks"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/ambala-college-of-engineering-and-applied-research-ambala/admission"
+  ],
+  "notes": "Official website not found in search; facts from Careers360 only.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2582,
+  "name": "DHANEKULA INSTITUTE OF ENGINEERING & TECHNOLOGY",
+  "official_url": "https://diet.ac.in/about/admissions/",
+  "process": "A-category (convener) on AP EAPCET rank; 30% B-category management quota per govt norms; ECET lateral entry",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech CSE",
+     "B.Tech CSE (AI-ML)",
+     "B.Tech ECE",
+     "B.Tech Civil",
+     "B.Tech EEE",
+     "B.Tech Mechanical"
+    ],
+    "exams": [
+     {
+      "exam": "AP EAPCET",
+      "db": "AP EAPCET",
+      "use": "A-category convener seats on EAPCET rank (college code DHAN)"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "30% B-category management seats as per Govt eligibility"
+   },
+   {
+    "programs": [
+     "B.Tech Lateral Entry"
+    ],
+    "exams": [
+     {
+      "exam": "AP ECET",
+      "db": null,
+      "use": "10% supernumerary lateral entry seats for diploma holders"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "AP ECET",
+    "body": "APSCHE (conducted for AP)",
+    "url": "https://cets.apsche.ap.gov.in/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://diet.ac.in/",
+   "https://diet.ac.in/about/admissions/"
+  ],
+  "notes": "Admissions page says 'EAMCET' (old name of AP EAPCET); B-category page mentions 2023-24, site last updated 20-11-2024. ECET URL not opened.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2605,
+  "name": "Shri Ram Murti Smarak College of Engineering & Technology",
+  "official_url": "https://www.srms.ac.in/cetr/?p=24723",
+  "process": "85% seats via UPTAC counselling on JEE Main / CUET-UG; 15% management quota on 10+2 PCM merit (60%) + objective assessment",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech CSE",
+     "B.Tech CSE (AI/ML)",
+     "B.Tech CSE (Data Science)",
+     "B.Tech ECE",
+     "B.Tech EEE",
+     "B.Tech IT",
+     "B.Tech Mechanical"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "UPTAC online counselling, 85% of intake"
+     },
+     {
+      "exam": "CUET UG",
+      "db": "CUET UG",
+      "use": "UPTAC online counselling (JEE Main/CUET-UG merit)"
+     }
+    ],
+    "class12_min": "60% PCM for management quota",
+    "other_steps": "management quota: 10+2 merit + brief objective assessment"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.srms.ac.in/cet/",
+   "https://www.srms.ac.in/cetr/?p=24723"
+  ],
+  "notes": "Admission procedure read is for sister institute SRMS CETR Bareilly (same SRMS Trust, AKTU-affiliated); SRMS CET page lists branches only. Treat as SRMS group policy.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2609,
+  "name": "G. L. A. University",
+  "official_url": "https://www.gla.ac.in/admissions",
+  "process": "Own online entrance test GLAET for all courses",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "GLA Entrance Test (GLAET)",
+      "db": "GLAET",
+      "use": "admission to all courses (except Ph.D.) on online entrance test"
+     }
+    ],
+    "class12_min": "50% in Physics+Maths+Chem/CS and 50% overall (75% for B.Tech Hons with Intel/NEC); 5% SC/ST relaxation",
+    "other_steps": "document verification"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.gla.ac.in/admissions",
+   "https://university.careers360.com/articles/gla-university-opens-admissions-2026-for-mathura-and-greater-noida-campuses"
+  ],
+  "notes": "Official page: online entrance test for all courses; B.Tech 2026 deadline 31 Mar 2026. Class 12 minimums from Careers360 article. No JEE Main/CUET route found.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2614,
+  "name": "Mahatama Jyotiba Phule Rohikhand University, Bareilly",
+  "official_url": "https://mjpru.ac.in/NoticeBoard/Admission/2026/BTechFirstCounselingLetter18062026.pdf",
+  "process": "University campus B.Tech counselling: JEE Main rank first, then 10+2 merit",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (university campus)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "first priority counselling by JEE Main rank"
+     }
+    ],
+    "class12_min": null,
+    "other_steps": "then all registered candidates on 10+2 merit; reservation per UP rules"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.mjpru.ac.in/",
+   "https://mjpru.ac.in/NoticeBoard/Admission/2026/BTechFirstCounselingLetter18062026.pdf"
+  ],
+  "notes": "2026-27 first counselling notice. Branches not listed. Lateral entry counselling also run separately.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2619,
+  "name": "P A College of Engineering, MANGALORE",
+  "official_url": "https://pace.edu.in/admissions.php",
+  "process": "KCET (KEA) government quota; management/NRI quota by application + counselling",
+  "rules": [
+   {
+    "programs": [
+     "B.E. AI&ML",
+     "B.E. CSE",
+     "B.E. Biotechnology",
+     "B.E. Civil",
+     "B.E. ECE",
+     "B.E. Mechanical"
+    ],
+    "exams": [
+     {
+      "exam": "KCET",
+      "db": "KCET",
+      "use": "government quota seats via KEA (CET code E055)"
+     }
+    ],
+    "class12_min": "45% in Physics, Maths + optional (40% Karnataka SC/ST/OBC)",
+    "other_steps": "management/NRI quota: brochure, document verification and counselling (no exam specified)"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://pace.edu.in/",
+   "https://pace.edu.in/admissions.php"
+  ],
+  "notes": "COMEDK not mentioned on the admissions page.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2593,
+  "name": "V.V.College of Engineering",
+  "official_url": "https://www.vvcoe.org/admission",
+  "process": "TNEA counselling (class 12 marks, TNEA code 4864) per DoTE Tamil Nadu guidelines; no entrance exam",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [],
+    "class12_min": "45% avg in Maths, Physics, Chemistry (OC); 40% for BC/MBC/SC/ST",
+    "other_steps": "TNEA single-window counselling (code 4864); admissions per DoTE Tamil Nadu"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.vvcoe.org/",
+   "https://www.vvcoe.org/admission"
+  ],
+  "notes": "Address on site is Tisaiyanvilai, Tuticorin district (listed as Tirunelveli). Management quota not described.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2600,
+  "name": "GOVT. ENGINEERING COLLEGE, HASSAN",
+  "official_url": "https://gechassan.ac.in/",
+  "process": "KCET rank via KEA (government college)",
+  "rules": [
+   {
+    "programs": [
+     "B.E. Mechanical",
+     "B.E. Civil",
+     "B.E. CSE",
+     "B.E. ECE"
+    ],
+    "exams": [
+     {
+      "exam": "KCET",
+      "db": "KCET",
+      "use": "admission on KCET score and rank (KEA counselling)"
+     }
+    ],
+    "class12_min": "45% in required subjects (40% reserved)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://gechassan.ac.in/",
+   "https://www.careers360.com/colleges/government-engineering-college-hassan/admission"
+  ],
+  "notes": "Official site lists 4 B.E. programmes (60+3 SNQ each, DTE Bangalore) but no admission text; KCET rule from Careers360 (2024 section).",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2624,
+  "name": "Oriental University - Indore",
+  "official_url": "https://admission.oui.edu.in/",
+  "process": "B.Tech on JEE Main / class 12 merit (per aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "B.Tech admission based on JEE Main performance; else merit in qualifying exam"
+     }
+    ],
+    "class12_min": "45% (40% SC/ST)",
+    "other_steps": "document verification"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://oui.edu.in/",
+   "https://admission.oui.edu.in/",
+   "https://www.careers360.com/university/oriental-university-indore/admission"
+  ],
+  "notes": "Official portal links an Admission-Eligibility-Criterias-2026-27 PDF but its URL was not readable; facts from Careers360, which also lists UCEED and CUET UG for some UG courses.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2629,
+  "name": "Vidya Vihar Institute of Technology",
+  "official_url": null,
+  "process": "Merit on previous academic marks (per aggregator); Bihar UGEAC role not confirmed",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [],
+    "class12_min": "45%",
+    "other_steps": "merit on qualifying exam marks"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/vidya-vihar-institute-of-technology-purnea/admission"
+  ],
+  "notes": "Official website not found. Careers360 says admission is merit-based on previous marks; no entrance exam listed. Bihar state counselling (UGEAC, via JEE Main) may also apply but not confirmed.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2634,
+  "name": "RAYAT BAHRA UNIVERSITY",
+  "official_url": null,
+  "process": "Own entrance exam where applicable + class 12 eligibility (per aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "B.Tech (all branches)"
+    ],
+    "exams": [
+     {
+      "exam": "Rayat Bahra University entrance exam",
+      "db": null,
+      "use": "final selection on marks in the university entrance exam (if applicable)"
+     }
+    ],
+    "class12_min": "60% with Physics, Maths + Chem/Biotech/Bio/Tech Vocational",
+    "other_steps": null
+   },
+   {
+    "programs": [
+     "BCA",
+     "BBA",
+     "B.Pharm",
+     "BA"
+    ],
+    "exams": [],
+    "class12_min": "BCA 60%; BBA 50%; B.Pharm 55%; BA 45%",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.rayatbahrauniversity.edu.in/",
+   "https://www.careers360.com/university/rayat-bahra-university-mohali/admission"
+  ],
+  "notes": "rayatbahrauniversity.edu.in home page had no institution/admission content. Careers360 does not name the entrance test or mention JEE Main; not added to new_exams since unnamed.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 2474,
+  "name": "Lukhdhirji Engineering College",
+  "official_url": null,
+  "process": "ACPC Gujarat merit: 60% class 12 + 40% GUJCET/JEE Main (per aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "*"
+    ],
+    "exams": [
+     {
+      "exam": "GUJCET",
+      "db": "GUJCET",
+      "use": "any one of; merit = class 12 (60%) + entrance (40%)"
+     },
+     {
+      "exam": "JEE Main",
+      "db": "JEE Main",
+      "use": "any one of"
+     }
+    ],
+    "class12_min": "35% (per aggregator)",
+    "other_steps": "ACPC state counselling"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/lukhdhirji-engineering-college-morbi/admission"
+  ],
+  "notes": "Government engineering college, Morbi; official site not found in search. ACPC counselling not mentioned on Careers360 page (standard Gujarat route).",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 3056,
+  "name": "Alliance School of Law, Bangalore",
+  "official_url": "https://www.alliance.edu.in/programmes/llb/admission-process",
+  "process": "Accepted test scores CLAT or own AUSAT, plus personal interview",
+  "rules": [
+   {
+    "programs": [
+     "BA LLB Hons",
+     "BBA LLB Hons"
+    ],
+    "exams": [
+     {
+      "exam": "CLAT",
+      "db": "CLAT",
+      "use": "accepted test score (any one of)"
+     },
+     {
+      "exam": "Alliance University Scholastic Aptitude Test (AUSAT)",
+      "db": null,
+      "use": "own test; accepted test score (any one of); also used for scholarships"
+     }
+    ],
+    "class12_min": "not clearly stated for integrated LLB (50% listed for 3-yr LLB)",
+    "other_steps": "personal interview assessment"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "AUSAT",
+    "body": "Alliance University",
+    "url": "https://www.alliance.edu.in/programmes/llb/admission-process"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.alliance.edu.in/programmes/llb/admission-process"
+  ],
+  "notes": "Page mainly covers 3-yr LLB but lists CLAT and AUSAT under Accepted Test Scores and has an integrated-programme table; 3-yr LLB uses ACLAT + online interview. ACLAT (listed in todo) not confirmed for integrated BA/BBA LLB.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 6052,
+  "name": "Alliance School of Business, Bangalore",
+  "official_url": "https://www.alliance.edu.in/programmes/bba-honours/admission-process",
+  "process": "Own AUMAT test (required) + personal interview; CUET/IPMAT/UGAT/SAT scores accepted (scholarships)",
+  "rules": [
+   {
+    "programs": [
+     "BBA Hons",
+     "BBA Hons Advantage ACCA",
+     "BBA Hons Advantage CMA",
+     "BBA Sports Management"
+    ],
+    "exams": [
+     {
+      "exam": "Alliance Undergraduate Management Aptitude Test (AUMAT)",
+      "db": null,
+      "use": "own test; application step for all applicants"
+     },
+     {
+      "exam": "CUET UG",
+      "db": "CUET UG",
+      "use": "accepted test score; scholarship tiers (e.g. >=90% -> 30% tuition)"
+     },
+     {
+      "exam": "IPMAT",
+      "db": "IPMAT Indore",
+      "use": "accepted test score; scholarship (>=90 percentile -> 50% waiver)"
+     },
+     {
+      "exam": "UGAT",
+      "db": "UGAT",
+      "use": "accepted test score"
+     },
+     {
+      "exam": "SAT",
+      "db": null,
+      "use": "accepted test score"
+     }
+    ],
+    "class12_min": "50% aggregate (5% SC/ST relaxation)",
+    "other_steps": "personal interview; selection on overall profile"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "AUMAT",
+    "body": "Alliance University",
+    "url": "https://www.alliance.edu.in/programmes/bba-honours/admission-process"
+   },
+   {
+    "exam": "SAT",
+    "body": "College Board",
+    "url": "https://satsuite.collegeboard.org/sat"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.alliance.edu.in/programmes/bba-honours/admission-process"
+  ],
+  "notes": "Page targets 2027-28 intake. ACCA/CMA appear only as partner logos; Sports Management not on this page. IPMAT not specified as Indore or Rohtak.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 6222,
+  "name": "Alliance University, Bangalore",
+  "official_url": "https://allianceonline.edu.in/apply-now/",
+  "process": "Online programmes: class 12 eligibility + application review, no entrance exam (per aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "Online BBA"
+    ],
+    "exams": [],
+    "class12_min": "50% (45% SC/ST)",
+    "other_steps": "online application and document verification"
+   },
+   {
+    "programs": [
+     "Online B.Com Hons"
+    ],
+    "exams": [],
+    "class12_min": null,
+    "other_steps": "not detailed"
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/university/alliance-university-bangalore/online-bba-online-course"
+  ],
+  "notes": "No entrance exam found for online programmes; IPMAT Indore (listed in todo) not supported. Alliance Online site not read.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 3055,
+  "name": "Saveetha School of Law, Saveetha University, Chennai",
+  "official_url": "https://saveethalaw.com/admissions",
+  "process": "Own admission test score + group discussion + interview",
+  "rules": [
+   {
+    "programs": [
+     "BA LLB Hons",
+     "BBA LLB Hons",
+     "B.Com LLB Hons",
+     "B.Sc LLB Hons"
+    ],
+    "exams": [
+     {
+      "exam": "Saveetha School of Law Admission Test",
+      "db": null,
+      "use": "own admission test; score + GD + interview"
+     }
+    ],
+    "class12_min": "60%",
+    "other_steps": "group discussion and interview"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "Saveetha Law Admission Test",
+    "body": "Saveetha School of Law (SIMATS)",
+    "url": "https://saveethalaw.com/admissions"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.saveethalaw.com/",
+   "https://saveethalaw.com/admissions",
+   "https://www.careers360.com/colleges/saveetha-school-of-law-saveetha-university-chennai/admission"
+  ],
+  "notes": "Official page says 'Admission Test Score, Group Discussion and Interview' without naming the test; Careers360 names it Saveetha Law Admission Test (SLAT) - not the Symbiosis SLAT, so db null. CLAT/SET listed only by Careers360 as 'to be notified'. B.Sc LLB not listed on official site.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 3087,
+  "name": "ICFAI Law School, Dehradun",
+  "official_url": "https://www.iudehradun.edu.in/icfai-law-school-dehradun/law/ugprograms/ba-llb-hons",
+  "process": "CLAT / LSAT score or merit + personal interview",
+  "rules": [
+   {
+    "programs": [
+     "BA LLB Hons",
+     "BBA LLB Hons"
+    ],
+    "exams": [
+     {
+      "exam": "CLAT",
+      "db": "CLAT",
+      "use": "admission based on CLAT score (any one of)"
+     },
+     {
+      "exam": "LSAT",
+      "db": null,
+      "use": "LSAT score accepted (any one of)"
+     }
+    ],
+    "class12_min": "50% aggregate (best five incl. English)",
+    "other_steps": "personal interview; merit; extracurricular weightage"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "LSAT (LSAT-India)",
+    "body": "Law School Admission Council",
+    "url": "https://www.lsac.org/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.iudehradun.edu.in/",
+   "https://www.iudehradun.edu.in/icfai-law-school-dehradun/law/ugprograms/ba-llb-hons"
+  ],
+  "notes": "BA LLB page read; BBA LLB page not read (assumed same). ILSAT not mentioned on Dehradun page. LSAC URL not opened.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 3157,
+  "name": "ICFAI University, Sikkim",
+  "official_url": "https://www.iusikkim.edu.in/assets/pdf/Admission-Brochure-2026.pdf",
+  "process": "CLAT / LSAT scores or ILSAT 2026",
+  "rules": [
+   {
+    "programs": [
+     "BA LLB Hons",
+     "BBA LLB Hons"
+    ],
+    "exams": [
+     {
+      "exam": "ILSAT",
+      "db": "ILSAT",
+      "use": "any one of"
+     },
+     {
+      "exam": "CLAT",
+      "db": "CLAT",
+      "use": "any one of"
+     },
+     {
+      "exam": "LSAT",
+      "db": null,
+      "use": "any one of"
+     }
+    ],
+    "class12_min": "50% aggregate; age max 21 (BCI relaxation)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "LSAT (LSAT-India)",
+    "body": "Law School Admission Council",
+    "url": "https://www.lsac.org/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://www.iusikkim.edu.in/",
+   "https://www.iusikkim.edu.in/assets/pdf/Admission-Brochure-2026.pdf"
+  ],
+  "notes": "Admission Brochure 2026. Class 12 marks used for merit scholarships.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 3605,
+  "name": "ICFAI Law School, Bangalore",
+  "official_url": "https://www.ifheindia.org/bsassets/pdf/IFHE-Bengaluru-Law-Application-2026.pdf",
+  "process": "CLAT or ILSAT 2026 qualification; selection on ILSAT merit + personal interview + academics",
+  "rules": [
+   {
+    "programs": [
+     "BBA LLB Hons"
+    ],
+    "exams": [
+     {
+      "exam": "ILSAT",
+      "db": "ILSAT",
+      "use": "qualify in CLAT or ILSAT; selection on ILSAT merit"
+     },
+     {
+      "exam": "CLAT",
+      "db": "CLAT",
+      "use": "qualify in CLAT or ILSAT"
+     }
+    ],
+    "class12_min": "50% aggregate, single attempt, English medium",
+    "other_steps": "personal interview"
+   },
+   {
+    "programs": [
+     "BAJ LLB Hons"
+    ],
+    "exams": [],
+    "class12_min": null,
+    "other_steps": "not covered in 2026 application"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.ifheindia.org/bsassets/pdf/IFHE-Bengaluru-Law-Application-2026.pdf"
+  ],
+  "notes": "IFHE Bengaluru 2026 law application covers only BBA-LLB (Hons); BAJ LLB not found.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 3379,
+  "name": "CSI College for Legal Studies, Kanakkary",
+  "official_url": null,
+  "process": "KLEE (Kerala Law Entrance Exam by CEE Kerala)",
+  "rules": [
+   {
+    "programs": [
+     "B.Com LLB",
+     "B.Com LLB Hons Integrated",
+     "BA LLB Hons Integrated"
+    ],
+    "exams": [
+     {
+      "exam": "KLEE",
+      "db": "KLEE",
+      "use": "main mode of entry; CEE Kerala allotment"
+     }
+    ],
+    "class12_min": "10+2 pass any stream (min % not stated)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.careers360.com/colleges/csi-college-for-legal-studies-kanakkary/admission"
+  ],
+  "notes": "Official website not found; facts from Careers360. Management quota not mentioned.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 4018,
+  "name": "School of Law and Legal Studies, Sanjeev Agrawal Global Educational University, Bhopal",
+  "official_url": "https://sageuniversity.in/",
+  "process": "Merit on SAGE Entrance Exam (SEE)",
+  "rules": [
+   {
+    "programs": [
+     "BA LLB Hons"
+    ],
+    "exams": [
+     {
+      "exam": "SAGE Entrance Exam (SEE)",
+      "db": "SAGE SEE",
+      "use": "admission purely on merit in SEE"
+     }
+    ],
+    "class12_min": "10+2 any stream (min % not stated)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "aggregator",
+  "sources": [
+   "https://careers360.com/colleges/school-of-law-and-legal-studies-sanjeev-agrawal-global-educational-university-bhopal/ba-llb-hons-course",
+   "https://sageuniversity.in/"
+  ],
+  "notes": "Official SAGE Indore site (sister campus; Bhopal is sageuniversity.edu.in) confirms SEE 2026-27 for law admissions; BA LLB rule itself from Careers360. CLAT not mentioned.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 4155,
+  "name": "Sureswar Dutta Law College, Howrah",
+  "official_url": "https://snlawcollege.ac.in/Admin_xtrf/notice/6509cu.pdf",
+  "process": "University of Calcutta CULET-UG merit + e-counselling",
+  "rules": [
+   {
+    "programs": [
+     "BA LLB"
+    ],
+    "exams": [
+     {
+      "exam": "CULET-UG (Calcutta University Law Entrance Test)",
+      "db": "CULET",
+      "use": "merit list on entrance marks; seats via e-counselling"
+     }
+    ],
+    "class12_min": "45% best of four (42% OBC/EWS, 40% SC/ST/PWD), English pass",
+    "other_steps": "e-counselling"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://snlawcollege.ac.in/Admin_xtrf/notice/6509cu.pdf"
+  ],
+  "notes": "University of Calcutta Faculty of Law notice for 2025-26 (hosted on Surendranath Law College site) lists Sureswar Dutta Law College among 14 participating colleges. 2026-27 notice not found.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 6014,
+  "name": "Indian Institute of Management Kozhikode (BMS)",
+  "official_url": "https://www.iimk.ac.in/academic-programmes/BMS/bms-admission-overview",
+  "process": "IIMK BMS Aptitude Test -> shortlist (test + Class X) -> personal interview; final on qualifying exam, PI, gender diversity",
+  "rules": [
+   {
+    "programs": [
+     "BMS (4-yr)"
+    ],
+    "exams": [
+     {
+      "exam": "IIMK BMS Aptitude Test",
+      "db": "IIMK BMS AT",
+      "use": "own test (verbal + quant); shortlisting index with Class X marks"
+     }
+    ],
+    "class12_min": "60% aggregate",
+    "other_steps": "personal interview"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://www.iimk.ac.in/academic-programmes/BMS/bms-admission-overview"
+  ],
+  "notes": "Overview refers to IIMK BMS AT 2027. 2026-30 admission policy PDF failed to load.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 6071,
+  "name": "Bharati Vidyapeeth's Institute of Management and Entrepreneurship Development, Pune",
+  "official_url": "https://bvuniversity.edu.in/entrance-exam",
+  "process": "Bharati Vidyapeeth BBA/BCA entrance test (BUMAT) -> combined BBA merit list",
+  "rules": [
+   {
+    "programs": [
+     "BBA"
+    ],
+    "exams": [
+     {
+      "exam": "BUMAT (Bharati Vidyapeeth BBA/BCA entrance test)",
+      "db": "BUMAT",
+      "use": "rank in combined BBA merit list"
+     }
+    ],
+    "class12_min": "10+2 pass (min % not stated)",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://bvuniversity.edu.in/entrance-exam",
+   "https://bvuniversity.edu.in/admission/admission-counselling-update",
+   "https://careers360.com/colleges/bharati-vidyapeeths-institute-of-management-and-entrepreneurship-development-pune/bba-course"
+  ],
+  "notes": "Official entrance page lists 'BBA/BCA (BUMAT) Entrance Test Details-2026'; merit-list basis from Careers360. 'BVP CET' (listed in todo) is the umbrella CET name; BBA paper is BUMAT.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 6201,
+  "name": "School of Leadership and Management, Manav Rachna International Institute of Research and Studies, Faridabad",
+  "official_url": "https://www.manavrachna.edu.in/mriirs/academics/bachelor-of-business-administration-general",
+  "process": "Shortlist on MRNAT / CUET / SAT score or qualifying exam marks",
+  "rules": [
+   {
+    "programs": [
+     "BBA",
+     "BBA Business Intelligence and Analytics",
+     "BBA Digital Marketing",
+     "BBA Global Dual Degree IB with Nottingham Trent University, UK",
+     "BBA Global Dual Degree with KEDGE Business School"
+    ],
+    "exams": [
+     {
+      "exam": "MRNAT",
+      "db": "MRNAT",
+      "use": "any one of; own test, scores picked up for merit"
+     },
+     {
+      "exam": "CUET UG",
+      "db": "CUET UG",
+      "use": "any one of"
+     },
+     {
+      "exam": "SAT",
+      "db": null,
+      "use": "any one of (shortlisting on SAT/MRNAT/qualifying marks)"
+     }
+    ],
+    "class12_min": "50% aggregate in five subjects, English compulsory",
+    "other_steps": "possible personal interview/advisory meeting; vacant seats on class 12 merit"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "SAT",
+    "body": "College Board",
+    "url": "https://satsuite.collegeboard.org/sat"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://manavrachna.edu.in//mriirs/admissions/admission-process",
+   "https://www.manavrachna.edu.in/mriirs/academics/bachelor-of-business-administration-general"
+  ],
+  "notes": "Read BBA General page and general admission process; specialisation and dual-degree pages not read separately (assumed same rule).",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 6482,
+  "name": "Sir Padampat Singhania University, Udaipur",
+  "official_url": "https://www.spsu.ac.in/",
+  "process": "SPSAT + past academics + personal interview (per aggregator)",
+  "rules": [
+   {
+    "programs": [
+     "BBA",
+     "BBA Corporate Communication Hons",
+     "BBA Performing Arts Theatre Hons",
+     "BBA Sports Management Hons"
+    ],
+    "exams": [
+     {
+      "exam": "Sir Padampat Singhania Admission Test (SPSAT)",
+      "db": null,
+      "use": "own aptitude test"
+     }
+    ],
+    "class12_min": "60% in Class X and XII",
+    "other_steps": "personal interview"
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "SPSAT",
+    "body": "Sir Padampat Singhania University",
+    "url": "https://admissions.spsu.ac.in/"
+   }
+  ],
+  "conf": "aggregator",
+  "sources": [
+   "https://www.spsu.ac.in/",
+   "https://www.careers360.com/university/sir-padampat-singhania-university-udaipur/bba-course"
+  ],
+  "notes": "Official apply-now page failed to load; rule from Careers360. Corporate Communication and Performing Arts Theatre BBA not confirmed.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 6728,
+  "name": "Centurion University of Technology and Management, Vizianagaram",
+  "official_url": "https://cutmap.ac.in/admission-process/",
+  "process": "Own CUEE 2026 entrance exam then provisional admission",
+  "rules": [
+   {
+    "programs": [
+     "BBA",
+     "BBA Logistics & Port Management"
+    ],
+    "exams": [
+     {
+      "exam": "Centurion University Entrance Examination (CUEE)",
+      "db": "CUEE",
+      "use": "register and take CUEE-2026 (online / centre / campus)"
+     }
+    ],
+    "class12_min": "10+2 pass (min % not stated)",
+    "other_steps": "document verification"
+   }
+  ],
+  "new_exams": [],
+  "conf": "official",
+  "sources": [
+   "https://cutmap.ac.in/",
+   "https://cutmap.ac.in/admission-process/"
+  ],
+  "notes": "Eligibility page not read.",
+  "checked": "2026-12-16"
+ },
+ {
+  "id": 7138,
+  "name": "Dr Shantilal K Somaiya School of Commerce and Business Studies, Mumbai",
+  "official_url": "https://sksscbs.somaiya.edu/en/admission/undergraduate/",
+  "process": "B.Com: class 12 merit; BBA/BBM: class 12 + SVUET weightage, or MAH BBA CET score",
+  "rules": [
+   {
+    "programs": [
+     "B.Com Accounting and Finance Hons",
+     "B.Com Banking And Finance Hons",
+     "B.Com Data Analytics Hons",
+     "B.Com Financial Market Hons"
+    ],
+    "exams": [],
+    "class12_min": "55% aggregate",
+    "other_steps": "merit (Phase 1 interim on 10th+11th 70:30)"
+   },
+   {
+    "programs": [
+     "BBA Hons",
+     "BBM Hons"
+    ],
+    "exams": [
+     {
+      "exam": "Somaiya Vidyavihar University Entrance Test (SVUET)",
+      "db": null,
+      "use": "combined weightage with class 12 result"
+     },
+     {
+      "exam": "MAH-B.BA/BCA/BMS/BBM CET",
+      "db": "MAH BBA CET",
+      "use": "alternative route: solely on CET score"
+     }
+    ],
+    "class12_min": "55% aggregate",
+    "other_steps": null
+   }
+  ],
+  "new_exams": [
+   {
+    "exam": "SVUET",
+    "body": "Somaiya Vidyavihar University",
+    "url": "https://sksscbs.somaiya.edu/en/admission/undergraduate/"
+   }
+  ],
+  "conf": "official",
+  "sources": [
+   "https://sksscbs.somaiya.edu/en/admission/undergraduate/"
+  ],
+  "notes": "Page refers to 2027 cycle (SVUET-2027, MAH CET 2027-28). CUET UG not mentioned (listed in todo). Age limit 21.",
+  "checked": "2026-12-16"
  }
 ]
