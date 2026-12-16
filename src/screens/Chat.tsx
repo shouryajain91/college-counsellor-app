@@ -109,7 +109,7 @@ export function Chat({ prompt }: { prompt?: string }) {
   };
 
   /** Asks the online counsellor, signing the student up first with their profile's number. Re-signs up once if the server lost the record. */
-  const askServer = async (msg: string, onWords: (t: string) => void): Promise<{ kind: 'ok'; text: string; chips: string[] } | { kind: 'limited'; text: string } | { kind: 'fail'; why: FallbackWhy }> => {
+  const askServer = async (msg: string, onWords: (t: string) => void): Promise<Exclude<AiAnswer, { kind: 'signup' }>> => {
     const now = getState();
     let a: AiAccount | null = typeof now.ai === 'object' ? now.ai : now.account ?? null;
     for (let attempt = 0; attempt < 2; attempt++) {
