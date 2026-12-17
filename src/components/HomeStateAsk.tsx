@@ -1,6 +1,7 @@
 // Asks once whether the student also counts as a student of the state whose counselling or exam they picked.
 import { MapPin } from 'lucide-react';
 import { answerState } from '../lib/homeStates';
+import { DomicileRuleBox } from './DomicileRule';
 import { setState, useStore } from '../lib/store';
 import { useNav } from './ui';
 
@@ -14,7 +15,8 @@ export function HomeStateAsk({ state, via, exam }: { state: string; via: string;
   return (
     <div className="card state-ask" role="alert">
       <strong><MapPin size={15} /> Are you also a student of {state}?</strong>
-      <p>{via} is {state}'s {exam ? 'entrance exam' : 'counselling'}, and most of its seats are for {state} students. Your home state is {p.homeState}. If you also count as a {state} student, for example by domicile, those seats open to you too.</p>
+      <p>{via} is {state}'s {exam ? 'entrance exam' : 'counselling'}, and most of its seats are for {state} students. Your home state is {p.homeState}. If you also count as a {state} student, those seats open to you too.</p>
+      <DomicileRuleBox state={state} p={p} />
       <div className="row-btns">
         <button className="btn btn-soft" onClick={() => answer(false)}>No</button>
         <button className="btn btn-primary" onClick={() => answer(true)}>Yes, add {state}</button>

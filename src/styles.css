@@ -730,6 +730,10 @@ p { margin: 0; }
 .state-ask { border-color: #cfe0fb; background: var(--brand-soft); gap: 6px; animation: other-pop .45s ease-out both; }
 .state-ask p { margin: 0; font-size: 14px; }
 .state-ask strong { display: flex; align-items: center; gap: 6px; }
+.domicile-rule { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; padding: 8px 10px; border-radius: 10px; background: var(--card); }
+.domicile-rule p { margin: 0; font-size: 13.5px; }
+.domicile-rule ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.domicile-rule .link-btn { align-self: flex-start; }
 .also-states { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
 
 /* Standing: how hard to get in, rank among peers, NIRF and labels */
