@@ -153,3 +153,21 @@ const guide = JSON.parse(readFileSync(new URL('../data/raw/admission-guide.json'
   .map(({ sources, ...g }) => ({ ...g, src: [...new Set(sources.map((x) => x.name))] }));
 writeFileSync(new URL('../src/data/admission-guide.json', import.meta.url), JSON.stringify(guide));
 console.log(`dataset (${out.source}): ${out.colleges.length} colleges (${Object.keys(listed).length} with a stream), ${out.cutoffs.length} cutoffs, ${out.exams.length} exams, ${out.events.length} events, ${out.scholarships.length} scholarships`);
+// Who counts as a home-state student in each state and UT, per stream, researched from state admission rules and
+// education sites on 16-17 Dec 2026 (admission-process/domicile in the project files). The app copy keeps source names, not links.
+const domicile = JSON.parse(readFileSync(new URL('../data/raw/domicile.json', import.meta.url), 'utf8'));
+const domOut = {};
+for (const [state, d] of Object.entries(domicile)) {
+  const streams = {};
+  for (const [k, r] of Object.entries(d.streams ?? {})) {
+    if (!r || r.conf === 'not_found' || !r.ways?.length) continue;
+    streams[k] = {
+      term: r.term ?? null, ways: r.ways.map((w) => w.text), proof: r.certificate ?? null, trap: r.not_eligible ?? null,
+      outsiders: r.outsiders ?? null, year: r.year ?? null, conf: r.conf,
+      src: [...new Set((r.sources ?? []).map((s) => s.title))].slice(0, 2),
+    };
+  }
+  domOut[state] = { summary: d.summary, streams };
+}
+writeFileSync(new URL('../src/data/domicile.json', import.meta.url), JSON.stringify(domOut));
+console.log(`domicile: ${Object.keys(domOut).length} states`);
