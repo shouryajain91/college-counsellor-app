@@ -30,9 +30,9 @@ export const STREAMS: StreamInfo[] = [
     main: ['JEE Main'],
     groups: [
       ['National exams', ['JEE Main', 'JEE Advanced', 'BITSAT']],
-      ['State exams', ['MHT CET', 'KCET', 'COMEDK', 'TG EAPCET', 'AP EAPCET', 'KEAM', 'WBJEE', 'TNEA', 'GUJCET', 'Assam CEE', 'CG PET', 'JKCET', 'HPCET', 'TJEE']],
+      ['State exams', ['MHT CET', 'KCET', 'COMEDK', 'TG EAPCET', 'AP EAPCET', 'KEAM', 'WBJEE', 'TNEA', 'GUJCET', 'Assam CEE', 'CG PET', 'JKCET', 'HPCET', 'TJEE', 'OJEE']],
       ['University exams', ['MET', 'SRMJEEE', 'AEEE', 'VITEEE']],
-      ['More university exams', ['LPU NEST', 'KIITEE', 'CUCET', 'UPESEAT', 'NMIMS-CET', 'SITEEE', 'HITSEEE', 'SAEEE', 'Karunya KEE', 'GITAM GAT', 'AMU Entrance Test', 'BVP CET', 'SUAT', 'JET', 'GLAET', 'MRNAT', 'CUEE']],
+      ['More university exams', ['LPU NEST', 'KIITEE', 'CUCET', 'UPESEAT', 'NMIMS-CET', 'SITEEE', 'HITSEEE', 'SAEEE', 'Karunya KEE', 'GITAM GAT', 'AMU Entrance Test', 'BVP CET', 'SUAT', 'JET', 'GLAET', 'MRNAT', 'CUEE', 'Uni-GAUGE E', 'CUSAT CAT']],
     ],
     routes: [],
     specialisations: [
@@ -95,7 +95,7 @@ export const STREAMS: StreamInfo[] = [
     main: ['CLAT'],
     groups: [
       ['National exams', ['CLAT', 'AILET']],
-      ['University and state exams', ['SLAT', 'NMIMS LAT', 'LNAT (JGLS)', 'KLEE', 'MH CET Law', 'AP LAWCET', 'TS LAWCET', 'ILSAT', 'CULET', 'SAGE SEE']],
+      ['University and state exams', ['SLAT', 'NMIMS LAT', 'LNAT (JGLS)', 'KLEE', 'MH CET Law', 'AP LAWCET', 'TS LAWCET', 'ILSAT', 'CULET', 'SAGE SEE', 'KSLU Law Admission Test', 'CUSAT CAT', 'JMI Entrance Test', 'Lucknow University UGET']],
     ],
     routes: ['CLAT', 'AILET'],
     specialisations: [
@@ -112,6 +112,7 @@ export const STREAMS: StreamInfo[] = [
     groups: [
       ['Main exams', ['CUET UG', 'IISER IAT']],
       ['Institute exams', ['NEST', 'CMI Entrance', 'ISI Admission Test']],
+      ['University exams', ['Lucknow University UGET', 'Patna University UG Entrance', 'JMI Entrance Test', 'CUSAT CAT']],
     ],
     routes: ['IISER IAT', 'IISc BS (IAT)', 'DU CSAS (CUET UG)'],
     specialisations: [
@@ -133,7 +134,7 @@ export const STREAMS: StreamInfo[] = [
     groups: [
       ['Main exam', ['CUET UG']],
       ['Management (IPM) exams', ['IPMAT Indore', 'IPMAT Rohtak', 'JIPMAT']],
-      ['University exams', ['NPAT', 'SET', 'Christ University Entrance', 'IPU CET BBA', 'MAH BBA CET', 'BUMAT', 'IIMB DBE Test', 'IIMK BMS AT', 'UGAT', 'MAKAUT CET', 'SRMHCAT', 'Banasthali Vidyapith Aptitude Test']],
+      ['University exams', ['NPAT', 'SET', 'Christ University Entrance', 'IPU CET BBA', 'MAH BBA CET', 'BUMAT', 'IIMB DBE Test', 'IIMK BMS AT', 'UGAT', 'MAKAUT CET', 'SRMHCAT', 'Banasthali Vidyapith Aptitude Test', 'GGSIPU CET', 'Lucknow University UGET', 'Patna University UG Entrance', 'JMI Entrance Test']],
     ],
     routes: ['DU CSAS B.Com (CUET UG)', 'JIPMAT'],
     specialisations: [
@@ -207,6 +208,7 @@ export const OTHER_EXAMS: [string, string[]][] = [
   ['Hotel management', ['NCHM JEE']],
   ['Merchant navy', ['IMU CET']],
   ['Defence', ['NDA']],
+  ['International test', ['SAT']],
 ];
 const OTHER_FIELD = new Map(OTHER_EXAMS.flatMap(([field, list]) => list.map((e) => [e, field] as const)));
 /** The field of an exam outside the streams (Nursing for AIIMS B.Sc Nursing), or null. */
