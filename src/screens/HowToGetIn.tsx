@@ -1,67 +1,134 @@
-// "How to get in" on the college page. Shourya, 18 Dec: who can apply comes first (class 12 subjects and marks), then
-// every exam or other way in as a pill; the picked one shows its cutoff here, a timeline of its steps, then fees and the
-// rest. Every route a college has is shown (Shourya's rule: always show multiple exam routes).
-import { useEffect, useState, type ReactNode } from 'react';
-import { EstimatedTag, Section, useNav } from '../components/ui';
+// The Admissions tab of the college page ("How to get in"). Shourya, 18 Dec: who can apply comes first (class 12
+// subjects and marks), then every exam or other way in; the picked one shows its next date, its cutoff here, a timeline
+// of its steps, then fees and the rest. Every route a college has is shown (Shourya's rule: always show multiple exam
+// routes). Exams are tied to courses: where they differ, the student picks a course and sees only its exams.
+// Redesign, 18 Dec (Shourya's prototype): the next date sits on top with a reminder, past dates fold away, the steps
+// sit behind one tap, documents can be ticked off, and "Watch out for" collects the rules and tips.
+import { useState, type ReactNode } from 'react';
+import { BellRing, CalendarClock, Check, ChevronRight, ClipboardList, Info } from 'lucide-react';
+import { EstimatedTag, Section, Sheet, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, examByName, routeByName, ROUTE_EXAM } from '../lib/data';
-import { loadAdmissionRoutes, loadApplyWindows, type ApplyWindow } from '../lib/live';
+import type { ApplyWindow } from '../lib/live';
 import { FEE_CONF_LABEL, feeWords, fmtYears } from '../lib/fees';
 import { fmtNum } from '../lib/format';
 import { rowView } from '../lib/cutoffs';
-import { useStore } from '../lib/store';
+import { getState, useStore } from '../lib/store';
 import { followOn, shortlistToast } from '../lib/follow';
+import { getUi, setUi } from '../lib/ui';
 import { admissionYear, applyDate, examDate, rangeWords, stepsOnCycle, STATUS_WORDS, type CycleDate } from '../lib/cycleDates';
-import { commonElig, coursesDiffer, coursesHere, docsShown, groupCourses, isGeneralRoute, leadsTo, leadsToWords, routeFees, routesFor, said, sourceLine, routeWords, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
-import type { Stream } from '../lib/streams';
+import { commonElig, coursesDiffer, coursesHere, docsShown, groupCourses, isGeneralRoute, leadsTo, leadsToWords, routeFees, said, sourceLine, routeWords, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
 import type { Category, Cutoff, Unit } from '../lib/types';
 
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
 const CLOSE: Record<Unit, string> = { rank: 'closing rank', pct: 'closing percentile', mark: 'closing mark', score390: 'closing score', score250: 'closing score', score400: 'closing score' };
 
-export function HowToGetIn({ id, stream }: { id: number; stream: Stream }) {
-  const [list, setList] = useState<AdmissionRoute[] | null>(null);
-  const [apply, setApply] = useState<ApplyWindow[]>([]);
-  const profile = useStore((x) => x.profile);
-  const followed = useStore((x) => x.follows.exams);
-  useEffect(() => {
-    let live = true;
-    setList(null);
-    setApply([]);
-    void loadAdmissionRoutes(id).then((l) => { if (live) setList(l); });
-    void loadApplyWindows(id).then((l) => { if (live) setApply(l); });
-    return () => { live = false; };
-  }, [id]);
-  if (!list?.length) return null;
-  const routes = routesFor(list, stream);
-  // Exams the student said they are taking or applying for (a score or an expected score), and exams they follow.
-  const mine = [...new Set([...Object.keys(profile?.scores ?? {}), ...followed])];
-  return <HowInBody cid={id} routes={routes} apply={apply} category={profile?.category ?? 'OPEN'} mine={mine} />;
+// ---- dates -------------------------------------------------------------------------------------
+
+/** One date for a way in: the college's own application window, or the exam's own dates from the exam list. */
+export interface DateEntry { title: string; cd: CycleDate | null; when: string | null; notes: string[]; exam: string | null; kind: 'apply' | 'exam' | 'result' }
+
+const hasDates = (name: string) => { const e = examByName.get(name); return !!e && (e.apply.length > 0 || !!e.examDate); };
+
+/** The college's application dates go with the ways that run through its own admission (or every way, when none does). */
+export function applyForWay(ways: WayIn[], apply: ApplyWindow[]) {
+  const own = (w: WayIn) => w.uses.some((u) => u.route.own || isGeneralRoute(u.route) || u.route.kind === 'direct_merit');
+  const anyOwn = ways.some(own);
+  return (w: WayIn) => (apply.length && (!anyOwn || own(w)) ? apply : []);
 }
 
-/** The section itself. staticAll renders every way's details (only the picked one visible) for the preview page. */
-export function HowInBody({ cid, routes, apply = [], category, mine = [], staticAll = false, today = new Date() }: { cid: number; routes: AdmissionRoute[]; apply?: ApplyWindow[]; category: Category; mine?: string[]; staticAll?: boolean; today?: Date }) {
+export function wayDates(w: WayIn, apply: ApplyWindow[], today: Date): DateEntry[] {
+  const out: DateEntry[] = [];
+  const now = admissionYear(today);
+  for (const a of apply) {
+    if (a.exam && w.db && a.exam === w.db && hasDates(w.db)) continue;
+    const cd = applyDate(a.from, a.to, a.cycle, today);
+    const when = !cd && a.w ? (a.cycle < now ? `${a.w} last cycle. This cycle's dates are not out yet.` : a.w) : null;
+    const notes = [a.exam ? `The application is the ${a.exam} registration.` : null, said(a.note) ? a.note : null, a.conf === 'aggregator' ? "Dates from education sites, not the college's own page." : null].filter((x): x is string => !!x);
+    out.push({ title: `Apply to the college${a.round ? `: ${a.round}` : ''}${a.courses ? ` (${a.courses})` : ''}`, cd, when, notes, exam: null, kind: 'apply' });
+  }
+  const e = w.db ? examByName.get(w.db) : undefined;
+  if (e && w.db) {
+    const est = e.conf !== 'exact';
+    e.apply.forEach(([a, b], i) => out.push({ title: `Apply for ${w.db}${e.apply.length > 1 ? ` (window ${i + 1})` : ''}`, cd: examDate(a, b, est, today), when: null, notes: [], exam: w.db, kind: 'apply' }));
+    if (e.examDate) out.push({ title: `${w.db} exam`, cd: examDate(e.examDate, null, est, today), when: null, notes: [], exam: w.db, kind: 'exam' });
+    if (e.resultDate) out.push({ title: `${w.db} result`, cd: examDate(e.resultDate, null, est, today), when: null, notes: [], exam: w.db, kind: 'result' });
+  }
+  return out;
+}
+
+/** The date that matters next: one open now (the one that closes first), else the next one to open. */
+export function nextOf(entries: DateEntry[]): DateEntry | null {
+  const live = entries.filter((x) => x.cd && x.cd.status !== 'past' && x.kind !== 'result');
+  const open = live.filter((x) => x.cd!.status === 'now').sort((a, b) => a.cd!.end.getTime() - b.cd!.end.getTime());
+  if (open.length) return open[0];
+  return live.sort((a, b) => a.cd!.start.getTime() - b.cd!.start.getTime())[0] ?? null;
+}
+
+/** For the top of the page: the next date on the student's own exams here, else on any way in. */
+export function nextForCollege(routes: AdmissionRoute[], apply: ApplyWindow[], mine: string[], today: Date): DateEntry | null {
+  const ways = waysIn(routes);
+  const forWay = applyForWay(ways, apply);
+  const pick = (list: WayIn[]) => nextOf(list.flatMap((w) => wayDates(w, forWay(w), today)));
+  const own = ways.filter((w) => w.db && mine.includes(w.db));
+  return (own.length ? pick(own) : null) ?? pick(ways);
+}
+
+const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+export const daysUntil = (d: Date, today: Date) => Math.max(0, Math.round((day0(d) - day0(today)) / 86400000));
+const dayMonth = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+/** "JEE Main exam: on 21 Jan" and "In 34 days", or "Apply to the college: open till 15 Mar" and "87 days left, no rush today". */
+export function nextWords(x: DateEntry, today: Date): { head: string; sub: string; open: boolean } {
+  const cd = x.cd!;
+  if (cd.status === 'now') {
+    const n = daysUntil(cd.end, today);
+    const pace = n <= 3 ? 'closing soon' : n > 14 ? 'no rush today' : null;
+    return { head: `${x.title}: open till ${dayMonth(cd.end)}`, sub: n === 0 ? 'Closes today' : `${n} day${n === 1 ? '' : 's'} left${pace ? `, ${pace}` : ''}`, open: true };
+  }
+  const n = daysUntil(cd.start, today);
+  const what = x.kind === 'exam' ? 'on' : 'opens';
+  return { head: `${x.title}: ${what} ${dayMonth(cd.start)}`, sub: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`, open: false };
+}
+
+/** Alerts for the exam a date belongs to, or for the college when the date is its own form. */
+export function RemindButton({ cid, exam, small }: { cid: number; exam: string | null; small?: boolean }) {
+  const nav = useNav();
+  const on = useStore((s) => (exam ? s.follows.exams.includes(exam) : s.follows.colleges.includes(cid)));
+  if (on) return <span className={`cp-remind is-on${small ? ' sm' : ''}`}><BellRing size={15} /> Alerts on</span>;
+  const tap = () => {
+    const r = exam ? followOn('exams', exam) : followOn('colleges', cid);
+    if (r === 'limit') { nav.toast('Your free alerts are used up. Premium shows how to get more.'); nav.push({ name: 'paywall', reason: 'alerts' }); return; }
+    nav.toast(exam ? `You'll get alerts for ${exam} dates, this one included.` : "You'll get alerts for this college's dates and news.");
+  };
+  return <button className={`cp-remind${small ? ' sm' : ''}`} onClick={tap}><CalendarClock size={15} /> Remind me</button>;
+}
+
+// ---- the tab -----------------------------------------------------------------------------------
+
+/** The Admissions tab. staticAll renders every way's details (only the picked one visible) for a page without scripts. */
+export function HowInBody({ cid, routes, apply = [], category, mine = [], staticAll = false, today = new Date(), intent = false, onCutoffs }: {
+  cid: number; routes: AdmissionRoute[]; apply?: ApplyWindow[]; category: Category; mine?: string[]; staticAll?: boolean; today?: Date;
+  /** The student looks serious about this college (shortlisted, or a good chance): offer what applying involves. */
+  intent?: boolean; onCutoffs?: (exam: string | null) => void;
+}) {
   // The student's own exams first, and picked first.
   const isMine = (w: WayIn) => !!w.db && mine.includes(w.db);
   const all = waysIn(routes);
   const ways = [...all.filter(isMine), ...all.filter((w) => !isMine(w))];
   // Which exams were not the student's when the page opened: those keep the alert question even after a tap on it.
   const [askFor] = useState(() => new Set(all.filter((w) => w.kind === 'exam' && w.db && !isMine(w)).map((w) => w.key)));
-  // Exams are tied to courses (Shourya, 18 Dec): where they differ, the student picks a course and sees only its exams.
   const courses = coursesHere(ways);
   const differ = coursesDiffer(ways);
   const [course, setCourse] = useState<string | null>(null);
   const shown = course ? ways.filter((w) => leadsTo(w, course)) : ways;
-  const first = shown[0];
   const [sel, setSel] = useState(ways[0]?.key);
   const elig = commonElig(routes);
-  const picked = shown.find((w) => w.key === sel) ?? first;
+  const picked = shown.find((w) => w.key === sel) ?? shown[0];
   const groups = groupCourses(courses);
-  // The college's own application dates go with the ways that run through its own admission (or every way, when
-  // none does).
-  const ownWay = (w: WayIn) => w.uses.some((u) => u.route.own || isGeneralRoute(u.route) || u.route.kind === 'direct_merit');
-  const anyOwn = ways.some(ownWay);
-  const applyFor = (w: WayIn) => (apply.length && (!anyOwn || ownWay(w)) ? apply : []);
+  const applyFor = applyForWay(ways, apply);
   const count = (w: WayIn) => (differ && !w.allCourses && w.ncourses < courses.length ? `${w.ncourses} course${w.ncourses === 1 ? '' : 's'}` : null);
+  if (!ways.length && !elig.class12 && !elig.marks) return null;
+  const detail = (w: WayIn) => <WayDetail cid={cid} w={w} apply={applyFor(w)} total={courses.length} category={category} common={elig} today={today} ask={askFor.has(w.key)} intent={intent} onCutoffs={onCutoffs} />;
   return (
     <Section title="How to get in">
       {(elig.class12 || elig.marks) && (
@@ -85,12 +152,12 @@ export function HowInBody({ cid, routes, apply = [], category, mine = [], static
       )}
       {shown.length > 0 && (
         <>
-          <p className="small how-lead">{shown.length > 1 ? `${shown.length} ways to get a seat${course ? ` in ${course}` : ' here'}. Pick one to see its cutoff, dates and fees.` : `One way to get a seat${course ? ` in ${course}` : ' here'}:`}{shown.some(isMine) ? ' Ticked ones are exams you told us you are taking.' : ''}</p>
-          <div className="chips how-pills" role="tablist">
+          <p className="small how-lead">{shown.length > 1 ? `${shown.length} ways to get a seat${course ? ` in ${course}` : ' here'}. Pick one to see its dates, cutoff and fees.` : `One way to get a seat${course ? ` in ${course}` : ' here'}:`}{shown.some(isMine) ? ' Ticked ones are exams you told us you are taking.' : ''}</p>
+          <div className="cp-seg how-pills" role="tablist">
             {(staticAll ? ways : shown).map((w) => (
               <button key={w.key} role="tab" data-way={w.key} data-courses={w.allCourses ? '*' : w.courses.join('|')} aria-selected={w.key === picked?.key}
-                className={`chip${w.key === picked?.key ? ' chip-on' : ''}${w.kind !== 'exam' ? ' chip-other' : ''}`} onClick={() => setSel(w.key)}>
-                {isMine(w) ? `✓ ${w.label}` : w.label}
+                className={`cp-seg-btn${w.key === picked?.key ? ' on' : ''}${w.kind !== 'exam' ? ' other' : ''}`} onClick={() => setSel(w.key)}>
+                {isMine(w) && <Check size={13} strokeWidth={3} />}{w.label}
                 {count(w) && <span className="chip-count"> · {count(w)}</span>}
               </button>
             ))}
@@ -98,18 +165,38 @@ export function HowInBody({ cid, routes, apply = [], category, mine = [], static
         </>
       )}
       {staticAll
-        ? ways.map((w) => <div key={w.key} className="way-panel" data-way={w.key} hidden={w.key !== picked?.key}><WayDetail cid={cid} w={w} apply={applyFor(w)} total={courses.length} category={category} common={elig} today={today} ask={askFor.has(w.key)} /></div>)
-        : picked && <WayDetail cid={cid} w={picked} apply={applyFor(picked)} total={courses.length} category={category} common={elig} today={today} ask={askFor.has(picked.key)} />}
+        ? ways.map((w) => <div key={w.key} className="way-panel" data-way={w.key} hidden={w.key !== picked?.key}>{detail(w)}</div>)
+        : picked && detail(picked)}
     </Section>
   );
 }
 
-function WayDetail({ cid, w, apply, total, category, common, today, ask }: { cid: number; w: WayIn; apply: ApplyWindow[]; total: number; category: Category; common: { class12: string | null; marks: string | null }; today: Date; ask: boolean }) {
+function WayDetail({ cid, w, apply, total, category, common, today, ask, intent, onCutoffs }: {
+  cid: number; w: WayIn; apply: ApplyWindow[]; total: number; category: Category; common: { class12: string | null; marks: string | null }; today: Date; ask: boolean; intent: boolean; onCutoffs?: (exam: string | null) => void;
+}) {
   const nav = useNav();
+  const [involves, setInvolves] = useState(false);
   const routes = w.uses.map((u) => u.route);
   const use = w.uses.map((u) => u.use).find(said);
   const page = w.db && examByName.has(w.db);
   const leads = leadsToWords(w, total);
+  const dates = wayDates(w, apply, today);
+  const next = nextOf(dates);
+  const past = dates.filter((x) => x.cd?.status === 'past');
+  const ahead = dates.filter((x) => x.cd?.status !== 'past');
+  const docs = [...new Set(routes.flatMap(docsShown))];
+  const [ticked, setTicked] = useState<string[]>(() => getUi().docsReady?.[cid] ?? []);
+  const tick = (d: string) => {
+    const list = ticked.includes(d) ? ticked.filter((x) => x !== d) : [...ticked, d];
+    setTicked(list);
+    setUi({ docsReady: { ...(getUi().docsReady ?? {}), [cid]: list } });
+  };
+  const ready = docs.filter((d) => ticked.includes(d)).length;
+  const serious = intent || ready >= 2 || getState().shortlist.includes(cid);
+  const steps = routes.map((r) => ({ r, list: w.db && hasDates(w.db) && !isGeneralRoute(r) ? stepsAfterExam(r, w.db) : stepsShown(r) })).filter((x) => x.list.length);
+  const nSteps = steps.reduce((n, x) => n + x.list.length, 0);
+  const tentative = steps.some(({ r, list }) => !isGeneralRoute(r) && stepsOnCycle(list.map((s) => s.w), today).some((d) => d?.tentative));
+  const nw = next?.cd ? nextWords(next, today) : null;
   return (
     <div className="way-detail">
       <div className="way-head">
@@ -120,43 +207,104 @@ function WayDetail({ cid, w, apply, total, category, common, today, ask }: { cid
         {routes.filter((r) => r.own && r.note).map((r) => <small key={r.id}>From the college's admission page: {r.note}</small>)}
       </div>
 
-      <WayBlock title="Cutoff here"><CutoffPart cid={cid} w={w} category={category} /></WayBlock>
+      {next && nw && (
+        <div className={`cp-open${nw.open ? ' is-open' : ''}`}>
+          <span className="cp-open-tag">{nw.open && <i className="cp-pulse" />}{nw.open ? 'Open now' : next.cd!.status === 'soon' ? 'In the next 7 days' : 'Next date'}{next.cd!.tentative ? ' · Tentative' : ''}</span>
+          <strong>{nw.head}</strong>
+          <small>{nw.sub}.{next.cd!.tentative ? " Based on last cycle's dates, as this cycle's are not out yet." : next.cd!.start.getTime() !== next.cd!.end.getTime() ? ` ${rangeWords(next.cd!)}.` : ''}</small>
+          <RemindButton cid={cid} exam={next.exam} />
+        </div>
+      )}
 
-      <WayBlock title="Timeline">
-        <ApplyDates rows={apply.filter((a) => !(a.exam && w.db && a.exam === w.db && hasDates(w.db)))} today={today} />
-        {w.db && <ExamDates name={w.db} today={today} />}
-        {routes.map((r) => {
-          const steps = w.db && hasDates(w.db) && !isGeneralRoute(r) ? stepsAfterExam(r, w.db) : stepsShown(r);
-          if (!steps.length) return null;
-          const dates = general(r) ? [] : stepsOnCycle(steps.map((s) => s.w), today);
-          return (
-            <div key={r.id} className="tl-route">
-              {routes.length > 1 && <small className="tl-route-name">{routeWords(r)}</small>}
-              <ol className="timeline">
-                {steps.map((s, k) => (
-                  <TimelineItem key={k} cd={dates[k] ?? null} when={said(s.w) ? s.w : null} title={s.t}>
-                    {said(s.at) && <small className="muted">Where: {s.at}</small>}
-                    {said(s.d) && <small>{s.d}</small>}
-                  </TimelineItem>
-                ))}
-              </ol>
-            </div>
-          );
-        })}
+      {serious && (
+        <button className="cp-intent" onClick={() => setInvolves(true)}>
+          <ClipboardList size={18} />
+          <span><strong>Looks like a serious option. Ready to apply?</strong><small>See what applying through {w.label} involves: the steps, documents and fees, on one page.</small></span>
+          <ChevronRight size={18} />
+        </button>
+      )}
+
+      <WayBlock title="Cutoff here">
+        <CutoffPart cid={cid} w={w} category={category} />
+        {onCutoffs && cutoffRows(cid, w.db, category).length > 0 && <button className="link small cp-link" onClick={() => onCutoffs(w.db)}>See every course's cutoff on the Cutoffs tab <ChevronRight size={14} /></button>}
       </WayBlock>
 
-      <WayBlock title="Fees and other details">
+      <WayBlock title="Dates">
+        {ahead.length > 0 ? <ol className="timeline tl-next">{ahead.map((x, i) => <DateItem key={i} x={x} />)}</ol>
+          : !past.length && <small className="muted">No dates for this way are listed yet. Turn on alerts for the college to hear when they are out.</small>}
+        {past.length > 0 && (
+          <details className="cp-fold">
+            <summary>{past.length} date{past.length === 1 ? '' : 's'} already over</summary>
+            <ol className="timeline">{past.map((x, i) => <DateItem key={i} x={x} />)}</ol>
+          </details>
+        )}
+        {nSteps > 0 && (
+          <details className="cp-fold cp-steps">
+            <summary>{w.db && hasDates(w.db) ? 'After the exam: ' : ''}{nSteps} admission step{nSteps === 1 ? '' : 's'}{tentative ? ', some tentative' : ''}</summary>
+            {steps.map(({ r, list }) => {
+              const cds = isGeneralRoute(r) ? [] : stepsOnCycle(list.map((s) => s.w), today);
+              return (
+                <div key={r.id} className="tl-route">
+                  {steps.length > 1 && <small className="tl-route-name">{routeWords(r)}</small>}
+                  <ol className="timeline">
+                    {list.map((s, k) => (
+                      <TimelineItem key={k} cd={cds[k] ?? null} when={said(s.w) ? s.w : null} title={s.t}>
+                        {said(s.at) && <small className="muted">Where: {s.at}</small>}
+                        {said(s.d) && <small>{s.d}</small>}
+                      </TimelineItem>
+                    ))}
+                  </ol>
+                </div>
+              );
+            })}
+          </details>
+        )}
+      </WayBlock>
+
+      {docs.length > 0 && (
+        <WayBlock title="Documents to keep ready" right={<span className={`cp-count${ready === docs.length ? ' done' : ''}`}>{ready} / {docs.length} ready</span>}>
+          <ul className="cp-docs">
+            {docs.map((d) => (
+              <li key={d}><label><input type="checkbox" checked={ticked.includes(d)} onChange={() => tick(d)} /><span>{d}</span></label></li>
+            ))}
+          </ul>
+          <small className="muted">Your ticks stay on this phone, to help you keep track.</small>
+        </WayBlock>
+      )}
+
+      <WatchOut routes={routes} common={common} />
+
+      <WayBlock title="Fees for this way">
         <FeesPart cid={cid} routes={routes} />
-        {routes.map((r) => <RouteExtras key={r.id} r={r} common={common} many={routes.length > 1} />)}
-        {page && <button className="btn btn-soft btn-block" onClick={() => nav.push({ name: 'exam', exam: w.db! })}>Open the {w.db} page</button>}
       </WayBlock>
+
       {ask && w.db && <AskCard cid={cid} exam={w.db} />}
+      {page && <button className="btn btn-soft btn-block" onClick={() => nav.push({ name: 'exam', exam: w.db! })}>Open the {w.db} page for all its dates <ChevronRight size={16} /></button>}
+      {routes.map((r) => <p key={r.id} className="fine route-src">{routes.length > 1 ? `${routeWords(r)}: ` : ''}{sourceLine(r)}</p>)}
+
+      <Sheet open={involves} onClose={() => setInvolves(false)} title={`Applying through ${w.label}`}
+        footer={<button className="btn btn-primary btn-block" onClick={() => setInvolves(false)}>Done</button>}>
+        <p className="small muted">What the college and the counselling body ask for, in one place, so nothing surprises you on the day.</p>
+        {next && nw && <div className="cp-sheet-block"><strong className="small">Next date</strong><small>{nw.head}. {nw.sub}.</small></div>}
+        {steps.map(({ r, list }) => (
+          <div key={r.id} className="cp-sheet-block">
+            <strong className="small">Steps{steps.length > 1 ? `: ${routeWords(r)}` : ''}</strong>
+            <ol className="cp-steps-list">{list.map((s, k) => <li key={k}><small>{s.t}{said(s.w) ? ` (${s.w})` : ''}</small></li>)}</ol>
+          </div>
+        ))}
+        {docs.length > 0 && <div className="cp-sheet-block"><strong className="small">Documents ({ready} of {docs.length} ready)</strong><ul className="route-docs">{docs.map((d) => <li key={d}><small>{ticked.includes(d) ? '✓ ' : ''}{d}</small></li>)}</ul></div>}
+        <div className="cp-sheet-block"><strong className="small">Fees</strong><FeesPart cid={cid} routes={routes} /></div>
+      </Sheet>
     </div>
   );
 }
 
-function WayBlock({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="way-block"><h3>{title}</h3>{children}</div>;
+function WayBlock({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
+  return <div className="way-block"><div className="way-block-head"><h3>{title}</h3>{right}</div>{children}</div>;
+}
+
+function DateItem({ x }: { x: DateEntry }) {
+  return <TimelineItem cd={x.cd} when={x.when} title={x.title}>{x.notes.map((n) => <small key={n} className="muted">{n}</small>)}</TimelineItem>;
 }
 
 /** Last year's closing for this exam's seats at this college: the student's category first, home-state seats first. */
@@ -202,49 +350,6 @@ function CutoffPart({ cid, w, category }: { cid: number; w: WayIn; category: Cat
 }
 const unit0 = (r: Cutoff) => ((routeByName.get(r.r)?.unit ?? 'rank') === 'rank' ? 'rank' : 'score');
 
-const hasDates = (name: string) => { const e = examByName.get(name); return !!e && (e.apply.length > 0 || !!e.examDate); };
-
-/** The exam's own next dates from the exam list, ahead of the counselling steps. */
-function ExamDates({ name, today }: { name: string; today: Date }) {
-  const e = examByName.get(name);
-  if (!e || (!e.apply.length && !e.examDate)) return null;
-  const est = e.conf !== 'exact';
-  return (
-    <ol className="timeline tl-next">
-      {e.apply.map(([a, b], i) => (
-        <TimelineItem key={`a${i}`} cd={examDate(a, b, est, today)} title={`Apply for ${name}${e.apply.length > 1 ? ` (window ${i + 1})` : ''}`} />
-      ))}
-      {e.examDate && <TimelineItem cd={examDate(e.examDate, null, est, today)} title={`${name} exam`} />}
-      {e.resultDate && <TimelineItem cd={examDate(e.resultDate, null, est, today)} title={`${name} result`} />}
-      <li className="tl-gap"><small className="muted">Then counselling and admission:</small></li>
-    </ol>
-  );
-}
-
-const general = (r: AdmissionRoute) => isGeneralRoute(r);
-
-/** The college's own application form windows, this cycle's or last cycle's moved forward and marked tentative. */
-function ApplyDates({ rows, today }: { rows: ApplyWindow[]; today: Date }) {
-  if (!rows.length) return null;
-  const now = admissionYear(today);
-  return (
-    <ol className="timeline tl-next">
-      {rows.map((a, i) => {
-        const cd = applyDate(a.from, a.to, a.cycle, today);
-        const when = !cd && a.w ? (a.cycle < now ? `${a.w} last cycle. This cycle's dates are not out yet.` : a.w) : null;
-        const title = `Apply to the college${a.round ? `: ${a.round}` : ''}${a.courses ? ` (${a.courses})` : ''}`;
-        return (
-          <TimelineItem key={i} cd={cd} when={when} title={title}>
-            {a.exam && <small className="muted">The application is the {a.exam} registration.</small>}
-            {said(a.note) && <small>{a.note}</small>}
-            {a.conf === 'aggregator' && <small className="muted">Dates from education sites, not the college's own page.</small>}
-          </TimelineItem>
-        );
-      })}
-    </ol>
-  );
-}
-
 /** One date on the timeline: over dates fade, dates open now or in the next 7 days stand out, later dates are plain.
  *  A date that is last cycle's (this cycle's is not out yet) says so. */
 function TimelineItem({ cd, when = null, title, children }: { cd: CycleDate | null; when?: string | null; title: string; children?: ReactNode }) {
@@ -285,6 +390,7 @@ function AskCard({ cid, exam }: { cid: number; exam: string }) {
 function FeesPart({ cid, routes }: { cid: number; routes: AdmissionRoute[] }) {
   const c = collegeById.get(cid);
   const fees = routes.flatMap((r) => routeFees(r).map((f) => ({ ...f, r: r.name })));
+  if (c?.fee4yLakh == null && !fees.length) return <small className="muted">No fees are listed for this way yet.</small>;
   return (
     <div className="route-block">
       {c?.fee4yLakh != null && (
@@ -295,36 +401,22 @@ function FeesPart({ cid, routes }: { cid: number; routes: AdmissionRoute[] }) {
   );
 }
 
-function RouteExtras({ r, common, many }: { r: AdmissionRoute; common: { class12: string | null; marks: string | null }; many: boolean }) {
-  const general = isGeneralRoute(r);
-  const docs = docsShown(r);
-  const own = [
-    ['Class 12', r.elig.class12 !== common.class12 ? r.elig.class12 : null],
-    ['Marks', r.elig.marks !== common.marks ? r.elig.marks : null],
-    ['Home state', r.elig.domicile],
-  ].filter((x): x is [string, string] => said(x[1]) && !(general && /NMIMS|Symbiosis/.test(x[1])));
+/** The route's own rules (where they differ from "Who can apply") and its tips, in one card. */
+function WatchOut({ routes, common }: { routes: AdmissionRoute[]; common: { class12: string | null; marks: string | null } }) {
+  const items = routes.flatMap((r) => {
+    const general = isGeneralRoute(r);
+    const rules = [
+      ['Class 12', r.elig.class12 !== common.class12 ? r.elig.class12 : null],
+      ['Marks', r.elig.marks !== common.marks ? r.elig.marks : null],
+      ['Home state', r.elig.domicile],
+    ].filter((x): x is [string, string] => said(x[1]) && !(general && /NMIMS|Symbiosis/.test(x[1]))).map(([k, v]) => `${k}: ${v}`);
+    return [...rules, ...(general ? [] : r.tips)].map((t) => ({ t, r: routes.length > 1 ? routeWords(r) : null }));
+  });
+  if (!items.length) return null;
   return (
-    <>
-      {many && <small className="tl-route-name">{routeWords(r)}</small>}
-      {own.length > 0 && (
-        <div className="route-block">
-          <strong className="small">{own.some(([k]) => k !== 'Home state') ? 'Rules for this route' : 'Home state rule'}</strong>
-          {own.map(([k, v]) => <small key={k}><span className="muted">{k}:</span> {v}</small>)}
-        </div>
-      )}
-      {docs.length > 0 && (
-        <div className="route-block">
-          <strong className="small">Documents to keep ready</strong>
-          <ul className="route-docs">{docs.map((d) => <li key={d}><small>{d}</small></li>)}</ul>
-        </div>
-      )}
-      {!general && r.tips.length > 0 && (
-        <div className="route-block">
-          <strong className="small">Worth knowing</strong>
-          <ul className="route-docs">{r.tips.map((t) => <li key={t}><small>{t}</small></li>)}</ul>
-        </div>
-      )}
-      <p className="fine route-src">{sourceLine(r)}</p>
-    </>
+    <div className="cp-watch">
+      <strong className="small"><Info size={15} /> Watch out for</strong>
+      <ul>{items.map((x, i) => <li key={i}><small>{x.r ? <span className="muted">{x.r}: </span> : null}{x.t}</small></li>)}</ul>
+    </div>
   );
 }

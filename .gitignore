@@ -6,3 +6,5 @@ android/.gradle
 android/app/src/main/assets/public
 .DS_Store
 data/full
+scripts/preview-college/recorded.json
+scripts/preview-college/dist/

@@ -1,0 +1,66 @@
+// The redesigned college page with real data saved by record.ts, for looking at before it ships. No server is called.
+import { StrictMode, useCallback, useMemo, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../../src/styles.css';
+import recorded from './recorded.json';
+import { COLLEGES, DEMO, keyOf } from './shared';
+
+const saved = recorded as unknown as { at: string; payload: unknown; seen: Record<string, unknown> };
+try { localStorage.clear(); } catch { /* private mode */ }
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = String(input instanceof Request ? input.url : input);
+  const hit = saved.seen[keyOf(url)];
+  return new Response(JSON.stringify(hit ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
+}) as typeof fetch;
+
+const SCREEN_WORDS: Record<string, string> = {
+  exam: 'that exam\'s page', colleges: 'the college list', compare: 'Compare', similar: 'colleges with a similar cutoff', profile: 'the profile',
+  scholarships: 'Scholarships', paywall: 'Premium', chat: 'the Counsellor chat', alerts: 'Alerts', choices: 'your choices',
+};
+
+async function boot() {
+  const live = await import('../../src/lib/live');
+  const store = await import('../../src/lib/store');
+  const ui = await import('../../src/components/ui');
+  const { CollegeDetail } = await import('../../src/screens/CollegeDetail');
+  live.applyLive(saved.payload as Parameters<typeof live.applyLive>[0]);
+  await live.ensureColleges(COLLEGES.map(([id]) => id));
+  store.setState((s) => ({ ...s, profile: DEMO }));
+
+  function Shell() {
+    const [stack, setStack] = useState<number[]>([COLLEGES[0][0]]);
+    const [toast, setToast] = useState<string | null>(null);
+    const timer = useRef<ReturnType<typeof setTimeout>>();
+    const version = live.useLiveStatus().version;
+    const showToast = useCallback((m: string) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 3200); }, []);
+    const nav = useMemo(() => ({
+      push: (s: { name: string; id?: number }) => {
+        if (s.name === 'college' && typeof s.id === 'number') { setStack((x) => [...x, s.id!]); window.scrollTo(0, 0); return; }
+        showToast(`In the app this opens ${SCREEN_WORDS[s.name] ?? 'another screen'}, and Back brings you here. This preview shows only college pages.`);
+      },
+      back: () => setStack((x) => { if (x.length > 1) { window.scrollTo(0, 0); return x.slice(0, -1); } showToast('In the app, Back goes to the screen you came from.'); return x; }),
+      tab: (s: { name: string }) => showToast(`In the app this opens ${SCREEN_WORDS[s.name] ?? 'another tab'}. This preview shows only college pages.`),
+      toast: showToast,
+    }), [showToast]);
+    const id = stack[stack.length - 1];
+    return (
+      <>
+        <div className="pv-bar">
+          <label>College <select value={stack[0]} onChange={(e) => { setStack([Number(e.target.value)]); window.scrollTo(0, 0); }}>
+            {COLLEGES.map(([cid, name]) => <option key={cid} value={cid}>{name}</option>)}
+          </select></label>
+          <small>Preview with real data from {new Date(saved.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, for a General category student with JEE Main rank 30,000 and MET rank 12,000.</small>
+        </div>
+        <ui.NavContext.Provider value={nav as never}>
+          <div className="app">
+            <main className="screen slide-in" key={`${stack.length}-${id}-${version}`}><CollegeDetail id={id} /></main>
+            {toast && <div className="toast" role="status">{toast}</div>}
+          </div>
+        </ui.NavContext.Provider>
+      </>
+    );
+  }
+  createRoot(document.getElementById('root')!).render(<StrictMode><Shell /></StrictMode>);
+}
+void boot();

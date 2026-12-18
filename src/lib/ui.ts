@@ -19,6 +19,8 @@ export interface UiState {
   adminFails?: { n: number; until?: number };
   /** The Alerts tab last open, so coming back from a screen an inbox message opened lands on the inbox again. */
   alertsTab?: 'dates' | 'inbox';
+  /** Documents the student ticked as ready on a college page's Admissions tab, by college id. */
+  docsReady?: Record<string, string[]>;
 }
 
 const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', 'admin', 'serverAdmin', 'review', 'shortlist', 'prep', 'prepSubject', 'prepProgress']);
