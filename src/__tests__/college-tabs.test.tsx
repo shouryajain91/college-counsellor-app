@@ -1,6 +1,8 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { NavContext } from '../components/ui';
+import { setState } from '../lib/store';
+import type { Profile } from '../lib/types';
 import { CollegeDetail } from '../screens/CollegeDetail';
 import { nextOf, nextWords, type DateEntry } from '../screens/HowToGetIn';
 
@@ -14,6 +16,8 @@ const entry = (over: Partial<DateEntry> & { s: Date; e: Date; st: 'now' | 'soon'
 
 describe('college page in three tabs', () => {
   it('shows the Overview, Cutoffs and Admissions tabs with Overview first', () => {
+    const profile: Profile = { name: 'Asha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'female', scores: {}, branches: [] };
+    setState((x) => ({ ...x, profile }));
     const html = strip(renderToString(<NavContext.Provider value={nav}><CollegeDetail id={3} /></NavContext.Provider>));
     expect(html).toContain('Overview');
     expect(html).toContain('Cutoffs');

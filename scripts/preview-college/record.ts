@@ -9,7 +9,11 @@ const mem = new Map<string, string>();
 } as Storage;
 
 const seen: Record<string, unknown> = {};
-const realFetch = globalThis.fetch;
+const rawFetch = globalThis.fetch;
+// The app's public key can't read exams.streams yet (the live app's own refresh is refused for it), so the preview
+// reads exams without that column; exams then fall back to the streams the app files them under itself.
+const realFetch: typeof fetch = (input, init) =>
+  rawFetch(typeof input === 'string' ? input.replace(/(exams\?select=[^&]*),streams/, '$1') : input, init);
 const recording: typeof fetch = async (input, init) => {
   const url = String(input instanceof Request ? input.url : input);
   const res = await realFetch(input, init);
