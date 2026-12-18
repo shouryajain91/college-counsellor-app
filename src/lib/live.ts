@@ -761,7 +761,8 @@ export async function loadAcceptedExams(collegeId: number, opts: { f?: Fetch; no
 
 // ---- every admission route a college has, with its steps ("How to get in") ------------------------------
 
-const ROUTES_KEY = 'cc-adm-routes-v1';
+const ROUTES_KEY = 'cc-adm-routes-v2';
+const APPLY_KEY = 'cc-apply-dates-v1';
 type RoutesCache = Record<string, { at: string; list: AdmissionRoute[] }>;
 function readRoutesCache(): RoutesCache {
   try { return JSON.parse(localStorage.getItem(ROUTES_KEY) ?? '{}') as RoutesCache; } catch { return {}; }
@@ -795,5 +796,35 @@ export async function loadAdmissionRoutes(collegeId: number, opts: { f?: Fetch; 
     return cached?.list ?? [];
   } finally {
     if (timer) clearTimeout(timer);
+  }
+}
+
+// ---- a college's own application windows ("How to get in" timeline) -------------------------------------
+
+export interface ApplyWindow { courses: string | null; round: string | null; exam: string | null; cycle: number; conf: string; note: string | null; w: string | null; from: string | null; to: string | null }
+
+export function parseApplyWindows(raw: unknown): ApplyWindow[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((x): x is ApplyWindow => !!x && typeof x === 'object' && typeof (x as ApplyWindow).cycle === 'number');
+}
+
+/** The windows: a copy saved in the last day, else read live through a read-only function (no links). Never throws. */
+export async function loadApplyWindows(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<ApplyWindow[]> {
+  const now = opts.now ?? new Date();
+  let all: Record<string, { at: string; list: ApplyWindow[] }> = {};
+  try { all = JSON.parse(localStorage.getItem(APPLY_KEY) ?? '{}'); } catch { /* none saved */ }
+  const cached = all[String(collegeId)];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
+  try {
+    const list = parseApplyWindows(await getJson<unknown>(opts.f ?? fetch, `rpc/college_application_dates?cid=${collegeId}`));
+    try {
+      all[String(collegeId)] = { at: now.toISOString(), list };
+      const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+      for (const k of keys.slice(40)) delete all[k];
+      localStorage.setItem(APPLY_KEY, JSON.stringify(all));
+    } catch { /* storage full */ }
+    return list;
+  } catch {
+    return cached?.list ?? [];
   }
 }

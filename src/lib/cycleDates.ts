@@ -113,3 +113,16 @@ export function stepsOnCycle(texts: (string | null | undefined)[], today: Date):
     return { start, end, status: statusOf(start, end, today), tentative: n > 0, lastYear: n > 0 ? text : null };
   });
 }
+
+/** A college's own application window: this cycle's dates as they are; last cycle's moved to this cycle and marked
+ *  tentative (Shourya, 18 Dec: show last year's application dates as tentative when this year's are not out). */
+export function applyDate(from: string | null, to: string | null, cycle: number, today: Date): CycleDate | null {
+  const a = from ?? to;
+  if (!a) return null;
+  const real = examDate(a, from && to ? to : null, false, today);
+  const n = admissionYear(today) - cycle;
+  if (n <= 0) return real;
+  const start = shiftYears(real.start, n);
+  const end = shiftYears(real.end, n);
+  return { start, end, status: statusOf(start, end, today), tentative: true, lastYear: rangeWords(real) };
+}

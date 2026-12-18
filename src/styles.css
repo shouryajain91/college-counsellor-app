@@ -821,3 +821,9 @@ p { margin: 0; }
 .tl-last { font-style: italic; }
 .how-ask { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: #eef4ff; }
 .how-ask-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* How to get in: course picker (exams are tied to courses) */
+.how-course { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 4px; }
+.how-course-select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #d9d9e3); background: var(--card, #fff); color: inherit; max-width: 100%; }
+.chip-count { opacity: 0.7; font-weight: 400; }
+.way-leads { display: block; }

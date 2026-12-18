@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonElig, coursesWords, docsShown, parseRoutes, routeExams, routeFees, routesFor, sourceLine, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute } from '../lib/howIn';
+import { commonElig, coursesDiffer, coursesHere, coursesWords, degreeOf, docsShown, groupCourses, leadsTo, leadsToWords, parseRoutes, routeExams, routeFees, routesFor, sourceLine, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute } from '../lib/howIn';
 
 const base = (o: Partial<AdmissionRoute>): AdmissionRoute => ({
   id: 'tg-eapcet', name: 'Telangana EAPCET counselling', kind: 'state_counselling', conf: 'aggregator', own: false, note: null, generic: false,
@@ -73,5 +73,34 @@ describe('How to get in timeline', () => {
       exams: [{ e: 'KCET', db: 'KCET', use: 'Rank' }, { e: 'Kannada Language Test', db: 'Kannada Language Test', use: 'Qualifying only, pass mark 12/50.' }] });
     expect(stepsAfterExam(r, 'TG EAPCET').map((s) => s.t)).toEqual(['Web options']);
     expect(waysIn([r]).map((w) => w.label)).toEqual(['KCET']);
+  });
+});
+
+describe('How to get in: exams tied to courses', () => {
+  const jac = base({ id: 'jac-delhi', name: 'JAC Delhi', progs: ['CSE', 'ECE', 'CSD'], nprogs: 3, exams: [
+    { e: 'JEE Main (Paper 1)', db: 'JEE Main', use: 'rank', p: ['CSE', 'ECE', 'CSD'], np: 3, allp: false },
+    { e: 'UCEED', db: 'UCEED', use: 'score', p: ['CSD'], np: 1, allp: false },
+  ] });
+  it('keeps the courses each exam leads to', () => {
+    const w = waysIn([jac]);
+    expect(w.map((x) => [x.label, x.courses])).toEqual([['JEE Main', ['CSE', 'ECE', 'CSD']], ['UCEED', ['CSD']]]);
+    expect(coursesHere(w)).toEqual(['CSE', 'ECE', 'CSD']);
+    expect(coursesDiffer(w)).toBe(true);
+    expect(w.filter((x) => leadsTo(x, 'CSE')).map((x) => x.label)).toEqual(['JEE Main']);
+    expect(leadsToWords(w[0], 3)).toBe('All 3 courses here');
+    expect(leadsToWords(w[1], 3)).toBe('CSD');
+  });
+  it('needs no course pick when every exam leads to every course, or the data has no course lists', () => {
+    const same = base({ exams: [{ e: 'A', db: 'A', use: null, p: ['x', 'y'], np: 2 }, { e: 'B', db: 'B', use: null, p: ['x', 'y'], np: 2 }] });
+    expect(coursesDiffer(waysIn([same]))).toBe(false);
+    const old = base({ exams: [{ e: 'A', db: 'A', use: null }, { e: 'B', db: 'B', use: null }] });
+    const w = waysIn([old]);
+    expect(w.every((x) => x.allCourses)).toBe(true);
+    expect(coursesDiffer(w)).toBe(false);
+  });
+  it('groups courses by degree', () => {
+    expect(groupCourses(['B.Tech CSE', 'B.Des Communication', 'Mechanical Engineering']).map((g) => [g.degree, g.courses.length]))
+      .toEqual([['B.Tech / B.E.', 2], ['B.Des', 1]]);
+    expect(degreeOf('B.Sc Computer Science')).toBe('B.Sc and BS');
   });
 });

@@ -3,7 +3,8 @@
 // college_admission_routes; the steps come from each route's official notice or, where none was found, education sites.
 import type { Stream } from './streams';
 
-export interface RouteExam { e: string; db: string | null; use: string | null }
+/** p: the courses at this college that the exam leads to (first 80), np their count, allp when it is every course. */
+export interface RouteExam { e: string; db: string | null; use: string | null; p?: string[]; np?: number; allp?: boolean }
 export interface RouteStep { t: string; w: string | null; at: string | null; d: string | null; fee: string | null }
 export interface AdmissionRoute {
   id: string; name: string; kind: string; conf: string;
@@ -71,9 +72,11 @@ export function coursesWords(r: AdmissionRoute): string {
 }
 
 /** Exams that matter for the seat, then the ones used only for eligibility. "Class 12" alone is never an exam chip. */
-export function routeExams(r: AdmissionRoute): { exam: string; db: string | null; use: string | null }[] {
+export interface ExamUse { exam: string; db: string | null; use: string | null; courses: string[]; ncourses: number; allCourses: boolean }
+
+export function routeExams(r: AdmissionRoute): ExamUse[] {
   const seen = new Set<string>();
-  const out: { exam: string; db: string | null; use: string | null }[] = [];
+  const out: ExamUse[] = [];
   const arch = r.progs.some((p) => /arch/i.test(p));
   for (const x of r.exams) {
     // A route's exam list covers every course it fills, so B.Arch exams stay out where the college runs no B.Arch here,
@@ -83,7 +86,9 @@ export function routeExams(r: AdmissionRoute): { exam: string; db: string | null
     const k = (x.db ?? x.e).toLowerCase();
     if (seen.has(k)) continue;
     seen.add(k);
-    out.push({ exam: x.e, db: x.db, use: x.use });
+    // Data cached before courses came with each exam has no list: that exam then counts for every course.
+    const known = Array.isArray(x.p);
+    out.push({ exam: x.e, db: x.db, use: x.use, courses: known ? x.p! : [], ncourses: known ? (x.np ?? x.p!.length) : 0, allCourses: !known || !!x.allp || r.all });
   }
   return out;
 }
@@ -125,7 +130,11 @@ export const said = (v: string | null | undefined): v is string => !!v && !/^not
 /** One way a student can get a seat here: an entrance exam, class 12 marks, or the NRI quota, with every route that
  *  uses it. Shourya, 18 Dec: eligibility first, then the exams as pills; a picked exam shows its cutoff, a timeline,
  *  then fees and the rest. */
-export interface WayIn { key: string; label: string; db: string | null; kind: 'exam' | 'marks' | 'nri'; uses: { route: AdmissionRoute; use: string | null }[] }
+export interface WayIn {
+  key: string; label: string; db: string | null; kind: 'exam' | 'marks' | 'nri'; uses: { route: AdmissionRoute; use: string | null }[];
+  /** The courses here this way leads to (Shourya, 18 Dec: exams are tied to courses, so DTU's B.Tech is not on UCEED). */
+  courses: string[]; ncourses: number; allCourses: boolean;
+}
 
 const MARKS = /\b(class\s*12|12th|intermediate|2nd PUC|PUC|board|qualifying exam)\b.*\b(marks?|merit|percentage)\b|^\s*(class\s*12|intermediate|board)\b/i;
 
@@ -142,8 +151,11 @@ export function waysIn(routes: AdmissionRoute[]): WayIn[] {
       const kind: WayIn['kind'] = nri ? 'nri' : marks ? 'marks' : 'exam';
       const label = kind === 'nri' ? 'NRI quota' : kind === 'marks' ? 'Class 12 marks' : (x.db ?? x.exam);
       const key = kind === 'exam' ? label.toLowerCase() : kind;
-      const w = byKey.get(key) ?? { key, label, db: kind === 'exam' ? x.db : null, kind, uses: [] };
+      const w: WayIn = byKey.get(key) ?? { key, label, db: kind === 'exam' ? x.db : null, kind, uses: [], courses: [], ncourses: 0, allCourses: false };
       if (!w.uses.some((u) => u.route.id === r.id)) w.uses.push({ route: r, use: x.use });
+      w.allCourses ||= x.allCourses;
+      for (const c of x.courses) if (!w.courses.includes(c)) w.courses.push(c);
+      w.ncourses = Math.max(w.ncourses, x.ncourses, w.courses.length);
       byKey.set(key, w);
     }
   }
@@ -182,3 +194,60 @@ export function stepsAfterExam(r: AdmissionRoute, exam: string | null): RouteSte
 
 /** A route's name in a sentence: the general private-university route reads as the college's own admission. */
 export const routeWords = (r: AdmissionRoute) => (isGeneralRoute(r) ? "the college's own admission" : r.name);
+
+/** Every course here that some way leads to, in the order the routes give them. */
+export function coursesHere(ways: WayIn[]): string[] {
+  const out: string[] = [];
+  for (const w of ways) for (const c of w.courses) if (!out.includes(c)) out.push(c);
+  return out;
+}
+
+/** Does this way lead to that course? */
+export const leadsTo = (w: WayIn, course: string) => w.allCourses || w.courses.includes(course);
+
+/** True when the ways here lead to different courses, so the student needs to pick a course to see its exams. */
+export function coursesDiffer(ways: WayIn[]): boolean {
+  const all = coursesHere(ways);
+  if (all.length < 2) return false;
+  return ways.some((w) => !w.allCourses && w.courses.length < all.length && w.ncourses < all.length);
+}
+
+/** The degree a course belongs to, to group the course list ("B.Tech / B.E.", "B.Des"). */
+export function degreeOf(course: string): string {
+  const c = course;
+  if (/\bB\.?\s?Arch|Architecture/i.test(c)) return 'B.Arch';
+  if (/\bB\.?\s?Plan|Planning/i.test(c)) return 'B.Plan';
+  if (/MBBS/i.test(c)) return 'MBBS';
+  if (/\bBDS\b|Dental/i.test(c)) return 'BDS';
+  if (/L\.?\s?L\.?\s?B/i.test(c)) return 'Law';
+  if (/\bB\.?\s?Pharm/i.test(c)) return 'B.Pharm';
+  if (/Nursing/i.test(c)) return 'Nursing';
+  if (/\bB\.?\s?Tech\b|\bB\.?\s?E\b|Engineering|Engg/i.test(c) && !/\bB\.?\s?Sc\b|\bBCA\b|\bBBA\b/i.test(c)) return 'B.Tech / B.E.';
+  if (/\bB\.?\s?Des|Design/i.test(c)) return 'B.Des';
+  if (/\bBBA\b|\bBMS\b|\bIPM\b|Management/i.test(c)) return 'BBA and management';
+  if (/\bB\.?\s?Com\b|Commerce/i.test(c)) return 'B.Com';
+  if (/\bBCA\b/i.test(c)) return 'BCA';
+  if (/\bB\.?\s?Sc\b|\bBS\b|BS-MS|M\.?\s?Sc|Science/i.test(c)) return 'B.Sc and BS';
+  if (/\bB\.?\s?A\b|Arts|Economics|Liberal|Humanities/i.test(c)) return 'BA';
+  return 'Other courses';
+}
+
+/** The courses in their degree groups, groups in first-seen order. */
+export function groupCourses(courses: string[]): { degree: string; courses: string[] }[] {
+  const out: { degree: string; courses: string[] }[] = [];
+  for (const c of courses) {
+    const d = degreeOf(c);
+    const g = out.find((x) => x.degree === d) ?? (out.push({ degree: d, courses: [] }), out[out.length - 1]);
+    g.courses.push(c);
+  }
+  return out;
+}
+
+/** Which courses a way leads to, in a few words: "All 18 courses here", or the names with a count of the rest. */
+export function leadsToWords(w: WayIn, total: number): string | null {
+  if (w.allCourses || !w.ncourses) return null;
+  if (total > 1 && w.ncourses >= total) return `All ${total} courses here`;
+  const names = w.courses.slice(0, 3);
+  const more = w.ncourses - names.length;
+  return `${names.join(', ')}${more > 0 ? ` and ${more} more` : ''}`;
+}

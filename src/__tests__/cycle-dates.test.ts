@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { admissionYear, examDate, onCycle, parseWhen, rangeWords, stepsOnCycle } from '../lib/cycleDates';
+import { applyDate, admissionYear, examDate, onCycle, parseWhen, rangeWords, stepsOnCycle } from '../lib/cycleDates';
 
 const today = new Date(2026, 11, 18); // 18 Dec 2026
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -49,5 +49,19 @@ describe('route steps on this cycle', () => {
   it('keeps this cycle\'s steps and moves the last-cycle steps after them', () => {
     const l = stepsOnCycle(['Session 1 closed 22 November 2026', 'Session 1: 20-28 January 2027', '2026: 2-11 June'], today);
     expect(l.map((c) => c && [c.start.getFullYear(), c.tentative])).toEqual([[2026, false], [2027, false], [2027, true]]);
+  });
+});
+
+describe('college application windows', () => {
+  const today = new Date(2026, 11, 18);
+  it('keeps this cycle as it is and moves last cycle forward as tentative', () => {
+    const now = applyDate('2026-11-01', '2027-03-31', 2027, today)!;
+    expect(now.tentative).toBe(false);
+    expect(now.status).toBe('now');
+    const old = applyDate('2025-11-01', '2026-03-31', 2026, today)!;
+    expect(old.tentative).toBe(true);
+    expect(old.start.getFullYear()).toBe(2026);
+    expect(old.lastYear).toMatch(/2025/);
+    expect(applyDate(null, null, 2027, today)).toBeNull();
   });
 });
