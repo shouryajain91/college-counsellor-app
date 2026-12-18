@@ -9,7 +9,7 @@ import { FEE_CONF_LABEL, feeWords, fmtYears } from '../lib/fees';
 import { fmtNum } from '../lib/format';
 import { rowView } from '../lib/cutoffs';
 import { useStore } from '../lib/store';
-import { commonElig, docsShown, isGeneralRoute, routeFees, routesFor, said, sourceLine, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
+import { commonElig, docsShown, isGeneralRoute, routeFees, routesFor, said, sourceLine, routeWords, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
 import type { Stream } from '../lib/streams';
 import type { Category, Cutoff, Unit } from '../lib/types';
 
@@ -76,7 +76,7 @@ function WayDetail({ cid, w, category, common }: { cid: number; w: WayIn; catego
     <div className="way-detail">
       <div className="way-head">
         <strong>{w.label}</strong>
-        <small className="muted">Through {routes.map((r) => r.name).join(' or ')}</small>
+        <small className="muted">Through {routes.map(routeWords).join(' or ')}</small>
         {use && <small>{use}</small>}
         {routes.filter((r) => r.own && r.note).map((r) => <small key={r.id}>From the college's admission page: {r.note}</small>)}
       </div>
@@ -90,7 +90,7 @@ function WayDetail({ cid, w, category, common }: { cid: number; w: WayIn; catego
           if (!steps.length) return null;
           return (
             <div key={r.id} className="tl-route">
-              {routes.length > 1 && <small className="tl-route-name">{r.name}</small>}
+              {routes.length > 1 && <small className="tl-route-name">{routeWords(r)}</small>}
               <ol className="timeline">
                 {steps.map((s, k) => (
                   <li key={k}>
@@ -209,7 +209,7 @@ function RouteExtras({ r, common, many }: { r: AdmissionRoute; common: { class12
   ].filter((x): x is [string, string] => said(x[1]) && !(general && /NMIMS|Symbiosis/.test(x[1])));
   return (
     <>
-      {many && <small className="tl-route-name">{r.name}</small>}
+      {many && <small className="tl-route-name">{routeWords(r)}</small>}
       {own.length > 0 && (
         <div className="route-block">
           <strong className="small">{own.some(([k]) => k !== 'Home state') ? 'Rules for this route' : 'Home state rule'}</strong>

@@ -172,5 +172,13 @@ export function stepsAfterExam(r: AdmissionRoute, exam: string | null): RouteSte
   const steps = stepsShown(r);
   if (!exam) return steps;
   const name = exam.toLowerCase().replace(/^(tg|ap)\s+/, '');
-  return steps.filter((s) => !(s.t.toLowerCase().includes(name) && /\b(apply|register|write|take|rank|result|hall ticket|admit card|score)\b/i.test(s.t)));
+  const examStep = /\b(apply for|register for|take the test|write (the|it|your)|get (your )?rank|rank card|hall ticket|admit card|results?)\b/i;
+  return steps.filter((s) => {
+    const t = s.t.toLowerCase();
+    if (/counsel|choice|option|seat|college/.test(t)) return true;
+    return !(examStep.test(t) || (t.includes(name) && /\b(apply|register|write|take|score)\b/.test(t)));
+  });
 }
+
+/** A route's name in a sentence: the general private-university route reads as the college's own admission. */
+export const routeWords = (r: AdmissionRoute) => (isGeneralRoute(r) ? "the college's own admission" : r.name);
