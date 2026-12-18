@@ -807,3 +807,17 @@ p { margin: 0; }
 .tl-route { margin-top: 4px; }
 .tl-route-name { display: block; font-weight: 600; margin: 4px 0 6px; }
 .way-panel[hidden] { display: none; }
+/* Timeline dates: over ones fade, ones open now or in the next 7 days stand out, tentative ones say so. */
+.tl-date { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tl-tag { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; line-height: 1.6; }
+.tl-tag-past { background: var(--gray-soft, #eef1f6); color: var(--muted); }
+.tl-tag-now, .tl-tag-soon { background: #fff1d6; color: #8a5300; }
+.tl-tag-tent { background: #eef4ff; color: var(--brand-dark, #1c4f9c); font-weight: 600; }
+.timeline li.tl-past { opacity: .55; }
+.timeline li.tl-past::before { border-color: var(--faint, #9aa7b8); background: var(--faint, #9aa7b8); }
+.timeline li.tl-now, .timeline li.tl-soon { background: #fff8e8; border-radius: 10px; padding-top: 6px; padding-right: 8px; }
+.timeline li.tl-now::before, .timeline li.tl-soon::before { border-color: #e39a12; background: #e39a12; top: 8px; }
+.timeline li.tl-now .tl-when, .timeline li.tl-soon .tl-when { color: #8a5300; }
+.tl-last { font-style: italic; }
+.how-ask { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: #eef4ff; }
+.how-ask-btns { display: flex; flex-wrap: wrap; gap: 8px; }

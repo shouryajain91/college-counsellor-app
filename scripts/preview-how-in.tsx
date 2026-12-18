@@ -20,7 +20,7 @@ async function main() {
   for (const [id, name] of COLLEGES) {
     const res = await fetch(`${LIVE_URL}/rpc/college_admission_routes?cid=${id}`, { headers: { apikey: LIVE_KEY, Accept: 'application/json' } });
     const routes = routesFor(parseRoutes(await res.json()), 'Engineering');
-    const body = renderToStaticMarkup(<HowInBody cid={id} routes={routes} category="OPEN" staticAll />);
+    const body = renderToStaticMarkup(<HowInBody cid={id} routes={routes} category="OPEN" mine={["JEE Main"]} staticAll />);
     parts.push(`<div class="phone"><p class="college">${name}</p>${body}</div>`);
   }
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
@@ -35,7 +35,7 @@ body{background:#e9edf3;margin:0}
 .phone{width:min(390px,100%);background:var(--bg);border-radius:22px;padding:14px 14px 4px;box-shadow:0 6px 24px rgba(19,35,58,.12)}
 .college{font-weight:700;font-size:16px;margin:4px 0 10px}
 </style></head><body>
-<div class="intro"><h1>How to get in, on the college page</h1><p>Real data for five colleges, as each would show on its page for an engineering student in the General category. Who can apply comes first. Tap an exam pill to see its cutoff at that college, the timeline, then fees and other details. Dashed pills are ways in without an entrance exam. The section sits under "Exams that lead here".</p></div>
+<div class="intro"><h1>How to get in, on the college page</h1><p>Real data for five colleges, as each would show on its page for a General category engineering student who told the app they are taking JEE Main (ticked pill). Who can apply comes first. Tap an exam pill to see its cutoff at that college, the timeline, then fees and other details. Dashed pills are ways in without an entrance exam. In the timeline, dates that are over fade, dates open now or in the next 7 days stand out, and dates marked Tentative are last cycle's because this cycle's are not out yet. Exams the student has not mentioned end with a question about alerts and the shortlist. The section sits under "Exams that lead here".</p></div>
 <div class="wrap">${parts.join('')}</div>
 <script>document.querySelectorAll('.phone').forEach(function(ph){ph.querySelectorAll('.how-pills .chip').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-way');ph.querySelectorAll('.how-pills .chip').forEach(function(x){x.classList.toggle('chip-on',x===b);x.setAttribute('aria-selected',String(x===b));});ph.querySelectorAll('.way-panel').forEach(function(p){p.hidden=p.getAttribute('data-way')!==k;});});});});</script></body></html>`);
 }
