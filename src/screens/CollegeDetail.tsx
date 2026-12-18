@@ -19,7 +19,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { courseLabel, GROUP_LABEL, groupCourses, type EngGroup } from '../lib/courses';
 import { rowView } from '../lib/cutoffs';
 import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranches } from '../lib/similar';
-import { loadCollegeCourses, loadCollegeFacts, useLiveStatus } from '../lib/live';
+import { loadCollegeCourses, loadCollegeFacts, loadOfferedCourses, useLiveStatus, type OfferedCourse } from '../lib/live';
+import { feeText, seatsText, sortOffered } from '../lib/offered';
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
@@ -146,6 +147,8 @@ export function CollegeDetail({ id, from }: { id: number; from?: 'chat' | 'alert
         {hasStanding(standing) && <StandingCard s={standing} />}
 
         <AboutCollege c={c} facts={facts} stream={stream} />
+
+        <CoursesOffered id={id} />
 
         <Section title={guide ? 'How it picks' : "Last year's cutoffs"}>
           {rows.length === 0 && (guide
@@ -405,6 +408,41 @@ function AboutCollege({ c, facts, stream }: { c: College; facts: CollegeFacts | 
           <div className="fact-row"><small className="muted">What stands out</small><ul className="stand-out">{facts.standsOut.map((x, i) => <li key={i}>{x.charAt(0).toUpperCase() + x.slice(1)}</li>)}</ul></div>
         )}
       </Card>
+    </Section>
+  );
+}
+
+/** Every course the college runs, with seats and fees where they have been found. */
+function CoursesOffered({ id }: { id: number }) {
+  const [list, setList] = useState<OfferedCourse[] | null>(null);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setList(null);
+    setAll(false);
+    void loadOfferedCourses(id).then((l) => { if (live) setList(sortOffered(l)); });
+    return () => { live = false; };
+  }, [id]);
+  if (!list?.length) return null;
+  const shown = all ? list : list.slice(0, 6);
+  return (
+    <Section title={`Courses offered (${list.length})`}>
+      <Card className="facts-card">
+        {shown.map((c, i) => {
+          const seats = seatsText(c);
+          const fee = feeText(c);
+          return (
+            <div key={i} className="fact-row">
+              <span>{c.n}{c.y ? <small className="muted"> · {c.y} years</small> : null}</span>
+              <small className="muted">{[seats, fee].filter(Boolean).join(' · ') || 'Seats and fees not listed yet'}</small>
+            </div>
+          );
+        })}
+        {list.length > 6 && (
+          <button className="btn btn-soft btn-block" onClick={() => setAll(!all)}>{all ? 'Show fewer courses' : `Show all ${list.length} courses`}</button>
+        )}
+      </Card>
+      <p className="fine">Official figures come from the college, its regulator or its counselling body. Figures listed online come from course listing sites, so check them with the college.</p>
     </Section>
   );
 }

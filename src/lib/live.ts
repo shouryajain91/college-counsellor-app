@@ -672,3 +672,48 @@ export function loadRouteCourses(route: string, category: Category, opts: { f?: 
   routeInflight.set(key, p);
   return p;
 }
+
+// ---- every course a college runs, with seats and fees, read when its page opens ----------------
+
+/** One course from the college's course list: d degree, n name, y years, s seats, f fee a year, ft whole-course fee in lakh. */
+export interface OfferedCourse {
+  d: string | null; n: string; y: number | null;
+  s: number | null; sy: string | null; sc: 'official' | 'listed' | null; ss: string | null;
+  f: number | null; ft: number | null; fy: string | null; fv: string | null; fc: 'official' | 'listed' | null; fs: string | null;
+}
+const OFFERED_KEY = 'cc-offered-v1';
+type OfferedCache = Record<string, { at: string; list: OfferedCourse[] }>;
+function readOfferedCache(): OfferedCache {
+  try { return JSON.parse(localStorage.getItem(OFFERED_KEY) ?? '{}') as OfferedCache; } catch { return {}; }
+}
+
+/** The college's courses through a read-only function that leaves out links and internal notes. */
+export async function fetchOfferedCourses(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<OfferedCourse[]> {
+  const r = await getJson<OfferedCourse[] | null>(f, `rpc/college_course_list?cid=${collegeId}`, signal);
+  return Array.isArray(r) ? r : [];
+}
+
+/** The course list: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
+export async function loadOfferedCourses(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<OfferedCourse[]> {
+  const now = opts.now ?? new Date();
+  const cached = readOfferedCache()[String(collegeId)];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
+  try {
+    const list = await fetchOfferedCourses(collegeId, opts.f ?? fetch, ctl?.signal);
+    try {
+      // Keep the last 30 colleges opened.
+      const all = readOfferedCache();
+      all[String(collegeId)] = { at: now.toISOString(), list };
+      const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+      for (const k of keys.slice(30)) delete all[k];
+      localStorage.setItem(OFFERED_KEY, JSON.stringify(all));
+    } catch { /* storage full: the list still shows this time */ }
+    return list;
+  } catch {
+    return cached?.list ?? [];
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
