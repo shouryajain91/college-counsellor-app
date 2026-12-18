@@ -32,10 +32,10 @@ async function boot() {
 
   function Shell() {
     const [stack, setStack] = useState<number[]>([COLLEGES[0][0]]);
-    const [list, setList] = useState(false);
+    const [list, setList] = useState(location.hash === '#list');
     const [toast, setToast] = useState<string | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>();
-    const listFrom = useRef(false);
+    const listFrom = useRef(location.hash === '#list');
     const version = live.useLiveStatus().version;
     const showToast = useCallback((m: string) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 3200); }, []);
     const nav = useMemo(() => ({
