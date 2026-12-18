@@ -1,0 +1,326 @@
+{
+ "routes": [
+  {
+   "id": "tg-bcategory",
+   "conf": "official",
+   "kind": "direct_merit",
+   "name": "Telangana private engineering colleges: Category-B (management) seats",
+   "tips": [
+    "Category-B seats are 30% of each private college's seats; the other 70% go through state counselling.",
+    "A JEE Main rank puts you ahead of EAPCET-only applicants for these seats, so list it on your form.",
+    "Each college sets its own form and deadline: watch the college's own notice from June."
+   ],
+   "exams": [
+    {
+     "by": "NTA",
+     "url": "https://jeemain.nta.nic.in",
+     "name": "JEE Main",
+     "when": "January and April sessions",
+     "year": 2027
+    },
+    {
+     "by": "Telangana state council",
+     "url": null,
+     "name": "TG EAPCET",
+     "when": "Usually April to May",
+     "year": 2027
+    }
+   ],
+   "money": {
+    "refund": "not stated",
+    "application_fee": "Set by each college",
+    "counselling_fee": "None",
+    "seat_acceptance_fee": "Tuition as fixed by the state fee committee for that college"
+   },
+   "steps": [
+    {
+     "fee": null,
+     "when": "June 2026 (2026 cycle)",
+     "title": "Watch for the college's Category-B notice",
+     "where": "College website or newspaper",
+     "detail": "Colleges announce Category-B admissions after the state notification."
+    },
+    {
+     "fee": "Set by each college",
+     "when": "Last date 15 July 2026 (2026 cycle)",
+     "title": "Apply to each college",
+     "where": "College office or its website",
+     "detail": "Apply online or in person with your JEE Main and EAPCET ranks."
+    },
+    {
+     "fee": null,
+     "when": "By 28 July 2026 (2026 cycle)",
+     "title": "College publishes its merit list",
+     "where": "College notice board and website",
+     "detail": "Order: NRI, then JEE Main rank, then TG EAPCET rank, then class 12 marks."
+    },
+    {
+     "fee": "Tuition fee",
+     "when": "After the merit list",
+     "title": "Join and pay the fee",
+     "where": "College",
+     "detail": "The state council approves the admissions."
+    }
+   ],
+   "streams": [
+    "engineering"
+   ],
+   "rounds": "One round run by each college, then the state approves the list.",
+   "sources": [
+    {
+     "url": "https://tgche.ac.in/storage/2026/06/B.E-B.Tech-Notification-2026-27.pdf",
+     "kind": "official",
+     "year": 2026,
+     "title": "TGCHE B.E/B.Tech Category-B notification 2026-27"
+    }
+   ],
+   "eligibility": {
+    "age": "not stated",
+    "other": "Rule from G.O.Ms.No.74 and 75 of 28 July 2011, restated in the TGCHE 2026-27 notification.",
+    "class12": "Same subjects as for EAPCET engineering admission (class 12 with Maths and Physics)",
+    "attempts": "not stated",
+    "domicile": "not stated",
+    "min_marks": "45% in class 12 (40% reserved categories); 50% for NRI seats"
+   },
+   "covers": "The 30% Category-B (management) quota of B.E./B.Tech seats in private unaided engineering colleges in Telangana.",
+   "quotas": [
+    {
+     "code": "NRI",
+     "name": "NRI quota",
+     "detail": "Up to 15% of seats."
+    },
+    {
+     "code": "B",
+     "name": "Category-B merit",
+     "detail": "JEE Main rank, then EAPCET rank, then class 12 marks."
+    }
+   ],
+   "course_rules": [],
+   "new_exams": [],
+   "who_runs_it": "Each private college, under Telangana state government rules",
+   "documents": [
+    "JEE Main and EAPCET rank cards",
+    "Class 10 and class 12 marksheets",
+    "Transfer and conduct certificates",
+    "Photo ID",
+    "NRI documents for NRI seats"
+   ],
+   "checked": "2026-12-18",
+   "official_url": "https://tgche.ac.in/storage/2026/06/B.E-B.Tech-Notification-2026-27.pdf",
+   "accepted_exams": [
+    {
+     "use": "Up to 15% of seats go first to NRI candidates or their sponsored wards, on class 12 marks (50% minimum).",
+     "exam": "NRI quota (class 12 marks)",
+     "courses": "B.E. / B.Tech",
+     "db_name": null
+    },
+    {
+     "use": "Category-B seats left after NRI go first to JEE Main All India rank holders.",
+     "exam": "JEE Main",
+     "courses": "B.E. / B.Tech",
+     "db_name": "JEE Main"
+    },
+    {
+     "use": "Seats still left go to TG EAPCET rank holders on merit.",
+     "exam": "TG EAPCET",
+     "courses": "B.E. / B.Tech",
+     "db_name": "TG EAPCET"
+    },
+    {
+     "use": "Any seats left after that go on class 12 marks (45%, 40% for reserved categories).",
+     "exam": "Class 12 marks",
+     "courses": "B.E. / B.Tech",
+     "db_name": null
+    }
+   ]
+  },
+  {
+   "id": "ap-bcategory",
+   "conf": "aggregator",
+   "kind": "direct_merit",
+   "name": "Andhra Pradesh private engineering colleges: Category-B (management) seats",
+   "tips": [
+    "Category-B seats are 30% of each private college's seats; the other 70% go through state counselling.",
+    "A JEE Main rank puts you ahead of EAPCET-only applicants for these seats, so list it on your form.",
+    "Each college sets its own form and deadline: watch the college's own notice from June."
+   ],
+   "exams": [
+    {
+     "by": "NTA",
+     "url": "https://jeemain.nta.nic.in",
+     "name": "JEE Main",
+     "when": "January and April sessions",
+     "year": 2027
+    },
+    {
+     "by": "Andhra Pradesh state council",
+     "url": null,
+     "name": "AP EAPCET",
+     "when": "Usually April to May",
+     "year": 2027
+    }
+   ],
+   "money": {
+    "refund": "not stated",
+    "application_fee": "Set by each college",
+    "counselling_fee": "None",
+    "seat_acceptance_fee": "Tuition as fixed by the state fee committee for that college"
+   },
+   "steps": [
+    {
+     "fee": null,
+     "when": "Usually June to July",
+     "title": "Watch for the Category-B notice",
+     "where": "College website or the AP EAPCET site",
+     "detail": "Since 2021 AP has filled non-NRI Category-B seats online through the AP EAPCET convenor; check the current notice."
+    },
+    {
+     "fee": "Set by each college or the portal",
+     "when": "As per the notice",
+     "title": "Apply with your ranks",
+     "where": "College or the state's online Category-B portal",
+     "detail": "Give your JEE Main and AP EAPCET ranks and class 12 marks."
+    },
+    {
+     "fee": null,
+     "when": "As per the notice",
+     "title": "Merit list and allotment",
+     "where": "College or portal",
+     "detail": "Order: NRI, then JEE Main rank, then AP EAPCET rank, then class 12 marks."
+    },
+    {
+     "fee": "Tuition fee",
+     "when": "After allotment",
+     "title": "Join and pay the fee",
+     "where": "College",
+     "detail": "Report with original documents."
+    }
+   ],
+   "streams": [
+    "engineering"
+   ],
+   "rounds": "One round run by each college, then the state approves the list.",
+   "sources": [
+    {
+     "url": "https://future.indiankanoon.org/doc/161494944/",
+     "kind": "official",
+     "year": 2011,
+     "title": "AP G.O.Ms.No.74 of 2011, admission rules for unaided professional colleges"
+    }
+   ],
+   "eligibility": {
+    "age": "not stated",
+    "other": "Base rule from AP G.O.Ms.No.74 of 2011; the current AP order could not be read, so the online process is from news sites.",
+    "class12": "Same subjects as for EAPCET engineering admission (class 12 with Maths and Physics)",
+    "attempts": "not stated",
+    "domicile": "not stated",
+    "min_marks": "45% in class 12 (40% reserved categories); 50% for NRI seats"
+   },
+   "covers": "The 30% Category-B (management) quota of B.E./B.Tech seats in private unaided engineering colleges in Andhra Pradesh.",
+   "quotas": [
+    {
+     "code": "NRI",
+     "name": "NRI quota",
+     "detail": "Up to 15% of seats."
+    },
+    {
+     "code": "B",
+     "name": "Category-B merit",
+     "detail": "JEE Main rank, then EAPCET rank, then class 12 marks."
+    }
+   ],
+   "course_rules": [],
+   "new_exams": [],
+   "who_runs_it": "Each private college, under Andhra Pradesh state government rules",
+   "documents": [
+    "JEE Main and EAPCET rank cards",
+    "Class 10 and class 12 marksheets",
+    "Transfer and conduct certificates",
+    "Photo ID",
+    "NRI documents for NRI seats"
+   ],
+   "checked": "2026-12-18",
+   "official_url": "https://future.indiankanoon.org/doc/161494944/",
+   "accepted_exams": [
+    {
+     "use": "Up to 15% of seats go first to NRI candidates or their sponsored wards, on class 12 marks (50% minimum).",
+     "exam": "NRI quota (class 12 marks)",
+     "courses": "B.E. / B.Tech",
+     "db_name": null
+    },
+    {
+     "use": "Category-B seats left after NRI go first to JEE Main All India rank holders.",
+     "exam": "JEE Main",
+     "courses": "B.E. / B.Tech",
+     "db_name": "JEE Main"
+    },
+    {
+     "use": "Seats still left go to AP EAPCET rank holders on merit.",
+     "exam": "AP EAPCET",
+     "courses": "B.E. / B.Tech",
+     "db_name": "AP EAPCET"
+    },
+    {
+     "use": "Any seats left after that go on class 12 marks (45%, 40% for reserved categories).",
+     "exam": "Class 12 marks",
+     "courses": "B.E. / B.Tech",
+     "db_name": null
+    }
+   ]
+  }
+ ],
+ "route_exams": {
+  "tg-bcategory": [
+   {
+    "db": null,
+    "use": "Up to 15% of seats go first to NRI candidates or their sponsored wards, on class 12 marks (50% minimum).",
+    "exam": "NRI quota (class 12 marks)",
+    "courses": "B.E. / B.Tech"
+   },
+   {
+    "db": "JEE Main",
+    "use": "Category-B seats left after NRI go first to JEE Main All India rank holders.",
+    "exam": "JEE Main",
+    "courses": "B.E. / B.Tech"
+   },
+   {
+    "db": "TG EAPCET",
+    "use": "Seats still left go to TG EAPCET rank holders on merit.",
+    "exam": "TG EAPCET",
+    "courses": "B.E. / B.Tech"
+   },
+   {
+    "db": null,
+    "use": "Any seats left after that go on class 12 marks (45%, 40% for reserved categories).",
+    "exam": "Class 12 marks",
+    "courses": "B.E. / B.Tech"
+   }
+  ],
+  "ap-bcategory": [
+   {
+    "db": null,
+    "use": "Up to 15% of seats go first to NRI candidates or their sponsored wards, on class 12 marks (50% minimum).",
+    "exam": "NRI quota (class 12 marks)",
+    "courses": "B.E. / B.Tech"
+   },
+   {
+    "db": "JEE Main",
+    "use": "Category-B seats left after NRI go first to JEE Main All India rank holders.",
+    "exam": "JEE Main",
+    "courses": "B.E. / B.Tech"
+   },
+   {
+    "db": "AP EAPCET",
+    "use": "Seats still left go to AP EAPCET rank holders on merit.",
+    "exam": "AP EAPCET",
+    "courses": "B.E. / B.Tech"
+   },
+   {
+    "db": null,
+    "use": "Any seats left after that go on class 12 marks (45%, 40% for reserved categories).",
+    "exam": "Class 12 marks",
+    "courses": "B.E. / B.Tech"
+   }
+  ]
+ }
+}
