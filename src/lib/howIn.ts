@@ -74,7 +74,12 @@ export function coursesWords(r: AdmissionRoute): string {
 export function routeExams(r: AdmissionRoute): { exam: string; db: string | null; use: string | null }[] {
   const seen = new Set<string>();
   const out: { exam: string; db: string | null; use: string | null }[] = [];
+  const arch = r.progs.some((p) => /arch/i.test(p));
   for (const x of r.exams) {
+    // A route's exam list covers every course it fills, so B.Arch exams stay out where the college runs no B.Arch here,
+    // and an exam the route itself says is not used for these seats (Uni-GAUGE under COMEDK) stays out too.
+    if (!arch && r.nprogs > 0 && /B\.?\s?Arch/i.test(`${x.e} ${x.use ?? ''}`) && !/B\.?\s?Tech|B\.E\./i.test(`${x.e} ${x.use ?? ''}`)) continue;
+    if (/\bnot used in\b/i.test(x.use ?? '')) continue;
     const k = (x.db ?? x.e).toLowerCase();
     if (seen.has(k)) continue;
     seen.add(k);

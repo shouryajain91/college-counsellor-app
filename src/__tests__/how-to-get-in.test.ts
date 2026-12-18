@@ -30,3 +30,15 @@ describe('How to get in', () => {
     expect(parseRoutes([{ id: 'x', name: 'X', exams: [{ e: 'A' }, null] }, { nope: 1 }])).toHaveLength(1);
   });
 });
+
+describe('How to get in exam list', () => {
+  it('leaves out B.Arch exams where the college has no B.Arch, and exams the route does not use', () => {
+    const r = base({ progs: ['Civil Engineering'], nprogs: 1, exams: [
+      { e: 'NATA', db: 'NATA', use: 'Needed for B.Arch; details not confirmed for 2026.' },
+      { e: 'TG EAPCET', db: 'TG EAPCET', use: 'EAPCET rank decides allotment.' },
+      { e: 'Uni-GAUGE E', db: 'Uni-GAUGE E', use: 'Separate score card (no rank). Not used in COMEDK counselling.' },
+    ] });
+    expect(routeExams(r).map((x) => x.exam)).toEqual(['TG EAPCET']);
+    expect(routeExams({ ...r, progs: ['Architecture'] }).map((x) => x.exam)).toEqual(['NATA', 'TG EAPCET']);
+  });
+});

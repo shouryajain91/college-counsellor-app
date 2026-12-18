@@ -1,0 +1,29 @@
+name: Preview How to get in (branch only)
+
+# Builds a page that shows the new section with live data, as a workflow artifact. Installs nothing and publishes no update.
+on:
+  push:
+    branches: [how-to-get-in]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - run: npx vite-node scripts/preview-how-in.tsx > how-to-get-in-preview.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: how-to-get-in-preview
+          path: how-to-get-in-preview.html
+          retention-days: 7
