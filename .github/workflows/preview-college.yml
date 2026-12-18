@@ -29,9 +29,16 @@ jobs:
           npx vite build --config scripts/preview-college/vite.config.ts
           node scripts/preview-college/inline.mjs > /tmp/college-page-preview.html
           ls -la /tmp/college-page-preview.html
+      - name: Open the page in headless Chrome and keep what it drew
+        run: |
+          cp /tmp/college-page-preview.html /tmp/p.html
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --window-size=412,2600 --screenshot=/tmp/college-page-shot.png file:///tmp/p.html
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --dump-dom file:///tmp/p.html > /tmp/college-page-dom.html
+          ls -la /tmp/college-page-shot.png /tmp/college-page-dom.html
+          grep -c 'cp-tabs' /tmp/college-page-dom.html
       - name: Save the page on the preview-college-page branch
         run: |
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
-          git checkout --orphan preview-college-page && git rm -rfq . && git clean -fdq && cp /tmp/college-page-preview.html .
-          git add college-page-preview.html && git commit -qm "Preview page from ${GITHUB_SHA::7}"
+          git checkout --orphan preview-college-page && git rm -rfq . && git clean -fdq && cp /tmp/college-page-preview.html /tmp/college-page-shot.png /tmp/college-page-dom.html .
+          git add college-page-preview.html college-page-shot.png college-page-dom.html && git commit -qm "Preview page from ${GITHUB_SHA::7}"
           git push -f origin preview-college-page
