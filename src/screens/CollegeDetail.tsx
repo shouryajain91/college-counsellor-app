@@ -13,13 +13,14 @@ import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from 
 import { describeTier } from '../lib/scholarships';
 import { getState, useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
-import { examsOf, routeStream, streamOf } from '../lib/streams';
+import { routeStream, streamOf } from '../lib/streams';
+import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
 import { courseWord, whyFits } from '../lib/why';
 import { useEffect, useState, type ReactNode } from 'react';
 import { courseLabel, GROUP_LABEL, groupCourses, type EngGroup } from '../lib/courses';
 import { rowView } from '../lib/cutoffs';
 import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranches } from '../lib/similar';
-import { loadCollegeCourses, loadCollegeFacts, loadOfferedCourses, useLiveStatus, type OfferedCourse } from '../lib/live';
+import { loadAcceptedExams, loadCollegeCourses, loadCollegeFacts, loadOfferedCourses, useLiveStatus, type OfferedCourse } from '../lib/live';
 import { feeText, seatsText, sortOffered } from '../lib/offered';
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
@@ -53,6 +54,14 @@ export function CollegeDetail({ id, from }: { id: number; from?: 'chat' | 'alert
   }, [id, profileCat]); // eslint-disable-line react-hooks/exhaustive-deps
   // Fees, hostel costs, NIRF standing and seats, as stored now.
   useEffect(() => { void loadCollegeFacts(id); }, [id]);
+  // Every exam the college accepts, from its own admission pages too, not only the exams in cutoff lists.
+  const [accepted, setAccepted] = useState<AcceptedExam[]>([]);
+  useEffect(() => {
+    let live = true;
+    setAccepted([]);
+    void loadAcceptedExams(id).then((l) => { if (live) setAccepted(l); });
+    return () => { live = false; };
+  }, [id]);
   const c = collegeById.get(id);
   if (!c) return <><TopBar title="College" back /><div className="page"><p className="empty">This college is not in the data.</p></div></>;
   const p = s.profile!;
@@ -70,9 +79,8 @@ export function CollegeDetail({ id, from }: { id: number; from?: 'chat' | 'alert
   };
   const stream = streamOf(p);
   const word = courseWord(p);
-  const allExams = examsForCollege(id);
-  const streamExams = allExams.filter((e) => examsOf(stream).includes(e));
-  const exams = streamExams.length ? streamExams : allExams;
+  const examChips = collegeExamChips(examsForCollege(id), accepted, stream);
+  const exams = examChips.main;
   // Only this stream's admissions, unless the college has none in it (then show what there is).
   const rows = collegeRows(id, p);
   // Colleges with no cutoff at all that pick by their own test, an interview or marks: say how, with a rough guide.
@@ -235,9 +243,21 @@ export function CollegeDetail({ id, from }: { id: number; from?: 'chat' | 'alert
           <p className="fine">Each number is where that exact {word} closed last year: the last {rows.some((r) => (routeByName.get(r.r)?.unit ?? 'rank') === 'rank') ? 'rank' : 'score'} that got a seat. For ranks a lower number is harder. For percentile, mark and score cutoffs a higher number is harder.{rows.some((r) => r.e) ? ' Numbers marked Estimated were worked out by the app because none is published, and the chance next to them is shown one step lower.' : ''}</p>
         </Section>
 
-        {exams.length > 0 && (
+        {(exams.length > 0 || examChips.own.length > 0 || examChips.nri.length > 0) && (
           <Section title="Exams that lead here">
-            <div className="chips">{exams.map((e) => <button key={e} className="chip" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}</div>
+            {exams.length > 0 && <div className="chips">{exams.map((e) => <button key={e} className="chip" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}</div>}
+            {examChips.own.length > 0 && (
+              <>
+                <p className="fine">The college's own {examChips.own.length > 1 ? 'tests' : 'test'}:</p>
+                <div className="chips static">{examChips.own.map((e) => <span key={e} className="chip">{e}</span>)}</div>
+              </>
+            )}
+            {examChips.nri.length > 0 && (
+              <>
+                <p className="fine">For NRI and foreign seats only:</p>
+                <div className="chips">{examChips.nri.map((e) => <button key={e} className="chip" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}</div>
+              </>
+            )}
           </Section>
         )}
 

@@ -1,6 +1,7 @@
 // Live data from the college-finder database (Supabase), read-only.
 // The publishable key is meant to ship inside apps: the database's access rules only let it read
 // public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
+import type { AcceptedExam } from './accepted';
 import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
@@ -709,6 +710,45 @@ export async function loadOfferedCourses(collegeId: number, opts: { f?: Fetch; n
       const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
       for (const k of keys.slice(30)) delete all[k];
       localStorage.setItem(OFFERED_KEY, JSON.stringify(all));
+    } catch { /* storage full: the list still shows this time */ }
+    return list;
+  } catch {
+    return cached?.list ?? [];
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// ---- every exam a college accepts, from its admission pages as well as its cutoff lists ------------
+
+const ACCEPTED_KEY = 'cc-accepted-v1';
+type AcceptedCache = Record<string, { at: string; list: AcceptedExam[] }>;
+function readAcceptedCache(): AcceptedCache {
+  try { return JSON.parse(localStorage.getItem(ACCEPTED_KEY) ?? '{}') as AcceptedCache; } catch { return {}; }
+}
+
+/** The college's accepted exams through a read-only function that returns only names and two flags. */
+export async function fetchAcceptedExams(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<AcceptedExam[]> {
+  const r = await getJson<AcceptedExam[] | null>(f, `rpc/college_exam_list?cid=${collegeId}`, signal);
+  return Array.isArray(r) ? r.filter((x) => x && typeof x.e === 'string') : [];
+}
+
+/** The accepted exams: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
+export async function loadAcceptedExams(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<AcceptedExam[]> {
+  const now = opts.now ?? new Date();
+  const cached = readAcceptedCache()[String(collegeId)];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
+  try {
+    const list = await fetchAcceptedExams(collegeId, opts.f ?? fetch, ctl?.signal);
+    try {
+      // Keep the last 30 colleges opened.
+      const all = readAcceptedCache();
+      all[String(collegeId)] = { at: now.toISOString(), list };
+      const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+      for (const k of keys.slice(30)) delete all[k];
+      localStorage.setItem(ACCEPTED_KEY, JSON.stringify(all));
     } catch { /* storage full: the list still shows this time */ }
     return list;
   } catch {
