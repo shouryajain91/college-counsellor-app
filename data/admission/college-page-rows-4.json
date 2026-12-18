@@ -1,0 +1,1194 @@
+[
+ {
+  "college_id": 2485,
+  "program": "*",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "Karnataka CET (KCET)",
+    "db": "KCET",
+    "use": "government quota seats via KEA counselling",
+    "src": "college page"
+   },
+   {
+    "exam": "COMEDK UGET",
+    "db": "COMEDK",
+    "use": "COMEDK quota seats via COMEDK counselling",
+    "src": "college page"
+   }
+  ],
+  "conf": "aggregator",
+  "note": "KCET (KEA counselling) or COMEDK UGET counselling; Class 12 PCM pass | Class 12: 45% in Class 12 science (40% reserved categories) (aggregator) | Source: https://www.seacet.edu.in/"
+ },
+ {
+  "college_id": 2486,
+  "program": "*",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "MHT CET",
+    "db": "MHT CET",
+    "use": "state-level CAP seats (incl. TFWS, EWS)",
+    "src": "college page"
+   },
+   {
+    "exam": "JEE Main",
+    "db": "JEE Main",
+    "use": "All India CAP seats (about 15% of each branch)",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Maharashtra State CET Cell CAP: MHT CET (state seats) or JEE Main (All India seats) | Also: CAP counselling by State CET Cell | Source: https://fe2025.mahacet.org/CAP-IV/CAPR-IV_01114.pdf"
+ },
+ {
+  "college_id": 3193,
+  "program": "BA LLB Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "any one of CLAT / LSAT / REVA CLAT",
+    "src": "college page"
+   },
+   {
+    "exam": "LSAT",
+    "db": null,
+    "use": "any one of CLAT / LSAT / REVA CLAT",
+    "src": "college page"
+   },
+   {
+    "exam": "REVA University Common Law Aptitude Test (REVA CLAT)",
+    "db": "REVA CLAT",
+    "use": "own test; any one of CLAT / LSAT / REVA CLAT, or other equivalent recognised exam",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Class 12 + CLAT, LSAT or REVA CLAT (own law test) score | Class 12: 45% aggregate (42% OBC, 40% SC/ST) | Source: https://www.reva.edu.in/course/bachelor-of-arts-and-bachelor-of-law-ba-llb-honours"
+ },
+ {
+  "college_id": 3193,
+  "program": "BBA LLB Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "any one of CLAT / LSAT / REVA CLAT",
+    "src": "college page"
+   },
+   {
+    "exam": "LSAT",
+    "db": null,
+    "use": "any one of CLAT / LSAT / REVA CLAT",
+    "src": "college page"
+   },
+   {
+    "exam": "REVA University Common Law Aptitude Test (REVA CLAT)",
+    "db": "REVA CLAT",
+    "use": "own test; any one of CLAT / LSAT / REVA CLAT, or other equivalent recognised exam",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Class 12 + CLAT, LSAT or REVA CLAT (own law test) score | Class 12: 45% aggregate (42% OBC, 40% SC/ST) | Source: https://www.reva.edu.in/course/bachelor-of-arts-and-bachelor-of-law-ba-llb-honours"
+ },
+ {
+  "college_id": 3927,
+  "program": "BA LLB",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "direct admission for CLAT rank within 10,000",
+    "src": "college page"
+   },
+   {
+    "exam": "LSAT",
+    "db": null,
+    "use": "direct admission for LSAT 80th percentile or above",
+    "src": "college page"
+   },
+   {
+    "exam": "RV Scholastic Aptitude Test (RVSAT)",
+    "db": "RVSAT",
+    "use": "own test, with RVU selection process + personal interview, for applicants without direct-admission scores",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Direct admission on Class 12 70%+ / CLAT rank within 10,000 / LSAT 80th percentile; others RVSAT + SOP + panel interview | Class 12: 45% (direct admission at 70%+ in Class 12 / II PUC) | Also: handwritten statement of purpose and panel interview (if not meeting direct-admission criteria) | Source: https://sol.rvu.edu.in/programmes/undergraduate-programmes/b-a-ll-b-hons/"
+ },
+ {
+  "college_id": 3927,
+  "program": "BBA LLB",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "direct admission for CLAT rank within 10,000",
+    "src": "college page"
+   },
+   {
+    "exam": "LSAT",
+    "db": null,
+    "use": "direct admission for LSAT 80th percentile or above",
+    "src": "college page"
+   },
+   {
+    "exam": "RV Scholastic Aptitude Test (RVSAT)",
+    "db": "RVSAT",
+    "use": "own test, with RVU selection process + personal interview, for applicants without direct-admission scores",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Direct admission on Class 12 70%+ / CLAT rank within 10,000 / LSAT 80th percentile; others RVSAT + SOP + panel interview | Class 12: 45% (direct admission at 70%+ in Class 12 / II PUC) | Also: handwritten statement of purpose and panel interview (if not meeting direct-admission criteria) | Source: https://sol.rvu.edu.in/programmes/undergraduate-programmes/b-a-ll-b-hons/"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA Banking and Finance With College Dekho",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA Banking and Financial Services Powered by Deloitte and Zell",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA Business Administration With Sunstone Eduversity",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA Business Analytics Powered by Samatrix",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA Business Management",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA Entrepreneurship",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA Hospital Administration",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "BBA in Business Analytics Powered by Samatrix",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 60% in any stream (BBA plain page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "B.Com Banking and Finance Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 50% in 10+2 with Maths or Commerce (B.Com Management page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "B.Com Certified Management Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 50% in 10+2 with Maths or Commerce (B.Com Management page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "B.Com Computer Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 50% in 10+2 with Maths or Commerce (B.Com Management page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "B.Com Financial Market Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 50% in 10+2 with Maths or Commerce (B.Com Management page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "B.Com International Accounting and Finance Hons ACCA",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 50% in 10+2 with Maths or Commerce (B.Com Management page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 6352,
+  "program": "B.Com Taxation",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SAGE University Entrance Examination (SEE)",
+    "db": "SAGE SEE",
+    "use": "must qualify and meet SEE cutoff",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAGE University Entrance Exam (SEE) cutoff + Class 12 marks, then counselling | Class 12: 50% in 10+2 with Maths or Commerce (B.Com Management page) | Also: counselling and document verification | Source: https://sageuniversity.in/blogs/sage-university-indore-admission-2026-27-guide"
+ },
+ {
+  "college_id": 3032,
+  "program": "BA LLB Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SOA Admission Aptitude Test (SAAT)",
+    "db": "SAAT",
+    "use": "own entrance test (SAAT 2026 5-year integrated law results declared)",
+    "src": "college page"
+   },
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "CLAT qualified candidates exempt from SAAT; separate CLAT admission rounds",
+    "src": "college page"
+   },
+   {
+    "exam": "LSAT",
+    "db": null,
+    "use": "LSAT qualified candidates exempt from SAAT",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAAT entrance; CLAT / LSAT qualified candidates exempt from the test (separate CLAT rounds) | Class 12: 45% in any stream (42% OBC, 40% SC/ST) | Also: application form required even for CLAT/LSAT candidates | Source: https://www.admission.soa.ac.in/law-2026"
+ },
+ {
+  "college_id": 3032,
+  "program": "BBA LLB Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "SOA Admission Aptitude Test (SAAT)",
+    "db": "SAAT",
+    "use": "own entrance test (SAAT 2026 5-year integrated law results declared)",
+    "src": "college page"
+   },
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "CLAT qualified candidates exempt from SAAT; separate CLAT admission rounds",
+    "src": "college page"
+   },
+   {
+    "exam": "LSAT",
+    "db": null,
+    "use": "LSAT qualified candidates exempt from SAAT",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own SAAT entrance; CLAT / LSAT qualified candidates exempt from the test (separate CLAT rounds) | Class 12: 45% in any stream (42% OBC, 40% SC/ST) | Also: application form required even for CLAT/LSAT candidates | Source: https://www.admission.soa.ac.in/law-2026"
+ },
+ {
+  "college_id": 4026,
+  "program": "BA LLB Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "Manav Rachna National Aptitude Test (MRNAT)",
+    "db": "MRNAT",
+    "use": "own test; any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "CUET",
+    "db": "CUET UG",
+    "use": "any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "SAT",
+    "db": "SAT",
+    "use": "any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "JEE",
+    "db": "JEE Main",
+    "use": "listed in the university's general UG selection sentence; relevance to law unclear",
+    "src": "college page"
+   },
+   {
+    "exam": "UCEED",
+    "db": "UCEED",
+    "use": "listed in the university's general UG selection sentence; relevance to law unclear",
+    "src": "college page"
+   },
+   {
+    "exam": "mySATHI",
+    "db": null,
+    "use": "listed in the university's general UG selection sentence",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own MRNAT or a valid score in a listed national test | Class 12: 50% aggregate in 5 subjects, English as a subject | Source: https://manavrachna.edu.in/mru/academics/ba-llb-hons"
+ },
+ {
+  "college_id": 4026,
+  "program": "BBA LLB Hons",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "Manav Rachna National Aptitude Test (MRNAT)",
+    "db": "MRNAT",
+    "use": "own test; any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "CUET",
+    "db": "CUET UG",
+    "use": "any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "SAT",
+    "db": "SAT",
+    "use": "any one of the listed tests",
+    "src": "college page"
+   },
+   {
+    "exam": "JEE",
+    "db": "JEE Main",
+    "use": "listed in the university's general UG selection sentence; relevance to law unclear",
+    "src": "college page"
+   },
+   {
+    "exam": "UCEED",
+    "db": "UCEED",
+    "use": "listed in the university's general UG selection sentence; relevance to law unclear",
+    "src": "college page"
+   },
+   {
+    "exam": "mySATHI",
+    "db": null,
+    "use": "listed in the university's general UG selection sentence",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own MRNAT or a valid score in a listed national test | Class 12: 50% aggregate in 5 subjects, English as a subject | Source: https://manavrachna.edu.in/mru/academics/ba-llb-hons"
+ },
+ {
+  "college_id": 3197,
+  "program": "BA LLB",
+  "route_id": "private-university",
+  "exams": [
+   {
+    "exam": "CLAT",
+    "db": "CLAT",
+    "use": "any one of: shortlisting for interview",
+    "src": "college page"
+   },
+   {
+    "exam": "LNAT",
+    "db": "LNAT (JGLS)",
+    "use": "named in indicative list of major law entrance exams for shortlisting",
+    "src": "college page"
+   },
+   {
+    "exam": "AILET",
+    "db": "AILET",
+    "use": "named in indicative list for shortlisting",
+    "src": "college page"
+   },
+   {
+    "exam": "SLAT",
+    "db": "SLAT",
+    "use": "named in indicative list for shortlisting",
+    "src": "college page"
+   },
+   {
+    "exam": "MH CET Law",
+    "db": "MH CET Law",
+    "use": "named in indicative list for shortlisting",
+    "src": "college page"
+   },
+   {
+    "exam": "TS LAWCET",
+    "db": "TS LAWCET",
+    "use": "named in indicative list for shortlisting",
+    "src": "college page"
+   },
+   {
+    "exam": "AP LAWCET",
+    "db": "AP LAWCET",
+    "use": "named in indicative list for shortlisting",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Interview shortlist on CLAT / other major law entrance score / Class 10-12 marks, then online faculty interview | Class 12: Class 12 (appeared/appearing), any stream; Class 10/12 marks can be used instead of a test | Also: online interview with two faculty members; offer letter after interview | Source: https://law.snuchennai.edu.in/admissions/"
+ },
+ {
+  "college_id": 2782,
+  "program": "B.Des",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "Beyonder Assessment",
+    "db": "Atria Beyonder Assessment",
+    "use": "own virtual assessment (problem solving, critical thinking, language), then panel interview",
+    "src": "college page"
+   },
+   {
+    "exam": "SAT",
+    "db": "SAT",
+    "use": "accepted: minimum 1000 incl. Math, with 60% in Class 12",
+    "src": "college page"
+   },
+   {
+    "exam": "JEE Main",
+    "db": "JEE Main",
+    "use": "scholarship only (up to 50% tuition) for strong scores, not required",
+    "src": "college page"
+   },
+   {
+    "exam": "CUET UG",
+    "db": "CUET UG",
+    "use": "scholarship only (up to 50% tuition) for strong scores, not required",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Online application + own Beyonder Assessment + panel interview; SAT accepted; entrance exams not mandatory | Class 12: Class 12 pass (60% if applying with SAT) | Also: panel interview for shortlisted applicants | Source: https://www.atriauniversity.edu.in/admission/admission-process"
+ },
+ {
+  "college_id": 2823,
+  "program": "Fashion Design and Sustainability",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "official",
+  "note": "Class 12 pass + counselling / interview round; no entrance exam named | Class 12: Higher Secondary or equivalent pass (English preferred) | Also: counselling and interview round (format not stated) | Source: https://eseds.com/bdes-fashion-designing-course-in-kolkata/"
+ },
+ {
+  "college_id": 2826,
+  "program": "Fashion Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 merit (past academic scores), then counselling and seat allotment | Class 12: Class 12 in a relevant field, 35% (B.Des, aggregator) | Also: counselling, document verification | Source: https://www.careers360.com/university/eklavya-university-damoh/admission"
+ },
+ {
+  "college_id": 2826,
+  "program": "Interior Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 merit (past academic scores), then counselling and seat allotment | Class 12: Class 12 in a relevant field, 35% (B.Des, aggregator) | Also: counselling, document verification | Source: https://www.careers360.com/university/eklavya-university-damoh/admission"
+ },
+ {
+  "college_id": 2828,
+  "program": "Fashion Communication and Business",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "official",
+  "note": "Direct application: Class 12 pass (Class 10 also considered); no entrance test named | Class 12: 12th pass / A Level / IB Diploma or equivalent (10th pass also considered) | Source: https://www.fadacademy.com/ug-fashion-communication-business"
+ },
+ {
+  "college_id": 2832,
+  "program": "Animation and Visual Communication",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass in any stream; no entrance exam named | Class 12: 10+2 any stream (aggregator) | Source: https://fusionuniversity.ac.in/"
+ },
+ {
+  "college_id": 2833,
+  "program": "Applied Art and Digital Illustration",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "official",
+  "note": "Application + interaction / portfolio review; merit shortlisting; no named entrance exam | Class 12: 12th pass, any stream | Also: interaction / portfolio review ('Portfolio / Entrance (if applicable)') | Source: https://ghrstu.edu.in/bda-applied-art-digital-illustration-department"
+ },
+ {
+  "college_id": 2834,
+  "program": "B.Des",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "GLS Design Aptitude Test (GLS DAT)",
+    "db": "GLS DAT",
+    "use": "own test + personal interview decide admission",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own Design Aptitude Test + personal interview (GLS University) | Class 12: HSC (10+2) pass, any stream | Also: personal interview | Source: https://www.glsuniversity.ac.in/b-design.html"
+ },
+ {
+  "college_id": 2835,
+  "program": "B.Des",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "GLS Design Aptitude Test (GLS DAT)",
+    "db": "GLS DAT",
+    "use": "own test + personal interview decide admission",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own Design Aptitude Test + personal interview (GLS Institute of Design) | Class 12: HSC (10+2) pass, any stream | Also: personal interview | Source: https://www.glsuniversity.ac.in/b-design.html"
+ },
+ {
+  "college_id": 2836,
+  "program": "B.Des",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "GU-SET (GNA University Scholarship cum Entrance Test)",
+    "db": null,
+    "use": "scholarship only ('GU Scholarship for GU-SET Awardees'); not stated as required for B.Des",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Direct application on 10+2 eligibility; no entrance test named (GU-SET only for scholarships) | Class 12: 10+2 any stream | Source: https://www.gnauniversity.edu.in/bachelors-of-design"
+ },
+ {
+  "college_id": 2897,
+  "program": "Fashion Designing",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "Joint National Entrance Examination (JNEE)",
+    "db": "JNEE (Jayoti)",
+    "use": "own test for regular UG/PG/diploma courses; 'admission will be taken as per Merit Basis' (2026: registration 25 May-15 Jun, exam 25 Jun 2026)",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Own Joint National Entrance Examination (JNEE) merit for UG courses | Source: https://www.jvwu.ac.in/entrance-exam.html"
+ },
+ {
+  "college_id": 2898,
+  "program": "Fashion Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 merit (plus any portfolio / creative work); no entrance exam | Class 12: 10+2 pass (aggregator) | Also: portfolio / creative work considered (aggregator) | Source: https://www.careers360.com/colleges/jeevan-rekha-pratishthans-mahila-bca-mahavidyalaya-latur/admission"
+ },
+ {
+  "college_id": 2905,
+  "program": "B.Des",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "MAH-B.Design-CET 2026",
+    "db": "MAH B.Design CET",
+    "use": "state-level CAP seats allotted on MAH B.Design CET merit",
+    "src": "college page"
+   },
+   {
+    "exam": "UCEED",
+    "db": "UCEED",
+    "use": "All India quota seats (9) in CAP allotted on UCEED score",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Maharashtra B.Design CAP: MAH B.Design CET score for state seats; UCEED score for All India seats | Also: State CET Cell centralised admission process (CAP) rounds | Source: https://bdesign2026.mahacet.org/CAP-I/CAPR-I_05623.pdf"
+ },
+ {
+  "college_id": 2909,
+  "program": "B.Des",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "NATA",
+    "db": "NATA",
+    "use": "eligibility route: NATA with minimum qualifying marks",
+    "src": "college page"
+   },
+   {
+    "exam": "JEE Main Paper II",
+    "db": "JEE Main Paper 2",
+    "use": "eligibility route: non-zero positive score",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Class 12 (50% PCM) eligibility, or NATA / JEE Main Paper 2 route; merit-based seat allotment | Class 12: 10+2 with 50% in PCM and 50% aggregate; or 10+3 diploma with Maths, 50% | Also: document verification and fee payment | Source: https://lnctu.ac.in/?p=9130"
+ },
+ {
+  "college_id": 2910,
+  "program": "Architecture International",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Merit in qualifying exam (Class 12 / diploma); no entrance exam named (aggregator) | Class 12: 10+2 or 10+3 diploma (aggregator) | Source: https://s3.collegedunia.com/college/5796-lakhotia-college-of-design-hyderabad/admission"
+ },
+ {
+  "college_id": 2912,
+  "program": "Fashion Communication",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; no entrance exam named (aggregator) | Class 12: 10+2 pass (aggregator) | Source: https://careers360.com/colleges/london-school-of-trends-delhi/bdes-fashion-communication-course"
+ },
+ {
+  "college_id": 2741,
+  "program": "Bachelor of Jewellery Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; no entrance exam named (aggregator) | Class 12: 10+2 pass or equivalent (aggregator, Printing Design page) | Source: https://www.careers360.com/university/rashtrasant-tukadoji-maharaj-nagpur-university-nagpur/bachelor-of-printing-design-course"
+ },
+ {
+  "college_id": 2741,
+  "program": "Bachelor of Khadi Production and Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; no entrance exam named (aggregator) | Class 12: 10+2 pass or equivalent (aggregator, Printing Design page) | Source: https://www.careers360.com/university/rashtrasant-tukadoji-maharaj-nagpur-university-nagpur/bachelor-of-printing-design-course"
+ },
+ {
+  "college_id": 2741,
+  "program": "Bachelor of Printing Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; no entrance exam named (aggregator) | Class 12: 10+2 pass or equivalent (aggregator, Printing Design page) | Source: https://www.careers360.com/university/rashtrasant-tukadoji-maharaj-nagpur-university-nagpur/bachelor-of-printing-design-course"
+ },
+ {
+  "college_id": 2742,
+  "program": "Animation",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "CUET (UG) 2026",
+    "db": "CUET UG",
+    "use": "B.Des at Pune, Navi Mumbai and Nagpur campuses mapped to CUET UG subjects Physics, Chemistry, Computer Science / Informatics Practices",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "CUET (UG) 2026 score (university listed in NTA's state-university mapping for B.Des) | Source: https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512281684561855.pdf"
+ },
+ {
+  "college_id": 2742,
+  "program": "Game Art",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "CUET (UG) 2026",
+    "db": "CUET UG",
+    "use": "B.Des at Pune, Navi Mumbai and Nagpur campuses mapped to CUET UG subjects Physics, Chemistry, Computer Science / Informatics Practices",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "CUET (UG) 2026 score (university listed in NTA's state-university mapping for B.Des) | Source: https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512281684561855.pdf"
+ },
+ {
+  "college_id": 2742,
+  "program": "Game Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "CUET (UG) 2026",
+    "db": "CUET UG",
+    "use": "B.Des at Pune, Navi Mumbai and Nagpur campuses mapped to CUET UG subjects Physics, Chemistry, Computer Science / Informatics Practices",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "CUET (UG) 2026 score (university listed in NTA's state-university mapping for B.Des) | Source: https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512281684561855.pdf"
+ },
+ {
+  "college_id": 2742,
+  "program": "Product Design and Transportation Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "CUET (UG) 2026",
+    "db": "CUET UG",
+    "use": "B.Des at Pune, Navi Mumbai and Nagpur campuses mapped to CUET UG subjects Physics, Chemistry, Computer Science / Informatics Practices",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "CUET (UG) 2026 score (university listed in NTA's state-university mapping for B.Des) | Source: https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512281684561855.pdf"
+ },
+ {
+  "college_id": 2957,
+  "program": "B.Design International Exposure",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "official",
+  "note": "Class 12 merit (50% aggregate); no entrance test named | Class 12: 50% aggregate in Class 12 (45% SC/ST/OBC) | Source: https://renaissance.ac.in/wp-content/uploads/2024/02/School-of-Fashion.pdf"
+ },
+ {
+  "college_id": 2957,
+  "program": "B.Design Metro City Exposure",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "official",
+  "note": "Class 12 merit (50% aggregate); no entrance test named | Class 12: 50% aggregate in Class 12 (45% SC/ST/OBC) | Source: https://renaissance.ac.in/wp-content/uploads/2024/02/School-of-Fashion.pdf"
+ },
+ {
+  "college_id": 2958,
+  "program": "B.Des",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "RSAT (Rishihood aptitude test)",
+    "db": "Rishihood RSAT",
+    "use": "any one of; RSAT takers sit Rishihood's in-house aptitude test",
+    "src": "college page"
+   },
+   {
+    "exam": "SAT",
+    "db": "SAT",
+    "use": "any one of; no extra test",
+    "src": "college page"
+   },
+   {
+    "exam": "UCEED",
+    "db": "UCEED",
+    "use": "any one of; no extra test",
+    "src": "college page"
+   },
+   {
+    "exam": "JEE",
+    "db": "JEE Main",
+    "use": "any one of; page says 'JEE' without paper",
+    "src": "college page"
+   },
+   {
+    "exam": "NID DAT",
+    "db": "NID DAT",
+    "use": "any one of; page says 'NID'",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Test score (RSAT in-house aptitude test, SAT, UCEED, JEE or NID) + virtual interview | Class 12: 60% or 6 CGPA in Class 12, any board | Also: virtual interview with faculty for shortlisted candidates | Source: https://rishihood.edu.in/admissions"
+ },
+ {
+  "college_id": 2959,
+  "program": "Apparel Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "SAGE Entrance Exam (SEE)",
+    "db": "SAGE SEE",
+    "use": "qualify and meet SEE cut-off (Careers360); UG admission via SEE or Class 12 merit (AglaSem)",
+    "src": "college page"
+   }
+  ],
+  "conf": "aggregator",
+  "note": "SAGE Entrance Exam (SEE) or Class 12 merit (aggregator) | Class 12: 10+2 with 50% (45% SC/ST) | Also: counselling | Source: https://www.careers360.com/university/sanjeev-agrawal-global-educational-university-bhopal/bdes-fashion-design-course"
+ },
+ {
+  "college_id": 2959,
+  "program": "Fashion Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "SAGE Entrance Exam (SEE)",
+    "db": "SAGE SEE",
+    "use": "qualify and meet SEE cut-off (Careers360); UG admission via SEE or Class 12 merit (AglaSem)",
+    "src": "college page"
+   }
+  ],
+  "conf": "aggregator",
+  "note": "SAGE Entrance Exam (SEE) or Class 12 merit (aggregator) | Class 12: 10+2 with 50% (45% SC/ST) | Also: counselling | Source: https://www.careers360.com/university/sanjeev-agrawal-global-educational-university-bhopal/bdes-fashion-design-course"
+ },
+ {
+  "college_id": 2959,
+  "program": "Interior Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "SAGE Entrance Exam (SEE)",
+    "db": "SAGE SEE",
+    "use": "qualify and meet SEE cut-off (Careers360); UG admission via SEE or Class 12 merit (AglaSem)",
+    "src": "college page"
+   }
+  ],
+  "conf": "aggregator",
+  "note": "SAGE Entrance Exam (SEE) or Class 12 merit (aggregator) | Class 12: 10+2 with 50% (45% SC/ST) | Also: counselling | Source: https://www.careers360.com/university/sanjeev-agrawal-global-educational-university-bhopal/bdes-fashion-design-course"
+ },
+ {
+  "college_id": 2959,
+  "program": "Product Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "SAGE Entrance Exam (SEE)",
+    "db": "SAGE SEE",
+    "use": "qualify and meet SEE cut-off (Careers360); UG admission via SEE or Class 12 merit (AglaSem)",
+    "src": "college page"
+   }
+  ],
+  "conf": "aggregator",
+  "note": "SAGE Entrance Exam (SEE) or Class 12 merit (aggregator) | Class 12: 10+2 with 50% (45% SC/ST) | Also: counselling | Source: https://www.careers360.com/university/sanjeev-agrawal-global-educational-university-bhopal/bdes-fashion-design-course"
+ },
+ {
+  "college_id": 2959,
+  "program": "UI UX Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "SAGE Entrance Exam (SEE)",
+    "db": "SAGE SEE",
+    "use": "qualify and meet SEE cut-off (Careers360); UG admission via SEE or Class 12 merit (AglaSem)",
+    "src": "college page"
+   }
+  ],
+  "conf": "aggregator",
+  "note": "SAGE Entrance Exam (SEE) or Class 12 merit (aggregator) | Class 12: 10+2 with 50% (45% SC/ST) | Also: counselling | Source: https://www.careers360.com/university/sanjeev-agrawal-global-educational-university-bhopal/bdes-fashion-design-course"
+ },
+ {
+  "college_id": 2965,
+  "program": "Bachelor of Design",
+  "route_id": "private-design",
+  "exams": [
+   {
+    "exam": "UCEED",
+    "db": "UCEED",
+    "use": "eligibility: qualify any one approved design test",
+    "src": "college page"
+   },
+   {
+    "exam": "NID DAT",
+    "db": "NID DAT",
+    "use": "eligibility: qualify any one approved design test",
+    "src": "college page"
+   },
+   {
+    "exam": "NIFT entrance",
+    "db": "NIFT",
+    "use": "eligibility: qualify any one approved design test",
+    "src": "college page"
+   },
+   {
+    "exam": "NATA",
+    "db": "NATA",
+    "use": "eligibility: qualify any one approved design test",
+    "src": "college page"
+   },
+   {
+    "exam": "KS-DAT (LBS Centre)",
+    "db": "KS DAT",
+    "use": "eligibility: qualify any one; KS-DAT also used by LBS Centre for government-quota seats (2023 news report)",
+    "src": "college page"
+   },
+   {
+    "exam": "Saintgits Design Aptitude Test (SDAT)",
+    "db": "Saintgits SDAT",
+    "use": "selection: stage 1 online task, stage 2 interview with portfolio review",
+    "src": "college page"
+   }
+  ],
+  "conf": "official",
+  "note": "Must qualify an approved design test (UCEED, NID DAT, NIFT, NATA or KS-DAT); selection by Saintgits Design Aptitude Test (online task + interview with portfolio) | Class 12: 10+2 any stream, 50%; age 17 by December 2026 | Also: SDAT interview and portfolio review | Source: https://saintgits.org/?p=3694"
+ },
+ {
+  "college_id": 2966,
+  "program": "Fashion Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator) | Class 12: 10+2 pass (aggregator) | Also: portfolio; own aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/samana-college-of-design-studies-hyderabad/admission"
+ },
+ {
+  "college_id": 2966,
+  "program": "Interior Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator) | Class 12: 10+2 pass (aggregator) | Also: portfolio; own aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/samana-college-of-design-studies-hyderabad/admission"
+ },
+ {
+  "college_id": 2968,
+  "program": "Bachelor in Interior Designing",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass with 45%; no entrance exam named (aggregator) | Class 12: 12th with 45% (aggregator, Interior Designing page) | Source: https://careers360.com/university/sardar-patel-university-balaghat/bachelor-in-interior-designing-course"
+ },
+ {
+  "college_id": 2968,
+  "program": "Bachelor in Jewellery Designing",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass with 45%; no entrance exam named (aggregator) | Class 12: 12th with 45% (aggregator, Interior Designing page) | Source: https://careers360.com/university/sardar-patel-university-balaghat/bachelor-in-interior-designing-course"
+ },
+ {
+  "college_id": 2968,
+  "program": "Fashion Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass with 45%; no entrance exam named (aggregator) | Class 12: 12th with 45% (aggregator, Interior Designing page) | Source: https://careers360.com/university/sardar-patel-university-balaghat/bachelor-in-interior-designing-course"
+ },
+ {
+  "college_id": 2971,
+  "program": "Communication and Industrial Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator, sister institute page) | Class 12: 10+2 or equivalent (aggregator) | Also: portfolio review; institute aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/sasi-creative-school-of-architecture-coimbatore/admission"
+ },
+ {
+  "college_id": 2971,
+  "program": "Communication Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator, sister institute page) | Class 12: 10+2 or equivalent (aggregator) | Also: portfolio review; institute aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/sasi-creative-school-of-architecture-coimbatore/admission"
+ },
+ {
+  "college_id": 2971,
+  "program": "Data Visualization and Data Science",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator, sister institute page) | Class 12: 10+2 or equivalent (aggregator) | Also: portfolio review; institute aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/sasi-creative-school-of-architecture-coimbatore/admission"
+ },
+ {
+  "college_id": 2971,
+  "program": "Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator, sister institute page) | Class 12: 10+2 or equivalent (aggregator) | Also: portfolio review; institute aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/sasi-creative-school-of-architecture-coimbatore/admission"
+ },
+ {
+  "college_id": 2971,
+  "program": "Fashion Communication",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator, sister institute page) | Class 12: 10+2 or equivalent (aggregator) | Also: portfolio review; institute aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/sasi-creative-school-of-architecture-coimbatore/admission"
+ },
+ {
+  "college_id": 2971,
+  "program": "Generative AI and Machine Learning",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator, sister institute page) | Class 12: 10+2 or equivalent (aggregator) | Also: portfolio review; institute aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/sasi-creative-school-of-architecture-coimbatore/admission"
+ },
+ {
+  "college_id": 2971,
+  "program": "Interior Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Class 12 pass; portfolio, possible own aptitude test and interview (aggregator, sister institute page) | Class 12: 10+2 or equivalent (aggregator) | Also: portfolio review; institute aptitude test and interview may be held (aggregator) | Source: https://www.careers360.com/colleges/sasi-creative-school-of-architecture-coimbatore/admission"
+ },
+ {
+  "college_id": 2974,
+  "program": "in Fashion Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Merit in Class 12 / diploma, then counselling (aggregator); official page gives no criteria | Class 12: 10+2 or diploma from a recognised board (aggregator) | Also: counselling and seat allotment (aggregator) | Source: https://www.scad.saveetha.com/bdesfashiondesign"
+ },
+ {
+  "college_id": 2974,
+  "program": "Interior Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Merit in Class 12 / diploma, then counselling (aggregator); official page gives no criteria | Class 12: 10+2 or diploma from a recognised board (aggregator) | Also: counselling and seat allotment (aggregator) | Source: https://www.scad.saveetha.com/bdesfashiondesign"
+ },
+ {
+  "college_id": 3016,
+  "program": "Fashion Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Merit basis then counselling (aggregator); no entrance exam named | Class 12: 10+2 (aggregator, stated for diplomas) | Also: counselling (aggregator) | Source: https://www.careers360.com/colleges/virtual-voyage-college-of-innovation-indore/admission"
+ },
+ {
+  "college_id": 3016,
+  "program": "Film Making",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Merit basis then counselling (aggregator); no entrance exam named | Class 12: 10+2 (aggregator, stated for diplomas) | Also: counselling (aggregator) | Source: https://www.careers360.com/colleges/virtual-voyage-college-of-innovation-indore/admission"
+ },
+ {
+  "college_id": 3016,
+  "program": "Interior Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Merit basis then counselling (aggregator); no entrance exam named | Class 12: 10+2 (aggregator, stated for diplomas) | Also: counselling (aggregator) | Source: https://www.careers360.com/colleges/virtual-voyage-college-of-innovation-indore/admission"
+ },
+ {
+  "college_id": 3016,
+  "program": "User Interactive and User Experience Design",
+  "route_id": "private-design",
+  "exams": [],
+  "conf": "aggregator",
+  "note": "Merit basis then counselling (aggregator); no entrance exam named | Class 12: 10+2 (aggregator, stated for diplomas) | Also: counselling (aggregator) | Source: https://www.careers360.com/colleges/virtual-voyage-college-of-innovation-indore/admission"
+ }
+]

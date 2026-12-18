@@ -1,0 +1,1027 @@
+[
+ {
+  "college_id": 950,
+  "code": "E001",
+  "member": "Acharya Institute of Technology"
+ },
+ {
+  "college_id": 1036,
+  "code": "E003",
+  "member": "Dr. ACS College of Engineering"
+ },
+ {
+  "college_id": 1113,
+  "code": "E003",
+  "member": "Dr. ACS College of Engineering"
+ },
+ {
+  "college_id": 941,
+  "code": "E004",
+  "member": "Adichunchanagiri Institute Of Technology"
+ },
+ {
+  "college_id": 1114,
+  "code": "E005",
+  "member": "Akash Institute of Engineering and Technology"
+ },
+ {
+  "college_id": 1099,
+  "code": "E005",
+  "member": "Akash Institute of Engineering and Technology"
+ },
+ {
+  "college_id": 1023,
+  "code": "E006",
+  "member": "Alva's Institute of Engineering & Technology"
+ },
+ {
+  "college_id": 962,
+  "code": "E007",
+  "member": "AMC Engineering College"
+ },
+ {
+  "college_id": 1035,
+  "code": "E009",
+  "member": "Angadi Institute of Technology and Management"
+ },
+ {
+  "college_id": 954,
+  "code": "E011",
+  "member": "APS College of Engineering"
+ },
+ {
+  "college_id": 965,
+  "code": "E012",
+  "member": "Atria Institute of Technology"
+ },
+ {
+  "college_id": 1039,
+  "code": "E013",
+  "member": "Akshaya Institute of Technology"
+ },
+ {
+  "college_id": 1103,
+  "code": "E014",
+  "member": "Anuvartik Mirji Bharatesh Institute of Technology"
+ },
+ {
+  "college_id": 1115,
+  "code": "E015",
+  "member": "B.N.M. Institute of Technology"
+ },
+ {
+  "college_id": 973,
+  "code": "E015",
+  "member": "B.N.M. Institute of Technology"
+ },
+ {
+  "college_id": 1070,
+  "code": "E016",
+  "member": "KLE Technological University (Formerly known as BVBCET)"
+ },
+ {
+  "college_id": 946,
+  "code": "E017",
+  "member": "Ballari Institute of Technology & Management"
+ },
+ {
+  "college_id": 904,
+  "code": "E019",
+  "member": "Bangalore Institute of Technology"
+ },
+ {
+  "college_id": 1049,
+  "code": "E020",
+  "member": "Bangalore Technological Institute"
+ },
+ {
+  "college_id": 939,
+  "code": "E021",
+  "member": "Bapuji Institute of Engineering & Technology"
+ },
+ {
+  "college_id": 960,
+  "code": "E023",
+  "member": "Basavakalyan Engineering College"
+ },
+ {
+  "college_id": 1116,
+  "code": "E023",
+  "member": "Basavakalyan Engineering College"
+ },
+ {
+  "college_id": 1117,
+  "code": "E024",
+  "member": "Basaveshwar Engineering College"
+ },
+ {
+  "college_id": 1118,
+  "code": "E026",
+  "member": "BLDEA's V.P. Dr. P.G. Halakatti College of Engineering & Technology"
+ },
+ {
+  "college_id": 927,
+  "code": "E026",
+  "member": "BLDEA's V.P. Dr. P.G. Halakatti College of Engineering & Technology"
+ },
+ {
+  "college_id": 899,
+  "code": "E027",
+  "member": "BMS College of Engineering"
+ },
+ {
+  "college_id": 1119,
+  "code": "E028",
+  "member": "BMS Institute of Technology & Management"
+ },
+ {
+  "college_id": 988,
+  "code": "E028",
+  "member": "BMS Institute of Technology & Management"
+ },
+ {
+  "college_id": 1024,
+  "code": "E030",
+  "member": "Brindavan College of Engineering"
+ },
+ {
+  "college_id": 1120,
+  "code": "E032",
+  "member": "C.M.R. Institute of Technology"
+ },
+ {
+  "college_id": 964,
+  "code": "E032",
+  "member": "C.M.R. Institute of Technology"
+ },
+ {
+  "college_id": 1061,
+  "code": "E033",
+  "member": "Cambridge Institute of Technology"
+ },
+ {
+  "college_id": 1004,
+  "code": "E033",
+  "member": "Cambridge Institute of Technology"
+ },
+ {
+  "college_id": 968,
+  "code": "E035",
+  "member": "Channabasaveshwara Institute of Technology"
+ },
+ {
+  "college_id": 1121,
+  "code": "E036",
+  "member": "Chanakya University"
+ },
+ {
+  "college_id": 1105,
+  "code": "E036",
+  "member": "Chanakya University"
+ },
+ {
+  "college_id": 975,
+  "code": "E037",
+  "member": "City Engineering College"
+ },
+ {
+  "college_id": 961,
+  "code": "E038",
+  "member": "Coorg Institute of Technology"
+ },
+ {
+  "college_id": 1056,
+  "code": "E039",
+  "member": "Dayananda Sagar Academy of Technology & Management"
+ },
+ {
+  "college_id": 903,
+  "code": "E040",
+  "member": "Dayananda Sagar College of Engineering"
+ },
+ {
+  "college_id": 1122,
+  "code": "E041",
+  "member": "DON BOSCO Institute of Technology"
+ },
+ {
+  "college_id": 900,
+  "code": "E042",
+  "member": "Dr. Ambedkar Institute of Technology"
+ },
+ {
+  "college_id": 1020,
+  "code": "E043",
+  "member": "Yenepoya Institute of Technology (formerly known as Dr. M V Shetty Institute of Technology)"
+ },
+ {
+  "college_id": 1123,
+  "code": "E044",
+  "member": "Dr.Shri Shri Shivakumara Mahaswamy College of Engineering"
+ },
+ {
+  "college_id": 1027,
+  "code": "E044",
+  "member": "Dr.Shri Shri Shivakumara Mahaswamy College of Engineering"
+ },
+ {
+  "college_id": 1104,
+  "code": "E045",
+  "member": "Dr. H N National College of Engineering (HNN College of Engineering)"
+ },
+ {
+  "college_id": 1124,
+  "code": "E045",
+  "member": "Dr. H N National College of Engineering (HNN College of Engineering)"
+ },
+ {
+  "college_id": 963,
+  "code": "E046",
+  "member": "East Point College of Engineering and Technology"
+ },
+ {
+  "college_id": 1125,
+  "code": "E046",
+  "member": "East Point College of Engineering and Technology"
+ },
+ {
+  "college_id": 972,
+  "code": "E048",
+  "member": "East West Institute of Technology"
+ },
+ {
+  "college_id": 1092,
+  "code": "E049",
+  "member": "Garden City University"
+ },
+ {
+  "college_id": 970,
+  "code": "E050",
+  "member": "Global Academy of Technology"
+ },
+ {
+  "college_id": 1126,
+  "code": "E051",
+  "member": "GM Institute of Technology"
+ },
+ {
+  "college_id": 2447,
+  "code": "E051",
+  "member": "GM Institute of Technology"
+ },
+ {
+  "college_id": 979,
+  "code": "E051",
+  "member": "GM Institute of Technology"
+ },
+ {
+  "college_id": 1046,
+  "code": "E053",
+  "member": "Gopalan College of Engineering And Management"
+ },
+ {
+  "college_id": 1127,
+  "code": "E055",
+  "member": "GSSS Institute of Engineering and Technology for Women"
+ },
+ {
+  "college_id": 994,
+  "code": "E055",
+  "member": "GSSS Institute of Engineering and Technology for Women"
+ },
+ {
+  "college_id": 1128,
+  "code": "E056",
+  "member": "H.K.E.Society's P.D.A. College of Engineering"
+ },
+ {
+  "college_id": 914,
+  "code": "E058",
+  "member": "Sri Jayachamarajendra College of Engineering (constituent college of JSS Science and Technology University)"
+ },
+ {
+  "college_id": 1129,
+  "code": "E059",
+  "member": "Jawaharlal Nehru New College of Engineering (JNNCE)"
+ },
+ {
+  "college_id": 937,
+  "code": "E060",
+  "member": "JSS Academy of Technical Education"
+ },
+ {
+  "college_id": 952,
+  "code": "E060",
+  "member": "JSS Academy of Technical Education"
+ },
+ {
+  "college_id": 1130,
+  "code": "E061",
+  "member": "JSS Science & Technology University"
+ },
+ {
+  "college_id": 1042,
+  "code": "E062",
+  "member": "Jain College of Engineering"
+ },
+ {
+  "college_id": 1131,
+  "code": "E063",
+  "member": "Jnana Vikas Institute of Technology"
+ },
+ {
+  "college_id": 1132,
+  "code": "E064",
+  "member": "Jain College Of Engineering & Research"
+ },
+ {
+  "college_id": 925,
+  "code": "E065",
+  "member": "KLE Technological University (Formerly called as KLE Dr. M.S. Sheshgiri College of Engineering and Technology)"
+ },
+ {
+  "college_id": 1134,
+  "code": "E067",
+  "member": "K.S School of Engineering And Management"
+ },
+ {
+  "college_id": 1048,
+  "code": "E067",
+  "member": "K.S School of Engineering And Management"
+ },
+ {
+  "college_id": 2428,
+  "code": "E068",
+  "member": "K.S. Institute of Technology"
+ },
+ {
+  "college_id": 1135,
+  "code": "E068",
+  "member": "K.S. Institute of Technology"
+ },
+ {
+  "college_id": 958,
+  "code": "E068",
+  "member": "K.S. Institute of Technology"
+ },
+ {
+  "college_id": 1136,
+  "code": "E069",
+  "member": "KVG College Of Engineering"
+ },
+ {
+  "college_id": 935,
+  "code": "E069",
+  "member": "KVG College Of Engineering"
+ },
+ {
+  "college_id": 913,
+  "code": "E070",
+  "member": "Kalpataru Institute of Technology"
+ },
+ {
+  "college_id": 1014,
+  "code": "E071",
+  "member": "Karavali Institute of Technology"
+ },
+ {
+  "college_id": 1137,
+  "code": "E073",
+  "member": "KLS Gogte Institute of Technology"
+ },
+ {
+  "college_id": 1138,
+  "code": "E074",
+  "member": "KLS's Vishwanathrao Deshpande Institute of Technology"
+ },
+ {
+  "college_id": 1139,
+  "code": "E075",
+  "member": "K. N. S. Institute of Technology"
+ },
+ {
+  "college_id": 2389,
+  "code": "E075",
+  "member": "K. N. S. Institute of Technology"
+ },
+ {
+  "college_id": 967,
+  "code": "E075",
+  "member": "K. N. S. Institute of Technology"
+ },
+ {
+  "college_id": 1140,
+  "code": "E076",
+  "member": "M.S. Engineering College"
+ },
+ {
+  "college_id": 989,
+  "code": "E076",
+  "member": "M.S. Engineering College"
+ },
+ {
+  "college_id": 902,
+  "code": "E077",
+  "member": "M.S. Ramaiah Institute of Technology"
+ },
+ {
+  "college_id": 1013,
+  "code": "E078",
+  "member": "Maharaja Institute of Technology Mysore"
+ },
+ {
+  "college_id": 917,
+  "code": "E079",
+  "member": "Malnad College of Engineering"
+ },
+ {
+  "college_id": 1006,
+  "code": "E080",
+  "member": "Mangalore Institute of Technology & Engineering"
+ },
+ {
+  "college_id": 997,
+  "code": "E081",
+  "member": "Moodalakatte Institute of Technology"
+ },
+ {
+  "college_id": 1076,
+  "code": "E082",
+  "member": "Maharaja Institute of Technology"
+ },
+ {
+  "college_id": 1067,
+  "code": "E083",
+  "member": "Mysuru Royal Institute of Technology"
+ },
+ {
+  "college_id": 971,
+  "code": "E084",
+  "member": "Nagarjuna College of Engineering & Technology"
+ },
+ {
+  "college_id": 1141,
+  "code": "E084",
+  "member": "Nagarjuna College of Engineering & Technology"
+ },
+ {
+  "college_id": 1142,
+  "code": "E085",
+  "member": "The National Institute of Engineering, North Campus"
+ },
+ {
+  "college_id": 1031,
+  "code": "E085",
+  "member": "The National Institute of Engineering, North Campus"
+ },
+ {
+  "college_id": 1029,
+  "code": "E088",
+  "member": "Navodaya Institute of Technology"
+ },
+ {
+  "college_id": 916,
+  "code": "E089",
+  "member": "P.E.S. College of Engineering"
+ },
+ {
+  "college_id": 1143,
+  "code": "E089",
+  "member": "P.E.S. College of Engineering"
+ },
+ {
+  "college_id": 1144,
+  "code": "E090",
+  "member": "PES Institute of Technology & Management"
+ },
+ {
+  "college_id": 1005,
+  "code": "E090",
+  "member": "PES Institute of Technology & Management"
+ },
+ {
+  "college_id": 1145,
+  "code": "E094",
+  "member": "Proudhadevaraya Institute of Technology"
+ },
+ {
+  "college_id": 901,
+  "code": "E095",
+  "member": "R V College of Engineering"
+ },
+ {
+  "college_id": 981,
+  "code": "E096",
+  "member": "R.L. Jalappa Institute of Technology"
+ },
+ {
+  "college_id": 1146,
+  "code": "E096",
+  "member": "R.L. Jalappa Institute of Technology"
+ },
+ {
+  "college_id": 1025,
+  "code": "E097",
+  "member": "R.R. Institute of Technology"
+ },
+ {
+  "college_id": 1147,
+  "code": "E098",
+  "member": "R.T.E. Society's Rural Engineering College"
+ },
+ {
+  "college_id": 921,
+  "code": "E098",
+  "member": "R.T.E. Society's Rural Engineering College"
+ },
+ {
+  "college_id": 1001,
+  "code": "E099",
+  "member": "Raja Rajeswari College of Engineering"
+ },
+ {
+  "college_id": 1030,
+  "code": "E100",
+  "member": "Rajeev Institute of Technology"
+ },
+ {
+  "college_id": 987,
+  "code": "E101",
+  "member": "Rajiv Gandhi Institute of Technology"
+ },
+ {
+  "college_id": 933,
+  "code": "E102",
+  "member": "Rao Bahadur Y Mahabaleswarappa Engineering College"
+ },
+ {
+  "college_id": 982,
+  "code": "E104",
+  "member": "RNS Institute of Technology"
+ },
+ {
+  "college_id": 2453,
+  "code": "E104",
+  "member": "RNS Institute of Technology"
+ },
+ {
+  "college_id": 932,
+  "code": "E105",
+  "member": "Bheemanna Khandre Institute of Technology"
+ },
+ {
+  "college_id": 1148,
+  "code": "E107",
+  "member": "SJB Institute of Technology"
+ },
+ {
+  "college_id": 980,
+  "code": "E107",
+  "member": "SJB Institute of Technology"
+ },
+ {
+  "college_id": 909,
+  "code": "E108",
+  "member": "S J C Institute of Technology"
+ },
+ {
+  "college_id": 1149,
+  "code": "E108",
+  "member": "S J C Institute of Technology"
+ },
+ {
+  "college_id": 1150,
+  "code": "E109",
+  "member": "S.E.A. College of Engineering & Technology"
+ },
+ {
+  "college_id": 1008,
+  "code": "E109",
+  "member": "S.E.A. College of Engineering & Technology"
+ },
+ {
+  "college_id": 2485,
+  "code": "E109",
+  "member": "S.E.A. College of Engineering & Technology"
+ },
+ {
+  "college_id": 1151,
+  "code": "E110",
+  "member": "SSET's S.G. Balekundri Institute of Technology"
+ },
+ {
+  "college_id": 1028,
+  "code": "E110",
+  "member": "SSET's S.G. Balekundri Institute of Technology"
+ },
+ {
+  "college_id": 1152,
+  "code": "E111",
+  "member": "Hirasugar Institute of Technology"
+ },
+ {
+  "college_id": 1015,
+  "code": "E112",
+  "member": "Sahyadri College of Engineering and Management"
+ },
+ {
+  "college_id": 1026,
+  "code": "E113",
+  "member": "Sai Vidya Institute of Technology"
+ },
+ {
+  "college_id": 978,
+  "code": "E114",
+  "member": "Sambhram Institute of Technology"
+ },
+ {
+  "college_id": 1153,
+  "code": "E116",
+  "member": "Sapthagiri NPS University"
+ },
+ {
+  "college_id": 974,
+  "code": "E116",
+  "member": "Sapthagiri NPS University"
+ },
+ {
+  "college_id": 1154,
+  "code": "E117",
+  "member": "SDM College of Engineering & Technology (Tulu Minority)"
+ },
+ {
+  "college_id": 1007,
+  "code": "E118",
+  "member": "SDM Institute of Technology (Tulu Minority)"
+ },
+ {
+  "college_id": 2539,
+  "code": "E118",
+  "member": "SDM Institute of Technology (Tulu Minority)"
+ },
+ {
+  "college_id": 993,
+  "code": "E119",
+  "member": "SECAB Institute of Engineering & Technology"
+ },
+ {
+  "college_id": 955,
+  "code": "E121",
+  "member": "Sri Sairam College of Engineering"
+ },
+ {
+  "college_id": 1156,
+  "code": "E122",
+  "member": "Shree Devi Institute of Technology"
+ },
+ {
+  "college_id": 1051,
+  "code": "E123",
+  "member": "Shri Madhwa Vadiraja Institute of Technology & Management"
+ },
+ {
+  "college_id": 992,
+  "code": "E124",
+  "member": "Shridevi Institute of Engineering & Technology"
+ },
+ {
+  "college_id": 1157,
+  "code": "E124",
+  "member": "Shridevi Institute of Engineering & Technology"
+ },
+ {
+  "college_id": 911,
+  "code": "E125",
+  "member": "Siddaganga Institute of Technology"
+ },
+ {
+  "college_id": 907,
+  "code": "E126",
+  "member": "Sir M. Visvesvaraya Institute of Technology"
+ },
+ {
+  "college_id": 1158,
+  "code": "E126",
+  "member": "Sir M. Visvesvaraya Institute of Technology"
+ },
+ {
+  "college_id": 1159,
+  "code": "E127",
+  "member": "Sri Jagadguru Murugharajendra University (Formerly S J M Institute of Technology)"
+ },
+ {
+  "college_id": 940,
+  "code": "E127",
+  "member": "Sri Jagadguru Murugharajendra University (Formerly S J M Institute of Technology)"
+ },
+ {
+  "college_id": 1160,
+  "code": "E128",
+  "member": "Smt. Kamala and Sri Venkappa M. Agadi College of Engineering & Technology"
+ },
+ {
+  "college_id": 1161,
+  "code": "E132",
+  "member": "Sri Krishna Institute of Technology"
+ },
+ {
+  "college_id": 922,
+  "code": "E136",
+  "member": "Sri Taralabalu Jagadguru Institute of Technology"
+ },
+ {
+  "college_id": 976,
+  "code": "E137",
+  "member": "Sri Venkateshwara College of Engineering"
+ },
+ {
+  "college_id": 1000,
+  "code": "E138",
+  "member": "Srinivas Institute of Technology"
+ },
+ {
+  "college_id": 1003,
+  "code": "E141",
+  "member": "T. John Institute of Technology"
+ },
+ {
+  "college_id": 1162,
+  "code": "E142",
+  "member": "The National Institute of Engineering, South Campus"
+ },
+ {
+  "college_id": 915,
+  "code": "E142",
+  "member": "The National Institute of Engineering, South Campus"
+ },
+ {
+  "college_id": 918,
+  "code": "E143",
+  "member": "Tontadarya College of Engineering"
+ },
+ {
+  "college_id": 1043,
+  "code": "E144",
+  "member": "Veerappa Nisty Engineering College"
+ },
+ {
+  "college_id": 959,
+  "code": "E145",
+  "member": "Vemana Institute of Technology"
+ },
+ {
+  "college_id": 948,
+  "code": "E146",
+  "member": "Vidya Vikas Institute of Engineering & Technology"
+ },
+ {
+  "college_id": 1163,
+  "code": "E147",
+  "member": "Vidyavardhaka College of Engineering"
+ },
+ {
+  "college_id": 985,
+  "code": "E148",
+  "member": "Vivekananda College of Engineering and Technology"
+ },
+ {
+  "college_id": 1164,
+  "code": "E148",
+  "member": "Vivekananda College of Engineering and Technology"
+ },
+ {
+  "college_id": 1050,
+  "code": "E152",
+  "member": "ATME College of Engineering"
+ },
+ {
+  "college_id": 1053,
+  "code": "E156",
+  "member": "Jyothy Institute of Technology"
+ },
+ {
+  "college_id": 1058,
+  "code": "E158",
+  "member": "Shetty Institute of Technology"
+ },
+ {
+  "college_id": 1165,
+  "code": "E159",
+  "member": "Lingaraj Appa Engineering College"
+ },
+ {
+  "college_id": 1057,
+  "code": "E159",
+  "member": "Lingaraj Appa Engineering College"
+ },
+ {
+  "college_id": 1166,
+  "code": "E161",
+  "member": "Cambridge Institute of Technology (North Campus)"
+ },
+ {
+  "college_id": 1167,
+  "code": "E164",
+  "member": "Reva University"
+ },
+ {
+  "college_id": 1064,
+  "code": "E164",
+  "member": "Reva University"
+ },
+ {
+  "college_id": 1168,
+  "code": "E165",
+  "member": "Alliance College of Engineering & Design, Alliance University"
+ },
+ {
+  "college_id": 1169,
+  "code": "E171",
+  "member": "GITAM (Deemed to be University)"
+ },
+ {
+  "college_id": 1071,
+  "code": "E172",
+  "member": "Mysore College of Engineering and Management"
+ },
+ {
+  "college_id": 1170,
+  "code": "E173",
+  "member": "Presidency University"
+ },
+ {
+  "college_id": 1066,
+  "code": "E173",
+  "member": "Presidency University"
+ },
+ {
+  "college_id": 1055,
+  "code": "E183",
+  "member": "Jain Institute of Technology"
+ },
+ {
+  "college_id": 1171,
+  "code": "E187",
+  "member": "CMR University"
+ },
+ {
+  "college_id": 1075,
+  "code": "E187",
+  "member": "CMR University"
+ },
+ {
+  "college_id": 1172,
+  "code": "E191",
+  "member": "Sir M V School Of Architecture"
+ },
+ {
+  "college_id": 1077,
+  "code": "E191",
+  "member": "Sir M V School Of Architecture"
+ },
+ {
+  "college_id": 1173,
+  "code": "E194",
+  "member": "Jain College of Engineering and Technology"
+ },
+ {
+  "college_id": 1038,
+  "code": "E195",
+  "member": "Navkis College of Engineering"
+ },
+ {
+  "college_id": 1065,
+  "code": "E197",
+  "member": "M.S. Ramaiah University of Applied Sciences"
+ },
+ {
+  "college_id": 1084,
+  "code": "E198",
+  "member": "R V Institute of Technology and Management"
+ },
+ {
+  "college_id": 1060,
+  "code": "E199",
+  "member": "Biluru Gurubasava Mahaswamiji Institute of Technology"
+ },
+ {
+  "college_id": 1054,
+  "code": "E201",
+  "member": "G Madegowda Institute of Technology"
+ },
+ {
+  "college_id": 1174,
+  "code": "E204",
+  "member": "H.K.E. Society's Sir M. Visvesvaraya College of Engineering"
+ },
+ {
+  "college_id": 934,
+  "code": "E204",
+  "member": "H.K.E. Society's Sir M. Visvesvaraya College of Engineering"
+ },
+ {
+  "college_id": 1037,
+  "code": "E205",
+  "member": "Vijaya Vittala Institute of Technology"
+ },
+ {
+  "college_id": 1063,
+  "code": "E206",
+  "member": "Cauvery Institute Of Technology"
+ },
+ {
+  "college_id": 1090,
+  "code": "E207",
+  "member": "BGS College of Engineering and Technology"
+ },
+ {
+  "college_id": 1045,
+  "code": "E208",
+  "member": "A.G.M Rural College of Engineering and Technology"
+ },
+ {
+  "college_id": 1177,
+  "code": "E209",
+  "member": "Aditya College of Engineering and Technology"
+ },
+ {
+  "college_id": 1097,
+  "code": "E209",
+  "member": "Aditya College of Engineering and Technology"
+ },
+ {
+  "college_id": 1068,
+  "code": "E211",
+  "member": "East West College of Engineering"
+ },
+ {
+  "college_id": 1178,
+  "code": "E212",
+  "member": "Seshadripuram Institute of Technology"
+ },
+ {
+  "college_id": 1106,
+  "code": "E212",
+  "member": "Seshadripuram Institute of Technology"
+ },
+ {
+  "college_id": 951,
+  "code": "E214",
+  "member": "Sri Siddhartha School of Engineering"
+ },
+ {
+  "college_id": 1179,
+  "code": "E215",
+  "member": "Cauvery College of Engineering"
+ },
+ {
+  "college_id": 1112,
+  "code": "E215",
+  "member": "Cauvery College of Engineering"
+ },
+ {
+  "college_id": 1110,
+  "code": "E216",
+  "member": "New Ebenezer Institute of Technology"
+ },
+ {
+  "college_id": 1180,
+  "code": "E217",
+  "member": "Harsha Institute of Technology"
+ },
+ {
+  "college_id": 1111,
+  "code": "E217",
+  "member": "Harsha Institute of Technology"
+ },
+ {
+  "college_id": 1181,
+  "code": "E218",
+  "member": "CMN Institute of Technology"
+ },
+ {
+  "college_id": 1182,
+  "code": "E219",
+  "member": "ISBR College of Engineering and Technology"
+ },
+ {
+  "college_id": 1183,
+  "code": "E220",
+  "member": "Ramaiah University College of Engineering"
+ },
+ {
+  "college_id": 1184,
+  "code": "E221",
+  "member": "Koshys Institute of Technology"
+ },
+ {
+  "college_id": 1185,
+  "code": "E223",
+  "member": "Shri Swami Nagabhushan Gurukul College of Engineering and Technology"
+ },
+ {
+  "college_id": 1045,
+  "code": "E224",
+  "member": "AGM College of Engineering and Technology"
+ }
+]

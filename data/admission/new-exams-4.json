@@ -1,0 +1,824 @@
+[
+ {
+  "name": "AAFT GEE",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Asian Academy of Film and Television (AAFT), Noida (also used by AAFT University, Raipur). For UG, PG and diploma programmes (cinema, animation, fashion, design, media, event management etc.). Rolling slots: book a slot on the college's own site. Official pages: apply online, then an online aptitude test on the chosen course followed by a personal interview; results usually reviewed within 72 hours. No fixed dates are published; tests are taken after each application (rolling). aaft.edu.in (AAFT University) says applications are open for the 2027 intake; aaft.com still shows the 2026 batch.",
+  "source": "https://aaft.com/apply-now",
+  "streams": [
+   "Media",
+   "Design"
+  ],
+  "raw": [
+   "AAFT GEE",
+   "AAFT Global Entrance Exam (AAFTGEE)"
+  ]
+ },
+ {
+  "name": "ACAD Entrance Test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Artemisia College of Art and Design (ACAD), Indore. For B.Des and diplomas (fashion, interior, animation and VFX, game design). Rolling slots: book a slot on the college's own site. Dates from education news sites, not yet confirmed on the official site. Careers360 describes an ACAD Entrance Test of creative ability, or a portfolio instead, followed by a personal interview. No dates published anywhere read; the college's own site could not be reached. Treated as rolling, on application.",
+  "source": "https://careers360.com/colleges/artemisia-college-of-art-and-design-indore/admission",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "ACAD Entrance Test"
+  ]
+ },
+ {
+  "name": "AID Aptitude Test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Apeejay Institute of Design (AID), New Delhi. For B.Des / UG degree in Fashion, Interior, Graphic Design, Animation and Multimedia; MA Design; diplomas. Rolling slots: book a slot on the college's own site. Official admission page (2026-27): admission by an online aptitude test, then an interview and past marks; no test name or dates published, only 'within the stipulated deadline'. Home page says admissions open for 2027-28. Treated as rolling; dates left null.",
+  "source": "https://www.apeejay.edu/aid/admission/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "AID Aptitude Test"
+  ]
+ },
+ {
+  "name": "AU-AIET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Atharva University, Mumbai. For All UG/PG programmes incl. B.Des, B.Arch, B.Tech, BBA, BCA, LL.B, hospitality, film making; MBA, MCA. Rolling slots: book a slot on the college's own site. Official AU-AIET 2026 page: 100% online home-based CBT aptitude test plus a personal interaction; last date 5 May 2026; no fixed test or result dates (taken after registering, so treated as rolling). No 2027 cycle page seen; home page says 2026-27 admissions open.",
+  "source": "https://atharvauniversity.org/atharva-cet",
+  "streams": [
+   "Design",
+   "Engineering",
+   "Commerce",
+   "Law",
+   "Hotel management"
+  ],
+  "raw": [
+   "AU AIET B.Design",
+   "AU-AIET"
+  ]
+ },
+ {
+  "name": "BSDU CAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Bhartiya Skill Development University (BSDU), Jaipur. For B.Voc and diploma programmes (B.Tech needs JEE Main). Rolling slots: book a slot on the college's own site. Dates from education news sites, not yet confirmed on the official site. BSDU admission page (ruj-bsdu.in, appears to be BSDU's own, not confirmed) describes a 'BSDU Common Admission Test 2025' (English, GK, reasoning, subject basics) then interview and merit list; 2025 last date to apply was 20 Aug 2025, no test date. No 2026 or 2027 dates found; bsdu.org could not be reached. Design programme coverage not confirmed.",
+  "source": "https://ruj-bsdu.in/admission-process",
+  "streams": [
+   "Engineering",
+   "Design"
+  ],
+  "raw": [
+   "BSDU CAT",
+   "BSDU entrance test"
+  ]
+ },
+ {
+  "name": "CINDAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Cindrebay School of Design, Bengaluru. For B.Des / B.Sc Interior, Fashion, Animation; diplomas; M.Des. Official page: offline test at the centre, no minimum marks, 'usually our Test is in the month of May'; no exact date published. Admissions page says admissions open for 2026-27 via enquiry, counselling and fee payment. Dates left null.",
+  "source": "https://www.cindrebay.com/cindrebay-aptitude",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "CINDAT",
+   "Cindrebay design aptitude test"
+  ]
+ },
+ {
+  "name": "Doon University Entrance Test",
+  "apply": [
+   [
+    "2027-04-27",
+    "2027-05-31"
+   ]
+  ],
+  "exam_date": "2027-06-28",
+  "result_date": "2027-06-30",
+  "sessions": null,
+  "conf": "estimated",
+  "note": "Run by Doon University, Dehradun (Uttarakhand state university). For Most UG (incl. B.Des, 35 seats) and PG programmes; B.Tech CSE and B.Sc CS use JEE Main instead. Dates projected from the 2026 cycle; check the official page. Official 2026-27 notice: CBT at Dehradun, Delhi, Lucknow and Haldwani; merit list 10 Jul, counselling 20-31 Jul 2026. The test may be skipped for a programme with fewer applicants than seats (admission on marks). No 2027 dates yet. Streams beyond Design inferred from the programmes the test covers.",
+  "source": "https://doonuniversity.ac.in/storage/upload/docs/Admission_2026_27_Information_.pdf",
+  "streams": [
+   "Design",
+   "Sciences",
+   "Commerce",
+   "Media"
+  ],
+  "raw": [
+   "Doon University Entrance Test"
+  ]
+ },
+ {
+  "name": "FAD written test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by FAD International, Pune. For B.Des Fashion Design, B.Des Fashion Communication and Business, BFA, Fashion Styling; PGP Luxury and Fashion Management. Rolling slots: book a slot on the college's own site. Dates from education news sites, not yet confirmed on the official site. Careers360: UG and PG applicants take a written test then an interview, followed by a merit list; diplomas are by counselling only. No dates published. The old domain fadinternational.com now redirects to a domain-sale page, so no official page was read.",
+  "source": "https://www.careers360.com/colleges/fad-international-pune/admission",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "FAD International written admission test",
+   "FAD written test"
+  ]
+ },
+ {
+  "name": "IES University entrance test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by IES University, Bhopal. For UG/PG programmes incl. Fashion Design, engineering, management, law, pharmacy. Official page: 'Admission is through Entrance test/ Interview/ Counseling', with dates to be published on the university website; none are published yet. Home page says admissions open for 2026-27. Test name and mode not stated.",
+  "source": "https://www.iesuniversity.ac.in/admission-process",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "IES University entrance test"
+  ]
+ },
+ {
+  "name": "IID Rajkot aptitude test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Indian Institute of Design (IID), Rajkot. For B.Des Interior, Product, Communication, Fashion Design. Rolling slots: book a slot on the college's own site. Dates from education news sites, not yet confirmed on the official site. Careers360 (last updated Nov 2024): admission by an aptitude test and studio test conducted by IID Rajkot, then an interview. No dates given; the institute's own site could not be reached. Treated as on-application.",
+  "source": "https://www.careers360.com/colleges/indian-institute-of-design-rajkot/admission",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "IID Rajkot aptitude test"
+  ]
+ },
+ {
+  "name": "IILM Law Entrance Test",
+  "apply": [],
+  "exam_date": "2027-01-02",
+  "result_date": null,
+  "sessions": null,
+  "conf": "exact",
+  "note": "Run by School of Law, IILM University, Gurugram. For BA LL.B (Hons), BBA LL.B (Hons), LL.M. Rolling slots: book a slot on the college's own site. IILM's site says admissions are open for the 2027 intake and lists 'Interview Dates for January 2027' in many cities (2 Jan Delhi/Gurugram/Greater Noida, then Agra, Kolkata, Jaipur, Patna, Lucknow, Bhopal, Indore etc.); exam_dates are these interview days, which do not name programmes or say a written test is held. The law test itself is named only by Advocatekhoj (selection on IILM Law Entrance Test or CLAT score, interview, case study). Rounds recur through the year.",
+  "source": "https://iilm.edu/gurugram/interview-dates/",
+  "streams": [
+   "Law"
+  ],
+  "raw": [
+   "IILM Law Entrance Test"
+  ]
+ },
+ {
+  "name": "JIMS written test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by JaganNath Institute of Management Sciences (JIMS), Rohini, Delhi. For Bachelor of Fashion Design (BFD), Bachelor of Interior Design (BID); also BBA, B.Com. Rolling slots: book a slot on the college's own site. Dates from education news sites, not yet confirmed on the official site. Careers360: BBA, B.Com, BID and BFD selection is by a written test then GD and PI, after an online application. No dates, mode or affiliating university given; the institute's own site was not read.",
+  "source": "https://www.careers360.com/colleges/jagannath-institute-of-management-sciences-rohini/admission",
+  "streams": [
+   "Design",
+   "Commerce"
+  ],
+  "raw": [
+   "JIMS written test"
+  ]
+ },
+ {
+  "name": "JLUET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Jagran Lakecity University (JLU), Bhopal. For UG/PG at JLU (B.Tech, BBA, B.Com, BCA, B.Des; MBA alongside CAT/MAT). Dates from education news sites, not yet confirmed on the official site. Careers360 says candidates take JLUET or an equivalent exam, then an interview; law uses CLAT and BA uses CUET. SarvGyan (third party, inconsistent) gives only months for 2026: registration till late June, test July, interview and result August 2026; no exact days, so dates left null. JLU's own site names no test (per an earlier pass).",
+  "source": "https://www.careers360.com/university/jagran-lakecity-university-bhopal/admission",
+  "streams": [
+   "Engineering",
+   "Commerce",
+   "Design"
+  ],
+  "raw": [
+   "JLUET"
+  ]
+ },
+ {
+  "name": "KALSEE",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Kalinga University, Naya Raipur. For UG, PG and PhD programmes except BBA/MBA (which use KAL-MAT); incl. design. Rolling slots: book a slot on the college's own site. Official site: entrance exam applications open for 2027-28; computer-based exam on a scheduled slot after registering. A news article (15 Dec 2026) adds flexible slots, 90 MCQs, results by email in 1-2 working days; no deadline or fixed dates. Also used for scholarships.",
+  "source": "https://www.kalingauniversity.ac.in/admission-procedure",
+  "streams": [
+   "Engineering",
+   "Sciences",
+   "Design",
+   "Law",
+   "Pharmacy"
+  ],
+  "raw": [
+   "KALSEE"
+  ]
+ },
+ {
+  "name": "KLAT",
+  "apply": [],
+  "exam_date": "2026-12-20",
+  "result_date": null,
+  "sessions": null,
+  "conf": "exact",
+  "note": "Run by Unitedworld School of Law, Karnavati University, Gandhinagar. For BA LL.B (Hons), BBA LL.B (Hons), 5-year integrated. Official KLAT page for 2027-28 admission: apply by 15 Dec 2026; online 120-minute test on 20 Dec or 27 Dec 2026 (page does not say who sits which), then SOP and personal interview for everyone; merit out of 150. No result date or later rounds published.",
+  "source": "https://klat.karnavatiuniversity.edu.in/",
+  "streams": [
+   "Law"
+  ],
+  "raw": [
+   "KLAT",
+   "KLAT (Karnavati Law Admission Test)"
+  ]
+ },
+ {
+  "name": "KRLMPCA UGCET",
+  "apply": [
+   [
+    "2027-03-26",
+    "2027-04-30"
+   ]
+  ],
+  "exam_date": "2027-05-17",
+  "result_date": null,
+  "sessions": null,
+  "conf": "estimated",
+  "note": "Run by Karnataka Religious and Linguistic Minority Professional Colleges Association (KRLMPCA). For B.E. seats (minority/management quota) in KRLMPCA member engineering colleges in Karnataka. Dates projected from the 2026 cycle; check the official page. Dates from education news sites, not yet confirmed on the official site. KRLMPCA's own site confirms a UGCET 'in the month of May every year followed by counseling' and links a 2026 notification, but the dates read come from AglaSem: notification 26 Mar 2026, printed form due 30 Apr 2026, offline OMR test 17 May 2026 (PCM, 180 MCQs). Result date not found. 2027 expected May 2027, not announced. Canara Engineering College membership not confirmed.",
+  "source": "https://kmca.info/",
+  "streams": [
+   "Engineering"
+  ],
+  "raw": [
+   "KRLMPCA UGCET"
+  ]
+ },
+ {
+  "name": "LISAA CAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by LISAA School of Design, Bengaluru. For UG design (B.Des/B.Sc, B.V.A.) in fashion, interior, graphic, animation, game, UI/UX, photography, film. Rolling slots: book a slot on the college's own site. Official site: admissions usually begin in March each year and run until seats fill, with a test or interview scheduled per applicant; site banner mentions 2027 admissions. Careers360 adds that the test is online, held on an ongoing basis, results within 24 hours, then interview and portfolio. No fixed dates.",
+  "source": "https://lisaabangalore.com/lisaa-cat/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "LISAA CAT",
+   "LISAA Creative Aptitude Test"
+  ]
+ },
+ {
+  "name": "MGMU-CET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by MGM University, Chhatrapati Sambhajinagar (Aurangabad). For UG and PG programmes across faculties incl. design, engineering, sciences, management, social sciences. Official admissions page: 'Admissions Open for A.Y 2027-28', MGMU-CET 2027 fee Rs 2000, but no dates. For reference, Lokmat reported the 2025 CETs on 14 May (UG sciences/commerce/humanities), 15 May (PG) and 16 May 2025 (engineering, arts and design); no 2026 schedule found. A separate design aptitude test name was not confirmed.",
+  "source": "https://mgmu.ac.in/admissions/",
+  "streams": [
+   "Design",
+   "Engineering",
+   "Sciences",
+   "Commerce"
+  ],
+  "raw": [
+   "MGMU-CET",
+   "MGMU-CET (incl. MGM Design Aptitude Test)"
+  ]
+ },
+ {
+  "name": "MIT-VPU entrance test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by MIT Vishwaprayag University (MIT-VPU), Solapur. For B.Des (Communication, Product, UX Design). Official B.Des page: admission on MAH B.Des CET, UCEED, NID DAT, NIFT or another national design test valid for 2027-28, or 'an entrance test conducted by MIT Vishwaprayaag University'. Admissions open for 2027-28, but the test's name, mode and dates are not published.",
+  "source": "https://www.mitvpu.ac.in/school-of-design/bachelor-of-design/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "MIT Vishwaprayag University entrance test",
+   "MIT-VPU entrance test"
+  ]
+ },
+ {
+  "name": "MIT-WPU CET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by MIT World Peace University (MIT-WPU), Pune. For UG and PG programmes incl. B.Des (6 tracks) and M.Des, B.Tech, management, law, sciences. The last listed date has passed; next dates not announced yet. Official CET page shows only the Early Round for 2027 admission: apply by 14 Dec 2026, online CBT (home, PC or mobile) 17 Dec, personal interaction 21 Dec, result and offer 28 Dec 2026. Later rounds not yet listed. B.Des also accepts UCEED/NIFT/NATA/NID scores with PI; design paper 120 min plus portfolio.",
+  "source": "https://mitwpu.edu.in/mit-wpu-cet-2026",
+  "streams": [
+   "Design",
+   "Engineering",
+   "Commerce",
+   "Law",
+   "Sciences"
+  ],
+  "raw": [
+   "MIT-WPU CET"
+  ]
+ },
+ {
+  "name": "MVP CACD CET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by MVP Samaj's College of Architecture and Centre for Design (CACD), Nashik. For B.Des. Dates from education news sites, not yet confirmed on the official site. Careers360 says B.Des admission is by the college's own CET (General Ability, Creative Ability and Studio test) but gives no dates; the college's own site was not found. Maharashtra also runs the state MAH B.Design CET, which may apply to state-quota B.Des seats; not confirmed for this college.",
+  "source": "https://www.careers360.com/colleges/college-of-architecture-and-centre-for-design-nashik/admission",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "MVP CACD B.Des Common Entrance Test",
+   "MVP CACD CET"
+  ]
+ },
+ {
+  "name": "NLSAT",
+  "apply": [
+   [
+    "2026-10-09",
+    "2027-03-23"
+   ]
+  ],
+  "exam_date": "2027-04-25",
+  "result_date": null,
+  "sessions": null,
+  "conf": "exact",
+  "note": "Run by National Law School of India University (NLSIU), Bengaluru. For 3-year LL.B. (Hons.) at NLSIU (graduates). Official NLSIU notice dated 9 Oct 2026 says applications are open till 11:59 PM 23 Mar 2027 and the test is on Sunday 25 Apr 2027 at centres across India; open date taken as the notice date (admissions page lists 12 Nov 2026 'Apply Now'). Result date not announced. NLSAT is NLSIU's test for its 3-year LLB; Lloyd Law College (college 3747) does not name NLSAT on its own portal, which accepts CLAT, AILET, MH CET and others.",
+  "source": "https://www.nls.ac.in/news-events/nlsat-2027-admissions-announcement/",
+  "streams": [
+   "Law"
+  ],
+  "raw": [
+   "NLSAT"
+  ]
+ },
+ {
+  "name": "NMVEET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by NMV University, Tamil Nadu (NMV Institute of Art and Design). For B.Tech (named); design programmes such as Bachelor of Ceramic Design and Sculpture (Hons) not confirmed to use it. Dates from education news sites, not yet confirmed on the official site. University site links B.Tech courses to an 'NMVEET eligibility cum entrance test' page and says admissions are open, but gives no dates; the admission portal returned an error. No separate named test for design programmes was found; Careers360 names NMVEET only for B.Tech.",
+  "source": "https://nmvuniversity.edu.in/",
+  "streams": [
+   "Engineering",
+   "Design"
+  ],
+  "raw": [
+   "NMV University entrance test",
+   "NMVEET"
+  ]
+ },
+ {
+  "name": "OPJET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by O.P. Jindal University (OPJU), Raigarh, Chhattisgarh. For B.Tech (alongside JEE Main or CG PET), also MBA, M.Tech. Dates from education news sites, not yet confirmed on the official site. Careers360 says B.Tech admits through JEE Main, CG PET or the university's own OPJU Test (OPJET); 'OPJU SAT' as a name was not found. Official site says 2026-27 admissions are open but gives no test dates.",
+  "source": "https://www.opju.ac.in/apply-now",
+  "streams": [
+   "Engineering"
+  ],
+  "raw": [
+   "OPJET",
+   "OPJU SAT"
+  ]
+ },
+ {
+  "name": "RBUSET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Rayat Bahra University, Mohali. For UG programmes incl. B.Tech; used for admission and scholarships. Rolling slots: book a slot on the college's own site. Dates from education news sites, not yet confirmed on the official site. Shiksha calls RBUSET a scholarship test where registered students book an exam slot (taken as rolling), and says 2026 registration started, but its dates did not load. Expansion of the name is not confirmed; the university site showed no test dates.",
+  "source": "https://rayatbahrauniversity.edu.in/",
+  "streams": [
+   "Engineering"
+  ],
+  "raw": [
+   "RBUSET",
+   "Rayat Bahra University entrance exam"
+  ]
+ },
+ {
+  "name": "RNSAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by R. N. S. Institute of Technology (RNSIT), Bengaluru. For B.E. management-quota seats, for students without a KCET, COMEDK or JEE score. Official admissions page says students without CET/COMEDK/JEE must write RNSAT to be eligible for management quota, but gives no full name or dates. Careers360 does not mention it.",
+  "source": "https://www.rnsit.ac.in/admissions/",
+  "streams": [
+   "Engineering"
+  ],
+  "raw": [
+   "RNSAT"
+  ]
+ },
+ {
+  "name": "SUNAT",
+  "apply": [
+   [
+    "2026-12-29",
+    "2027-08-08"
+   ]
+  ],
+  "exam_date": "2027-08-09",
+  "result_date": "2027-08-09",
+  "sessions": null,
+  "conf": "estimated",
+  "note": "Run by Sanskriti University, Mathura. For 70+ UG, PG and diploma courses incl. B.Tech, BBA, BCA, BA LLB, B.Pharm, nursing, agriculture. Rolling slots: book a slot on the college's own site. Dates projected from the 2026 cycle; check the official page. Dates from education news sites, not yet confirmed on the official site. Online test held in many phases through the year (Careers360 cites phase 16 closing 8 Aug 2026 with exam and result on 9 Aug); dates shown are that last reported phase. Official SUNAT page shows 2027 online application but its dates load by script and could not be read.",
+  "source": "https://admission.sanskriti.edu.in/sunat/",
+  "streams": [
+   "Engineering",
+   "Commerce",
+   "Law",
+   "Sciences",
+   "Pharmacy",
+   "Nursing",
+   "Agriculture"
+  ],
+  "raw": [
+   "SUNAT"
+  ]
+ },
+ {
+  "name": "SCAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Saveetha Institute of Medical and Technical Sciences (SIMATS) - Saveetha School of Engineering, Chennai. For B.Tech/B.E. at Saveetha School of Engineering. Dates from education news sites, not yet confirmed on the official site. Careers360 says Saveetha School of Engineering B.Tech seats are allotted on SCAT rank; no dates found and the SIMATS admission portal shows no test details. Saveetha Engineering College (a separate college) uses its own SEAT test instead.",
+  "source": "https://admissions.saveetha.com",
+  "streams": [
+   "Engineering"
+  ],
+  "raw": [
+   "SCAT",
+   "SCAT (Saveetha Common Admission Test)"
+  ]
+ },
+ {
+  "name": "SFI CET",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Satyam Fashion Institute (SFI), Noida. For B.Des (Fashion, Textile, Lifestyle Accessories, Fashion Communication), PGDFD, M.Des. Dates from education news sites, not yet confirmed on the official site. Collegedunia describes an own CET (creative ability, general ability, situation test) plus interview; Careers360 says admission is on 12th merit. No dates published; official site could not be read.",
+  "source": "https://collegedunia.com/college/6950-satyam-fashion-institute-sfi-noida/admission",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "SFI CET"
+  ]
+ },
+ {
+  "name": "SIDT entrance test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Sasmira's Institute of Design and Textile (SIDT), Mumbai, with University of Mumbai's Garware Institute (GICED). For B.Des Fashion Design and B.Des Textile Design (University of Mumbai GICED); PG diploma. Dates from education news sites, not yet confirmed on the official site. CollegeDekho says B.Des admission is by 'GICED's Entrance Test conducted at SIDT'; SIDT's own site confirms the GICED-certified B.Des but names no test and no dates.",
+  "source": "https://sidt.edu.in/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "SIDT / GICED entrance test",
+   "SIDT entrance test"
+  ]
+ },
+ {
+  "name": "TDV Entrance Test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by The Design Village (TDV), Noida. For B.Des and M.Des (communication, fashion, interior, product, strategic design); also used for scholarships. Dates from education news sites, not yet confirmed on the official site. Official site mentions 'The Design Village Entrance Exam' (used for scholarships) but shows only an old 'Admissions 2024' heading with no dates; AglaSem gives no dates either.",
+  "source": "https://thedesignvillage.org/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "TDV Design Entrance Test",
+   "TDV Entrance Test"
+  ]
+ },
+ {
+  "name": "U-DAT",
+  "apply": [],
+  "exam_date": "2027-01-02",
+  "result_date": null,
+  "sessions": null,
+  "conf": "exact",
+  "note": "Run by University of Design, Innovation and Technology (UDIT), Gurugram. For B.Des (6 specialisations); sister test U-MAT for BBA (Hons) and MBA. Last date to apply: 27 Dec 2026. Four rounds for 2027-28 at the UDIT campus, Gurugram (round 1 closed); followed by portfolio review and interview. Application open date and result dates not published.",
+  "source": "https://www.udit.edu.in/admissions/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "U-DAT"
+  ]
+ },
+ {
+  "name": "UUAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by United University, Prayagraj. For B.Tech (accepted with JEE Main and CUET); use for design not confirmed. Dates from education news sites, not yet confirmed on the official site. Careers360 (20 Apr 2026) lists UUAT among accepted B.Tech exams; full name and dates not published. Official admission page shows 'Admissions Open 2026' only; the prospectus PDF failed to load.",
+  "source": "https://uniteduniversity.edu.in/enquiry/admission.aspx",
+  "streams": [
+   "Engineering",
+   "Design"
+  ],
+  "raw": [
+   "UUAT"
+  ]
+ },
+ {
+  "name": "UTU Design Aptitude Test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Uka Tarsadia University (UTU), Bardoli - Faculty of Design, Planning and Architecture. For B.Des (Fashion Design and Technology). Official page says B.Des applicants take an 'Aptitude Test as prescribed by FDPA' after applying online, then a merit list; no dates or formal test name given.",
+  "source": "https://utu.ac.in/AdmissionsBArch.html",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "UTU Design Aptitude Test",
+   "UTU entrance test (design)"
+  ]
+ },
+ {
+  "name": "Vedatya Entrance Test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Vedatya Institute, Gurugram. For UG programmes: B.Sc Hospitality Management, BBA, International Culinary Arts; design and creative arts per aggregators. Rolling slots: book a slot on the college's own site. Official page says the entrance exam runs from December to May (pause for Class 12 boards) with applications from about December and admissions closing by May; no fixed dates are published. IELTS 5.0+ exempts the English part; Pearson UEE scores accepted.",
+  "source": "https://www.vedatya.ac.in/admission-and-aid/undergraduate-admission/",
+  "streams": [
+   "Hotel management",
+   "Design",
+   "Commerce"
+  ],
+  "raw": [
+   "Vedatya Entrance Test",
+   "Vedatya written admission test"
+  ]
+ },
+ {
+  "name": "VEE",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Vels Institute of Science, Technology and Advanced Studies (VISTAS), Chennai. For B.E./B.Tech (also listed for pharmacy). Dates from education news sites, not yet confirmed on the official site. Careers360 says VEE UG 2026 was expected in May 2026, offline, with no exact dates. VISTAS site shows 'Admissions Open 2027-28' but names no test or dates.",
+  "source": "https://www.vistas.ac.in/",
+  "streams": [
+   "Engineering"
+  ],
+  "raw": [
+   "VEE",
+   "VEE (Vels Entrance Examination)"
+  ]
+ },
+ {
+  "name": "VIAD Aptitude Test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Vogue Institute of Art and Design (VIAD), Bengaluru. For Fashion, Interior, Jewellery Design and Animation & Multimedia programmes. Rolling slots: book a slot on the college's own site. Official page: online aptitude test (logical reasoning, English, design skills, GK), link emailed on the test date; 50% needed in test and boards; seats filled first come first served; 'Admissions open for 2027'. No fixed dates published, so marked rolling.",
+  "source": "https://www.voguefashioninstitute.com/admission-process/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "VIAD Aptitude Test",
+   "VIAD aptitude test"
+  ]
+ },
+ {
+  "name": "Vidya Entrance Test",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Vidya University, Meerut. For B.Tech, BBA, BCA, B.Com, BA, BBA LLB, LLB, B.Pharm, B.Des and PG programmes. Rolling slots: book a slot on the college's own site. Dates from education news sites, not yet confirmed on the official site. Official site names 'Vidya Entrance Test 2027' with no dates. Collegedunia says the test ran February to June 2026 and is tentatively February to June 2027 (window, not fixed dates); B.Des also accepts NID, UCEED, CUET or portfolio.",
+  "source": "http://www.vidya.edu.in/",
+  "streams": [
+   "Engineering",
+   "Design",
+   "Commerce",
+   "Law",
+   "Pharmacy"
+  ],
+  "raw": [
+   "Vidya Entrance Test"
+  ]
+ },
+ {
+  "name": "Visva-Bharati Dept Test",
+  "apply": [],
+  "exam_date": "2027-07-21",
+  "result_date": null,
+  "sessions": null,
+  "conf": "estimated",
+  "note": "Run by Visva-Bharati, Santiniketan. For BFA (Painting, Graphic Art, Sculpture, History of Art, Textile, Ceramic and Glass Design) and B.Des-type design programmes; music and dance via Bhavana admission test. Dates projected from the 2026 cycle; check the official page. Dates from education news sites, not yet confirmed on the official site. Official 5 Jan 2026 notice: UG admission only through CUET UG 2026 applications, plus a departmental test (75% weight for BFA, 50% creative aptitude test for design). BFA test and viva dates 21-24 Jul 2026 are from a revised notice copied on collegeadmission.in; design (Silpa Sadana) test dates not found. Apply window follows CUET UG.",
+  "source": "https://www.vbadmission.in/",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "Visva-Bharati Dept Test",
+   "Visva-Bharati departmental test"
+  ]
+ },
+ {
+  "name": "WWI Entrance",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Whistling Woods International (WWI), Mumbai, in association with TISS. For B.Des (Visual Communication, Fashion, Animation & Game Design), BFA (Filmmaking, Acting, Music Production), BBA Media & Communication, MFA, MBA, diplomas. The last listed date has passed; next dates not announced yet. Dates from education news sites, not yet confirmed on the official site. Dates are round 1 for the July 2026 intake from WWI's own press release (11 Nov 2025): B.Des VCD and Fashion 12 Dec 2025, B.Des Animation & Game Design 13 Dec; a later round was announced in Jan 2026 but its dates were not readable. July 2027 admissions opened (press, 9 Dec 2026) with no exam dates published yet; official admissions page shows none.",
+  "source": "https://www.whistlingwoods.net/admissions/",
+  "streams": [
+   "Design",
+   "Media"
+  ],
+  "raw": [
+   "WWI Creative Ability Test",
+   "WWI Entrance"
+  ]
+ },
+ {
+  "name": "REVA CLAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by REVA University. For BA LLB and BBA LLB at REVA University School of Legal Education. Dates not checked yet; see the college's admission page.",
+  "source": "https://www.reva.edu.in/course/bachelor-of-arts-and-bachelor-of-law-ba-llb-honours",
+  "streams": [
+   "Law"
+  ],
+  "raw": [
+   "REVA CLAT",
+   "REVA University Common Law Aptitude Test (REVA CLAT)"
+  ]
+ },
+ {
+  "name": "RVSAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by RV University. For BA LLB and BBA LLB at RV University. Dates not checked yet; see the college's admission page.",
+  "source": "https://rvu.edu.in/school-of-law-admission.html",
+  "streams": [
+   "Law"
+  ],
+  "raw": [
+   "RVSAT",
+   "RV Scholastic Aptitude Test (RVSAT)"
+  ]
+ },
+ {
+  "name": "Atria Beyonder Assessment",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Atria University. For B.Des at Atria University. Dates not checked yet; see the college's admission page.",
+  "source": "https://www.atriauniversity.edu.in/admission/admission-process",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "Atria Beyonder Assessment",
+   "Beyonder Assessment"
+  ]
+ },
+ {
+  "name": "JNEE (Jayoti)",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Jayoti Vidyapeeth Women's University. For UG courses at Jayoti Vidyapeeth Women's University. Dates not checked yet; see the college's admission page.",
+  "source": "https://www.jvwu.ac.in/entrance-exam.html",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "JNEE (Jayoti)",
+   "Joint National Entrance Examination (JNEE)"
+  ]
+ },
+ {
+  "name": "Rishihood RSAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Rishihood University. For B.Des at Rishihood University. Dates not checked yet; see the college's admission page.",
+  "source": "https://rishihood.edu.in/admissions",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "Rishihood RSAT",
+   "RSAT (Rishihood aptitude test)"
+  ]
+ },
+ {
+  "name": "Saintgits SDAT",
+  "apply": [],
+  "exam_date": null,
+  "result_date": null,
+  "sessions": null,
+  "conf": "tentative",
+  "note": "Run by Saintgits Design School, Kottayam. For B.Des at Saintgits. Dates not checked yet; see the college's admission page.",
+  "source": "https://saintgits.org/?p=3694",
+  "streams": [
+   "Design"
+  ],
+  "raw": [
+   "Saintgits SDAT",
+   "Saintgits Design Aptitude Test (SDAT)"
+  ]
+ }
+]
