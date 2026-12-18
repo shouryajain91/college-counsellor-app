@@ -211,13 +211,33 @@ export const OTHER_EXAMS: [string, string[]][] = [
   ['International test', ['SAT']],
 ];
 const OTHER_FIELD = new Map(OTHER_EXAMS.flatMap(([field, list]) => list.map((e) => [e, field] as const)));
+
+/** Streams the exam list itself gives an exam that the groups above don't name (college-run tests added later). */
+const LISTED_STREAMS = new Map<string, Stream[]>();
+const LISTED_OTHER = new Map<string, string>();
+const isStream = (x: string): x is Stream => STREAMS.some((s) => s.id === x);
+const inGroups = (exam: string) => STREAMS.some((s) => s.groups.some(([, list]) => list.includes(exam))) || OTHER_FIELD.has(exam);
+
+/** Takes each exam's streams from the exam list. A stream id files it under that stream; any other word is its Other field. */
+export function setListedStreams(exams: { name: string; streams?: string[] }[]) {
+  LISTED_STREAMS.clear();
+  LISTED_OTHER.clear();
+  for (const e of exams) {
+    if (!e.streams?.length || inGroups(e.name)) continue;
+    const ids = [...new Set(e.streams.filter(isStream))];
+    if (ids.length) LISTED_STREAMS.set(e.name, ids);
+    else LISTED_OTHER.set(e.name, e.streams[0]);
+  }
+}
+
 /** The field of an exam outside the streams (Nursing for AIIMS B.Sc Nursing), or null. */
-export const otherField = (exam: string): string | null => OTHER_FIELD.get(exam) ?? null;
+export const otherField = (exam: string): string | null => OTHER_FIELD.get(exam) ?? LISTED_OTHER.get(exam) ?? null;
 
 /** Every stream an exam belongs to (CUET UG serves both Sciences and Commerce). */
 export function examStreams(exam: string): Stream[] {
   const out = STREAMS.filter((s) => s.groups.some(([, list]) => list.includes(exam))).map((s) => s.id);
-  return out.length ? out : ['Engineering'];
+  if (out.length) return out;
+  return LISTED_STREAMS.get(exam) ?? ['Engineering'];
 }
 export const examsOf = (stream: Stream) => streamInfo(stream).groups.flatMap(([, list]) => list);
 

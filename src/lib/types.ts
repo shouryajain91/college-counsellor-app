@@ -32,6 +32,8 @@ export interface Exam {
   conf: string; pool: number | null; note: string;
   /** Page the dates come from, when known. */
   source?: string;
+  /** Streams set for the exam in the exam list (a stream id, or an Other field such as 'Nursing'). */
+  streams?: string[];
 }
 export interface CalEvent { id: number; kind: string; date: string; conf: string; label: string; exams: string[]; source?: string }
 /** [field, exam, min, max, text] */

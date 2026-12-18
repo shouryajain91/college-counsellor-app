@@ -4,7 +4,7 @@
 import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
-import { headlinePattern, routeInStream, streamOf } from './streams';
+import { headlinePattern, routeInStream, setListedStreams, streamOf } from './streams';
 import type { CalEvent, Category, College, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
@@ -235,13 +235,17 @@ async function addFees(f: Fetch, colleges: College[], signal?: AbortSignal) {
   }
 }
 
-interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null; source?: string | null }
+interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null; source?: string | null; streams?: unknown }
 export function toExam(r: ExamRow): Exam {
   const apply = Array.isArray(r.apply)
     ? (r.apply as unknown[]).filter((x): x is [string, string] => Array.isArray(x) && x.length >= 2).map((x) => [String(x[0]), String(x[1])] as [string, string])
     : [];
   const e: Exam = { name: r.name, apply, examDate: r.exam_date, resultDate: r.result_date, conf: r.conf ?? 'tentative', pool: n(r.pool), note: r.note ?? '' };
   if (isUrl(r.source)) e.source = r.source.trim();
+  if (Array.isArray(r.streams)) {
+    const st = (r.streams as unknown[]).filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim());
+    if (st.length) e.streams = st;
+  }
   return e;
 }
 
@@ -274,7 +278,7 @@ export function toEvent(r: EventRow): CalEvent | null {
 
 /** Reads everything the app needs for this student from college-finder. */
 export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signal?: AbortSignal): Promise<LivePayload> {
-  const exams = (await getAll<ExamRow>(f, 'exams?select=name,apply,exam_date,result_date,conf,note,pool&order=name', signal)).map(toExam);
+  const exams = (await getAll<ExamRow>(f, 'exams?select=name,apply,exam_date,result_date,conf,note,pool,streams&order=name', signal)).map(toExam);
   const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers&order=id', signal))
     .map(toScholarship).filter((s): s is Scholarship => s != null);
 
@@ -392,6 +396,7 @@ export function withSources(exams: Exam[], events: CalEvent[]): { exams: Exam[];
 export function applyLive(p: LivePayload) {
   if (!p.exams.length || !p.scholarships.length) throw new Error('live data looks empty');
   coursesApplied.clear();
+  setListedStreams(p.exams);
   const liveRoutes = new Set(p.routes.map((r) => r.name));
   const colleges = new Map(bundled.colleges.map((c) => [c.id, c]));
   for (const c of p.colleges) colleges.set(c.id, c);
