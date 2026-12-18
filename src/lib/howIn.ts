@@ -1,0 +1,115 @@
+// "How to get in": every admission route a college has for the student's stream, with that route's steps, documents and
+// rules (Shourya, 18 Dec: always show every exam route a college has). Read live from the read-only database function
+// college_admission_routes; the steps come from each route's official notice or, where none was found, education sites.
+import type { Stream } from './streams';
+
+export interface RouteExam { e: string; db: string | null; use: string | null }
+export interface RouteStep { t: string; w: string | null; at: string | null; d: string | null; fee: string | null }
+export interface AdmissionRoute {
+  id: string; name: string; kind: string; conf: string;
+  /** The college's own admission page names this route; note is what it says. */
+  own: boolean; note: string | null;
+  /** The general private-university route with nothing from the college's own pages. */
+  generic: boolean;
+  who: string | null; covers: string | null;
+  all: boolean; progs: string[]; nprogs: number;
+  streams: string[] | null;
+  exams: RouteExam[]; steps: RouteStep[]; docs: string[];
+  elig: { class12: string | null; marks: string | null; domicile: string | null };
+  tips: string[]; checked: string | null;
+  src: { title: string; kind: string }[];
+}
+
+const STREAM_KEY: Record<Stream, string[]> = {
+  Engineering: ['engineering', 'architecture'],
+  Medical: ['medical'],
+  Design: ['design'],
+  Law: ['law'],
+  Sciences: ['science', 'arts'],
+  Commerce: ['commerce', 'arts'],
+};
+
+/** The routes for this stream, unless that leaves none (then all of them). */
+export function routesFor(list: AdmissionRoute[], stream: Stream): AdmissionRoute[] {
+  const keys = STREAM_KEY[stream];
+  const fit = list.filter((r) => !r.streams?.length || r.streams.some((s) => keys.includes(s)));
+  return fit.length ? fit : list;
+}
+
+/** The general routes for private universities and design schools describe how such places usually admit, with other
+ *  universities as examples, so their dates, fees and example documents are not this college's and stay out. */
+export const isGeneralRoute = (r: AdmissionRoute) => /^private-/.test(r.id);
+
+export function stepsShown(r: AdmissionRoute): RouteStep[] {
+  if (!isGeneralRoute(r)) return r.steps;
+  return r.steps.map((s) => ({ t: s.t, w: null, at: null, d: null, fee: null }));
+}
+
+export function docsShown(r: AdmissionRoute): string[] {
+  const named = /\b(NMIMS|Symbiosis|SET|NPAT)\b/;
+  return r.docs.map((d) => (isGeneralRoute(r) ? d.replace(/\s*\([^)]*\)\s*$/, '') : d)).filter((d) => !named.test(d));
+}
+
+/** Plain-words heading for each kind of route. */
+export function kindWords(r: AdmissionRoute): string {
+  switch (r.kind) {
+    case 'national_exam': return 'National exam';
+    case 'central_counselling': return 'Central counselling';
+    case 'state_counselling': return 'State counselling';
+    case 'state_portal': return 'State admission portal';
+    case 'university_portal': return 'University admission portal';
+    case 'direct_merit': return 'Apply to the college';
+    default: return r.own ? "The college's own admission" : 'Own admission';
+  }
+}
+
+/** Which courses the route is for, in a few words. */
+export function coursesWords(r: AdmissionRoute): string {
+  if (r.all || r.nprogs === 0) return 'All its courses';
+  if (r.nprogs === 1) return r.progs[0];
+  return `${r.nprogs} courses`;
+}
+
+/** Exams that matter for the seat, then the ones used only for eligibility. "Class 12" alone is never an exam chip. */
+export function routeExams(r: AdmissionRoute): { exam: string; db: string | null; use: string | null }[] {
+  const seen = new Set<string>();
+  const out: { exam: string; db: string | null; use: string | null }[] = [];
+  for (const x of r.exams) {
+    const k = (x.db ?? x.e).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ exam: x.e, db: x.db, use: x.use });
+  }
+  return out;
+}
+
+/** Where the steps come from, said plainly. */
+export function sourceLine(r: AdmissionRoute): string {
+  const off = r.src.filter((s) => s.kind === 'official').length;
+  const from = r.conf === 'official' || (off > 0 && off === r.src.length)
+    ? 'official notices'
+    : off > 0 ? 'official notices and education sites' : 'education sites, not an official notice';
+  const when = r.checked ? `, checked ${monthWords(r.checked)}` : '';
+  const year = isGeneralRoute(r) ? ". These are the usual steps for such colleges: check the dates and fees on the college's own site" : '. Dates are from the last cycle unless a year says otherwise';
+  return `From ${from}${when}${year}.`;
+}
+
+function monthWords(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export function parseRoutes(raw: unknown): AdmissionRoute[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((r): r is AdmissionRoute => !!r && typeof r === 'object' && typeof (r as AdmissionRoute).id === 'string' && typeof (r as AdmissionRoute).name === 'string')
+    .map((r) => ({
+      ...r,
+      progs: Array.isArray(r.progs) ? r.progs : [],
+      exams: Array.isArray(r.exams) ? r.exams.filter((x) => x && typeof x.e === 'string') : [],
+      steps: Array.isArray(r.steps) ? r.steps.filter((s) => s && typeof s.t === 'string') : [],
+      docs: Array.isArray(r.docs) ? r.docs.filter((d) => typeof d === 'string') : [],
+      tips: Array.isArray(r.tips) ? r.tips.filter((d) => typeof d === 'string') : [],
+      src: Array.isArray(r.src) ? r.src.filter((s) => s && typeof s.title === 'string') : [],
+      elig: r.elig ?? { class12: null, marks: null, domicile: null },
+    }));
+}

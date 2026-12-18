@@ -768,3 +768,19 @@ p { margin: 0; }
 .adm-rough { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line, #e5e7eb); }
 .adm-rough .cut-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
 .direct-list { margin-top: 18px; }
+
+/* How to get in (college page) */
+.how-lead { margin: 0 0 8px; }
+.route-card { gap: 8px; margin-bottom: 10px; }
+.route-card p { margin: 0; }
+.route-name { font-size: 15px; line-height: 1.35; }
+.route-exams { display: flex; flex-direction: column; gap: 6px; }
+.route-exam { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.route-exam small { line-height: 1.4; }
+.static-chip { cursor: default; }
+.route-more { display: flex; flex-direction: column; gap: 10px; }
+.route-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.route-steps li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; }
+.route-block { display: flex; flex-direction: column; gap: 3px; }
+.route-docs { margin: 0; padding-left: 18px; }
+.route-src { text-align: left; }

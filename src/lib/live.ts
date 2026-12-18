@@ -2,6 +2,7 @@
 // The publishable key is meant to ship inside apps: the database's access rules only let it read
 // public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
 import type { AcceptedExam } from './accepted';
+import { parseRoutes, type AdmissionRoute } from './howIn';
 import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
@@ -750,6 +751,45 @@ export async function loadAcceptedExams(collegeId: number, opts: { f?: Fetch; no
       for (const k of keys.slice(30)) delete all[k];
       localStorage.setItem(ACCEPTED_KEY, JSON.stringify(all));
     } catch { /* storage full: the list still shows this time */ }
+    return list;
+  } catch {
+    return cached?.list ?? [];
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// ---- every admission route a college has, with its steps ("How to get in") ------------------------------
+
+const ROUTES_KEY = 'cc-adm-routes-v1';
+type RoutesCache = Record<string, { at: string; list: AdmissionRoute[] }>;
+function readRoutesCache(): RoutesCache {
+  try { return JSON.parse(localStorage.getItem(ROUTES_KEY) ?? '{}') as RoutesCache; } catch { return {}; }
+}
+
+/** The college's admission routes through a read-only function that returns route steps and rules, no links. */
+export async function fetchAdmissionRoutes(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<AdmissionRoute[]> {
+  const r = await getJson<unknown>(f, `rpc/college_admission_routes?cid=${collegeId}`, signal);
+  return parseRoutes(r);
+}
+
+/** The routes: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
+export async function loadAdmissionRoutes(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<AdmissionRoute[]> {
+  const now = opts.now ?? new Date();
+  const cached = readRoutesCache()[String(collegeId)];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
+  try {
+    const list = await fetchAdmissionRoutes(collegeId, opts.f ?? fetch, ctl?.signal);
+    try {
+      // Keep the last 20 colleges opened (routes carry their steps, so they are bigger than the exam list).
+      const all = readRoutesCache();
+      all[String(collegeId)] = { at: now.toISOString(), list };
+      const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+      for (const k of keys.slice(20)) delete all[k];
+      localStorage.setItem(ROUTES_KEY, JSON.stringify(all));
+    } catch { /* storage full: the routes still show this time */ }
     return list;
   } catch {
     return cached?.list ?? [];

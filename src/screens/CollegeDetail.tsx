@@ -25,6 +25,7 @@ import { feeText, seatsText, sortOffered } from '../lib/offered';
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
+import { HowToGetIn } from './HowToGetIn';
 import { fullName, shortName } from '../lib/names';
 import { nirfOf } from '../lib/nirf';
 import { collegeFacts, type CollegeFacts } from '../lib/info';
@@ -260,6 +261,8 @@ export function CollegeDetail({ id, from }: { id: number; from?: 'chat' | 'alert
             )}
           </Section>
         )}
+
+        <HowToGetIn id={id} stream={stream} />
 
         {schemes.length > 0 && (
           <Section title="Scholarships at this college">
