@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { admissionYear, examDate, onCycle, parseWhen, rangeWords } from '../lib/cycleDates';
+import { admissionYear, examDate, onCycle, parseWhen, rangeWords, stepsOnCycle } from '../lib/cycleDates';
 
 const today = new Date(2026, 11, 18); // 18 Dec 2026
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -38,5 +38,16 @@ describe('cycle dates', () => {
     expect(examDate('2026-12-22', null, false, today).status).toBe('soon');
     expect(examDate('2026-12-26', null, false, today).status).toBe('later');
     expect(rangeWords(examDate('2027-02-19', '2027-04-04', true, today))).toMatch(/19 Feb to 4 Apr 2027/);
+  });
+});
+
+describe('route steps on this cycle', () => {
+  it('moves later steps of last cycle with the earlier ones', () => {
+    const l = stepsOnCycle(['2026: 2-11 June', '2026: 22-24 July', '28 July to 5 August 2026', 'As per the notice'], today);
+    expect(l.map((c) => c && [c.start.getFullYear(), c.tentative, c.status])).toEqual([[2027, true, 'later'], [2027, true, 'later'], [2027, true, 'later'], null]);
+  });
+  it('keeps this cycle\'s steps and moves the last-cycle steps after them', () => {
+    const l = stepsOnCycle(['Session 1 closed 22 November 2026', 'Session 1: 20-28 January 2027', '2026: 2-11 June'], today);
+    expect(l.map((c) => c && [c.start.getFullYear(), c.tentative])).toEqual([[2026, false], [2027, false], [2027, true]]);
   });
 });

@@ -10,7 +10,7 @@ import { fmtNum } from '../lib/format';
 import { rowView } from '../lib/cutoffs';
 import { useStore } from '../lib/store';
 import { followOn, shortlistToast } from '../lib/follow';
-import { examDate, onCycle, rangeWords, STATUS_WORDS, type CycleDate } from '../lib/cycleDates';
+import { examDate, rangeWords, stepsOnCycle, STATUS_WORDS, type CycleDate } from '../lib/cycleDates';
 import { commonElig, docsShown, isGeneralRoute, routeFees, routesFor, said, sourceLine, routeWords, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
 import type { Stream } from '../lib/streams';
 import type { Category, Cutoff, Unit } from '../lib/types';
@@ -97,12 +97,13 @@ function WayDetail({ cid, w, category, common, today, ask }: { cid: number; w: W
         {routes.map((r) => {
           const steps = w.db && hasDates(w.db) && !isGeneralRoute(r) ? stepsAfterExam(r, w.db) : stepsShown(r);
           if (!steps.length) return null;
+          const dates = general(r) ? [] : stepsOnCycle(steps.map((s) => s.w), today);
           return (
             <div key={r.id} className="tl-route">
               {routes.length > 1 && <small className="tl-route-name">{routeWords(r)}</small>}
               <ol className="timeline">
                 {steps.map((s, k) => (
-                  <TimelineItem key={k} cd={general(r) ? null : onCycle(s.w, today)} when={said(s.w) ? s.w : null} title={s.t}>
+                  <TimelineItem key={k} cd={dates[k] ?? null} when={said(s.w) ? s.w : null} title={s.t}>
                     {said(s.at) && <small className="muted">Where: {s.at}</small>}
                     {said(s.d) && <small>{s.d}</small>}
                   </TimelineItem>

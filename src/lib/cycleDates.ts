@@ -94,3 +94,22 @@ export function rangeWords(c: CycleDate): string {
   return `${fmt(c.start, c.start.getFullYear() !== c.end.getFullYear())} to ${fmt(c.end, true)}`;
 }
 export const STATUS_WORDS: Record<DateStatus, string | null> = { past: 'Over', now: 'Open now', soon: 'In the next 7 days', later: null };
+
+/** A route's steps in order, on this cycle. Steps run forward in time, so once one step has to move to this cycle the
+ *  steps after it move at least as far (last cycle's August CSAB rounds belong with its June JoSAA rounds). */
+export function stepsOnCycle(texts: (string | null | undefined)[], today: Date): (CycleDate | null)[] {
+  const from = cycleStart(admissionYear(today));
+  let n = 0;
+  let prevEnd: Date | null = null;
+  return texts.map((text) => {
+    if (!text) return null;
+    const p = parseWhen(text);
+    if (!p) return null;
+    if (!p.hasYear) return onCycle(text, today);
+    while (shiftYears(p.end, n) < from && n < 5) n++;
+    while (prevEnd && shiftYears(p.start, n) < new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate() - 90) && n < 5) n++;
+    const start = shiftYears(p.start, n), end = shiftYears(p.end, n);
+    prevEnd = end;
+    return { start, end, status: statusOf(start, end, today), tentative: n > 0, lastYear: n > 0 ? text : null };
+  });
+}
