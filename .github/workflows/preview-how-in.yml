@@ -1,13 +1,14 @@
 name: Preview How to get in (branch only)
 
-# Builds a page that shows the new section with live data, as a workflow artifact. Installs nothing and publishes no update.
+# Builds a page that shows the new section with live data and saves it on the preview-pages branch (never main).
+# Installs nothing and publishes no app update.
 on:
   push:
     branches: [how-to-get-in]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   preview:
@@ -22,8 +23,10 @@ jobs:
       - run: npm ci
       - run: npm run data
       - run: npx vite-node scripts/preview-how-in.tsx > how-to-get-in-preview.html
-      - uses: actions/upload-artifact@v4
-        with:
-          name: how-to-get-in-preview
-          path: how-to-get-in-preview.html
-          retention-days: 7
+      - name: Save the page on the preview-pages branch
+        run: |
+          mkdir -p /tmp/out && mv how-to-get-in-preview.html /tmp/out/
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git checkout --orphan preview-pages && git rm -rfq . && cp /tmp/out/how-to-get-in-preview.html .
+          git add how-to-get-in-preview.html && git commit -qm "Preview page from ${GITHUB_SHA::7}"
+          git push -f origin preview-pages
