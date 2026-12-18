@@ -1,10 +1,13 @@
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, GraduationCap, Info, SendHorizontal, Sparkles } from 'lucide-react';
+import { ChevronRight, GraduationCap, Info, MessageCircle, SendHorizontal, Sparkles } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
 import { collegeById, examByName } from '../lib/data';
 import { reply, starters } from '../lib/chat';
-import { aiAskLive, aiClear, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type AiAnswer, type FallbackWhy } from '../lib/ai';
+import { aiAskLive, aiClear, aiHistory, aiLink, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type AiAnswer, type FallbackWhy } from '../lib/ai';
+import { dayLine, fromServer, mergeChat } from '../lib/chatHistory';
+import { openWhatsApp } from '../lib/share';
+import { App as CapApp } from '@capacitor/app';
 import { ensureColleges } from '../lib/live';
 import { validPhone } from './questions';
 import { uid } from '../lib/format';
@@ -33,7 +36,7 @@ function Typed({ text, onStep, onDone }: { text: string; onStep: () => void; onD
 function botFromServer(a: Extract<AiAnswer, { kind: 'ok' }>): ChatMsg {
   const ids = (a.colleges ?? []).map((c) => c.id);
   return {
-    id: uid(), from: 'bot', text: a.text, chips: a.chips.length ? a.chips : undefined,
+    id: uid(), from: 'bot', text: a.text, at: new Date().toISOString(), chips: a.chips.length ? a.chips : undefined,
     ...(ids.length ? { colleges: ids, collegeNames: Object.fromEntries((a.colleges ?? []).map((c) => [c.id, c.name])) } : {}),
     ...(a.open?.length ? { open: a.open } : {}),
   };
@@ -58,13 +61,43 @@ export function Chat({ prompt }: { prompt?: string }) {
   const showChances = canUse(s, 'predictor');
   const STARTERS = starters(s.profile);
 
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.chat.length, busy, liveText]);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.chat.length, s.chatServer?.length, busy, liveText]);
   useEffect(() => { let on = true; aiStatus().then((r) => on && setServer(r)); return () => { on = false; }; }, []);
+  // The whole chat with us from the server (WhatsApp and website too, once the number is checked), read when the chat
+  // opens and when the app comes back to the front (after sending the WhatsApp check, for one). Kept for offline.
+  const [linking, setLinking] = useState(false);
+  const loadHistory = useRef(async () => {
+    const now = getState();
+    const a = typeof now.ai === 'object' ? now.ai : now.account ?? null;
+    if (!a) return;
+    const h = await aiHistory(a);
+    if (!h) return;
+    setState((x) => ({ ...x, chatServer: fromServer(h.messages), chatLinked: h.linked, chatCanLink: h.canLink }));
+    if (h.linked) setLinking(false);
+  }).current;
+  useEffect(() => {
+    void loadHistory();
+    const sub = CapApp.addListener('resume', () => { void loadHistory(); });
+    const vis = () => { if (document.visibilityState === 'visible') void loadHistory(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { void sub.then((h) => h.remove()); document.removeEventListener('visibilitychange', vis); };
+  }, [loadHistory]);
+  const shown = useMemo(() => mergeChat(s.chat, s.chatServer, s.chatClearedAt), [s.chat, s.chatServer, s.chatClearedAt]);
   // The online counsellor (the same one as on WhatsApp and the website) uses the student's record on the server.
   const acct: AiAccount | null = typeof s.ai === 'object' ? s.ai : s.account ?? null;
   const hasPhone = validPhone(s.profile?.phone);
   // Why answers would come from the app's own data right now, shown pinned at the top of the chat.
   const lastBot = [...s.chat].reverse().find((m) => m.from === 'bot');
+  // The WhatsApp check: WhatsApp opens with "LINK <code>" typed in, to our number; sending it from this number proves
+  // it is theirs, and their WhatsApp and website chats then show here. They come back to this chat after sending it.
+  const startCheck = async () => {
+    if (!acct) return;
+    const l = await aiLink(acct);
+    if (!l) { nav.toast("Couldn't start the check right now. Try again in a minute."); return; }
+    setLinking(true);
+    openWhatsApp(l.text, l.number);
+  };
+  const offerCheck = !!acct && s.chatCanLink === true && s.chatLinked === false && !s.chatLinkHidden;
   const why: FallbackWhy | null = !acct && !hasPhone ? 'nophone' : server === 'off' || server === 'offline' ? server : lastBot?.fallback ?? null;
 
   const send = (raw: string) => {
@@ -85,14 +118,14 @@ export function Chat({ prompt }: { prompt?: string }) {
     const local = (fallback: FallbackWhy): ChatMsg => {
       const r = reply(msg, getState().profile, { shown: getState().chat.slice(-12).flatMap((m) => m.colleges ?? []) });
       if (r.learned && Object.keys(r.learned).length) setPending(r.learned);
-      return { id: uid(), from: 'bot', text: r.text, colleges: r.colleges, chips: r.chips, fallback };
+      return { id: uid(), from: 'bot', text: r.text, at: new Date().toISOString(), colleges: r.colleges, chips: r.chips, fallback };
     };
     const add = (bot: ChatMsg[], typed = true) => {
       setState((x) => ({ ...x, chat: [...x.chat, ...bot].slice(-60) }));
       const lastNew = bot[bot.length - 1];
       if (typed && lastNew?.text) setTyping(lastNew.id);
     };
-    setState((x) => ({ ...consume(x, 'chats'), chat: [...x.chat, { id: uid(), from: 'me' as const, text: msg }].slice(-60) }));
+    setState((x) => ({ ...consume(x, 'chats'), chat: [...x.chat, { id: uid(), from: 'me' as const, text: msg, at: new Date().toISOString() }].slice(-60) }));
     setText('');
     setBusy(true);
     let streamed = false;
@@ -103,7 +136,7 @@ export function Chat({ prompt }: { prompt?: string }) {
       setLiveText(null);
       // words already shown as they were written aren't typed out a second time
       if (a.kind === 'ok') { setServer('on'); add([botFromServer(a)], !streamed); }
-      else if (a.kind === 'limited') add([{ id: uid(), from: 'bot', text: a.text }, local('limited')]);
+      else if (a.kind === 'limited') add([{ id: uid(), from: 'bot', text: a.text, at: new Date().toISOString() }, local('limited')]);
       else { if (a.why === 'off' || a.why === 'offline') setServer(a.why); add([local(a.why)]); }
     });
   };
@@ -140,10 +173,10 @@ export function Chat({ prompt }: { prompt?: string }) {
     else nav.toast("That college's page needs the internet. Try again when you're online.");
   };
 
-  const last = s.chat[s.chat.length - 1];
+  const last = shown[shown.length - 1];
   return (
     <>
-      <TopBar title="Counsellor" sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={s.chat.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [] })); }}>Clear</button> : null} />
+      <TopBar title="Counsellor" sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
       <div className="page chat">
         {why && (
           <div className="chat-fallback" role="status">
@@ -152,19 +185,39 @@ export function Chat({ prompt }: { prompt?: string }) {
             {why === 'nophone' && <button className="btn btn-soft btn-sm" onClick={() => nav.push({ name: 'profile', why: 'Add your mobile number so the counsellor can answer you. You come back to the chat once it is saved.' })}>Add number</button>}
           </div>
         )}
-        {s.chat.length === 0 && (
+        {offerCheck && (
+          <div className="chat-link" role="note">
+            <MessageCircle size={18} />
+            <div>
+              <strong>{linking ? 'Sent the code on WhatsApp?' : 'See your WhatsApp and website chats here too'}</strong>
+              <p>{linking
+                ? 'Once it is sent, come back here and your chats show up in order. It can take a few seconds.'
+                : "To keep your chats private, we first check this number is yours. WhatsApp opens with a short code typed in. Send it, then come back here."}</p>
+              <div className="row">
+                {linking
+                  ? <><button className="btn btn-soft btn-sm" onClick={() => void loadHistory()}>Show my chats</button><button className="link" onClick={() => void startCheck()}>Open WhatsApp again</button></>
+                  : <><button className="btn btn-soft btn-sm" onClick={() => void startCheck()}>Open WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
+              </div>
+            </div>
+          </div>
+        )}
+        {shown.length === 0 && (
           <div className="chat-intro">
             <div className="hero-badge"><GraduationCap size={28} /></div>
             <h2>Hi {s.profile?.name.split(' ')[0]}, I'm your counsellor</h2>
             <p className="muted">Tell me your exam, rank and what you want, and I'll suggest colleges. I can also find scholarships and exam dates.</p>
           </div>
         )}
-        {s.chat.map((m) => {
+        {shown.map((m, i) => {
           const isTyping = m.id === typing;
+          const day = dayLine(m.at, shown[i - 1]?.at);
           return (
-          <div key={m.id} className={`msg ${m.from}`}>
+          <div key={m.id} className="msg-wrap">
+          {day && i > 0 && <div className="chat-day">{day}</div>}
+          <div className={`msg ${m.from}`}>
             {m.from === 'bot' && <span className="bot-av"><GraduationCap size={16} /></span>}
-            <div className={`bubble ${m.from}`} onClick={isTyping ? doneTyping : undefined}>
+            <div className={`bubble ${m.from}${m.via ? ` via-${m.via}` : ''}`} onClick={isTyping ? doneTyping : undefined}>
+            {m.via && <span className={`via-tag ${m.via}`}>{m.via === 'whatsapp' ? 'WhatsApp' : 'Website'}{m.at && !m.est ? ` · ${new Date(m.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })}` : ''}</span>}
             {isTyping ? <Typed text={m.text} onStep={toEnd} onDone={doneTyping} /> : <span className="pre">{m.text}</span>}
             {!isTyping && m.fallback && m.fallback !== 'nophone' && <span className="fallback-note">From the app's own data. {FALLBACK_TEXT[m.fallback].split('. ')[0].replace(/, so .*/, '')}.</span>}
             {!isTyping && m.colleges?.map((id) => {
@@ -188,10 +241,11 @@ export function Chat({ prompt }: { prompt?: string }) {
             ))}
             </div>
           </div>
+          </div>
           );
         })}
         {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot">{liveText ? <span className="pre">{liveText}<span className="caret" aria-hidden /></span> : <span className="typing-dots" aria-label="Typing"><i /><i /><i /></span>}</div></div>}
-        {!busy && !typing && (last?.chips ?? (s.chat.length === 0 ? STARTERS : [])).length > 0 && (
+        {!busy && !typing && (last?.chips ?? (shown.length === 0 ? STARTERS : [])).length > 0 && (
           <div className="chips suggest">{(last?.chips ?? STARTERS).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
         )}
         {!allowed && <LockCard title="That's today's free chats" body={`The free plan includes ${s.settings.freeChatsPerDay} questions a day. Premium gives unlimited chat.`} reason="chat" />}

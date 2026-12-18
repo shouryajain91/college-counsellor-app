@@ -69,9 +69,9 @@ export function shareText(x: SharePayload): string {
   return `${head}\n${shareUrl(x)}`;
 }
 
-/** Opens WhatsApp with the message filled in. On the phone, a wa.me link opens the WhatsApp app; the person picks who gets it. */
-export function openWhatsApp(text: string) {
-  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+/** Opens WhatsApp with the message filled in. On the phone, a wa.me link opens the WhatsApp app; the person picks who gets it, or it opens the chat with `to` (digits with country code). */
+export function openWhatsApp(text: string, to?: string) {
+  const url = `https://wa.me/${to ? to.replace(/\D/g, '') : ''}?text=${encodeURIComponent(text)}`;
   if (typeof window === 'undefined') return url;
   const a = document.createElement('a');
   a.href = url;

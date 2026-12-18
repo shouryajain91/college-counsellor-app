@@ -241,3 +241,18 @@ export async function aiAskLive(acct: AiAccount, text: string, profile: Profile 
 export function aiClear(acct: AiAccount) {
   void post({ action: 'clear', id: acct.id, token: acct.token });
 }
+
+/** The student's whole chat with us as the server keeps it (app, WhatsApp, website), oldest first. null when it can't be read now. */
+export async function aiHistory(acct: AiAccount): Promise<{ messages: unknown[]; linked: boolean; canLink: boolean } | null> {
+  const r = await post<{ messages?: unknown; linked?: unknown; canLink?: unknown }>({ action: 'history', id: acct.id, token: acct.token });
+  if (r.status !== 200 || !r.json || !Array.isArray(r.json.messages)) return null;
+  return { messages: r.json.messages, linked: r.json.linked === true, canLink: r.json.canLink === true };
+}
+
+/** A code to confirm the student's number on WhatsApp ("LINK <code>" sent from that number), and our WhatsApp number to send it to. */
+export async function aiLink(acct: AiAccount): Promise<{ text: string; number: string } | null> {
+  const r = await post<{ text?: unknown; number?: unknown }>({ action: 'link', id: acct.id, token: acct.token });
+  const t = r.json?.text, n = r.json?.number;
+  if (r.status !== 200 || typeof t !== 'string' || !/^LINK [A-Z0-9]{6}$/.test(t) || typeof n !== 'string' || !/^\d{10,15}$/.test(n)) return null;
+  return { text: t, number: n };
+}

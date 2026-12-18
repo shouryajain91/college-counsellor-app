@@ -108,6 +108,12 @@ export interface ChatMsg {
   collegeNames?: Record<number, string>;
   /** Set when the answer came from the app's own data, not the online counsellor: why. */
   fallback?: 'offline' | 'off' | 'busy' | 'error' | 'limited' | 'nophone';
+  /** When it was written (ISO). Messages saved before Dec 2026 have none. */
+  at?: string;
+  /** Where it was written when not in the app: on WhatsApp or the website. Shown with a tag and its own colour. */
+  via?: 'whatsapp' | 'web';
+  /** The time is a guess from the server's logs (older messages). */
+  est?: boolean;
 }
 export interface AppState {
   profile: Profile | null;
@@ -117,6 +123,16 @@ export interface AppState {
   plan: PlanState;
   settings: PlanSettings;
   chat: ChatMsg[];
+  /** The student's whole chat with us as the server keeps it (app, WhatsApp, website), last read; kept for offline. */
+  chatServer?: ChatMsg[];
+  /** Whether the server shows this number's WhatsApp and website chats: true once the number is confirmed on WhatsApp. */
+  chatLinked?: boolean;
+  /** Clear in the chat hides everything written before this time (ISO), WhatsApp and website messages too. */
+  chatClearedAt?: string;
+  /** The server can check the number on WhatsApp (it knows our WhatsApp number), so the chat offers it. */
+  chatCanLink?: boolean;
+  /** The student said Not now to the WhatsApp check card. */
+  chatLinkHidden?: boolean;
   /** AI answers in the Counsellor chat: the account on the college-finder server, or 'skip' if the student said no for now. */
   ai?: { id: string; token: string; phone: string } | 'skip';
   /** The student's record on the college-finder server, which sends WhatsApp alerts for what they follow. */
