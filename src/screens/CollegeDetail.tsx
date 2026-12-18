@@ -29,6 +29,7 @@ import { feeText, seatsText, sortOffered } from '../lib/offered';
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
+import { StateSeatsTag } from '../components/StateSeats';
 import { HowInBody, nextForCollege, nextWords, RemindButton, type DateEntry } from './HowToGetIn';
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
 import { fullName, shortName } from '../lib/names';
@@ -185,6 +186,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             {c.ownership && <Badge>{c.ownership}</Badge>}
             {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
             {listed && <Badge tone="red"><Heart size={11} fill="currentColor" /> Shortlisted</Badge>}
+            <StateSeatsTag collegeId={id} withCourses />
           </div>
           <h2 className="detail-title cp-name">{short}</h2>
           {short !== fullName(c) && <p className="full-name">{fullName(c)}</p>}

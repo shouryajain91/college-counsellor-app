@@ -9,6 +9,7 @@ import { useStore } from '../lib/store';
 import { topReasons } from '../lib/why';
 import { ChanceBadge, ReasonList, useNav } from './ui';
 import { fullName, shortName } from '../lib/names';
+import { StateSeatsTag } from './StateSeats';
 
 /** other: the course within reach when only a branch the student didn't pick is; the card is marked in purple. */
 export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reasons?: number; other?: string | null }) {
@@ -25,6 +26,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
           <strong>{shortName(c)}</strong>
           {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
           <small className="muted"><MapPin size={12} /> {placeOf(c)}</small>
+          <StateSeatsTag collegeId={c.id} />
           {other && <small className="other-line"><span className="tag-other">Other branch</span>{other === 'another branch' ? 'A seat in another branch is within reach' : `Within reach: ${other}`}</small>}
         </div>
         <button

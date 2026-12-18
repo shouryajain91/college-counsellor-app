@@ -24,22 +24,26 @@ async function boot() {
   const store = await import('../../src/lib/store');
   const ui = await import('../../src/components/ui');
   const { CollegeDetail } = await import('../../src/screens/CollegeDetail');
+  const { MatchCard } = await import('../../src/components/MatchCard');
+  const { predictCollege } = await import('../../src/lib/predict');
   live.applyLive(saved.payload as Parameters<typeof live.applyLive>[0]);
   await live.ensureColleges(COLLEGES.map(([id]) => id));
   store.setState((s) => ({ ...s, profile: DEMO }));
 
   function Shell() {
     const [stack, setStack] = useState<number[]>([COLLEGES[0][0]]);
+    const [list, setList] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>();
+    const listFrom = useRef(false);
     const version = live.useLiveStatus().version;
     const showToast = useCallback((m: string) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 3200); }, []);
     const nav = useMemo(() => ({
       push: (s: { name: string; id?: number }) => {
-        if (s.name === 'college' && typeof s.id === 'number') { setStack((x) => [...x, s.id!]); window.scrollTo(0, 0); return; }
+        if (s.name === 'college' && typeof s.id === 'number') { setList(false); setStack((x) => [...x, s.id!]); window.scrollTo(0, 0); return; }
         showToast(`In the app this opens ${SCREEN_WORDS[s.name] ?? 'another screen'}, and Back brings you here. This preview shows only college pages.`);
       },
-      back: () => setStack((x) => { if (x.length > 1) { window.scrollTo(0, 0); return x.slice(0, -1); } showToast('In the app, Back goes to the screen you came from.'); return x; }),
+      back: () => setStack((x) => { if (x.length > 1) { window.scrollTo(0, 0); return x.slice(0, -1); } if (listFrom.current) { setList(true); return x; } showToast('In the app, Back goes to the screen you came from.'); return x; }),
       tab: (s: { name: string }) => showToast(`In the app this opens ${SCREEN_WORDS[s.name] ?? 'another tab'}. This preview shows only college pages.`),
       toast: showToast,
     }), [showToast]);
@@ -47,14 +51,20 @@ async function boot() {
     return (
       <>
         <div className="pv-bar">
-          <label>College <select value={stack[0]} onChange={(e) => { setStack([Number(e.target.value)]); window.scrollTo(0, 0); }}>
+          <div className="pv-views">
+            <button className={list ? '' : 'on'} onClick={() => { listFrom.current = false; setList(false); }}>College page</button>
+            <button className={list ? 'on' : ''} onClick={() => { listFrom.current = true; setList(true); setStack((x) => [x[0]]); window.scrollTo(0, 0); }}>College list cards</button>
+          </div>
+          <label>College <select value={stack[0]} onChange={(e) => { setList(false); listFrom.current = false; setStack([Number(e.target.value)]); window.scrollTo(0, 0); }}>
             {COLLEGES.map(([cid, name]) => <option key={cid} value={cid}>{name}</option>)}
           </select></label>
           <small>Preview with real data from {new Date(saved.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, for a General category student with JEE Main rank 30,000 and MET rank 12,000.</small>
         </div>
         <ui.NavContext.Provider value={nav as never}>
           <div className="app">
-            <main className="screen slide-in" key={`${stack.length}-${id}-${version}`}><CollegeDetail id={id} /></main>
+            {list
+              ? <main className="screen fade-in page" key={`list-${version}`}>{COLLEGES.map(([cid]) => predictCollege(DEMO, cid)).map((m) => m && <MatchCard key={m.college.id} pred={m} />)}</main>
+              : <main className="screen slide-in" key={`${stack.length}-${id}-${version}`}><CollegeDetail id={id} /></main>}
             {toast && <div className="toast" role="status">{toast}</div>}
           </div>
         </ui.NavContext.Provider>
