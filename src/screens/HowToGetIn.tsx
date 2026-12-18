@@ -86,7 +86,7 @@ function WayDetail({ cid, w, category, common }: { cid: number; w: WayIn; catego
       <WayBlock title="Timeline">
         {w.db && <ExamDates name={w.db} />}
         {routes.map((r) => {
-          const steps = w.db && hasDates(w.db) ? stepsAfterExam(r, w.db) : stepsShown(r);
+          const steps = w.db && hasDates(w.db) && !isGeneralRoute(r) ? stepsAfterExam(r, w.db) : stepsShown(r);
           if (!steps.length) return null;
           return (
             <div key={r.id} className="tl-route">
