@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonElig, coursesWords, docsShown, parseRoutes, routeExams, routeFees, routesFor, sourceLine, stepsShown, waysIn, type AdmissionRoute } from '../lib/howIn';
+import { commonElig, coursesWords, docsShown, parseRoutes, routeExams, routeFees, routesFor, sourceLine, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute } from '../lib/howIn';
 
 const base = (o: Partial<AdmissionRoute>): AdmissionRoute => ({
   id: 'tg-eapcet', name: 'Telangana EAPCET counselling', kind: 'state_counselling', conf: 'aggregator', own: false, note: null, generic: false,
@@ -64,5 +64,14 @@ describe('How to get in ways', () => {
   it('shows the eligibility most routes share first, and real step fees only', () => {
     expect(commonElig([catB, state].reverse())).toEqual({ class12: 'Maths, Physics, Chemistry', marks: '45% OC' });
     expect(routeFees(catB)).toEqual([{ t: 'Apply', fee: 'Set by each college' }]);
+  });
+});
+
+describe('How to get in timeline', () => {
+  it('drops steps that repeat the exam dates and keeps qualifying tests off the pills', () => {
+    const r = base({ steps: [{ t: 'Apply for TG EAPCET and write the exam', w: null, at: null, d: null, fee: null }, { t: 'Web options', w: 'June', at: null, d: null, fee: null }],
+      exams: [{ e: 'KCET', db: 'KCET', use: 'Rank' }, { e: 'Kannada Language Test', db: 'Kannada Language Test', use: 'Qualifying only, pass mark 12/50.' }] });
+    expect(stepsAfterExam(r, 'TG EAPCET').map((s) => s.t)).toEqual(['Web options']);
+    expect(waysIn([r]).map((w) => w.label)).toEqual(['KCET']);
   });
 });

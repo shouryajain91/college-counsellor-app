@@ -9,7 +9,7 @@ import { FEE_CONF_LABEL, feeWords, fmtYears } from '../lib/fees';
 import { fmtNum } from '../lib/format';
 import { rowView } from '../lib/cutoffs';
 import { useStore } from '../lib/store';
-import { commonElig, docsShown, isGeneralRoute, routeFees, routesFor, said, sourceLine, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
+import { commonElig, docsShown, isGeneralRoute, routeFees, routesFor, said, sourceLine, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
 import type { Stream } from '../lib/streams';
 import type { Category, Cutoff, Unit } from '../lib/types';
 
@@ -78,6 +78,7 @@ function WayDetail({ cid, w, category, common }: { cid: number; w: WayIn; catego
         <strong>{w.label}</strong>
         <small className="muted">Through {routes.map((r) => r.name).join(' or ')}</small>
         {use && <small>{use}</small>}
+        {routes.filter((r) => r.own && r.note).map((r) => <small key={r.id}>From the college's admission page: {r.note}</small>)}
       </div>
 
       <WayBlock title="Cutoff here"><CutoffPart cid={cid} w={w} category={category} /></WayBlock>
@@ -85,7 +86,7 @@ function WayDetail({ cid, w, category, common }: { cid: number; w: WayIn; catego
       <WayBlock title="Timeline">
         {w.db && <ExamDates name={w.db} />}
         {routes.map((r) => {
-          const steps = stepsShown(r);
+          const steps = w.db && hasDates(w.db) ? stepsAfterExam(r, w.db) : stepsShown(r);
           if (!steps.length) return null;
           return (
             <div key={r.id} className="tl-route">
@@ -166,6 +167,8 @@ const day = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
+const hasDates = (name: string) => { const e = examByName.get(name); return !!e && (e.apply.length > 0 || !!e.examDate); };
+
 /** The exam's own next dates from the exam list, ahead of the counselling steps. */
 function ExamDates({ name }: { name: string }) {
   const e = examByName.get(name);
@@ -207,7 +210,6 @@ function RouteExtras({ r, common, many }: { r: AdmissionRoute; common: { class12
   return (
     <>
       {many && <small className="tl-route-name">{r.name}</small>}
-      {r.own && r.note && <small>From the college's admission page: {r.note}</small>}
       {own.length > 0 && (
         <div className="route-block">
           <strong className="small">{own.some(([k]) => k !== 'Home state') ? 'Rules for this route' : 'Home state rule'}</strong>

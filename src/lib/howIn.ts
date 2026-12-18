@@ -135,8 +135,10 @@ export function waysIn(routes: AdmissionRoute[]): WayIn[] {
     for (const x of routeExams(r)) {
       const nri = /\bNRI\b/i.test(x.exam) && !x.db;
       const marks = !x.db && !nri && MARKS.test(x.exam);
-      // Class 12 marks that only set who may apply, or make up part of an exam's rank, are eligibility, not a way in.
+      // Class 12 marks that only set who may apply, or make up part of an exam's rank, are eligibility, not a way in;
+      // so is a qualifying-only test beside the route's main exam (the Kannada test under KCET).
       if (marks && /eligib|of (the )?rank|weightage/i.test(x.use ?? '')) continue;
+      if (/qualifying only|only qualifying|just to qualify/i.test(x.use ?? '') && r.exams.some((y) => y.db && y.db !== x.db)) continue;
       const kind: WayIn['kind'] = nri ? 'nri' : marks ? 'marks' : 'exam';
       const label = kind === 'nri' ? 'NRI quota' : kind === 'marks' ? 'Class 12 marks' : (x.db ?? x.exam);
       const key = kind === 'exam' ? label.toLowerCase() : kind;
@@ -152,7 +154,7 @@ export function waysIn(routes: AdmissionRoute[]): WayIn[] {
 /** Class 12 subjects and marks that hold for most routes: taken from the first route that states them (a general
  *  private-university route only when no other states them). */
 export function commonElig(routes: AdmissionRoute[]): { class12: string | null; marks: string | null } {
-  const ordered = [...routes.filter((r) => !isGeneralRoute(r)), ...routes.filter(isGeneralRoute)];
+  const ordered = [...routes.filter((r) => r.own && !isGeneralRoute(r)), ...routes.filter((r) => !r.own && !isGeneralRoute(r)), ...routes.filter(isGeneralRoute)];
   const clean = (v: string | null) => (said(v) && !/NMIMS|Symbiosis/.test(v) ? v : null);
   const class12 = ordered.map((r) => clean(r.elig.class12)).find(Boolean) ?? null;
   const marks = ordered.map((r) => clean(r.elig.marks)).find(Boolean) ?? null;
@@ -162,4 +164,13 @@ export function commonElig(routes: AdmissionRoute[]): { class12: string | null; 
 /** Every step fee on a route, for the fees part ("Counselling registration: Rs 1,200 OC/BC"). */
 export function routeFees(r: AdmissionRoute): { t: string; fee: string }[] {
   return stepsShown(r).filter((s) => said(s.fee) && !/^tuition( fee)?$/i.test(s.fee!.trim())).map((s) => ({ t: s.t, fee: s.fee! }));
+}
+
+/** Steps that only repeat the exam's own dates (apply, write it, get the rank), left out of the timeline when the exam
+ *  list already gives those dates; their fees still show under fees. */
+export function stepsAfterExam(r: AdmissionRoute, exam: string | null): RouteStep[] {
+  const steps = stepsShown(r);
+  if (!exam) return steps;
+  const name = exam.toLowerCase().replace(/^(tg|ap)\s+/, '');
+  return steps.filter((s) => !(s.t.toLowerCase().includes(name) && /\b(apply|register|write|take|rank|result|hall ticket|admit card|score)\b/i.test(s.t)));
 }
