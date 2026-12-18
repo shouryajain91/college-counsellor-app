@@ -1,0 +1,4493 @@
+[
+{
+"id": 2517,
+"name": "Guru Jambheshwar University of Science and Technology, Hissar",
+"official_url": "https://gjust.ac.in/portal/upload/B. Tech. First year, 2025-26_23July2025_15-38-39-92.pdf",
+"process": "JEE Main merit through HSTES (Haryana) counselling; vacant seats filled on class 12 merit at university physical counselling",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech ECE",
+"B.Tech Mechanical",
+"B.Tech IT",
+"B.Tech AI & Data Science",
+"B.Tech Printing Technology",
+"B.Tech Packaging Technology",
+"B.Tech Civil",
+"B.Tech Food Technology",
+"B.Tech Electrical",
+"B.Tech CSE (AI & ML)",
+"B.Tech Electronics & Biomedical",
+"B.Tech Electronics & Computer",
+"B.Tech Hindi medium (CSE, ECE, IT, Mechanical)"
+],
+"exams": [
+{
+"exam": "JEE (Main)",
+"db": "JEE Main",
+"use": "primary basis; seats allotted on JEE Main merit per HSTES guidelines (HSTES online counselling, then university physical counselling for vacant/left-over seats)"
+},
+{
+"exam": "Class 12 (qualifying exam) merit",
+"db": null,
+"use": "vacant seats after JEE Main candidates filled on academic merit of qualifying exam; candidates without JEE Main may apply for physical counselling"
+}
+],
+"class12_min": null,
+"other_steps": "HSTES counselling registration; physical counselling at university for vacant seats; TFW/KM/EWS/HGST category seats per HSTES"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://gjust.ac.in/portal/upload/B. Tech. First year, 2025-26_23July2025_15-38-39-92.pdf"
+],
+"checked": "2026-12-18",
+"notes": "Source is the 2025-26 B.Tech physical counselling notice (latest found); 2026-27 notice not read. Minimum class 12 % not stated in the notice (HSTES prospectus governs). Lateral entry (LEET) not covered."
+},
+{
+"id": 2528,
+"name": "Guru Nanak Dev Engineering College, BIDAR",
+"official_url": null,
+"process": "KCET rank via KEA counselling (aggregator); COMEDK/management not confirmed",
+"rules": [
+{
+"programs": [
+"B.E. CSE",
+"B.E. ECE",
+"B.E. AI & ML",
+"B.E. Civil",
+"B.E. CSE (AI & ML)",
+"B.E. Data Science",
+"B.E. EEE",
+"B.E. ISE",
+"B.E. IoT & Cyber Security incl. Blockchain",
+"B.E. Mechanical"
+],
+"exams": [
+{
+"exam": "Karnataka CET (KCET)",
+"db": "KCET",
+"use": "government seats via KEA counselling on KCET rank (only exam aggregator lists)"
+}
+],
+"class12_min": null,
+"other_steps": "KEA counselling, document verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/guru-nanak-dev-engineering-college-bidar/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not found in search. Karnataka private colleges usually also take COMEDK UGET and management-quota seats, but no source read confirms this for GNDEC Bidar, so not listed."
+},
+{
+"id": 2594,
+"name": "Gurukul Kangri Vishwavidyalaya",
+"official_url": "https://www.gkv.ac.in/admissions/faq-b-tech-diploma-in-engineering-2026-27/",
+"process": "JEE Main 2026 AIR via CSAB/JoSAA rules; vacant seats filled online on JEE Main AIR; male candidates only",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech ECE",
+"B.Tech Electrical",
+"B.Tech Mechanical",
+"B.Tech Robotics & Automation"
+],
+"exams": [
+{
+"exam": "JEE Main",
+"db": "JEE Main",
+"use": "sole entrance basis (JEE Main 2026 AIR), counselling per CSAB/JoSAA rules"
+}
+],
+"class12_min": "45% combined in any three listed subjects incl. Physics/Maths/Chemistry/CS (40% reserved)",
+"other_steps": "male candidates only per FAQ; lateral entry to 2nd year for diploma holders"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.gkv.ac.in/admissions/faq-b-tech-diploma-in-engineering-2026-27/"
+],
+"checked": "2026-12-18",
+"notes": "2026-27 FAQ page. No own test or class 12 merit route named. Lateral entry criteria inconsistent on the page (45% vs 60%)."
+},
+{
+"id": 2500,
+"name": "IMS Engineering College",
+"official_url": null,
+"process": "JEE Main score via UPTAC (AKTU) counselling (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech CS",
+"B.Tech CS & Design",
+"B.Tech CSE (AI & ML)",
+"B.Tech Biotechnology",
+"B.Tech ECE",
+"B.Tech IT",
+"B.Tech Mechanical"
+],
+"exams": [
+{
+"exam": "JEE Main",
+"db": "JEE Main",
+"use": "only exam listed; seat through UPTAC counselling"
+}
+],
+"class12_min": null,
+"other_steps": "UPTAC choice filling, document verification on campus"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/ims-engineering-college-ghaziabad/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site is ims-ghaziabad.ac.in per aggregator but not read. A Careers360 FAQ also mentions UPSEE (old name of AKTU's test, now replaced by JEE Main) \u2014 conflicting, not listed. Management quota not confirmed."
+},
+{
+"id": 2584,
+"name": "J. N. N. College of Engineering",
+"official_url": "https://www.jnnce.ac.in/jnndemo/ug.html",
+"process": "KCET (45% govt seats via KEA), COMEDK UGET (30%), management 25% needing CET/COMEDK/JEE or other entrance; SNQ 5%; lateral entry for diploma",
+"rules": [
+{
+"programs": [
+"B.E. Civil",
+"B.E. Mechanical",
+"B.E. EEE",
+"B.E. ECE",
+"B.E. CSE",
+"B.E. CSE (Data Science)",
+"B.E. ISE",
+"B.E. Electronics & Telecommunication",
+"B.E. AI & ML",
+"B.E. Robotics & AI"
+],
+"exams": [
+{
+"exam": "Karnataka CET (KCET)",
+"db": "KCET",
+"use": "government quota, 45% of seats via KEA on CET rank; also SNQ 5% via KEA"
+},
+{
+"exam": "COMEDK UGET",
+"db": "COMEDK",
+"use": "COMEDK quota, 30% of seats"
+},
+{
+"exam": "JEE Main (or CET/COMEDK/other professional entrance test)",
+"db": "JEE Main",
+"use": "management quota 25%: applicant must have taken CET, COMEDK, JEE or another professional entrance test"
+}
+],
+"class12_min": "45% in Physics, Maths + one of Chemistry/CS/Electronics/Biotech/Biology (40% reserved)",
+"other_steps": "lateral entry (10% supernumerary) for diploma holders with 50% (45% reserved); AICTE PMSS seats for J&K"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.jnnce.ac.in/jnndemo/ug.html"
+],
+"checked": "2026-12-18",
+"notes": "Undated UG programme page on official site (jnnce.ac.in). DCET not named for lateral entry on this page."
+},
+{
+"id": 2546,
+"name": "Shri Neminath Jain Brahmacharyashramas College of Engineering, Neminagar, Chandwad, Dist.Nashik 423101",
+"official_url": "https://snjb.org/engineering/admissions/fy-btech",
+"process": "Maharashtra DTE CAP on MHT CET or JEE Main score; minority (CAP_MI), institute-level and TFWS seats",
+"rules": [
+{
+"programs": [
+"B.Tech AI & Data Science",
+"B.Tech Civil",
+"B.Tech Computer",
+"B.Tech Electronics & Telecommunication",
+"B.Tech Mechanical"
+],
+"exams": [
+{
+"exam": "MHT CET",
+"db": "MHT CET",
+"use": "any one of; valid score needed to register for DTE CAP"
+},
+{
+"exam": "JEE Main",
+"db": "JEE Main",
+"use": "any one of; valid score needed to register for DTE CAP"
+},
+{
+"exam": "Institute-level admission (per DTE rules)",
+"db": null,
+"use": "institute-level seats filled by the college directly; candidates must still be CAP-registered with MHT CET/JEE score"
+}
+],
+"class12_min": "45% (134/300) in PCM/IT/Biology/Biotech/Technical Vocational group (40%, 119/300 reserved)",
+"other_steps": "DTE CAP registration; minority quota (Jain) CAP_MI"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://snjb.org/engineering/admissions/fy-btech"
+],
+"checked": "2026-12-18",
+"notes": "AY 2026-27 page on snjb.org (SNJB's Late Sau. K.B. Jain College of Engineering, Chandwad). Intake: AI&DS 158, Civil 63, Computer 189, E&TC 63, Mechanical 95."
+},
+{
+"id": 2551,
+"name": "Karpaga Vinayaga College of Engineering and Technology",
+"official_url": null,
+"process": "TNEA counselling (class 12 marks based) (aggregator)",
+"rules": [
+{
+"programs": [
+"B.E. CSE",
+"B.Tech AI & Data Science",
+"B.Tech Biotechnology",
+"B.E. Biomedical",
+"B.E. ECE",
+"B.E. Robotics & Automation",
+"B.E. Automobile",
+"B.E. Civil",
+"B.E. EEE",
+"B.E. Mechanical"
+],
+"exams": [
+{
+"exam": "TNEA counselling (class 12 marks; no entrance test)",
+"db": null,
+"use": "only route aggregator names"
+}
+],
+"class12_min": "10+2 with PCM",
+"other_steps": "TNEA counselling, document verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/karpaga-vinayaga-college-of-engineering-and-technology-kancheepuram/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not found. Management quota not confirmed by any source read."
+},
+{
+"id": 2572,
+"name": "Karpagam Institute of Technology",
+"official_url": null,
+"process": "TNEA counselling on class 12 marks (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech AI & Data Science",
+"B.Tech IT",
+"B.E. CSE",
+"B.E. EEE",
+"B.E. ECE",
+"B.E. Mechanical"
+],
+"exams": [
+{
+"exam": "TNEA counselling (class 12 marks; no entrance test)",
+"db": null,
+"use": "main route per aggregator"
+}
+],
+"class12_min": "45% in science subjects (40% reserved)",
+"other_steps": "TNEA choice filling, verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/karpagam-institute-of-technology-coimbatore/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not read. Management quota not confirmed."
+},
+{
+"id": 2497,
+"name": "Karunya Institute of Technology and Sciences",
+"official_url": "https://admissions.karunya.edu/ug",
+"process": "Own test KEE 2027 + Single Window Counselling for B.Tech and B.Sc Agriculture; other UG on class 12 marks",
+"rules": [
+{
+"programs": [
+"B.Tech (all branches: Aerospace, Biomedical, Biotechnology, Civil, EEE, ECE, Food Processing, Mechanical, Robotics & Automation, AI & DS, CSE and variants)"
+],
+"exams": [
+{
+"exam": "Karunya Entrance Examination (KEE) 2027",
+"db": "Karunya KEE",
+"use": "mandatory own online test, then Single Window Counselling (SWC'27) on KEE rank"
+}
+],
+"class12_min": "60% in PCM/PCB as applicable",
+"other_steps": "Single Window Counselling"
+},
+{
+"programs": [
+"B.Sc (Hons) Agriculture"
+],
+"exams": [
+{
+"exam": "Karunya Entrance Examination (KEE) 2027",
+"db": "Karunya KEE",
+"use": "mandatory; provisional admission, confirmed on class 12 marks"
+}
+],
+"class12_min": "60% in +2",
+"other_steps": null
+},
+{
+"programs": [
+"B.Sc programmes",
+"B.Com",
+"BBA (not described)"
+],
+"exams": [
+{
+"exam": "Class 12 merit",
+"db": null,
+"use": "B.Sc/B.Com admission solely on +2 marks; BBA, Aviation, Media and Health Sciences routes not described on the page"
+}
+],
+"class12_min": "60% in +2",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://admissions.karunya.edu/ug"
+],
+"checked": "2026-12-18",
+"notes": "Page is for 2027 intake. Only KEE named; JEE Main/CUET not mentioned on the official UG page."
+},
+{
+"id": 2545,
+"name": "Kommuri Pratap Reddy Institute of Management",
+"official_url": null,
+"process": "TG EAPCET rank via TGCHE counselling (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech AI & ML",
+"B.Tech Civil",
+"B.Tech ECE"
+],
+"exams": [
+{
+"exam": "TS EAMCET / TG EAPCET",
+"db": "TG EAPCET",
+"use": "admission on TG EAPCET rank (only exam aggregator lists)"
+}
+],
+"class12_min": "10+2 with PCM",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/kommuri-pratap-reddy-institute-of-technology-ghatkesar/admission"
+],
+"checked": "2026-12-18",
+"notes": "Matched to Kommuri Pratap Reddy Institute of Technology (KPRIT), Ghatkesar, Hyderabad \u2014 the institute's engineering college; official site not read. Management (category B) quota and ECET lateral entry not confirmed."
+},
+{
+"id": 2615,
+"name": "LINGAYAS INSTITUTE OF MANAGEMENT AND TECHNOLOGY",
+"official_url": null,
+"process": "AP EAPCET rank via APSCHE counselling; AP ECET for lateral entry (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech AI & Data Science",
+"B.Tech AI & ML",
+"B.Tech ECE",
+"B.Tech Civil"
+],
+"exams": [
+{
+"exam": "AP EAPCET (formerly AP EAMCET)",
+"db": "AP EAPCET",
+"use": "only entrance exam listed for first-year B.Tech"
+},
+{
+"exam": "AP ECET",
+"db": null,
+"use": "lateral entry to 2nd year B.Tech for diploma holders"
+}
+],
+"class12_min": "45% in science stream",
+"other_steps": null
+}
+],
+"new_exams": [
+{
+"exam": "AP ECET",
+"body": "APSCHE (conducted by a state university for Andhra Pradesh)",
+"url": "https://cets.apsche.ap.gov.in/"
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/lingayas-institute-of-management-and-technology-vijayawada/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not read. Management (category B) quota not confirmed. AP ECET URL given is the APSCHE CETs portal (not read)."
+},
+{
+"id": 2495,
+"name": "QIS College of Engineering & Technology",
+"official_url": null,
+"process": "AP EAPCET rank via APSCHE counselling for B.Tech; BCA on class 12 marks (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech AI & ML",
+"B.Tech ECE",
+"B.Tech AI",
+"B.Tech AI & DS",
+"B.Tech Data Science",
+"B.Tech IT",
+"B.Tech EEE",
+"B.Tech IoT & Cyber Security incl. Blockchain",
+"B.Tech Quantum Computing"
+],
+"exams": [
+{
+"exam": "AP EAPCET (formerly AP EAMCET)",
+"db": "AP EAPCET",
+"use": "only exam listed"
+}
+],
+"class12_min": "45% in science",
+"other_steps": null
+},
+{
+"programs": [
+"BCA"
+],
+"exams": [
+{
+"exam": "Class 12 merit",
+"db": null,
+"use": "admission on past academic record"
+}
+],
+"class12_min": "10+2 pass",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/qis-college-of-engineering-and-technology-ongole/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not read. Management quota and AP ECET lateral entry not mentioned by the source."
+},
+{
+"id": 2611,
+"name": "Rajamahendri Institute of Engineering & Technology, Bhoopalapatnam, Near Pidimgoyyi, Rajahmundry-533103(CC-MD))",
+"official_url": null,
+"process": "AP EAPCET rank via APSCHE counselling; management quota seats applied for on college portal (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech (all branches)"
+],
+"exams": [
+{
+"exam": "AP EAPCET (formerly AP EAMCET)",
+"db": "AP EAPCET",
+"use": "convener-quota seats on EAPCET rank"
+},
+{
+"exam": "Management quota application",
+"db": null,
+"use": "management seats applied for online via college portal; criteria not given"
+}
+],
+"class12_min": "45% in science",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/rajamahendri-institute-of-engineering-and-technology-rajahmundry/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not found. Branch list not given by source (600 B.Tech seats)."
+},
+{
+"id": 2536,
+"name": "Rajiv Gandhi College of Engineering and Technology",
+"official_url": null,
+"process": "CENTAC (Puducherry) counselling on qualifying-exam merit (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech AI & Data Science",
+"B.Tech ECE",
+"B.Tech IT",
+"B.Tech AI & ML",
+"B.Tech Biomedical",
+"B.Tech EEE"
+],
+"exams": [
+{
+"exam": "CENTAC counselling on class 12 (qualifying exam) merit",
+"db": null,
+"use": "only route described; no entrance test"
+}
+],
+"class12_min": "45% in Physics + Maths combined (40% reserved)",
+"other_steps": "lateral entry for diploma holders with 50% (45% reserved)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/rajiv-gandhi-college-of-engineering-and-technology-pondicherry/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site rgcet.edu.in exists (seen in search) but its admission page was not read. Management quota not confirmed."
+},
+{
+"id": 2525,
+"name": "Ravindra College of Engineering for Women",
+"official_url": null,
+"process": "AP EAPCET rank via APSCHE counselling (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Tech CSE",
+"B.Tech AI",
+"B.Tech ECE"
+],
+"exams": [
+{
+"exam": "AP EAPCET (formerly AP EAMCET)",
+"db": "AP EAPCET",
+"use": "only exam listed"
+}
+],
+"class12_min": "10+2 pass (no % given)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/ravindra-college-of-engineering-for-women-kurnool/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not read. Management quota and AP ECET lateral entry not mentioned by source. Women-only college."
+},
+{
+"id": 2504,
+"name": "S. A. Engineering College",
+"official_url": "https://www.saec.ac.in/wp-content/uploads/2025/06/SAEC-Prospectus-2025.pdf",
+"process": "Class 12 (HSC) marks based admission (Tamil Nadu, Anna University affiliated); no entrance exam named in prospectus",
+"rules": [
+{
+"programs": [
+"B.E. Civil",
+"B.E. CSE",
+"B.E. CSE (AI & ML)",
+"B.E. CSE (Cyber Security)",
+"B.E. ECE",
+"B.E. Electronics (VLSI Design & Technology)",
+"B.E. EEE",
+"B.E. Mechanical",
+"B.Tech IT",
+"B.Tech AI & Data Science",
+"B.Tech CS & Business Systems"
+],
+"exams": [
+{
+"exam": "Class 12 (HSC) merit",
+"db": null,
+"use": "admission on HSC marks per Anna University norms; prospectus does not name TNEA, management quota or any entrance exam"
+}
+],
+"class12_min": "45% in Maths, Physics, Chemistry combined (OC); 40% BC/MBC/SC/ST/NRI",
+"other_steps": "lateral entry to II year for diploma holders and B.Sc (Maths) graduates"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.saec.ac.in/wp-content/uploads/2025/06/SAEC-Prospectus-2025.pdf"
+],
+"checked": "2026-12-18",
+"notes": "SAEC Prospectus 2025 (latest found). TN self-financing colleges usually fill government seats via TNEA counselling (on class 12 marks) and the rest as management quota, but the prospectus does not say so; not listed as exams."
+},
+{
+"id": 7459,
+"name": "Indian Maritime University, Chennai",
+"official_url": "https://www.imu.edu.in/imunew/uploads/files/admissions/2024/IMU_Prospectus_2024-25_13062024.pdf",
+"process": "Counselling on CUET UG score (preferred) or class 12 marks; not through IMU CET",
+"rules": [
+{
+"programs": [
+"BBA Logistics Retailing and E-Commerce"
+],
+"exams": [
+{
+"exam": "CUET (UG)",
+"db": "CUET UG",
+"use": "preferred route: seats allotted through counselling on CUET marks; CUET candidates get preference"
+},
+{
+"exam": "Class 12 marks (merit)",
+"db": null,
+"use": "alternative: counselling on 12th marks if no CUET"
+}
+],
+"class12_min": "50% aggregate any stream, plus 50% in English in 10th or 12th",
+"other_steps": "separate BBA portal registration and counselling; age limit (Gen male 25, female 27)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.imu.edu.in/imunew/uploads/files/admissions/2024/IMU_Prospectus_2024-25_13062024.pdf"
+],
+"notes": "Read IMU's 2024-25 prospectus (latest official one found); it says BBA admission is via counselling on CUET marks or 12th marks, not IMU CET. IMU CET listed in the app is for other IMU programmes. Offered at Chennai and Kochi campuses. 2026/2027 prospectus not read; recheck.",
+"checked": "2026-12-18"
+},
+{
+"id": 3116,
+"name": "Indore Institute of Law, Indore",
+"official_url": null,
+"process": "Own test IILET (70% seats), CLAT/LSAT India (20%), class 12 merit (10%)",
+"rules": [
+{
+"programs": [
+"BA LLB Hons",
+"BBA LLB Hons",
+"BBA LLB Hons With Global And Transnational Studies"
+],
+"exams": [
+{
+"exam": "Indore Institute of Law Entrance Test (IILET)",
+"db": null,
+"use": "70% of seats"
+},
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "CLAT or LSAT India for 20% of seats"
+},
+{
+"exam": "LSAT India",
+"db": null,
+"use": "CLAT or LSAT India for 20% of seats"
+},
+{
+"exam": "Class 12 merit",
+"db": null,
+"use": "10% of seats"
+}
+],
+"class12_min": "60% in 10+2 (BA LLB Hons per aggregator)",
+"other_steps": "psychometric test + personal interview for BBA LLB Global and Transnational Studies"
+}
+],
+"new_exams": [
+{
+"exam": "IILET (Indore Institute of Law Entrance Test)",
+"body": "Indore Institute of Law",
+"url": null
+},
+{
+"exam": "LSAT India",
+"body": "LSAC Global / Pearson VUE",
+"url": "https://www.lsatindia.in"
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/indore-institute-of-law-indore/admission"
+],
+"notes": "Official site iil.ac.in did not load (robots unreachable). All facts from Careers360; seat split 70/20/10 unverified on official site. LSAT India was discontinued after 2024 per general knowledge; not checked, so kept as listed by aggregator.",
+"checked": "2026-12-18"
+},
+{
+"id": 6182,
+"name": "Indus Institute of Management Studies, Ahmedabad",
+"official_url": "https://indusuni.ac.in/indus-university-admission-2026-courses-eligibility-fees-application-process.php",
+"process": "Class 12 merit / university selection; no entrance exam named for BBA",
+"rules": [
+{
+"programs": [
+"BBA Hons"
+],
+"exams": [
+{
+"exam": "Class 12 marks (merit / university selection process)",
+"db": null,
+"use": "official admission 2026 page names no entrance exam for BBA"
+}
+],
+"class12_min": "50% in 10+2, any stream",
+"other_steps": "apply online, document upload, university selection"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://indusuni.ac.in/indus-university-admission-2026-courses-eligibility-fees-application-process.php",
+"https://indusuni.ac.in/indus-university-admission-2026-gujcet-indus-mat-indus-dat.php"
+],
+"notes": "Indus University official 2026 pages name GUJCET/JEE Main (B.Tech), NATA (B.Arch), Indus-DAT (B.Des), Indus-MAT (MBA) but no test for BBA. UGAT (listed in app) not mentioned on official pages; dropped. BBA Hons not explicitly named; 3-year BBA listed.",
+"checked": "2026-12-18"
+},
+{
+"id": 6828,
+"name": "Indus Institute of Technology and Engineering, Ahmedabad",
+"official_url": "https://indusuni.ac.in/indus-university-admission-2026-courses-eligibility-fees-application-process.php",
+"process": "Class 12 merit / university selection; no entrance exam named for BBA",
+"rules": [
+{
+"programs": [
+"BBA"
+],
+"exams": [
+{
+"exam": "Class 12 marks (merit / university selection process)",
+"db": null,
+"use": "official admission 2026 page names no entrance exam for BBA"
+}
+],
+"class12_min": "50% in 10+2, any stream",
+"other_steps": "apply online, document upload, university selection"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://indusuni.ac.in/indus-university-admission-2026-courses-eligibility-fees-application-process.php",
+"https://indusuni.ac.in/indus-university-admission-2026-gujcet-indus-mat-indus-dat.php"
+],
+"notes": "Same Indus University page as id 6182. UGAT (listed in app) not mentioned on official pages.",
+"checked": "2026-12-18"
+},
+{
+"id": 3747,
+"name": "Lloyd School of Law, Greater Noida",
+"official_url": "https://let.lloydlawcollege.edu.in/",
+"process": "Valid national law entrance score (scaled to 50) + personal interview (100); 10+2 with 60%",
+"rules": [
+{
+"programs": [
+"BA LLB"
+],
+"exams": [
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "any one valid national-level law entrance score; scaled to max 50 marks"
+},
+{
+"exam": "AILET",
+"db": "AILET",
+"use": "any one valid national-level score"
+},
+{
+"exam": "MH CET Law",
+"db": "MH CET Law",
+"use": "any one valid national-level score"
+},
+{
+"exam": "BHU law entrance (UG)",
+"db": null,
+"use": "any one valid score (page says 'BHU')"
+},
+{
+"exam": "GGSIPU law entrance (IPU CET)",
+"db": "GGSIPU CET",
+"use": "any one valid score (page says 'GGSIPU')"
+},
+{
+"exam": "Jamia Millia Islamia entrance",
+"db": "JMI Entrance Test",
+"use": "any one valid score (page says 'JAMIA')"
+},
+{
+"exam": "AMU entrance",
+"db": "AMU Entrance Test",
+"use": "any one valid score (page says 'AMU'); list ends with 'etc.'"
+}
+],
+"class12_min": "60% in 10+2",
+"other_steps": "personal interview (hybrid, 100 marks: academics, demeanour, communication, co-curricular, general and legal awareness)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://let.lloydlawcollege.edu.in/",
+"https://www.lloydlawcollege.edu.in/",
+"https://www.careers360.com/colleges/lloyd-school-of-law-greater-noida/courses"
+],
+"notes": "Official source is Lloyd Law College's LET 2027-28 admission portal; the name 'Lloyd School of Law' does not appear on the official site and Careers360 lists it separately (CCSU affiliate, exams CLAT, AILET, MHCET Law, NLSAT). Assumed same institution; verify. NLSAT not on the official page.",
+"checked": "2026-12-18"
+},
+{
+"id": 3810,
+"name": "Mar Ivanios Law College, Alappuzha",
+"official_url": null,
+"process": "Kerala Law Entrance Exam (KLEE) by CEE Kerala; centralised allotment",
+"rules": [
+{
+"programs": [
+"BA LLB"
+],
+"exams": [
+{
+"exam": "Kerala Law Entrance Examination (KLEE) 5-year LLB",
+"db": "KLEE",
+"use": "only exam listed; rank-based allotment"
+}
+],
+"class12_min": "45% aggregate (SC/ST 40%)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/mar-ivanios-law-college-alappuzha/ba-llb-course"
+],
+"notes": "No official college website found in search; facts from Careers360. Affiliated to University of Kerala. Management-quota route not checked.",
+"checked": "2026-12-18"
+},
+{
+"id": 3507,
+"name": "Faculty of Law, PES University, Bengaluru",
+"official_url": "https://pes.edu/exams/",
+"process": "PES Entrance Process (own) or CLAT score; registration at admissions.pes.edu required",
+"rules": [
+{
+"programs": [
+"BA LLB Hons",
+"BBA LLB Hons"
+],
+"exams": [
+{
+"exam": "PES Entrance Process",
+"db": "PESSAT",
+"use": "any one of: PES's own entrance process (register at admissions.pes.edu)"
+},
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "any one of: CLAT score accepted; PES registration still required"
+}
+],
+"class12_min": null,
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://pes.edu/ugllb",
+"https://pes.edu/exams/"
+],
+"notes": "Official pages say 'PES Entrance Process/ CLAT'; they don't name PESSAT for law, mapped db PESSAT? -> no: PESSAT not in app list either. Eligibility marks not stated. Also offers B.Com LLB Hons (CLAT accepted).",
+"checked": "2026-12-18"
+},
+{
+"id": 6161,
+"name": "Pearl Academy, South Delhi Campus, New Delhi",
+"official_url": "https://www.pearlacademy.com/admissions/entrance-exam",
+"process": "Own test: General Proficiency Test (60 min) + 30-min personal interview",
+"rules": [
+{
+"programs": [
+"BBA",
+"BBA Advertising and Marketing",
+"BBA AI for Business in knowledge partnership with EY",
+"BBA Creator Economy and Digital Media Business",
+"BBA Digital Commerce and Retail",
+"BBA Fashion Lifestyle Business Management",
+"BBA Global Luxury Brand Management"
+],
+"exams": [
+{
+"exam": "Pearl Academy Entrance Exam (General Proficiency Test)",
+"db": "Pearl Academy Entrance Exam",
+"use": "own test (GPT only, no design aptitude test for business programmes) + interview"
+}
+],
+"class12_min": "10+2 pass (per earlier Pearl record)",
+"other_steps": "30-min personal interview with portfolio discussion"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.pearlacademy.com/admissions/entrance-exam"
+],
+"notes": "No CUET, SAT or IPMAT route mentioned on the official page.",
+"checked": "2026-12-18"
+},
+{
+"id": 2727,
+"name": "KIIT School of Fashion Technology, Bhubaneswar",
+"official_url": "https://kiitee.kiit.ac.in/eligibility-criteria/",
+"process": "KIIT University admission; KIITEE is KIIT's all-India entrance, but official pages do not say explicitly that it is required for B.Des Fashion/Textile",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Textile Design"
+],
+"exams": [
+{
+"exam": "KIIT Entrance Examination (KIITEE)",
+"db": "KIITEE",
+"use": "KIIT's all-India entrance for its programmes; B.Des Fashion/Textile eligibility listed on KIITEE eligibility page, but page does not state the test is mandatory for B.Des"
+}
+],
+"class12_min": "50% aggregate in 10+2 (any stream)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://ksoft.kiit.ac.in/?p=707",
+"https://kiitee.kiit.ac.in/",
+"https://kiitee.kiit.ac.in/eligibility-criteria/"
+],
+"checked": "2026-12-18",
+"notes": "KIITEE eligibility page lists 'Bachelor of Design (Honours/Honours with Research) in Fashion/Textile', 4 years, 10+2 with 50% aggregate. KSoFT page describes KIITEE as the all-India entrance for KIIT courses and lists B.Des Fashion and Textile, with a birth-date limit. No NIFT/NID/UCEED or interview mentioned."
+},
+{
+"id": 2901,
+"name": "KK Modi University, Durg",
+"official_url": "https://kkmu.edu.in/admissions/undergraduate-admissions/bdes/",
+"process": "Direct application: 10+2 any stream, apply online and pay registration fee; no entrance exam named",
+"rules": [
+{
+"programs": [
+"Communication Design Specialization in Animation",
+"Communication Design Specialization in Graphics",
+"Communication Design Specialization in UI UX",
+"Fashion Design",
+"Interior Design",
+"Jewellery Design"
+],
+"exams": [],
+"class12_min": "10+2 any stream (no % stated)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://kkmu.edu.in/admissions/undergraduate-admissions/bdes/"
+],
+"checked": "2026-12-18",
+"notes": "Official B.Des page lists all six specialisations; steps: apply online (Rs 450 fee), confirm with Rs 10,000 registration fee. No entrance exam, interview or portfolio mentioned."
+},
+{
+"id": 2902,
+"name": "Kalaprabodhini's Institute of Design, Kolhapur",
+"official_url": null,
+"process": "Unconfirmed: aggregator says selection on prior academic scores, 10+2 any board; no entrance exam named",
+"rules": [
+{
+"programs": [
+"Interior Design"
+],
+"exams": [],
+"class12_min": "10+2 pass (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/kalaprabodhinis-institute-of-design-kolhapur/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not found in search. Careers360: B.Des Interior Design, 40 seats, 4 years; eligibility 10+2; selection 'based on prior work scores' (unclear); no specific entrance exam named."
+},
+{
+"id": 2903,
+"name": "Kalinga University, Raipur",
+"official_url": "https://kalingauniversity.ac.in/admissions",
+"process": "Own computer-based entrance KALSEE for all programmes except BBA/MBA (KAL-MAT); design programme not named on admissions page",
+"rules": [
+{
+"programs": [
+"in Collaboration with Imagine XP"
+],
+"exams": [
+{
+"exam": "Kalinga Scholastic Entrance Examination (KALSEE)",
+"db": null,
+"use": "university's own computer-based entrance, stated as required for all programmes other than BBA/MBA; shortlisted candidates then fill admission form"
+}
+],
+"class12_min": null,
+"other_steps": null
+}
+],
+"new_exams": [
+{
+"exam": "Kalinga Scholastic Entrance Examination (KALSEE)",
+"body": "Kalinga University, Raipur",
+"url": "https://kalingauniversity.ac.in/admissions"
+}
+],
+"conf": "official",
+"sources": [
+"https://kalingauniversity.ac.in/",
+"https://kalingauniversity.ac.in/admissions"
+],
+"checked": "2026-12-18",
+"notes": "Admissions page: KAL-MAT for BBA and MBA, KALSEE for all other programmes; entrance applications open for 2027-28. Neither page names the B.Des / Imagine XP programme, so applying KALSEE to it is by the 'all other programmes' rule. Program string in todo looks truncated (likely B.Des in collaboration with Imagine XP)."
+},
+{
+"id": 2904,
+"name": "Karpagam Academy of Higher Education, Coimbatore",
+"official_url": "https://kahedu.edu.in/admissions/admission-details/admission-procedure/",
+"process": "Direct application with testimonials (12th marks); no entrance exam for non-B.Arch architecture-faculty programmes",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [],
+"class12_min": null,
+"other_steps": "submit application with testimonials (marksheets)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://kahedu.edu.in/",
+"https://kahedu.edu.in/admissions/admission-details/admission-procedure/"
+],
+"checked": "2026-12-18",
+"notes": "Admission procedure page lists B.Des FD and B.Des ID (2023 regulations) under Architecture; NATA only for B.Arch; 'for programmes other than B.Arch, students can directly submit their application along with testimonials'. Entrance exam mentioned only for Engineering."
+},
+{
+"id": 2728,
+"name": "Kerala State Institute of Design, Kollam",
+"official_url": "https://ksid.ac.in/admission",
+"process": "KS-DAT (Kerala B.Des entrance, LBS Centre) qualification required; spot admission for vacant seats",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [
+{
+"exam": "Kerala State Design Aptitude Test (KS-DAT), Kerala B.Des entrance",
+"db": "KS DAT",
+"use": "required; only KS-DAT qualifiers eligible incl. spot admission (2026: exam 5 July 2026, spot admission 17 Aug 2026)"
+}
+],
+"class12_min": null,
+"other_steps": "allotment via LBS Centre; spot admission at campus with document verification"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://ksid.ac.in/",
+"https://ksid.ac.in/admission"
+],
+"checked": "2026-12-18",
+"notes": "Admission page refers to 2026-27 cycle; directs to lbscentre.kerala.gov.in. No NID/UCEED/NIFT mentioned. No 2027 dates yet."
+},
+{
+"id": 2906,
+"name": "LISAA School of Design, Bengaluru",
+"official_url": null,
+"process": "Own LISAA Creative Aptitude Test (CAT, online) + personal interview + portfolio (aggregator)",
+"rules": [
+{
+"programs": [
+"Animation and Multimedia Design",
+"Graphic Design",
+"Interior and Product Design"
+],
+"exams": [
+{
+"exam": "LISAA Creative Aptitude Test (LISAA CAT)",
+"db": null,
+"use": "own test, then personal interview; portfolio for Animation (and if required for others)"
+}
+],
+"class12_min": null,
+"other_steps": "personal interview (in person/online/phone); portfolio review"
+}
+],
+"new_exams": [
+{
+"exam": "LISAA Creative Aptitude Test (LISAA CAT)",
+"body": "LISAA School of Design India",
+"url": null
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/lisaa-school-of-design-bengaluru/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site lisaa.in could not be fetched (robots unreachable). Process from Careers360 only. Official URL for LISAA CAT not confirmed."
+},
+{
+"id": 2908,
+"name": "LJ School of Architecture, Ahmedabad",
+"official_url": "https://ljku.edu.in/web/content/53540",
+"process": "Class 12 merit: 100% weightage on final academic record (12th any stream or diploma); no entrance exam",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [],
+"class12_min": "12th any stream or diploma (no % stated officially; aggregator says 50%)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://ljku.edu.in/web/content/53540",
+"https://www.careers360.com/colleges/lj-school-of-architecture-ahmedabad/bdes-course"
+],
+"checked": "2026-12-18",
+"notes": "LJ University admission guidelines table, B.Des row: '100% weightage on Final Academic Record (12th Any Stream Or Diploma)'. NATA only for B.Arch. Careers360 says 50% aggregate."
+},
+{
+"id": 2911,
+"name": "Lok Jagruti Kendra University, Ahmedabad",
+"official_url": "https://ljku.edu.in/web/content/53540",
+"process": "Class 12 merit: 100% weightage on final academic record (12th any stream or diploma); no entrance exam",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Furniture Design",
+"Interior Design",
+"Product Design",
+"Visual Communication Design"
+],
+"exams": [],
+"class12_min": "12th any stream or diploma (no % stated)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://ljku.edu.in/web/content/53540"
+],
+"checked": "2026-12-18",
+"notes": "Same LJ University admission guidelines table as LJ School of Architecture; B.Des row covers all design specialisations (table is per degree, not per specialisation)."
+},
+{
+"id": 2684,
+"name": "Woxsen University, Hyderabad",
+"official_url": "https://woxsen.edu.in/academics/programs/b-des-hons/eligibility/",
+"process": "Own Woxsen Design Test (WDT) or NID/NIFT/UCEED/SAT score, then personal interview; composite score",
+"rules": [
+{
+"programs": [
+"Communications Design Hons",
+"Fashion Design Hons",
+"Game Design Hons",
+"Industrial Design Hons",
+"Interior Design Hons"
+],
+"exams": [
+{
+"exam": "Woxsen Design Test (WDT)",
+"db": null,
+"use": "any one of: appear for WDT or submit a listed score"
+},
+{
+"exam": "NID (Design Aptitude Test)",
+"db": "NID DAT",
+"use": "any one of (score accepted in place of WDT)"
+},
+{
+"exam": "NIFT entrance",
+"db": "NIFT",
+"use": "any one of (score accepted in place of WDT)"
+},
+{
+"exam": "UCEED",
+"db": "UCEED",
+"use": "any one of (score accepted in place of WDT)"
+},
+{
+"exam": "SAT",
+"db": "SAT",
+"use": "any one of (score accepted in place of WDT)"
+}
+],
+"class12_min": "55% aggregate, any stream",
+"other_steps": "Personal interview (PI); composite score of academic and non-academic performance"
+}
+],
+"new_exams": [
+{
+"exam": "Woxsen Design Test (WDT)",
+"body": "Woxsen University",
+"url": "https://woxsen.edu.in/academics/programs/b-des-hons/eligibility/"
+}
+],
+"conf": "official",
+"sources": [
+"https://woxsen.edu.in/admissions/",
+"https://woxsen.edu.in/academics/programs/b-des-hons/eligibility/"
+],
+"notes": "Session starts August 2027; Early Decision deadline 9 Jan 2027. 25% seats reserved for Telangana domicile. Rolling admissions. No portfolio mentioned.",
+"checked": "2026-12-18"
+},
+{
+"id": 2682,
+"name": "Unitedworld Institute of Design, Ahmedabad",
+"official_url": "https://admissions.uid.edu.in/",
+"process": "Own UID DAT (40%) + portfolio (30%) + personal interview (30%), one selection for all campuses",
+"rules": [
+{
+"programs": [
+"AI in Creative Design Hons",
+"Animation and Film Making Hons",
+"Communication Design Hons",
+"Fashion Communication and Styling Hons",
+"Fashion Design and Technology Hons",
+"Game Design Hons",
+"Global Design Hons",
+"Interaction Design Hons",
+"Interior Architecture and Design Hons",
+"Product and Service Design Hons"
+],
+"exams": [
+{
+"exam": "UID Design Aptitude Test (UID DAT)",
+"db": "UID DAT",
+"use": "own test, Tier I (40% weight); 2027 test on 3-4 Jan 2027"
+}
+],
+"class12_min": "50% aggregate in 10+2 (any stream) or 10+3 diploma",
+"other_steps": "Portfolio evaluation (30%) and personal interview (30%)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://karnavatiuniversity.edu.in/uid/",
+"https://admissions.uid.edu.in/"
+],
+"notes": "Admissions page for 2027-28 names only UID DAT; NID/NIFT/UCEED not listed as accepted routes. Karnavati University also lists a university-wide KUAT, not tied to B.Des.",
+"checked": "2026-12-18"
+},
+{
+"id": 3004,
+"name": "Unitedworld Institute of Design, Bengaluru",
+"official_url": "https://admissions.uid.edu.in/",
+"process": "Own UID DAT (40%) + portfolio (30%) + personal interview (30%), one selection for all campuses",
+"rules": [
+{
+"programs": [
+"Animation and Filmmaking Hons",
+"Communication Design Hons",
+"Fashion Design and Technology Hons",
+"Game Design Hons",
+"Global Design Hons",
+"Interior Architecture and Design Hons",
+"Product and Service Design Hons"
+],
+"exams": [
+{
+"exam": "UID Design Aptitude Test (UID DAT)",
+"db": "UID DAT",
+"use": "own test, Tier I (40% weight); 2027 test on 3-4 Jan 2027"
+}
+],
+"class12_min": "50% aggregate in 10+2 (any stream) or 10+3 diploma",
+"other_steps": "Portfolio evaluation (30%) and personal interview (30%)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://admissions.uid.edu.in/"
+],
+"notes": "Bengaluru campus is at S-VYASA, Mysore Road per UID admissions page. Same single selection process as Ahmedabad.",
+"checked": "2026-12-18"
+},
+{
+"id": 3005,
+"name": "Unitedworld Institute of Design, Delhi NCR Campus, Gurgaon",
+"official_url": "https://admissions.uid.edu.in/",
+"process": "Own UID DAT (40%) + portfolio (30%) + personal interview (30%), one selection for all campuses",
+"rules": [
+{
+"programs": [
+"Animation and Film Making Hons",
+"Animation and Game Design Hons",
+"Communication Design Hons",
+"Fashion Design and Styling Hons",
+"Fashion Design and Technology Hons",
+"Global Design Programme Hons",
+"Interior Architecture and Design Hons",
+"Product and Service Design Hons"
+],
+"exams": [
+{
+"exam": "UID Design Aptitude Test (UID DAT)",
+"db": "UID DAT",
+"use": "own test, Tier I (40% weight); 2027 test on 3-4 Jan 2027"
+}
+],
+"class12_min": "50% aggregate in 10+2 (any stream) or 10+3 diploma",
+"other_steps": "Portfolio evaluation (30%) and personal interview (30%)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://admissions.uid.edu.in/"
+],
+"notes": "Delhi-NCR campus is at GD Goenka University, Sohna, Gurugram per UID admissions page.",
+"checked": "2026-12-18"
+},
+{
+"id": 2961,
+"name": "SDPS Women's College, Indore",
+"official_url": null,
+"process": "Class 12 merit (aggregator); no entrance exam named",
+"rules": [
+{
+"programs": [
+"B.Design Fashion Design",
+"Interior Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/sdps-womens-college-indore/admission"
+],
+"notes": "Official site not found. Careers360 names no entrance exam for B.Des (NATA/JEE Main only for B.Arch) and says admission generally on qualifying-exam merit. SNDT Women's University lists SDPS in its Madhya Pradesh affiliated colleges (search result PDF, not read). Fashion design not mentioned on the page read.",
+"checked": "2026-12-18"
+},
+{
+"id": 5513,
+"name": "Regional Institute of Medical Sciences, Lamphelpat",
+"official_url": null,
+"process": "NEET UG score (aggregator only)",
+"rules": [
+{
+"programs": [
+"BMLT"
+],
+"exams": [
+{
+"exam": "NEET (UG)",
+"db": "NEET UG",
+"use": "listed as the exam for BMLT (aggregator); counselling route not confirmed"
+}
+],
+"class12_min": null,
+"other_steps": "counselling, document verification (aggregator)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/regional-institute-of-medical-sciences-lamphelpat/admission"
+],
+"notes": "Official site rims.edu.in admission category shows only notices; no BMLT prospectus read. Careers360 (2025 section) lists NEET for BMLT and says admissions are entrance-score based. Not confirmed on an official page.",
+"checked": "2026-12-18"
+},
+{
+"id": 2635,
+"name": "SAL INSTITUTE OF TECHNOLOGY & ENGINEERING RESEARCH",
+"official_url": null,
+"process": "ACPC Gujarat centralised admission: GUJCET percentile + Class 12 theory percentile (50:50); rest management quota",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "GUJCET 2026",
+"db": "GUJCET",
+"use": "ACPC merit for 50% of seats in unaided colleges: GUJCET percentile and Class 12 PCM theory percentile, equal weight"
+},
+{
+"exam": "JEE (Main) 2026",
+"db": "JEE Main",
+"use": "ACPC All-India 5% seats apply to government/grant-in-aid institutes only; management-quota use not confirmed"
+}
+],
+"class12_min": "45% PCM (40% reserved), AICTE norm",
+"other_steps": "ACPC online registration and choice filling; management quota via institute"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/sal-institute-of-technology-and-engineering-research-ahmedabad/admission",
+"https://news.careers360.com/gujarat-degree-engineering-be-btech-admissions-2026-registration-open-till-may-31-eligibility-counselling-dates-merit-criteria"
+],
+"notes": "No official SAL admission page found by search. Careers360 lists GUJCET only; ACPC 2026 merit rule taken from Careers360 news citing acpc.gujarat.gov.in/be-b-tech. Branches (aggregator): Computer, Civil, CSE, CSE AI&ML, Electrical, ICT, Mechanical, Automobile, EC.",
+"checked": "2026-12-18"
+},
+{
+"id": 2607,
+"name": "SARDAR VALLABHBHAI PATEL INSTITUTE OF TECH.,VASAD 041",
+"official_url": "https://www.svitvasad.ac.in/Home/Admissions",
+"process": "ACPC Gujarat centralised admission (GUJCET + Class 12 merit); institute page lists only 10+2 PCM eligibility",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "GUJCET 2026",
+"db": "GUJCET",
+"use": "ACPC merit (GUJCET percentile + Class 12 theory percentile, equal weight) for ACPC seats in self-financed colleges (from ACPC rule via aggregator)"
+},
+{
+"exam": "JEE (Main) 2026",
+"db": "JEE Main",
+"use": "ACPC All-India 5% quota applies to govt/grant-in-aid institutes; use at SVIT not confirmed"
+}
+],
+"class12_min": "10+2 Science with PCM (official); 45% PCM (40% reserved) per ACPC/AICTE (aggregator)",
+"other_steps": "online inquiry, eligibility check, document upload, fee payment (official page)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.svitvasad.ac.in/Home/Admissions",
+"https://news.careers360.com/gujarat-degree-engineering-be-btech-admissions-2026-registration-open-till-may-31-eligibility-counselling-dates-merit-criteria"
+],
+"notes": "Official admissions page gives B.E. eligibility (10+2 PCM) and generic steps but names no exam; GUJCET/ACPC rule from Careers360 news. Departments: Aeronautical, Civil, Computer, CSE (Design), Electrical, EC, IT, Mechanical.",
+"checked": "2026-12-18"
+},
+{
+"id": 2539,
+"name": "SDM INSTITUTE OF TECHNOLOGY UJIRE-574240",
+"official_url": "https://sdmit.in/?p=3446",
+"process": "KCET (govt quota), COMEDK (private quota), management quota on KCET/COMEDK/JEE rank",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "Karnataka CET (K-CET)",
+"db": "KCET",
+"use": "KCET quota seats for Karnataka candidates by KCET rank via KEA"
+},
+{
+"exam": "COMEDK Entrance Test",
+"db": "COMEDK",
+"use": "COMEDK quota seats, Karnataka and non-Karnataka candidates, COMEDK rank + counselling"
+},
+{
+"exam": "JEE Main",
+"db": "JEE Main",
+"use": "management quota needs a valid K-CET, COMEDK or JEE score; selection on academic merit and rank"
+}
+],
+"class12_min": "45% in Physics + Maths + one optional (Chem/Bio/Biotech/CS/Electronics), 40% SC/ST/Karnataka OBC categories",
+"other_steps": "centralised counselling; management quota direct with institute"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://sdmit.in/?p=3446"
+],
+"notes": "Official page is undated (linked docs 2025-26). Branches with intake: AI&DS 60, CSE 120, ISE 60, ECE 120, EEE 30, Civil 30; Mechanical in menu but not in intake table.",
+"checked": "2026-12-18"
+},
+{
+"id": 2581,
+"name": "SES'S R.C.PATEL INSTITUTE OF TECHNOLOGY, SHIRPUR",
+"official_url": "https://www.rcpit.ac.in/institute-level-admissions",
+"process": "Maharashtra State CET Cell CAP (MHT-CET / JEE Main) + institute-level rounds for 20% institutional quota and vacancies",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "MHT-CET (MH-CET)",
+"db": "MHT CET",
+"use": "CAP seats and 20% institutional quota by MHT-CET percentile; Maharashtra candidates preferred"
+},
+{
+"exam": "JEE (Main)",
+"db": "JEE Main",
+"use": "All India candidature seats in CAP / institute-level rounds"
+}
+],
+"class12_min": null,
+"other_steps": "State CET Cell registration and scrutiny-centre verification required; institute-level merit rounds; Gujarathi linguistic minority seats with separate merit list"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.rcpit.ac.in/institute-level-admissions"
+],
+"notes": "Official page covers 2025-26 IL rounds (Sept 2025) under State CET Cell Rule 13. Branches: Computer, CSE (Data Science), AI&ML, AI&DS, IT, E&TC, Mechanical, Civil, Electrical. No minimum % stated.",
+"checked": "2026-12-18"
+},
+{
+"id": 2555,
+"name": "SRK Institute of Technology, Enikepadu",
+"official_url": null,
+"process": "AP EAPCET counselling (APSCHE) for Category-A 70%; Category-B 30% filled by college",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "AP EAPCET",
+"db": "AP EAPCET",
+"use": "Category-A (70%) seats via state counselling; shortlisting on EAPCET rank"
+}
+],
+"class12_min": "Class 12 pass (no % given)",
+"other_steps": "Category-B (30%) seats filled by the college; lateral entry 2nd year"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/srk-institute-of-technology-vijayawada/admission"
+],
+"notes": "No official admission page found. Branches/intake (aggregator): AI&ML 180, CSE 180, Data Science 120, ECE 120, IT 120, VLSI Design & Technology 120, EEE 60, Civil 30, Mechanical 30.",
+"checked": "2026-12-18"
+},
+{
+"id": 2503,
+"name": "SWARNANDHRA COLLEGE OF ENGINEERING & TECHNOLOGY",
+"official_url": null,
+"process": "AP EAPCET rank + APSCHE counselling",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "AP EAPCET",
+"db": "AP EAPCET",
+"use": "admission by EAPCET rank through APSCHE counselling"
+}
+],
+"class12_min": "Class 12 pass (no % given)",
+"other_steps": "state counselling; management quota not described"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/swarnandhra-college-of-engineering-and-technology-narsapur/admission"
+],
+"notes": "No official admission page found by search. Careers360 gives B.Tech intake 1,800 and no branch list.",
+"checked": "2026-12-18"
+},
+{
+"id": 2585,
+"name": "Sasi Institute of Technology & Engineering",
+"official_url": null,
+"process": "AP EAPCET score + APSCHE counselling",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "AP EAPCET",
+"db": "AP EAPCET",
+"use": "admission by EAPCET rank through APSCHE counselling"
+}
+],
+"class12_min": "Class 12 pass (no % given)",
+"other_steps": "counselling, document verification, fee payment"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/sasi-institute-of-technology-and-engineering-tadepalligudem/admission"
+],
+"notes": "No official admission page found by search. Careers360: 12 B.Tech specialisations, intake 1,020; page mixes 2024-2027 years.",
+"checked": "2026-12-18"
+},
+{
+"id": 2548,
+"name": "Sharda University",
+"official_url": "https://www.sharda.ac.in/btech-admission/",
+"process": "Own test SUAT + interview, or JEE rank exemption",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "Sharda University Admission Test (SUAT)",
+"db": "SUAT",
+"use": "SUAT followed by personal interview"
+},
+{
+"exam": "JEE (Main)",
+"db": "JEE Main",
+"use": "exemption from SUAT for JEE All India Rank up to 3 lakh"
+},
+{
+"exam": "UPSEE (now UPCET)",
+"db": null,
+"use": "SUAT exemption for UPSEE rank below 50,000 (SUAT overview page; may be outdated)"
+}
+],
+"class12_min": "70% aggregate in 10+2 with min 60% in PCM, 50% in Maths, 60% in Class 10, no gap (B.Tech page)",
+"other_steps": "personal interview for SUAT route"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.sharda.ac.in/btech-admission/",
+"https://suat.sharda.ac.in/overview"
+],
+"notes": "B.Tech Admission 2026 page. UPSEE rank exemption appears only on the undated SUAT overview page; UPSEE was renamed UPCET, so not added as a new exam. Architecture: NATA qualified exempts from SUAT.",
+"checked": "2026-12-18"
+},
+{
+"id": 6668,
+"name": "Sharda University, Greater Noida",
+"official_url": "https://admissions.sharda.ac.in/bba/",
+"process": "Own test SUAT (all admissions through SUAT)",
+"rules": [
+{
+"programs": [
+"B.Com",
+"B.Com Finance and Accounts with ICA",
+"B.Com Hons",
+"B.Com International Accounting and Finance with ACCA UK",
+"BBA Banking and Finance",
+"BBA Banking and Finance Hons by Research",
+"BBA Entrepreneurship",
+"BBA Entrepreneurship Hons by Research",
+"BBA Finance and Accounting with ACCA UK",
+"BBA Health Care Management",
+"BBA Health Care Management Hons by Research",
+"BBA Human Resource Management",
+"BBA Human Resources Management Hons by Research",
+"BBA International Business"
+],
+"exams": [
+{
+"exam": "Sharda University Admission Test (SUAT) 2026",
+"db": "SUAT",
+"use": "required; 'All admissions to Sharda University will be through SUAT'"
+}
+],
+"class12_min": null,
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://admissions.sharda.ac.in/bba/",
+"https://suat.sharda.ac.in/overview"
+],
+"notes": "BBA page is for 2026-27 (also shows 'Admission Closed for Session 2026'); SUAT overview lists BBA and B.Com among programmes needing SUAT. No class 12 % or interview stated. CUET not mentioned.",
+"checked": "2026-12-18"
+},
+{
+"id": 2626,
+"name": "Shri Ramswaroop Memorial University",
+"official_url": "https://srmu.ac.in/program/b-tech-cse-artificial-intelligence-machine-learning",
+"process": "Class 12 merit (eligibility-based direct admission); no entrance exam named on official B.Tech page",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [],
+"class12_min": "45% (40% SC/ST) in Physics + Maths + one of Chemistry/CS/technical vocational",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://srmu.ac.in/admissions",
+"https://srmu.ac.in/program/b-tech-cse-artificial-intelligence-machine-learning"
+],
+"notes": "Official 'Admission Open 2026' B.Tech CSE (AI&ML) page gives eligibility only; names SRMUSET only as a scholarship test, not for admission. No JEE Main/CUET/UPCET mention. Admissions overview page gives no exam either. Assumed same rule for other B.Tech branches.",
+"checked": "2026-12-18"
+},
+{
+"id": 2606,
+"name": "Siddartha Educational Academy Group of Institutions (Integrated Campus)",
+"official_url": null,
+"process": "AP EAPCET (70% convener seats) + NRI/management 30%",
+"rules": [
+{
+"programs": [
+"*"
+],
+"exams": [
+{
+"exam": "AP EAPCET (EAMCET)",
+"db": "AP EAPCET",
+"use": "70% seats via state counselling on EAPCET rank"
+}
+],
+"class12_min": "10+2 pass (no % given)",
+"other_steps": "30% NRI/management quota filled by college"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/siddartha-educational-academy-group-of-institutions-tirupati/admission"
+],
+"notes": "No official site found by search. Careers360 branches/intake: CSE 180, AI 120, AI&ML 120, ECE 120, Data Science 60, Civil 30, EEE 30, Mechanical 30 (total 690).",
+"checked": "2026-12-18"
+},
+{
+"id": 6635,
+"name": "Delhi Metropolitan Education, Noida",
+"official_url": "https://dme.ac.in/admission/admission-process/",
+"process": "GGSIPU counselling on CET/CUET; 10% management quota on entrance + Class 12 + interview",
+"rules": [
+{
+"programs": [
+"BBA",
+"BBA Evening Shift"
+],
+"exams": [
+{
+"exam": "GGSIPU CET (BBA)",
+"db": "IPU CET BBA",
+"use": "GGSIPU centralised counselling ('CET/CUET as applicable')"
+},
+{
+"exam": "CUET (UG)",
+"db": "CUET UG",
+"use": "GGSIPU counselling where GGSIPU admits on CUET ('CET/CUET as applicable')"
+}
+],
+"class12_min": "50% in best four subjects including English; Business Studies as domain subject",
+"other_steps": "management quota (10%): merit on CET/CUET/CLAT qualification + Class 12 + personal interview"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://dme.ac.in/admission/admission-process/",
+"https://www.careers360.com/colleges/delhi-metropolitan-education-noida/admission"
+],
+"notes": "Affiliated to GGSIPU. Official page lists BBA (Hons) 4-yr, 300 seats; evening shift not mentioned there (Careers360 lists BBA Evening Shift 180 seats via IPU CET). Intake year not clearly stated (brochure 2027-28 referenced).",
+"checked": "2026-12-18"
+},
+{
+"id": 6696,
+"name": "Department of Management Studies, JIS University, Kolkata",
+"official_url": "https://www.jisuniversity.ac.in/eligibility-criteria.php",
+"process": "Own test JET (JIS University Entrance Test) + Class 12 merit; GD/PI per aggregator",
+"rules": [
+{
+"programs": [
+"BBA",
+"BBA Hospital Management"
+],
+"exams": [
+{
+"exam": "JIS University Entrance Test (JET)",
+"db": null,
+"use": "university's own entrance test"
+},
+{
+"exam": "UGAT (AIMA)",
+"db": "UGAT",
+"use": "alternative to JET (aggregator only)"
+}
+],
+"class12_min": "50% in 10+2, any stream",
+"other_steps": "GD and personal interview for merit-listed candidates (aggregator)"
+}
+],
+"new_exams": [
+{
+"exam": "JIS University Entrance Test (JET)",
+"body": "JIS University, Kolkata",
+"url": "https://www.jisuniversity.ac.in/jet.php"
+}
+],
+"conf": "official",
+"sources": [
+"https://www.jisuniversity.ac.in/eligibility-criteria.php",
+"https://www.careers360.com/colleges/department-of-management-studies-jis-university-kolkata/admission"
+],
+"notes": "Official eligibility page: BBA (4 yr) via JET, 50% in 10+2. BBA Hospital Management not on that page; assumed same. UGAT and GD/PI only from Careers360. JIS JET is not Jain's JET, so db null.",
+"checked": "2026-12-18"
+},
+{
+"id": 3457,
+"name": "Divine Law College, Pathanapuram",
+"official_url": null,
+"process": "KLEE rank via CEE Kerala centralised allotment (University of Kerala affiliated)",
+"rules": [
+{
+"programs": [
+"BA LLB"
+],
+"exams": [
+{
+"exam": "Kerala Law Entrance Examination (KLEE)",
+"db": "KLEE",
+"use": "admission by KLEE rank"
+}
+],
+"class12_min": "45% General, 42% OBC, 40% SC/ST in Higher Secondary or equivalent",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/divine-law-college-pathanapuram/ba-llb-course"
+],
+"notes": "No official college site found by search. Careers360 says course offered under University of Kerala via KLEE; also lists B.Com LLB.",
+"checked": "2026-12-18"
+},
+{
+"id": 3486,
+"name": "Dr KN Modi University, Tonk",
+"official_url": null,
+"process": "CLAT / UGAT / own test AIET score, shortlisting then document verification",
+"rules": [
+{
+"programs": [
+"BA LLB"
+],
+"exams": [
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "any one of CLAT / UGAT / AIET"
+},
+{
+"exam": "UGAT (AIMA)",
+"db": "UGAT",
+"use": "any one of CLAT / UGAT / AIET"
+},
+{
+"exam": "AIET (university's own entrance test)",
+"db": null,
+"use": "any one of CLAT / UGAT / AIET"
+}
+],
+"class12_min": null,
+"other_steps": "shortlisting on entrance score, document verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/dr-kn-modi-university-tonk/admission"
+],
+"notes": "No official admission page found by search. AIET is named only on Careers360, with no official URL found, so not added to new_exams.",
+"checked": "2026-12-18"
+},
+{
+"id": 6020,
+"name": "GITAM School of Business, Visakhapatnam",
+"official_url": "https://www.gitam.edu/visakhapatnam/management/course/bachelor-of-business-administration",
+"process": "Own test GAT (must qualify) + Class 12 50%",
+"rules": [
+{
+"programs": [
+"BBA",
+"BBA Business Analytics",
+"BBA Financial Markets",
+"B.Com with ACCA Hons"
+],
+"exams": [
+{
+"exam": "GITAM Admission Test (GAT) 2026",
+"db": "GITAM GAT",
+"use": "must qualify (eligibility condition)"
+},
+{
+"exam": "CUET (UG) 2026",
+"db": "CUET UG",
+"use": "named only in scholarship bands, not as admission route"
+},
+{
+"exam": "SAT",
+"db": "SAT",
+"use": "named only in scholarship bands"
+},
+{
+"exam": "UGAT 2026",
+"db": "UGAT",
+"use": "named only in scholarship bands"
+}
+],
+"class12_min": "50% or 5.0 CGPA in 10+2, any discipline",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.gitam.edu/visakhapatnam/management/course/bachelor-of-business-administration",
+"https://gitam.edu/admissions/how-to-apply"
+],
+"notes": "Official BBA (Visakhapatnam) page read; assumed same rule for BBA Business Analytics, BBA Financial Markets and B.Com ACCA (not read individually). CUET/SAT/UGAT appear only in the scholarship table, so whether they replace GAT is not confirmed.",
+"checked": "2026-12-18"
+},
+{
+"id": 3636,
+"name": "Institute of Legal Studies and Research, GLA University, Mathura",
+"official_url": "https://www.gla.ac.in/info/law/",
+"process": "Own test GLAET (must qualify)",
+"rules": [
+{
+"programs": [
+"BA LLB Hons",
+"BBA LLB Hons"
+],
+"exams": [
+{
+"exam": "GLA Entrance Test (GLAET)",
+"db": "GLAET",
+"use": "must qualify GLAET for admission"
+}
+],
+"class12_min": "50% in any stream (5% relaxation SC/ST)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.gla.ac.in/info/law/",
+"https://www.gla.ac.in/admissions/eligibility-criteria"
+],
+"notes": "Law Admissions 2026 page: GLAET 40 MCQs, 60 minutes; no CLAT or interview mentioned.",
+"checked": "2026-12-18"
+},
+{
+"id": 6638,
+"name": "GLA University, Mathura",
+"official_url": "https://www.gla.ac.in/admissions/eligibility-criteria",
+"process": "Own test GLAET + Class 12 eligibility",
+"rules": [
+{
+"programs": [
+"BBA",
+"BBA Hons",
+"BBA Family Business"
+],
+"exams": [
+{
+"exam": "GLA Entrance Test (GLAET)",
+"db": "GLAET",
+"use": "university entrance test (from 2026 admissions article and law page; BBA page not read)"
+}
+],
+"class12_min": "50% in any stream (5% relaxation SC/ST)",
+"other_steps": null
+},
+{
+"programs": [
+"BBA Data Analytics and Business Intelligence Hons",
+"BBA Management Science"
+],
+"exams": [
+{
+"exam": "GLA Entrance Test (GLAET)",
+"db": "GLAET",
+"use": "university entrance test"
+}
+],
+"class12_min": "60% in any stream (5% relaxation SC/ST)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.gla.ac.in/admissions/eligibility-criteria",
+"https://university.careers360.com/articles/gla-university-opens-admissions-2026-for-mathura-and-greater-noida-campuses"
+],
+"notes": "Eligibility % from official page; official eligibility page does not mention GLAET, which is stated for 2026 selection in a Careers360 article and on the official law page. CUET/JEE not mentioned.",
+"checked": "2026-12-18"
+},
+{
+"id": 6232,
+"name": "Global Institute of Business Studies, Bengaluru",
+"official_url": "https://admission.gibsbschool.com/",
+"process": "Class 12 merit (no entrance exam)",
+"rules": [
+{
+"programs": [
+"BBA"
+],
+"exams": [],
+"class12_min": "10+2 pass in any discipline (appearing students may apply)",
+"other_steps": "merit shortlist, document verification at college"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/mba/articles/gibs-bangalore-bba-admissions-2026-now-open"
+],
+"notes": "Careers360 2026 article says BBA admission is on qualifying-exam scores; UGAT (listed in todo) not mentioned. Official admission site named but not read.",
+"checked": "2026-12-18"
+},
+{
+"id": 7626,
+"name": "HIERANK Business School, Noida",
+"official_url": null,
+"process": "Class 12 merit + GD/PI",
+"rules": [
+{
+"programs": [
+"BBA"
+],
+"exams": [
+{
+"exam": "CUET (UG)",
+"db": "CUET UG",
+"use": "mentioned in a general sentence on admissions (aggregator); BBA section relies on Class 12 marks"
+}
+],
+"class12_min": "50% aggregate in 10+2",
+"other_steps": "GD and personal interview for shortlisted candidates"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/hierank-business-school-noida/admission"
+],
+"notes": "No official site found by search. Careers360 lists UGAT with status 'to be notified', not as a requirement; affiliating university not stated.",
+"checked": "2026-12-18"
+},
+{
+"id": 3062,
+"name": "ICFAI Law School, Hyderabad",
+"official_url": "https://ifheindia.org/lp/icfailaw2026/",
+"process": "Own test ILSAT 2026 + personal interview",
+"rules": [
+{
+"programs": [
+"BA LLB Honors",
+"BAJ LLB Hons",
+"BBA LLB Honors"
+],
+"exams": [
+{
+"exam": "ICFAI Law School Admission Test (ILSAT) 2026",
+"db": "ILSAT",
+"use": "own test (6 June 2026) followed by personal interview"
+}
+],
+"class12_min": "50% aggregate in Class XII, single attempt, any discipline, English medium; age max 21",
+"other_steps": "personal interview (13-14 June 2026)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://ifheindia.org/lp/icfailaw2026/"
+],
+"notes": "IFHE Law 2026 page names only ILSAT; no CLAT/LSAT mentioned. Program list per todo; BAJ LLB not checked separately.",
+"checked": "2026-12-18"
+},
+{
+"id": 3156,
+"name": "ICFAI Law School, ICFAI University, Jaipur",
+"official_url": "https://iujaipur.edu.in/programs/ugprograms/ba-llb-hons",
+"process": "Application + ILSAT/CLAT/LSAT score weightage + personal interview",
+"rules": [
+{
+"programs": [
+"BA LLB Hons",
+"BBA LLB Hons"
+],
+"exams": [
+{
+"exam": "ICFAI Law School Admission Test (ILSAT)",
+"db": "ILSAT",
+"use": "score given weightage in selection"
+},
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "score given weightage in selection"
+},
+{
+"exam": "LSAT",
+"db": null,
+"use": "score given weightage in selection"
+}
+],
+"class12_min": "50% aggregate in Class XII (best 5 subjects incl. English); age max 21",
+"other_steps": "personal interview on campus; academics and extracurriculars also weighed"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://iujaipur.edu.in/programs/ugprograms/ba-llb-hons"
+],
+"notes": "Official BA LLB (Hons) page for 2027 intake (classes begin 10 Aug 2027). BBA LLB page not read; assumed same. LSAT (LSAT-India) not in app list and its current status unclear, so not added to new_exams.",
+"checked": "2026-12-18"
+},
+{
+"id": 3613,
+"name": "IILM University, Gurugram",
+"official_url": "https://iilm.edu/gurugram/admission-procedure-undergraduate/",
+"process": "IILM Law Entrance Test or CLAT (100+ exempts) + PI, simulation and case study",
+"rules": [
+{
+"programs": [
+"BA LLB Integrated Hons",
+"BBA LLB Integrated Hons"
+],
+"exams": [
+{
+"exam": "IILM Law Entrance Test",
+"db": null,
+"use": "own test; merit on qualifying exam + test, then interview"
+},
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "CLAT score 100 or above exempts from IILM test"
+},
+{
+"exam": "AILET",
+"db": "AILET",
+"use": "eligibility page: merit on CLAT / AILET / CUET or equivalent"
+},
+{
+"exam": "CUET (UG)",
+"db": "CUET UG",
+"use": "eligibility page: merit on CLAT / AILET / CUET or equivalent"
+}
+],
+"class12_min": "45% General, 42% OBC, 40% SC/ST",
+"other_steps": "personal interview, simulation and case study"
+}
+],
+"new_exams": [
+{
+"exam": "IILM Law Entrance Test",
+"body": "IILM University, Gurugram",
+"url": "https://iilm.edu/gurugram/admission-procedure-undergraduate/"
+}
+],
+"conf": "official",
+"sources": [
+"https://iilm.edu/gurugram/admission-procedure-undergraduate/",
+"https://iilm.edu/gurugram/eligibility/"
+],
+"notes": "Admission page headed 'Admission open for 2027'. Christ University Entrance (in todo listed_exams) not mentioned on official pages.",
+"checked": "2026-12-18"
+},
+{
+"id": 4021,
+"name": "School of Law, IILM University, Gurugram",
+"official_url": "https://iilm.edu/gurugram/admission-procedure-undergraduate/",
+"process": "IILM Law Entrance Test or CLAT (100+ exempts) + PI, simulation and case study",
+"rules": [
+{
+"programs": [
+"BA LLB Hons"
+],
+"exams": [
+{
+"exam": "IILM Law Entrance Test",
+"db": null,
+"use": "own test; merit on qualifying exam + test, then interview"
+},
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "CLAT score 100 or above exempts from IILM test"
+},
+{
+"exam": "AILET",
+"db": "AILET",
+"use": "eligibility page: merit on CLAT / AILET / CUET or equivalent"
+},
+{
+"exam": "CUET (UG)",
+"db": "CUET UG",
+"use": "eligibility page: merit on CLAT / AILET / CUET or equivalent"
+}
+],
+"class12_min": "45% General, 42% OBC, 40% SC/ST",
+"other_steps": "personal interview, simulation and case study"
+}
+],
+"new_exams": [
+{
+"exam": "IILM Law Entrance Test",
+"body": "IILM University, Gurugram",
+"url": "https://iilm.edu/gurugram/admission-procedure-undergraduate/"
+}
+],
+"conf": "official",
+"sources": [
+"https://iilm.edu/gurugram/admission-procedure-undergraduate/",
+"https://iilm.edu/gurugram/eligibility/"
+],
+"notes": "Same university page as id 3613 (likely duplicate row). Christ University Entrance not mentioned officially.",
+"checked": "2026-12-18"
+},
+{
+"id": 6053,
+"name": "Indian Institute of Management Bangalore",
+"official_url": "https://dbe.iimb.ac.in/admission-process-document-2026-29/",
+"process": "IIMB DBE Entrance Test, or CUET (UG) General Test / JEE Main scores; category-wise cut-offs",
+"rules": [
+{
+"programs": [
+"BBA Digital Business and Entrepreneurship (3-yr, blended)"
+],
+"exams": [
+{
+"exam": "IIMB DBE Entrance Test 2026",
+"db": "IIMB DBE Test",
+"use": "own computer-based test (26 July 2026); last cycle benchmark 50%+ (general)"
+},
+{
+"exam": "CUET (UG) General Test (Section III only), 2024-2026",
+"db": "CUET UG",
+"use": "score accepted; last cycle benchmark 70th percentile (general)"
+},
+{
+"exam": "JEE Main 2024-2026",
+"db": "JEE Main",
+"use": "score accepted; last cycle benchmark 50th percentile (general)"
+}
+],
+"class12_min": "60% (55% SC/ST/PwD); Maths compulsory in Class 10",
+"other_steps": "category- and section-wise cut-offs; no interview mentioned"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://dbe.iimb.ac.in/admission-process-document-2026-29/"
+],
+"notes": "Official 2026-29 admission document. Applications 13 Apr-30 Jun 2026. Page does not say clearly whether CUET/JEE replace the IIMB test or supplement it.",
+"checked": "2026-12-18"
+},
+{
+"id": 4056,
+"name": "Shiv Nadar University, Chennai",
+"official_url": "https://law.snuchennai.edu.in/admissions/",
+"process": "Application with Class 10 or 12 marks or rank in any major law entrance exam, then online faculty interview",
+"rules": [
+{
+"programs": [
+"BA LLB"
+],
+"exams": [],
+"class12_min": null,
+"other_steps": "online interview with two faculty members for shortlisted applicants"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://law.snuchennai.edu.in/admissions/",
+"https://law.snuchennai.edu.in/wp-content/uploads/2025/08/SNU-Brochure-Digital-7-Aug-2025.pdf"
+],
+"checked": "2026-12-18",
+"notes": "Official page (Aug 2027 intake; applications from 1 Nov 2026) says applicants may submit Class 10 marks, Class 12 marks, or a rank in 'any major law entrance examination'; it names no specific exam. CLAT/AILET/LNAT in listed_exams not confirmed by name, so not mapped. No minimum Class 12 % stated."
+},
+{
+"id": 3029,
+"name": "Symbiosis Law School, Pune",
+"official_url": "https://www.symlaw.ac.in/five-year-process.php",
+"process": "SLAT (70%) + online personal interaction (30%)",
+"rules": [
+{
+"programs": [
+"B.Com LLB Hons",
+"BA LLB Hons",
+"BBA LLB Hons"
+],
+"exams": [
+{
+"exam": "Symbiosis Law Admission Test (SLAT)",
+"db": "SLAT",
+"use": "mandatory; 70% weight, shortlisting for PI"
+}
+],
+"class12_min": "45% (40% SC/ST)",
+"other_steps": "online personal interaction (30 marks); register with SLS Pune, Rs 1,000 per programme"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.symlaw.ac.in/five-year-process.php"
+],
+"checked": "2026-12-18",
+"notes": "SLAT 2027 CBT on 19 and 26 Dec 2026 for 2027-28 intake; seats 300 BBA LLB, 180 BA LLB, 120 B.Com LLB. SET is not used for law (listed_exams 'SET' not supported)."
+},
+{
+"id": 4170,
+"name": "Symbiosis Law School, Hyderabad",
+"official_url": "https://www.slat-test.org/institutes-hyderabad.php",
+"process": "SLAT + online personal interaction",
+"rules": [
+{
+"programs": [
+"BA LLB",
+"BBA LLB"
+],
+"exams": [
+{
+"exam": "Symbiosis Law Admission Test (SLAT)",
+"db": "SLAT",
+"use": "mandatory; shortlisting for PI, merit on SLAT + PI"
+}
+],
+"class12_min": "45% (40% SC/ST)",
+"other_steps": "online personal interaction; Rs 1,000 per programme registration with SLS Hyderabad"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.slat-test.org/institutes-hyderabad.php"
+],
+"checked": "2026-12-18",
+"notes": "SLAT 2027 page: result 12 Jan 2027, PI 23-31 Jan 2027, first merit list 8 Feb 2027. Weights not stated on this page (other SLS campuses use 70% SLAT / 30% PI)."
+},
+{
+"id": 4171,
+"name": "Symbiosis Law School, Nagpur",
+"official_url": "https://www.slsnagpur.edu.in/admissions/undergraduate",
+"process": "SLAT (70%) + online personal interaction (30%)",
+"rules": [
+{
+"programs": [
+"BA LLB",
+"BBA LLB"
+],
+"exams": [
+{
+"exam": "Symbiosis Law Admission Test (SLAT)",
+"db": "SLAT",
+"use": "mandatory; 70% weight, shortlisting for PI"
+}
+],
+"class12_min": "45% (40% SC/ST)",
+"other_steps": "online personal interaction (30 marks)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.slsnagpur.edu.in/admissions/undergraduate"
+],
+"checked": "2026-12-18",
+"notes": "Page fee structure for 2027-28 (batch 2027-32), 120 seats per programme."
+},
+{
+"id": 4172,
+"name": "Symbiosis Law School, Noida",
+"official_url": "https://www.symlaw.edu.in/admissions/undergraduate-ba-bba-llb/admission-procedure.php",
+"process": "SLAT (70%) + online personal interaction (30%)",
+"rules": [
+{
+"programs": [
+"BA LLB",
+"BBA LLB"
+],
+"exams": [
+{
+"exam": "Symbiosis Law Admission Test (SLAT)",
+"db": "SLAT",
+"use": "mandatory; 70% weight, shortlisting for PI"
+}
+],
+"class12_min": "45% (40% SC/ST)",
+"other_steps": "online personal interaction (30%)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.symlaw.edu.in/admissions/undergraduate-ba-bba-llb/admission-procedure.php"
+],
+"checked": "2026-12-18",
+"notes": "AY 2027-32 intake: 180 BBA LLB, 120 BA LLB."
+},
+{
+"id": 6072,
+"name": "Symbiosis Centre for Management Studies, Pune",
+"official_url": "https://www.set-test.org/blog/symbiosis-entrance-test-set",
+"process": "SET (General) + personal interaction",
+"rules": [
+{
+"programs": [
+"BBA (Hons)",
+"BBA (Hons) dual degree"
+],
+"exams": [
+{
+"exam": "Symbiosis Entrance Test (SET-General)",
+"db": "SET",
+"use": "mandatory; scaled to 70, shortlisting for PI (30)"
+}
+],
+"class12_min": "50% (45% SC/ST)",
+"other_steps": "personal interaction; institutes may add WAT/GD"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.set-test.org/blog/symbiosis-entrance-test-set"
+],
+"checked": "2026-12-18",
+"notes": "SET official blog lists SCMS Pune BBA (Hons / Hons with Research) incl. Deakin global dual degree under SET. SCMS Pune own site not read."
+},
+{
+"id": 6662,
+"name": "Symbiosis Centre for Management Studies, Noida",
+"official_url": "https://scmsnoida.ac.in/admission",
+"process": "SET (General) + personal interaction",
+"rules": [
+{
+"programs": [
+"BBA Hons",
+"Global BBA Programme"
+],
+"exams": [
+{
+"exam": "Symbiosis Entrance Test (SET-General)",
+"db": "SET",
+"use": "mandatory; shortlisting for PI, result on SET + PI"
+}
+],
+"class12_min": "50% (45% SC/ST)",
+"other_steps": "personal interaction (PI)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://scmsnoida.ac.in/admission"
+],
+"checked": "2026-12-18",
+"notes": "BBA Hons intake 300; Global Dual Degree BBA 15 seats. For Global BBA the page's registration steps require SET but its FAQ says admission is through online PI, so SET requirement for Global BBA is slightly unclear. International/NRI seats via SCIE (15%)."
+},
+{
+"id": 6880,
+"name": "Shri Balwant Institute of Technology, Sonipat",
+"official_url": "https://sbit.in/bba/",
+"process": "GGSIPU-affiliated: merit in GGSIPU CET (code 125) / CUET via GGSIPU online counselling",
+"rules": [
+{
+"programs": [
+"BBA"
+],
+"exams": [
+{
+"exam": "GGSIPU CET (BBA, code 125)",
+"db": "IPU CET BBA",
+"use": "merit for GGSIPU counselling"
+},
+{
+"exam": "CUET UG (NTA)",
+"db": "CUET UG",
+"use": "merit for GGSIPU counselling"
+}
+],
+"class12_min": "50% aggregate, English passed",
+"other_steps": "GGSIPU online off-campus counselling"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://sbit.in/bba/"
+],
+"checked": "2026-12-18",
+"notes": "College page for 2027-28 session says BBA admission is on merit of the written test/CET (code 125) and CUET by NTA through GGSIPU counselling; no management quota mentioned."
+},
+{
+"id": 4124,
+"name": "Sree Narayana Guru College of Legal Studies, Kollam",
+"official_url": null,
+"process": "KLEE (Kerala Law Entrance Exam) via CEE Kerala allotment",
+"rules": [
+{
+"programs": [
+"B.Com LLB",
+"BA LLB",
+"BBA LLB"
+],
+"exams": [
+{
+"exam": "Kerala Law Entrance Examination (KLEE)",
+"db": "KLEE",
+"use": "admission based on KLEE rank"
+}
+],
+"class12_min": null,
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/sree-narayana-guru-college-of-legal-studies-kollam/admission"
+],
+"checked": "2026-12-18",
+"notes": "No official college website found by search. Careers360 says University of Kerala affiliated; all three 5-yr LLB programmes via KLEE; seats BA LLB 60, BBA LLB 120, B.Com LLB 120. Minimum % not given."
+},
+{
+"id": 3210,
+"name": "Unitedworld School of Law, Karnavati University, Gandhinagar",
+"official_url": "https://klat.karnavatiuniversity.edu.in/",
+"process": "Own test KLAT (120) + statement of purpose (10) + personal interview (20)",
+"rules": [
+{
+"programs": [
+"BA LLB Hons",
+"BBA LLB Hons",
+"Integrated BA LLB with Industry certification",
+"Integrated BBA LLB with Industry certification"
+],
+"exams": [
+{
+"exam": "Karnavati Law Admission Test (KLAT)",
+"db": null,
+"use": "own test; every candidate moves to SOP + PI, merit on combined score"
+}
+],
+"class12_min": "Class 12 pass, any stream, BCI minimum norms",
+"other_steps": "statement of purpose, personal interview"
+}
+],
+"new_exams": [
+{
+"exam": "Karnavati Law Admission Test (KLAT)",
+"body": "Karnavati University (Unitedworld School of Law)",
+"url": "https://klat.karnavatiuniversity.edu.in/"
+}
+],
+"conf": "official",
+"sources": [
+"https://klat.karnavatiuniversity.edu.in/"
+],
+"checked": "2026-12-18",
+"notes": "KLAT 2027 for 2027-28: apply by 15 Dec 2026, exam 20 or 27 Dec 2026. Page names only BA LLB (Hons) and BBA LLB (Hons); the 'industry certification' variants assumed same route, not confirmed. CLAT not mentioned on KLAT page (listed_exams CLAT/KUAT unconfirmed; the test is called KLAT, not KUAT)."
+},
+{
+"id": 3082,
+"name": "VIT Law School, Chennai",
+"official_url": "https://vit.ac.in/all-courses/ug/ballbhons-and-bballbhons",
+"process": "CLAT or VITLEE score mandatory + Class 12 marks + GD/PI",
+"rules": [
+{
+"programs": [
+"BA LLB Hons",
+"BBA LLB Hons"
+],
+"exams": [
+{
+"exam": "CLAT",
+"db": "CLAT",
+"use": "any one of CLAT / VITLEE (mandatory); rank list uses score + Class 12 + GD/PI"
+},
+{
+"exam": "VIT Law Entrance Examination (VITLEE)",
+"db": null,
+"use": "any one of CLAT / VITLEE (mandatory)"
+}
+],
+"class12_min": "70% aggregate any stream (60% SC/ST, J&K, Ladakh, NE states)",
+"other_steps": "group discussion + personal interview (hybrid)"
+}
+],
+"new_exams": [
+{
+"exam": "VIT Law Entrance Examination (VITLEE)",
+"body": "Vellore Institute of Technology",
+"url": "https://vit.ac.in/all-courses/ug/ballbhons-and-bballbhons"
+}
+],
+"conf": "official",
+"sources": [
+"https://vit.ac.in/all-courses/ug/ballbhons-and-bballbhons",
+"https://vit.ac.in/ba-llb-hons-bba-llb-hons-5-year-programme-2024-25-admissions"
+],
+"checked": "2026-12-18",
+"notes": "Programme page (last updated June 2025, mentions 2027-28 admissions) says valid CLAT or VITLEE score mandatory; LSAT only for scholarships. Older 2024-25 page said CLAT/LSAT and 75%. 2027-28 portal chennaiadmissions.vit.ac.in/uglaw2027 could not be read."
+},
+{
+"id": 4247,
+"name": "Vinayaka Mission's Law School, Chennai",
+"official_url": "https://vmls.edu.in/blogs/ba-llb-hons-programme-2026",
+"process": "Own test VLAT + counselling",
+"rules": [
+{
+"programs": [
+"B.Com LLB Hons",
+"BA LLB Hons",
+"BBA LLB Hons"
+],
+"exams": [
+{
+"exam": "Vinayaka Mission's Law Admission Test (VLAT)",
+"db": null,
+"use": "own test, then counselling"
+}
+],
+"class12_min": "45% any stream (40% SC/ST)",
+"other_steps": "counselling"
+}
+],
+"new_exams": [
+{
+"exam": "Vinayaka Mission's Law Admission Test (VLAT)",
+"body": "Vinayaka Mission's Research Foundation (VMLS)",
+"url": "https://vmls.edu.in/blogs/vinayaka-missions-law-admission-test-VLAT.html"
+}
+],
+"conf": "official",
+"sources": [
+"https://vmls.edu.in/blogs/ba-llb-hons-programme-2026",
+"https://vmls.edu.in/blogs/5-year-integrated-llb-programme-india-2026.html"
+],
+"checked": "2026-12-18",
+"notes": "VMLS blog pages (2026) say admission to 5-yr integrated LLB (Hons) is through VLAT; CLAT/AILET not mentioned so not confirmed. B.Com/BBA LLB assumed same route as page covers 5-yr integrated LLB generally. Applications open after TN Class 12 results."
+},
+{
+"id": 2783,
+"name": "Auro Design School, Surat",
+"official_url": "https://www.aurouniversity.edu.in/bachelor-in-design-b-des/",
+"process": "National-level design test score (50th percentile+) or own AURO Entrance Test, + written language assessment + personal interaction",
+"rules": [
+{
+"programs": [
+"Fashion and Textile Design",
+"Graphics and Communication Design",
+"Interior Space Design",
+"Product Design"
+],
+"exams": [
+{
+"exam": "National-level entrance test (not named)",
+"db": null,
+"use": "score at 50th percentile or above in current year accepted"
+},
+{
+"exam": "AURO Entrance Test (AET)",
+"db": null,
+"use": "online own test if no or low national score"
+}
+],
+"class12_min": "50% any stream",
+"other_steps": "on-campus written language assessment; personal interaction / counselling with subject expert"
+}
+],
+"new_exams": [
+{
+"exam": "AURO Entrance Test (AET)",
+"body": "AURO University",
+"url": "https://www.aurouniversity.edu.in/bachelor-in-design-b-des/"
+}
+],
+"conf": "official",
+"sources": [
+"https://www.aurouniversity.edu.in/bachelor-in-design-b-des/"
+],
+"checked": "2026-12-18",
+"notes": "Page doesn't name which national tests (NID/UCEED/NIFT not named); not mapped."
+},
+{
+"id": 2696,
+"name": "Doon University, Dehradun",
+"official_url": "https://doonuniversity.ac.in/admin/assets/uploads/docs/2026061510412710f48e8897.pdf",
+"process": "Own computer-based University Entrance Test, merit list + counselling",
+"rules": [
+{
+"programs": [
+"Hons",
+"Hons with Research"
+],
+"exams": [
+{
+"exam": "Doon University Entrance Test (UG)",
+"db": null,
+"use": "own CBT entrance test; merit list on test marks, then counselling"
+}
+],
+"class12_min": "50% any subject (45% SC/ST of Uttarakhand)",
+"other_steps": "counselling and registration"
+}
+],
+"new_exams": [
+{
+"exam": "Doon University Entrance Test (UG)",
+"body": "Doon University, Dehradun",
+"url": "https://doonuniversity.ac.in/admin/assets/uploads/docs/2026061510412710f48e8897.pdf"
+}
+],
+"conf": "official",
+"sources": [
+"https://doonuniversity.ac.in/admin/assets/uploads/docs/2026061510412710f48e8897.pdf",
+"https://www.careers360.com/university/doon-university-dehradun/bdes-hons-research-course"
+],
+"checked": "2026-12-18",
+"notes": "Admission announcement 2026-27: B.Des 35 seats, Rs 37,000/semester; own entrance test (28 Jun 2026) at Dehradun, Delhi, Lucknow, Haldwani; no CUET mentioned; JEE Main only for B.Tech/B.Sc CS. Programs 'Hons' and 'Hons with Research' are the B.Des (Hons) variants."
+},
+{
+"id": 2821,
+"name": "Dr KN Modi University, Ghaziabad",
+"official_url": null,
+"process": "Class 12 merit (no entrance exam per aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design"
+],
+"exams": [],
+"class12_min": "45% (40% reserved)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/dr-kn-modi-university-ghaziabad/bdes-fashion-design-course"
+],
+"checked": "2026-12-18",
+"notes": "No official page for the Ghaziabad (NCR) campus found; Careers360 says B.Des Fashion Design admission is merit based."
+},
+{
+"id": 2822,
+"name": "Dr KN Modi University, Tonk",
+"official_url": "https://www.dknmu.org/page/FAQs",
+"process": "Merit / scorecard of approved entrance exam (aggregator)",
+"rules": [
+{
+"programs": [
+"Animation and VFX"
+],
+"exams": [],
+"class12_min": "45% with PCM (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/university/dr-kn-modi-university-tonk/bdes-animation-and-vfx-course",
+"https://www.dknmu.org/page/FAQs"
+],
+"checked": "2026-12-18",
+"notes": "Official FAQ page lists no design programme. Careers360 says admission on scorecard/merit of 'AIET' or another university-approved exam; AIET not identified, so not mapped or added."
+},
+{
+"id": 2825,
+"name": "Edu Brain Academy, Delhi",
+"official_url": null,
+"process": "Merit + personal interview (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design and Apparel",
+"Interior Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass (B.Sc Fashion Design: 45% any stream)",
+"other_steps": "personal interview, document verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/edu-brain-academy-delhi/admission"
+],
+"checked": "2026-12-18",
+"notes": "Careers360 (content labelled 2024) says UG admission on merit and personal interview; mentions institute entrance exams in Mar/Apr without naming one. No official site found."
+},
+{
+"id": 2827,
+"name": "Ellen College of Design, Jaipur",
+"official_url": null,
+"process": "Qualifying marks and/or entrance/portfolio + personal interview (aggregator, generic)",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Interior Design"
+],
+"exams": [],
+"class12_min": "10+2 any board (aggregator)",
+"other_steps": "personal interview, possibly portfolio"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/ellen-college-of-design-jaipur/admission"
+],
+"checked": "2026-12-18",
+"notes": "Careers360 says affiliated to Vishvakarma Skills University, Jaipur; text is generic and names no exam. No official site found."
+},
+{
+"id": 2829,
+"name": "FAD International, Pune",
+"official_url": null,
+"process": "Own written test + interview, merit list (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Fashion Communication and Business",
+"Business and Management"
+],
+"exams": [
+{
+"exam": "FAD International written admission test",
+"db": null,
+"use": "own written test then interview"
+}
+],
+"class12_min": "Class 12 pass (A Level / IB accepted for BFA)",
+"other_steps": "interview; portfolio may be asked (BFA)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/fad-international-pune/admission"
+],
+"checked": "2026-12-18",
+"notes": "Careers360 lists B.Des Fashion Design, B.Des Fashion Communication and Business, B.Des Fashion Styling, BFA; no UG Business and Management programme listed (only a 1-yr PGP). Own test unnamed so not added to new_exams. No official site found by search."
+},
+{
+"id": 2830,
+"name": "Fab Art Fashion Design Academy, Bhopal",
+"official_url": null,
+"process": "Own entrance test or interview, possibly portfolio (aggregator, generic)",
+"rules": [
+{
+"programs": [
+"Fashion Design"
+],
+"exams": [],
+"class12_min": "10+2 pass",
+"other_steps": "entrance test or interview; portfolio may be asked"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/fab-art-fashion-design-academy-bhopal/admission"
+],
+"checked": "2026-12-18",
+"notes": "Careers360 itself says there are too few particulars; no exam name or affiliation."
+},
+{
+"id": 2831,
+"name": "FasDes College, Jaipur",
+"official_url": null,
+"process": "Eligibility + personal interview, no entrance exam (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Designing"
+],
+"exams": [],
+"class12_min": "40% (aggregator)",
+"other_steps": "personal interview, document verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.collegedekho.com/colleges/fasdes-college/admission"
+],
+"checked": "2026-12-18",
+"notes": "CollegeDekho page last updated Jan 2025 with mixed years; no official site found."
+},
+{
+"id": 2913,
+"name": "Lyallpur Khalsa College, Jalandhar",
+"official_url": "https://lkc.ac.in/admission/",
+"process": "Class 12 merit per GNDU rules (no entrance test named)",
+"rules": [
+{
+"programs": [
+"Multimedia"
+],
+"exams": [],
+"class12_min": "45% aggregate in 10+2 any stream (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://lkc.ac.in/admission/",
+"https://careers360.com/colleges/lyallpur-khalsa-college-jalandhar/bdes-multimedia-course"
+],
+"notes": "B.Des Multimedia, affiliated to Guru Nanak Dev University, Amritsar (Careers360). Official admissions 2026-27 page loads but its text does not list the program or eligibility; no entrance test found.",
+"checked": "2026-12-18"
+},
+{
+"id": 2914,
+"name": "MET Bhujbal Knowledge City, Nashik",
+"official_url": null,
+"process": "Class 12 merit (qualifying exam), per college rep on aggregator; no design entrance test named",
+"rules": [
+{
+"programs": [
+"Interior Design",
+"Product Design",
+"Set Design"
+],
+"exams": [],
+"class12_min": "10+2 from recognised board",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/met-bhujbal-knowledge-city-nashik/courses/bdes-idpg",
+"https://collegedunia.com/college/57415-met-bhujbal-knowledge-city-nashik"
+],
+"notes": "B.Des (4 yr, 60 seats each) affiliated to Savitribai Phule Pune University. Collegedunia quotes the college rep (Jun 2025): admission based on performance in qualifying exam. Careers360 lists MHT CET / MAH MBA CET for the institute generally, not for B.Des. Whether Maharashtra MAH B.Design CET applies is unconfirmed; official site metbhujbalknowledgecity.ac.in not read.",
+"checked": "2026-12-18"
+},
+{
+"id": 2915,
+"name": "MET's School of Architecture and Interior Design, Nashik",
+"official_url": null,
+"process": "Merit on design aptitude; may include test/interview/portfolio (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [],
+"class12_min": "10+2 from recognised board",
+"other_steps": "possible entrance test, interview or portfolio review for shortlisted candidates (aggregator)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/mets-school-of-architecture-and-interior-design-nashik/admission"
+],
+"notes": "SPPU-affiliated; same MET Bhujbal Knowledge City campus as id 2914. Careers360 lists JEE Main and NATA only for B.Arch. No official page found by search.",
+"checked": "2026-12-18"
+},
+{
+"id": 2916,
+"name": "MGM Institute of Fashion Design, Aurangabad",
+"official_url": "https://mgmu.ac.in/admissions/",
+"process": "MGM University own test (MGMU-CET / MGM Design Aptitude Test) + provisional admission to shortlisted",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Textile Design"
+],
+"exams": [
+{
+"exam": "MGM Design Aptitude Test (DAT), under MGMU-CET 2027",
+"db": null,
+"use": "own test; merit list from DAT (interview in some courses)"
+}
+],
+"class12_min": "10+2 any stream, or 3-yr govt polytechnic diploma in clothing design / apparel production",
+"other_steps": "interview in some courses (aggregator)"
+}
+],
+"new_exams": [
+{
+"exam": "MGMU-CET (MGM University Common Entrance Test, incl. MGM Design Aptitude Test)",
+"body": "MGM University, Chhatrapati Sambhajinagar",
+"url": "https://mgmu.ac.in/admissions/"
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://mgmu.ac.in/admissions/",
+"https://www.mgmu.ac.in/admissions/program/b-des-fashion-design",
+"https://mgmu.ac.in/admissions/program/bdes-textile-design",
+"https://admission.aiu.ac.in/Search/ProgramSpecific/2524",
+"https://www.careers360.com/colleges/mgm-institute-of-fashion-design-aurangabad/admission"
+],
+"notes": "Official MGMU admissions page (A.Y. 2027-28) names MGMU-CET 2027 as the application+test for all programs (fee Rs 2000). The DAT name and eligibility come from the AIU admissions portal (university-supplied listing) and Careers360; the official program pages' eligibility tabs did not load.",
+"checked": "2026-12-18"
+},
+{
+"id": 2670,
+"name": "MIT Institute of Design, Pune",
+"official_url": "https://mitid.edu.in/admission-process/",
+"process": "Own test MITID DAT, then studio test + personal interview at Pune campus",
+"rules": [
+{
+"programs": [
+"B.Des",
+"Fashion Design"
+],
+"exams": [
+{
+"exam": "MITID Design Aptitude Test (MITID DAT)",
+"db": "MITID DAT",
+"use": "phase 1 own test; shortlisted go to phase 2"
+}
+],
+"class12_min": "45% in 10+2 any stream (5% relaxation for Maharashtra backward class / PwD)",
+"other_steps": "Phase 2 studio test and personal interview at MITID Pune"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://mitid.edu.in/admission-process/"
+],
+"notes": "Admission 2027: apply by 28 Feb 2027; DAT on 4 Apr 2027 (official page). No other exam (UCEED/NID) mentioned.",
+"checked": "2026-12-18"
+},
+{
+"id": 2918,
+"name": "MIT University, Shillong",
+"official_url": null,
+"process": "MIT DAT (aggregator); details not confirmed",
+"rules": [
+{
+"programs": [
+"Animation Design",
+"Fashion Design",
+"Game Design",
+"Graphic Design",
+"Smart Product Design",
+"User Experience Design"
+],
+"exams": [
+{
+"exam": "MIT Design Aptitude Test",
+"db": "MITID DAT",
+"use": "listed as accepted (Careers360 list of Meghalaya colleges accepting MIT DAT)"
+}
+],
+"class12_min": null,
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/mit-university-shillong/courses/bdes-idpg",
+"https://design.careers360.com/colleges/list-of-design-colleges-in-meghalaya-accepting-mit-design-aptitude-test"
+],
+"notes": "Six B.Des specializations confirmed on Careers360. Official site not found by search; eligibility not stated.",
+"checked": "2026-12-18"
+},
+{
+"id": 2919,
+"name": "MIT Vishwaprayag University, Solapur",
+"official_url": "https://www.mitvpu.ac.in/school-of-design/bachelor-of-design/",
+"process": "Any one national design test or MIT VPU's own entrance test",
+"rules": [
+{
+"programs": [
+"Communication Design",
+"Product Design",
+"User Experience Design"
+],
+"exams": [
+{
+"exam": "MAH-B.Design CET",
+"db": "MAH B.Design CET",
+"use": "any one of"
+},
+{
+"exam": "UCEED",
+"db": "UCEED",
+"use": "any one of"
+},
+{
+"exam": "NID DAT",
+"db": "NID DAT",
+"use": "any one of"
+},
+{
+"exam": "NIFT entrance",
+"db": "NIFT",
+"use": "any one of"
+},
+{
+"exam": "MIT Vishwaprayag University entrance test",
+"db": null,
+"use": "any one of (own test); or other nationally accepted design test the university decides"
+}
+],
+"class12_min": "45% in 10+2 any stream/board (40% reserved)",
+"other_steps": null
+}
+],
+"new_exams": [
+{
+"exam": "MIT Vishwaprayag University Entrance Test (design)",
+"body": "MIT Vishwaprayag University, Solapur",
+"url": "https://www.mitvpu.ac.in/school-of-design/bachelor-of-design/"
+}
+],
+"conf": "official",
+"sources": [
+"https://www.mitvpu.ac.in/school-of-design/bachelor-of-design/"
+],
+"notes": "Official page says valid for 2027-28. MITID DAT (listed in todo) is not named on the official page; the own test may be MIT-group DAT but unconfirmed.",
+"checked": "2026-12-18"
+},
+{
+"id": 2731,
+"name": "MKSSS's School of Fashion Technology, Pune",
+"official_url": null,
+"process": "Own test SOFT CET + merit/creative aptitude; possible portfolio or interview",
+"rules": [
+{
+"programs": [
+"Fashion Communication",
+"Fashion Design",
+"Interdisciplinary",
+"Jewellery Design",
+"Textile Design"
+],
+"exams": [
+{
+"exam": "SOFT CET (School of Fashion Technology Common Entrance Test)",
+"db": null,
+"use": "own entrance test"
+}
+],
+"class12_min": "10+2 from recognised board",
+"other_steps": "possible creative aptitude test, portfolio review or interview"
+}
+],
+"new_exams": [
+{
+"exam": "SOFT CET",
+"body": "MKSSS's School of Fashion Technology, Pune",
+"url": null
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/mkssss-school-of-fashion-technology-pune/admission"
+],
+"notes": "B.Des affiliated to SNDT Women's University, Mumbai. Official SOFT site not found by search; SOFT CET named on Careers360 (and Collegedunia reports SOFT CET 2026 registration). SOFT CET is not in exam-db-names.txt.",
+"checked": "2026-12-18"
+},
+{
+"id": 2920,
+"name": "Mahakaushal University, Jabalpur",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [],
+"class12_min": "45% in 10+2 with PCM (40% SC/ST) per Careers360",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/mahakaushal-university-jabalpur/bdes-course"
+],
+"notes": "Official site not found by search; Careers360 names no exam or selection process. PCM requirement is as Careers360 states it (unusual for B.Des).",
+"checked": "2026-12-18"
+},
+{
+"id": 2921,
+"name": "Maharaja Agrasen Himalayan Garhwal University, Pauri",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Designing"
+],
+"exams": [],
+"class12_min": "45% in 12th (40% reserved)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/university/maharaja-agrasen-himalayan-garhwal-university-pauri/bdes-fashion-designing-course"
+],
+"notes": "B.Des Fashion Designing; Careers360 gives conflicting duration (36 months vs four-year). Official site not read.",
+"checked": "2026-12-18"
+},
+{
+"id": 2922,
+"name": "Mahatma Jyoti Rao Phoole University, Jaipur",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion",
+"Textile"
+],
+"exams": [],
+"class12_min": "50% in 10+2",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/mahatma-jyoti-rao-phoole-university-jaipur/bdes-fashion-course",
+"https://www.careers360.com/university/mahatma-jyoti-rao-phoole-university-jaipur/bdes-textile-course"
+],
+"notes": "B.Des Fashion and B.Des Textile; Careers360 names no exam or selection process. Official site not read.",
+"checked": "2026-12-18"
+},
+{
+"id": 2923,
+"name": "Major SD Singh University, Farrukhabad",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"BFD"
+],
+"exams": [],
+"class12_min": "45% in 10+2 with relevant subjects",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/major-sd-singh-university-farrukhabad/bfd-course"
+],
+"notes": "Bachelor of Fashion Design; no exam or selection process stated. Official site not read.",
+"checked": "2026-12-18"
+},
+{
+"id": 2925,
+"name": "Matrix SkillTech University, Geyzing",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Designing"
+],
+"exams": [],
+"class12_min": "10+2 with Science (Careers360, B.Sc Fashion Designing)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/matrix-skilltech-university-geyzing/bsc-fashion-designing-course"
+],
+"notes": "Program appears as B.Sc Fashion Designing (also B.Voc/B.Sc Hons variants). No exam or selection process stated; official site not found.",
+"checked": "2026-12-18"
+},
+{
+"id": 2927,
+"name": "Mohamed Sathak AJ College of Engineering and Architecture, Chennai",
+"official_url": null,
+"process": "Class 12 eligibility; Anna University-affiliated; no exam named for B.Des",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [],
+"class12_min": "45% in 10+2 (40% reserved)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/mohamed-sathak-aj-college-of-engineering-chennai/bdes-course",
+"https://www.careers360.com/colleges/mohamed-sathak-aj-college-of-engineering-and-architecture-chennai/admission"
+],
+"notes": "Careers360 B.Des page says offered by Anna University, AICTE approved; names no exam. Admission route for B.Des (TNEA/ separate counselling or direct) not confirmed.",
+"checked": "2026-12-18"
+},
+{
+"id": 2928,
+"name": "Monark University, Ahmedabad",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Furniture and Interior Design",
+"Product Design"
+],
+"exams": [],
+"class12_min": "45% in 10+2 (40% reserved)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/monark-university-ahmedabad/bdes-fashion-design-course"
+],
+"notes": "Eligibility read on B.Des Fashion Design page; assumed same for the other two B.Des programs (not read). No exam or selection process stated; official site not read.",
+"checked": "2026-12-18"
+},
+{
+"id": 2929,
+"name": "NDMVP Samajs College of Architecture, Nashik",
+"official_url": null,
+"process": "CET-based admission + institute-level/vacancy rounds (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [
+{
+"exam": "MHT CET (as listed by Careers360)",
+"db": "MHT CET",
+"use": "listed as accepted exam; page also says 'Common Entrance Test (CET)' \u2014 exact test unclear"
+}
+],
+"class12_min": "50% in 10+2 or equivalent BTE/DTE diploma (45% reserved)",
+"other_steps": "institute-quota and vacant-seat admissions (7-13 Sep 2026 per Careers360)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/ndmvp-samajs-college-of-architecture-nashik/bdes-course",
+"https://cetcell.mahacet.org/wp-content/uploads/2023/12/Updated-Information-brochure-for-MAH-B.-Design-CET-2026.pdf"
+],
+"notes": "SPPU-affiliated B.Des. The State CET Cell's MAH B.Design CET 2026 brochure says B.Des CAP in Maharashtra unaided institutes needs MAH-B.Design CET (state) or UCEED (all-India) score, but it does not list participating institutes, so this college's use of MAH B.Design CET (db 'MAH B.Design CET') is likely but not confirmed; Careers360's 'MHT CET' may be a mislabel.",
+"checked": "2026-12-18"
+},
+{
+"id": 2930,
+"name": "NIF Global, Andheri, Mumbai",
+"official_url": null,
+"process": "Application + portfolio; shortlisted face interview or design aptitude test (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Interior Design"
+],
+"exams": [],
+"class12_min": "10+2 from recognised board",
+"other_steps": "portfolio, interview or institute design aptitude test"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/nif-global-andheri-mumbai/admission"
+],
+"notes": "Formerly INIFD Andheri. No named entrance exam; affiliating university not stated.",
+"checked": "2026-12-18"
+},
+{
+"id": 2931,
+"name": "NIF Global, Bandra, Mumbai",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design"
+],
+"exams": [],
+"class12_min": "10+2 any stream",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/nif-global-bandra-mumbai/bdes-fashion-design-course"
+],
+"notes": "Formerly INIFD Bandra. No exam or selection process stated; sister campus Andheri (id 2930) uses portfolio + interview/aptitude test.",
+"checked": "2026-12-18"
+},
+{
+"id": 2950,
+"name": "Parul Institute of Architecture and Research, Vadodara",
+"official_url": "https://www.paruluniversity.ac.in/course/bdesign-building-infrastructure",
+"process": "Class 12 any stream with English; no entrance exam stated on official program page",
+"rules": [
+{
+"programs": [
+"Building and Infrastructure"
+],
+"exams": [],
+"class12_min": "12th pass any stream with English as a subject",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.paruluniversity.ac.in/course/bdesign-building-infrastructure",
+"https://design.careers360.com/articles/pu-dat-eligibility-criteria"
+],
+"notes": "Official page: 4 yr, 60 seats, open for 2027-28. Parul University's own Design Aptitude Test (PU DAT) is used for other B.Des specializations (Careers360) but Building and Infrastructure is not listed among them; whether PU DAT applies is unconfirmed.",
+"checked": "2026-12-18"
+},
+{
+"id": 2954,
+"name": "Rai University, Ahmedabad",
+"official_url": "https://www.raiuniversity.edu/design",
+"process": "Academic merit + entrance exam if applicable + personal interview (official manual 2024-25)",
+"rules": [
+{
+"programs": [
+"Animation and Game Design",
+"Fashion Design",
+"Graphic Design",
+"UI UX"
+],
+"exams": [],
+"class12_min": "50% aggregate in 10+2 (official manual, Fashion/Graphic/UI-UX)",
+"other_steps": "personal interview / spot admission test if required"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://www.raiuniversity.edu/design",
+"https://raiuniversity.edu/wp-content/uploads/ADMISSION_INFORMATION_MANUAL_2024_25.pdf"
+],
+"notes": "Official manual is for 2024-25 (2026-27 brochure exists but not read). No named entrance test. Animation and Game Design not listed in the 2024-25 manual; eligibility for it unconfirmed.",
+"checked": "2026-12-18"
+},
+{
+"id": 2955,
+"name": "Rajkunwar Women's College, Banoti",
+"official_url": null,
+"process": "Merit on Class 12, possibly portfolio (aggregator)",
+"rules": [
+{
+"programs": [
+"B.Design"
+],
+"exams": [],
+"class12_min": null,
+"other_steps": "possible portfolio submission; merit list and document verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/rajkunwar-womens-college-banoti/admission"
+],
+"notes": "Careers360 lists B.Design but no eligibility, exam, duration or affiliating university. Official site not found by search.",
+"checked": "2026-12-18"
+},
+{
+"id": 2956,
+"name": "Rayat Bahra Professional University, Hoshiarpur",
+"official_url": null,
+"process": "Class 12 eligibility; no entrance test named (aggregator)",
+"rules": [
+{
+"programs": [
+"Animation, VFX, and Game Art"
+],
+"exams": [],
+"class12_min": "45% in 10+2 (40% reserved)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/rayat-bahra-professional-university-hoshiarpur/bdes-animation-vfx-and-game-art-course"
+],
+"notes": "No exam or selection process stated; official site not read.",
+"checked": "2026-12-18"
+},
+{
+"id": 2969,
+"name": "Saroj International University, Lucknow",
+"official_url": null,
+"process": "Class 12 merit (aggregator); no entrance exam named",
+"rules": [
+{
+"programs": [
+"Animation and Game Design"
+],
+"exams": [],
+"class12_min": "50% in Class 12 (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/saroj-international-university-lucknow/bdes-animation-and-game-design-course"
+],
+"checked": "2026-12-18",
+"notes": "Official website not found by search and not reachable here; Careers360 gives only eligibility (Class 12 with 50%), no entrance exam or selection steps."
+},
+{
+"id": 2970,
+"name": "Sasi Creative Institute of Design, Coimbatore",
+"official_url": null,
+"process": "Own design aptitude test / portfolio + interview (aggregator, hedged)",
+"rules": [
+{
+"programs": [
+"Communication Design",
+"Fashion Design",
+"Industrial Design",
+"Interior Design",
+"Transportation Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": "portfolio, institute admission test and personal interview (aggregator says 'may')"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/sasi-creative-institute-of-design-coimbatore/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site (Sasi Creative) not reachable from this session; Careers360 names no external exam and only says SCID 'may' run its own test plus interview."
+},
+{
+"id": 2972,
+"name": "Sasmira's Institute of Design and Textiles, Mumbai",
+"official_url": null,
+"process": "Own entrance test conducted at SIDT + merit (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design"
+],
+"exams": [
+{
+"exam": "SIDT / GICED entrance test (institute's own)",
+"db": null,
+"use": "own test; shortlisting by merit + test"
+}
+],
+"class12_min": "40% in Class 12 (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [
+{
+"exam": "SIDT entrance test (GICED)",
+"body": "Sasmira's Institute of Design and Textiles, Mumbai",
+"url": null
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://collegedekho.com/colleges/sasmiras-institute-of-design-and-textiles/admission"
+],
+"checked": "2026-12-18",
+"notes": "CollegeDekho says the 'GICED Entrance Test' is conducted at SIDT; page mixes 2023-2026 dates. Official site (sasmira.org) not reachable here."
+},
+{
+"id": 2973,
+"name": "Satyam Fashion Institute, Noida",
+"official_url": "https://satyamfashion.ac.in/admission-guidelines.html",
+"process": "Own CET (creative + general ability + situation test) + personal interview",
+"rules": [
+{
+"programs": [
+"Fashion Communication",
+"Fashion Design",
+"Lifestyle Accessories Design",
+"Textile Design"
+],
+"exams": [
+{
+"exam": "SFI Common Entrance Test (CET, institute's own)",
+"db": null,
+"use": "own test (CAT 60%, GAT 10%, situation test 10%) + interview 20% (weights from 2024 news report)"
+}
+],
+"class12_min": "Class 12 pass (any stream)",
+"other_steps": "personal interview same day"
+}
+],
+"new_exams": [
+{
+"exam": "SFI Common Entrance Test (CET)",
+"body": "Satyam Fashion Institute, Noida",
+"url": "https://satyamfashion.ac.in/admission-guidelines.html"
+}
+],
+"conf": "official",
+"sources": [
+"https://satyamfashion.ac.in/",
+"https://satyamfashion.ac.in/admission-guidelines.html",
+"https://news.careers360.com/satyam-fashion-institute-ug-pg-admissions-2024-open-apply-now"
+],
+"checked": "2026-12-18",
+"notes": "Affiliated to SNDT Women's University; official home page says 2027-28 admissions open. Official guidelines give 10+2 eligibility and mention CET; test components/weights come from Careers360 news (2024). No national exam mentioned."
+},
+{
+"id": 2975,
+"name": "School of Art and Design, Vikrant University, Gwalior",
+"official_url": null,
+"process": "Class 12 merit + possible portfolio/entrance test or interview (aggregator, hedged)",
+"rules": [
+{
+"programs": [
+"Fashion Technology and Accessory Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": "portfolio review or institute test/interview (aggregator says 'may')"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/school-of-art-and-design-vikrant-university-gwalior/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official Vikrant University site not found by search; Careers360 names no entrance exam."
+},
+{
+"id": 2745,
+"name": "School of Design and Visual Arts, Apeejay Stya University, Sohna",
+"official_url": "https://university.apeejay.edu/programmes/bachelor-of-design/",
+"process": "Class 12 merit (no exam named officially); aggregator adds portfolio screening/counselling",
+"rules": [
+{
+"programs": [
+"Animation and Multimedia Design",
+"Fashion Design",
+"Graphic Design",
+"Interior Design"
+],
+"exams": [],
+"class12_min": "50% aggregate in Class 12 (any board)",
+"other_steps": "portfolio screening / counselling (aggregator)"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://university.apeejay.edu/programmes/bachelor-of-design/",
+"https://www.careers360.com/colleges/school-of-design-and-visual-arts-apeejay-stya-university-sohna/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official programme page gives eligibility (10+2, 50%, appearing allowed) and the 4 specialisations but no selection test. Careers360 says merit-based shortlisting then portfolio screening/counselling."
+},
+{
+"id": 3000,
+"name": "The Assam Royal Global University, Guwahati",
+"official_url": "https://www.rgu.ac/programs",
+"process": "Last qualifying exam marks + personal interview (no entrance test)",
+"rules": [
+{
+"programs": [
+"Communication Design",
+"Fashion Design",
+"Graphic Design",
+"Product Design"
+],
+"exams": [],
+"class12_min": "45% in Class 12 (5% relaxation SC/ST/OBC-NCL)",
+"other_steps": "personal interview"
+},
+{
+"programs": [
+"Interior Design"
+],
+"exams": [],
+"class12_min": "45% in Class 12 or 3-year diploma",
+"other_steps": "personal interview"
+},
+{
+"programs": [
+"Fashion Design Lateral Entry"
+],
+"exams": [],
+"class12_min": "10+2 plus 2-year fashion diploma, or 10+3 fashion diploma, with 45%",
+"other_steps": "personal interview"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://rgu.ac/mobile-assets/pdf/eligibility-criteria.pdf",
+"https://www.rgu.ac/programs"
+],
+"checked": "2026-12-18",
+"notes": "Eligibility PDF is labelled 2026-27 for international students; it states selection on last exam results followed by personal interview. Interior Design is offered as Bachelor of Interior Design (BID)."
+},
+{
+"id": 3001,
+"name": "The Design Village, Noida",
+"official_url": "https://thedesignvillage.org",
+"process": "Own entrance (TDV Design Entrance Test / Acceptance Challenge) + situation test, GD and interview; aggregator says UCEED/NID/NIFT/NATA also accepted",
+"rules": [
+{
+"programs": [
+"Communication and Interaction Design",
+"Fashion and Textile Design Hons",
+"Product and Industrial Design",
+"Space and Interior Designing",
+"Strategic Design and Management",
+"Transdisciplinary Design"
+],
+"exams": [
+{
+"exam": "TDV Design Entrance Test / TDV-Act Challenge (own)",
+"db": null,
+"use": "own test, then situation test, GD and interview (aggregator)"
+},
+{
+"exam": "UCEED",
+"db": "UCEED",
+"use": "accepted alternative per Careers360 only"
+},
+{
+"exam": "NID DAT",
+"db": "NID DAT",
+"use": "accepted alternative per Careers360 only"
+},
+{
+"exam": "NIFT Entrance Exam",
+"db": "NIFT",
+"use": "accepted alternative per Careers360 only"
+},
+{
+"exam": "NATA",
+"db": "NATA",
+"use": "accepted alternative per Careers360 only"
+}
+],
+"class12_min": "Class 12 pass, any stream (Collegedunia says 50%)",
+"other_steps": "situation test, group discussion, personal interview with portfolio (aggregator)"
+}
+],
+"new_exams": [
+{
+"exam": "TDV Design Entrance Test / TDV-Act Challenge",
+"body": "The Design Village, Noida",
+"url": "https://thedesignvillage.org"
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://thedesignvillage.org",
+"https://www.careers360.com/colleges/the-design-village-noida/admission",
+"https://collegedunia.com/college/58096-tdv-the-design-village-noida"
+],
+"checked": "2026-12-18",
+"notes": "Official site promotes the 'TDV-Act Challenge' on 31 January and says applicants need 10+2 plus 'an entrance exam or an equivalent qualification', without naming exams; degrees now awarded by O.P. Jindal Global University (official site). Fashion & Textiles appears only as an India-France dual degree with EDNA Nantes. National exam list comes only from Careers360."
+},
+{
+"id": 3002,
+"name": "UP Institute of Design, Noida",
+"official_url": null,
+"process": "AKTU-affiliated; B.Des seats filled through UPTAC counselling on CUET UG score (2025 brochure)",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [
+{
+"exam": "CUET UG",
+"db": "CUET UG",
+"use": "UPTAC main counselling rank for AKTU B.Des seats (2025-26 brochure)"
+},
+{
+"exam": "UCEED",
+"db": "UCEED",
+"use": "named by aggregators only (Collegedunia, Careers360)"
+}
+],
+"class12_min": "45% in Class 12 (40% SC/ST)",
+"other_steps": "UPTAC counselling; special round may use Class 12 merit"
+}
+],
+"new_exams": [],
+"conf": "official",
+"sources": [
+"https://gnindia.dronacharya.info/Downloads/Admissions/UPTAC-Brochure-2025-26.pdf",
+"https://collegedunia.com/college/59602-up-institute-of-design-upid-noida",
+"https://www.careers360.com/colleges/up-institute-of-design-noida/admission"
+],
+"checked": "2026-12-18",
+"notes": "Todo listed UPCET; UPTAC 2025-26 brochure (copy hosted on a college site) uses CUET UG for B.Des, with 10+2 merit in special counselling; UPCET was the earlier (pre-2023) route. Brochure does not name UPID itself; AKTU affiliation from Collegedunia. Own site upidnoida.ac.in did not load."
+},
+{
+"id": 2753,
+"name": "Uttar Pradesh Institute of Design and Research, Lucknow",
+"official_url": null,
+"process": "Merit + aptitude test/portfolio + interview (aggregator, hedged)",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": "aptitude test / portfolio assessment and personal interview (aggregator says 'may')"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/uttar-pradesh-institute-of-design-and-research-lucknow/admission"
+],
+"checked": "2026-12-18",
+"notes": "No official site found; Careers360 calls it a 3-year B.Des and names no exam or counselling body."
+},
+{
+"id": 3003,
+"name": "United University, Prayagraj",
+"official_url": "https://uniteduniversity.edu.in/admissions-process.aspx",
+"process": "Own United University Admission Test (UUAT) or a national exam (CUET/JEE), then personal interview",
+"rules": [
+{
+"programs": [
+"Fashion Design and Technology"
+],
+"exams": [
+{
+"exam": "United University Admission Test (UUAT)",
+"db": null,
+"use": "own test (alternative to national exam), then interview"
+},
+{
+"exam": "CUET UG",
+"db": "CUET UG",
+"use": "national exam accepted in place of UUAT (general admission page)"
+}
+],
+"class12_min": "50% in Class 12, any stream (45% SC/ST)",
+"other_steps": "personal interview"
+}
+],
+"new_exams": [
+{
+"exam": "United University Admission Test (UUAT)",
+"body": "United University, Prayagraj",
+"url": "https://uniteduniversity.edu.in/admissions-process.aspx"
+}
+],
+"conf": "official",
+"sources": [
+"https://uniteduniversity.edu.in/course-design.aspx",
+"https://uniteduniversity.edu.in/admissions-process.aspx"
+],
+"checked": "2026-12-18",
+"notes": "Admission page is university-wide: UUAT or national exams 'such as CUET or JEE'; CUET mapped as the relevant one for B.Des. Design page calls the programme B.Des (Fashion Design); B.Des 2024 entrance paper posted on site."
+},
+{
+"id": 3006,
+"name": "Unity Veda Animation College, Lucknow",
+"official_url": null,
+"process": "Class 12 merit; possible interview/counselling (aggregator)",
+"rules": [
+{
+"programs": [
+"Visual Arts"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": "interview or counselling for some programmes (aggregator)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/unity-veda-animation-college-lucknow/admission"
+],
+"checked": "2026-12-18",
+"notes": "No official site found. Careers360 admission page covers B.Sc Media Graphics & Animation and diplomas (10+2 merit), not a visual arts degree; affiliating university not stated."
+},
+{
+"id": 3009,
+"name": "University of Design, Innovation and Technology, Gurugram",
+"official_url": "https://www.udit.edu.in/admissions/",
+"process": "Own U-DAT (UDIT Design Aptitude Test) at Gurugram campus + portfolio review + personal interview; 4 rounds for 2027 intake",
+"rules": [
+{
+"programs": [
+"Animation Film Design",
+"Communication Design",
+"Fashion Communication",
+"Fashion Design",
+"Interior Architecture and Design",
+"Product Design"
+],
+"exams": [
+{
+"exam": "U-DAT (UDIT Design Aptitude Test)",
+"db": null,
+"use": "own test, then portfolio evaluation + interview"
+}
+],
+"class12_min": "50% in Class 12, any stream",
+"other_steps": "portfolio evaluation and personal interview"
+}
+],
+"new_exams": [
+{
+"exam": "U-DAT (UDIT Design Aptitude Test)",
+"body": "University of Design, Innovation and Technology (formerly IIAD), Gurugram",
+"url": "https://www.udit.edu.in/admissions/"
+}
+],
+"conf": "official",
+"sources": [
+"https://apply.iiad.edu.in/",
+"https://www.udit.edu.in/department-of-product-and-interior-architecture/bdes-product-design/",
+"https://www.udit.edu.in/admissions/"
+],
+"checked": "2026-12-18",
+"notes": "IIAD is now UDIT. 2027 intake test rounds: 5-6 Dec 2026, 2-3 Jan 2027, 2-4 Apr 2027, 22-23 May 2027. No national design exam listed (SAT only for management UG)."
+},
+{
+"id": 2752,
+"name": "Utkal University of Culture, Bhubaneswar",
+"official_url": null,
+"process": "Class 12 merit, certificate verification and seat allotment (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Interior Design",
+"Textile Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": "certificate verification"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/utkal-university-of-culture-bhubaneswar/admission"
+],
+"checked": "2026-12-18",
+"notes": "Official site not found by search; Careers360 says merit on qualifying exam and names no entrance test."
+},
+{
+"id": 3010,
+"name": "VCD College of Design, Udaipur",
+"official_url": null,
+"process": "Class 12 merit + portfolio; possible written test and interview (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design and Technology"
+],
+"exams": [],
+"class12_min": "50% in Class 12, any stream (aggregator, B.Des page)",
+"other_steps": "portfolio; possible written test + personal interview (aggregator)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://collegedekho.com/colleges/vcd-college-of-designing-bdes-dpid-195472"
+],
+"checked": "2026-12-18",
+"notes": "CollegeDekho lists official site www.vcdcollege.com (not read). Its B.Des page covers Interior Design; nothing specific on Fashion Design and Technology."
+},
+{
+"id": 3011,
+"name": "Vadodara Institute of Design, Vadodara",
+"official_url": null,
+"process": "Class 12 merit, no entrance exam (aggregator)",
+"rules": [
+{
+"programs": [
+"Interior Architecture"
+],
+"exams": [],
+"class12_min": "Class 12 pass, any stream (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://collegedunia.com/college/62761-vadodara-institute-of-design-vadodara"
+],
+"checked": "2026-12-18",
+"notes": "Collegedunia: affiliated to Shri Govind Guru University, Godhra; selection on qualifying-exam marks; lists only B.Des Animation/VFX/Gaming, not Interior Architecture; gives official site viar.org.in (not read)."
+},
+{
+"id": 3012,
+"name": "Vedatya Institute, Gurugram",
+"official_url": null,
+"process": "Own written test + personal interview (aggregator)",
+"rules": [
+{
+"programs": [
+"Communication Major"
+],
+"exams": [
+{
+"exam": "Vedatya Institute written admission test (own)",
+"db": null,
+"use": "own test + personal interview"
+}
+],
+"class12_min": "Class 12 pass; 50% in best 4 subjects for UG (aggregator)",
+"other_steps": "personal interview"
+}
+],
+"new_exams": [
+{
+"exam": "Vedatya Institute written admission test",
+"body": "Vedatya Institute, Gurugram",
+"url": null
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://s4.collegedunia.com/college/17954-vedatya-institute-gurugram/admission"
+],
+"checked": "2026-12-18",
+"notes": "No official page read; Collegedunia admission page (undated) says selection by institute written test + interview; no CUET mention."
+},
+{
+"id": 3014,
+"name": "Vidya Jyoti Educational Society, Dera Bassi",
+"official_url": null,
+"process": "Class 12 pass, any stream; selection not described (aggregator)",
+"rules": [
+{
+"programs": [
+"Bachelor in Interior Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass, any stream (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/colleges/vidya-jyoti-educational-society-dera-bassi/bachelor-in-interior-design-course"
+],
+"checked": "2026-12-18",
+"notes": "Careers360 says course affiliated to IK Gujral Punjab Technical University; admission details blank; official site not found."
+},
+{
+"id": 3015,
+"name": "Vidya University, Meerut",
+"official_url": "https://vidyauniversity.edu.in/Faculty/bdes-fashion-design-and-styling",
+"process": "Portfolio presentation + personal interview; site banner mentions Vidya Entrance Test 2027 (link to B.Des unclear)",
+"rules": [
+{
+"programs": [
+"Fashion Design and Styling"
+],
+"exams": [
+{
+"exam": "Vidya Entrance Test",
+"db": null,
+"use": "university-wide test named in admissions banner; not confirmed for B.Des"
+}
+],
+"class12_min": "50% in Class 12, any board/stream",
+"other_steps": "portfolio presentation and personal interview"
+}
+],
+"new_exams": [
+{
+"exam": "Vidya Entrance Test",
+"body": "Vidya University, Meerut",
+"url": "https://vidyauniversity.edu.in/Faculty/bdes-fashion-design-and-styling"
+}
+],
+"conf": "official",
+"sources": [
+"https://vidyauniversity.edu.in/Faculty/bdes-fashion-design-and-styling"
+],
+"checked": "2026-12-18",
+"notes": "Programme page names 'Portfolio Presentation & Personal Interview' as selection; banner mentions Vidya Entrance Test 2027 without tying it to B.Des."
+},
+{
+"id": 3013,
+"name": "Venkateshwara Open University, Papum Pare",
+"official_url": null,
+"process": "Class 12 pass; no entrance test or selection described (aggregator)",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Interior Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/university/venkateshwara-open-university-papum-pare/bsc-fashion-design-course"
+],
+"checked": "2026-12-18",
+"notes": "Open/distance university; no official site found; Careers360 gives only 10+2 eligibility. Collegedunia page did not load."
+},
+{
+"id": 2755,
+"name": "Vishvakarma Skills University, Jaipur",
+"official_url": null,
+"process": "Class 12 pass; aggregator says 'admission test or interview for various programmes'",
+"rules": [
+{
+"programs": [
+"Crafts and Design",
+"Fashion Design",
+"Graphic Design",
+"Interior Design",
+"Jewellery Design",
+"Product Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass (aggregator)",
+"other_steps": "admission test or interview for some programmes (aggregator, not specific to B.Des)"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.careers360.com/university/vishvakarma-skills-university-jaipur/admission",
+"https://www.careers360.com/university/vishvakarma-skills-university-jaipur/bdes-fashion-design-course"
+],
+"checked": "2026-12-18",
+"notes": "Official site not found by search; Careers360 names no entrance exam for B.Des."
+},
+{
+"id": 2756,
+"name": "Visva Bharati Santiniketan",
+"official_url": "https://www.vbadmission.in/",
+"process": "CUET UG (General Aptitude Test) 50% + departmental creative aptitude test 50%",
+"rules": [
+{
+"programs": [
+"B.Des"
+],
+"exams": [
+{
+"exam": "CUET UG",
+"db": "CUET UG",
+"use": "General Aptitude Test (501) score, 50% weight in merit"
+},
+{
+"exam": "Visva-Bharati departmental admission test (creative aptitude)",
+"db": null,
+"use": "50% weight; offline, 22 Jul 2026 (per notice reported by aggregator)"
+}
+],
+"class12_min": "Class 12 pass, any stream",
+"other_steps": null
+}
+],
+"new_exams": [
+{
+"exam": "Visva-Bharati B.Des departmental admission test",
+"body": "Visva-Bharati, Santiniketan",
+"url": "https://www.vbadmission.in/"
+}
+],
+"conf": "official",
+"sources": [
+"https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601051610806556.pdf",
+"https://www.collegeadmission.in/notice/university/vbu-bachelor-of-design-departmental-admission-test-2026-27-16077"
+],
+"checked": "2026-12-18",
+"notes": "Official CUET UG 2026 programme mapping (central-university document) lists Ceramic & Glass Design, Furniture & Interior Design and Textile Design: GAT 501, 50% CUET + 50% departmental test. Kala-Bhavana design programmes instead use Fine Arts (312) with 25% CUET + 75% departmental test. B.Des names (Textile / Furniture & Interior / Ceramic & Glass majors) and test date from aggregator notice."
+},
+{
+"id": 2757,
+"name": "Vogue Institute of Art and Design, Bangalore",
+"official_url": "https://www.voguefashioninstitute.com/apply-online/",
+"process": "Own online aptitude test (min 50%) + Class 12 min 50%; seats first-come first-served",
+"rules": [
+{
+"programs": [
+"Fashion Design",
+"Interior Design"
+],
+"exams": [
+{
+"exam": "VIAD aptitude test (own)",
+"db": null,
+"use": "own online test; need 50%+"
+}
+],
+"class12_min": "50% in Class 12 / PUC",
+"other_steps": "selection letter by email; first-come first-served"
+}
+],
+"new_exams": [
+{
+"exam": "VIAD aptitude test",
+"body": "Vogue Institute of Art and Design, Bengaluru",
+"url": "https://www.voguefashioninstitute.com/apply-online/"
+}
+],
+"conf": "aggregator",
+"sources": [
+"https://design.careers360.com/articles/vogue-institute-of-art-and-design-opens-admissions-2026-check-fees-eligibility-criteria-and-selection-process"
+],
+"checked": "2026-12-18",
+"notes": "Careers360 2026 admissions article: aptitude test covers logical reasoning, English, design skills and GK; affiliated to Bengaluru North University. Official apply page not read."
+},
+{
+"id": 3017,
+"name": "Vogue School of Design, Pune",
+"official_url": null,
+"process": "Academic merit + entrance score + personal interview (aggregator; exam not named)",
+"rules": [
+{
+"programs": [
+"Fashion Design"
+],
+"exams": [],
+"class12_min": "50% in Class 12 (45% SC/ST) (aggregator)",
+"other_steps": "personal interview"
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://careers360.com/colleges/vogue-school-of-design-pune/bdes-fashion-design-course"
+],
+"checked": "2026-12-18",
+"notes": "Careers360 says entrance scores are considered but names no exam; Collegedunia now lists it as Vision School of Management and Design (Universal AI University link). No official site found."
+},
+{
+"id": 3018,
+"name": "WPU School of Design, Pune",
+"official_url": "https://mitwpu.edu.in/uploads/school/brochure/Department-of-Design-brochure-2026-27.pdf",
+"process": "MIT-WPU CET 2026 (with drawing test) + personal interaction + portfolio review; UCEED/NIFT/NATA/NID scores considered but CET still required",
+"rules": [
+{
+"programs": [
+"Animation and VFX Design",
+"Fashion and Apparel Design",
+"Interior and Space Design",
+"Product Design",
+"User Experience Design",
+"Visual Communication Design"
+],
+"exams": [
+{
+"exam": "MIT-WPU CET (Design)",
+"db": null,
+"use": "mandatory own test incl. drawing; merit basis"
+},
+{
+"exam": "UCEED",
+"db": "UCEED",
+"use": "score considered; must still take MIT-WPU CET, PI and portfolio"
+},
+{
+"exam": "NIFT",
+"db": "NIFT",
+"use": "score considered; must still take MIT-WPU CET"
+},
+{
+"exam": "NATA",
+"db": "NATA",
+"use": "score considered; must still take MIT-WPU CET"
+},
+{
+"exam": "NID DAT",
+"db": "NID DAT",
+"use": "score considered; must still take MIT-WPU CET"
+}
+],
+"class12_min": "50% in Class 12, any stream, with English (45% Maharashtra reserved)",
+"other_steps": "personal interaction and portfolio review"
+}
+],
+"new_exams": [
+{
+"exam": "MIT-WPU CET (Design)",
+"body": "MIT World Peace University, Pune",
+"url": "https://mitwpu.edu.in/uploads/school/brochure/Department-of-Design-brochure-2026-27.pdf"
+}
+],
+"conf": "official",
+"sources": [
+"https://mitwpu.edu.in/uploads/school/brochure/Department-of-Design-brochure-2026-27.pdf"
+],
+"checked": "2026-12-18",
+"notes": "Official 2026-27 Department of Design brochure; WUDAT (different university) not mentioned. Fee Rs 4.25 lakh per year."
+},
+{
+"id": 3019,
+"name": "Whistling Woods International, Mumbai",
+"official_url": "https://www.whistlingwoods.net/admissions/whistling-woods-school-of-fashion-and-design/bdes-in-fashion-design-4-years/",
+"process": "Own entrance: MECAT 10% + Creative Ability Test & submission 40% + SOP 20% + personal interview 30%; degree with TISS",
+"rules": [
+{
+"programs": [
+"Animation",
+"Fashion Design",
+"Game Design",
+"Visual Communication Design"
+],
+"exams": [
+{
+"exam": "MECAT (Media and Entertainment Common Aptitude Test)",
+"db": null,
+"use": "online aptitude test, 10% weight"
+},
+{
+"exam": "WWI Creative Ability Test (CAT) + submission",
+"db": null,
+"use": "course-specific test, 40% weight"
+}
+],
+"class12_min": "Class 12 pass from any board",
+"other_steps": "statement of purpose (20%), personal interview (30%)"
+}
+],
+"new_exams": [
+{
+"exam": "MECAT (Media and Entertainment Common Aptitude Test)",
+"body": "Whistling Woods International, Mumbai",
+"url": "https://www.whistlingwoods.net/admissions/whistling-woods-school-of-fashion-and-design/bdes-in-fashion-design-4-years/"
+},
+{
+"exam": "WWI Creative Ability Test (CAT)",
+"body": "Whistling Woods International, Mumbai",
+"url": "https://www.whistlingwoods.net/admissions/school-animation/bdes-in-animation-4-years/"
+}
+],
+"conf": "official",
+"sources": [
+"https://www.whistlingwoods.net/admissions/whistling-woods-school-of-fashion-and-design/bdes-in-fashion-design-4-years/",
+"https://www.whistlingwoods.net/admissions/school-animation/bdes-in-animation-4-years/",
+"https://theprint.in/ani-press-releases/whistling-woods-international-in-association-with-tiss-announces-july-2026-admissions-entrance-exams-scheduled-from-12th-to-20th-december-2025/2781894"
+],
+"checked": "2026-12-18",
+"notes": "Read Fashion Design and Animation pages (2027 intake, exam 29 Jan 2027, TISS awards degree); Game Design and Visual Communication Design pages exist on the same site and are assumed to use the same scheme (not read). Earlier July 2026 intake tests were 12-13 Dec 2025."
+},
+{
+"id": 3020,
+"name": "Wisdom College for Creativity and Design, Lucknow",
+"official_url": null,
+"process": "Class 12 merit, no entrance exam (aggregator, 2024)",
+"rules": [
+{
+"programs": [
+"Fashion Design"
+],
+"exams": [],
+"class12_min": "Class 12 pass, any stream (aggregator)",
+"other_steps": null
+}
+],
+"new_exams": [],
+"conf": "aggregator",
+"sources": [
+"https://www.collegedekho.com/colleges/wisdom-college-for-creativity-design-lucknow/admission"
+],
+"checked": "2026-12-18",
+"notes": "CollegeDekho (updated Mar 2024) lists B.Voc Fashion Design etc., merit based, no entrance; affiliating university and official site not given."
+}
+]
