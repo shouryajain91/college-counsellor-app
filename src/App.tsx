@@ -5,6 +5,7 @@ import { NavContext, type Nav, type Screen } from './components/ui';
 import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
 import { listenForReminderTaps, showNow, syncReminders } from './lib/notify';
 import { accountOf, fetchAnnouncements, syncNow } from './lib/sync';
+import { fetchServerAlerts, harvestNow } from './lib/inbox';
 import { alertsKey, syncAlerts } from './lib/alerts';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
@@ -71,7 +72,7 @@ function render(s: Screen) {
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
     case 'scholarships': return <Scholarships from={s.from} />;
     case 'alerts': return <Alerts />;
-    case 'chat': return <Chat prompt={s.prompt} />;
+    case 'chat': return <Chat prompt={s.prompt} from={s.from} />;
     case 'profile': return <Profile why={s.why} />;
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return <Admin />;
@@ -181,13 +182,14 @@ export default function App() {
 
   // Keep the student's data saved with their account (lib/sync.ts), so a new phone can get it back: load and join on
   // launch, when the app comes back to the front and when the account changes; save a few seconds after a change.
-  // Announcements from the counsellor are fetched at the same times and shown as phone notifications.
+  // Announcements from the counsellor are fetched at the same times and shown as phone notifications; alerts the server
+  // sent on WhatsApp or the website, and phone reminders that have shown, go into the Alerts inbox then too (lib/inbox.ts).
   const acctId = useStore((x) => accountOf(x)?.id ?? '');
   const syncSig = useStore((x) => (x.profile ? JSON.stringify([x.profile, x.shortlist, x.follows, x.choices ?? null, x.compare ?? []]) : ''));
   const prepSig = usePrep((p) => JSON.stringify([p.attempts.length, p.attempts[p.attempts.length - 1]?.at ?? '', p.mocks?.length ?? 0, p.exams ?? null, p.examSubjects ?? null, p.reminder ?? null, p.pacing ?? null]));
   useEffect(() => {
     if (!hasProfile) return;
-    const fresh = () => { void syncNow({ pull: true }); void fetchAnnouncements(showNow); };
+    const fresh = () => { void syncNow({ pull: true }); void fetchAnnouncements(showNow); void fetchServerAlerts(); harvestNow(); };
     fresh();
     const sub = CapApp.addListener('resume', fresh);
     return () => { void sub.then((h) => h.remove()); };

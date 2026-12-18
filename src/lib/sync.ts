@@ -268,7 +268,7 @@ export async function fetchAnnouncements(notify?: (title: string, body: string) 
   const items = (r.json.items as Announcement[]).filter((a) => a && typeof a.id === 'number' && typeof a.title === 'string' && !have.has(`ann-${a.id}`));
   if (items.length) {
     const add: InboxItem[] = items.map((a) => ({ id: `ann-${a.id}`, at: a.at || new Date().toISOString(), title: a.title.slice(0, 120), body: String(a.body || '').slice(0, 1000), from: 'admin', ...(a.link && /^https:\/\/\S+$/.test(a.link) ? { link: a.link } : {}) }));
-    setState((x) => ({ ...x, inbox: [...add.reverse(), ...x.inbox].slice(0, 200) }));
+    setState((x) => ({ ...x, inbox: [...add.reverse(), ...x.inbox].slice(0, 300) }));
   }
   const last = Number(r.json.last) || Math.max(since, ...items.map((a) => a.id));
   putMeta({ ...getSyncMeta(), lastAnnouncement: Math.max(since, last) });

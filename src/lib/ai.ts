@@ -256,3 +256,30 @@ export async function aiLink(acct: AiAccount): Promise<{ text: string; number: s
   if (r.status !== 200 || typeof t !== 'string' || !/^LINK [A-Z0-9]{6}$/.test(t) || typeof n !== 'string' || !/^\d{10,15}$/.test(n)) return null;
   return { text: t, number: n };
 }
+
+/** An alert the server sent the student (WhatsApp, website notification, or a chat follow-up), kept for the Inbox. */
+export interface ServerAlert { id: number; at: string; kind: 'alert' | 'followup'; title: string; body: string; link?: string; app?: string; via: string[]; read: boolean }
+
+/** Every alert the server sent this account, newest first, or null when the server can't be reached. */
+export async function aiAlerts(acct: AiAccount): Promise<ServerAlert[] | null> {
+  const r = await post<{ items?: unknown }>({ action: 'alerts', id: acct.id, token: acct.token });
+  if (r.status !== 200 || !r.json || !Array.isArray(r.json.items)) return null;
+  const out: ServerAlert[] = [];
+  for (const x of r.json.items as Record<string, unknown>[]) {
+    if (!x || typeof x.id !== 'number' || typeof x.title !== 'string' || typeof x.at !== 'string' || Number.isNaN(Date.parse(x.at))) continue;
+    out.push({
+      id: x.id, at: x.at, kind: x.kind === 'followup' ? 'followup' : 'alert', title: x.title.slice(0, 160), body: typeof x.body === 'string' ? x.body.slice(0, 1000) : '',
+      ...(typeof x.link === 'string' && /^https:\/\/\S+$/.test(x.link) ? { link: x.link } : {}),
+      ...(typeof x.app === 'string' && /^[a-z]*(\/[A-Za-z0-9_-]+)?$/.test(x.app) ? { app: x.app } : {}),
+      via: Array.isArray(x.via) ? x.via.filter((v): v is string => typeof v === 'string').slice(0, 4) : [], read: x.read === true,
+    });
+  }
+  return out;
+}
+
+/** Tells the server these Inbox alerts were read, so another phone shows them read too. Never throws. */
+export async function aiAlertsRead(acct: AiAccount, ids: number[]): Promise<boolean> {
+  if (!ids.length) return true;
+  const r = await post({ action: 'alerts_read', id: acct.id, token: acct.token, ids: ids.slice(0, 300) });
+  return r.status === 200;
+}

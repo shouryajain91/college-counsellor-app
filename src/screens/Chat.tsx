@@ -42,7 +42,7 @@ function botFromServer(a: Extract<AiAnswer, { kind: 'ok' }>): ChatMsg {
   };
 }
 
-export function Chat({ prompt }: { prompt?: string }) {
+export function Chat({ prompt, from }: { prompt?: string; from?: 'alerts' }) {
   const nav = useNav();
   const s = useStore((x) => x);
   const st = planStatus(s);
@@ -176,7 +176,7 @@ export function Chat({ prompt }: { prompt?: string }) {
   const last = shown[shown.length - 1];
   return (
     <>
-      <TopBar title="Counsellor" sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
+      <TopBar title="Counsellor" back={from === 'alerts'} sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
       <div className="page chat">
         {why && (
           <div className="chat-fallback" role="status">

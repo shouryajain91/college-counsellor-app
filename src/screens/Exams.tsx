@@ -69,7 +69,7 @@ export function Exams() {
   );
 }
 
-export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' }) {
+export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'alerts' }) {
   const nav = useNav();
   const following = useStore((x) => x.follows.exams.includes(exam));
   const mine = useStore((x) => streamOf(x.profile));
@@ -81,13 +81,14 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' }) {
     if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
     else nav.toast(r === 'on' ? `You will get alerts for ${exam}` : 'Alerts turned off');
     // opened from the counsellor chat: once alerts are on, the student goes back to the chat (Shourya's rule, 14 Dec)
-    if (r === 'on' && from === 'chat') nav.back();
+    if (r === 'on' && from) nav.back();
   };
   return (
     <>
       <TopBar title={exam} back />
       <div className="page">
         {from === 'chat' && <p className="note profile-why">{following ? 'From your chat. You already get alerts for this exam; tap back to return to the chat.' : 'From your chat. Tap Get alerts and you go back to the chat.'}</p>}
+        {from === 'alerts' && <p className="note profile-why">{following ? 'From your inbox. You already get alerts for this exam; tap back to return to the inbox.' : 'From your inbox. Tap Get alerts and you go back to the inbox.'}</p>}
         <div className="hero-card">
           <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.conf && e.conf !== 'exact' && <Badge tone="amber">Dates expected</Badge>}</div>
           <h2 className="detail-title">{exam}</h2>

@@ -17,6 +17,8 @@ export interface UiState {
   adminUnlocked?: boolean;
   /** Wrong admin PIN tries in a row, and until when the PIN screen is locked after too many. */
   adminFails?: { n: number; until?: number };
+  /** The Alerts tab last open, so coming back from a screen an inbox message opened lands on the inbox again. */
+  alertsTab?: 'dates' | 'inbox';
 }
 
 const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', 'admin', 'serverAdmin', 'review', 'shortlist', 'prep', 'prepSubject', 'prepProgress']);

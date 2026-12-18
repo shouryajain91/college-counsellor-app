@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, CalendarDays, Inbox, Megaphone } from 'lucide-react';
+import { BellRing, CalendarDays, Inbox, Megaphone, MessageCircle } from 'lucide-react';
 import { Badge, Card, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
 import { toggleFollow } from '../lib/follow';
@@ -10,6 +10,12 @@ import { setState, useStore } from '../lib/store';
 import { validPhone } from './questions';
 import { openExternal } from '../lib/sources';
 import { shortName } from '../lib/names';
+import { markInboxRead, screenFor, screenLabel, viaTags } from '../lib/inbox';
+import { getUi, setUi } from '../lib/ui';
+import type { InboxItem } from '../lib/types';
+
+const KIND_ICON = { admin: Megaphone, alert: BellRing, followup: MessageCircle, reminder: CalendarDays, app: Inbox } as const;
+const whenText = (at: string) => new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 export function Alerts() {
   const nav = useNav();
@@ -17,11 +23,15 @@ export function Alerts() {
   const st = planStatus(s);
   const items = followedTimeline(s);
   const reminders = plannedReminders(items).length;
-  const [tab, setTab] = useState<'dates' | 'inbox'>(s.inbox.some((i) => !i.read) ? 'inbox' : 'dates');
+  // Unread messages open the inbox; otherwise the tab last open, so Back from a screen a message opened returns here.
+  const [tab, setTabNow] = useState<'dates' | 'inbox'>(s.inbox.some((i) => !i.read) ? 'inbox' : getUi().alertsTab ?? 'dates');
+  const setTab = (t: 'dates' | 'inbox') => { setTabNow(t); setUi({ alertsTab: t }); };
+  // what was unread when the screen opened keeps a New tag while the student is here
+  const [fresh] = useState(() => new Set(s.inbox.filter((i) => !i.read).map((i) => i.id)));
 
   useEffect(() => {
-    if (tab === 'inbox' && s.inbox.some((i) => !i.read)) setState((x) => ({ ...x, inbox: x.inbox.map((i) => ({ ...i, read: true })) }));
-  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (tab === 'inbox') { setUi({ alertsTab: 'inbox' }); void markInboxRead(); }
+  }, [tab, s.inbox.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unread = s.inbox.filter((i) => !i.read).length;
   return (
@@ -90,18 +100,28 @@ export function Alerts() {
 
         {tab === 'inbox' && (
           <>
-            {s.inbox.length === 0 && <Empty icon={<Inbox size={28} />}>No messages yet. Announcements from your counsellor show here.</Empty>}
-            {s.inbox.map((m) => (
-              <Card key={m.id} className="inbox-card">
-                <div className="college-top"><span className="ic-row"><Megaphone size={16} /><strong>{m.title}</strong></span>{m.from === 'admin' && <Badge tone="purple">Counsellor</Badge>}</div>
-                <span>{m.body}</span>
-                {m.link && <button className="link small" onClick={() => openExternal(m.link!)}>Open the link</button>}
-                <small className="muted">{new Date(m.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small>
-              </Card>
-            ))}
+            {s.inbox.length === 0 && <Empty icon={<Inbox size={28} />}>No messages yet. Every alert we send you, on WhatsApp, the website or this phone, and announcements from your counsellor show here.</Empty>}
+            {s.inbox.map((m) => <InboxCard key={m.id} m={m} isNew={fresh.has(m.id)} />)}
           </>
         )}
       </div>
     </>
+  );
+}
+
+/** One inbox message: what it says, when, where it was sent, and buttons for the page or app screen it is about. */
+function InboxCard({ m, isNew }: { m: InboxItem; isNew: boolean }) {
+  const nav = useNav();
+  const Icon = KIND_ICON[m.from] ?? Inbox;
+  const tags = viaTags(m);
+  const screen = screenFor(m);
+  return (
+    <Card className="inbox-card">
+      <div className="college-top"><span className="ic-row"><Icon size={16} /><strong>{m.title}</strong></span>{isNew && <Badge tone="blue">New</Badge>}</div>
+      {m.body && <span>{m.body}</span>}
+      {screen && <button className="link small" onClick={() => nav.push(screen)}>{screenLabel(screen)}</button>}
+      {m.link && <button className="link small" onClick={() => openExternal(m.link!)}>{m.from === 'admin' ? 'Open the link' : 'Open the source page'}</button>}
+      <small className="muted">{whenText(m.at)}{tags.length ? ` · ${tags.join(', ')}` : ''}</small>
+    </Card>
   );
 }

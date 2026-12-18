@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { cutoffsByCollege, data, examByName, ROUTE_EXAM } from './data';
 import { todayISO } from './format';
+import { logReminders } from './inbox';
 import { shortName } from './names';
 import { PREP_REMINDER_ID } from './prep/ids';
 import { eventSource, examSource, hostOf, isUrl, openExternal } from './sources';
@@ -90,13 +91,13 @@ export function listenForReminderTaps(): () => void {
 
 /** Plans phone reminders at 9 AM the day before and the day of each followed date. */
 export function plannedReminders(items: TimelineItem[], now = new Date()) {
-  const out: { id: number; title: string; body: string; at: Date; url?: string }[] = [];
+  const out: { id: number; title: string; body: string; at: Date; url?: string; exam?: string }[] = [];
   for (const it of items) {
     for (const [offset, prefix] of [[-1, 'Tomorrow'], [0, 'Today']] as const) {
       const at = new Date(`${it.date}T09:00:00`);
       at.setDate(at.getDate() + offset);
       if (at <= now) continue;
-      out.push({ id: hash(`${it.key}:${offset}`), title: `${prefix}: ${it.title}`, body: reminderBody(it), at, url: it.source });
+      out.push({ id: hash(`${it.key}:${offset}`), title: `${prefix}: ${it.title}`, body: reminderBody(it), at, url: it.source, exam: it.exam });
     }
   }
   return out.slice(0, 60);
@@ -118,6 +119,8 @@ export async function syncReminders(s: AppState): Promise<{ scheduled: number; n
       notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true }, extra: r.url ? { url: r.url } : undefined })),
     });
   }
+  // kept so that each reminder, once it has shown, also sits in the Alerts inbox (lib/inbox.ts)
+  logReminders(list);
   return { scheduled: list.length, native: true };
 }
 

@@ -91,7 +91,20 @@ export interface Profile {
   govtSchool?: boolean;
 }
 
-export interface InboxItem { id: string; at: string; title: string; body: string; from: 'admin' | 'app'; read?: boolean; /** https page the counsellor linked, if any. */ link?: string }
+/**
+ * One message in the Alerts inbox. from: 'admin' a counsellor announcement, 'alert' a date or news alert the server
+ * sent (WhatsApp, website notification), 'followup' a better answer to a chat question, 'reminder' a phone reminder
+ * this app showed, 'app' anything else the app wrote.
+ */
+export interface InboxItem {
+  id: string; at: string; title: string; body: string; from: 'admin' | 'app' | 'alert' | 'followup' | 'reminder'; read?: boolean;
+  /** https page the message linked, if any. */ link?: string;
+  /** The app screen it is about, as in an app link: exam/<name>, college/<name>, chat. */ app?: string;
+  /** Where it was sent: whatsapp, website, app. */ via?: string[];
+  /** For a server alert: its number on the server and the account it came to, so a read can be sent back. */ srv?: number; acct?: string;
+}
+/** A phone reminder that was set, kept until it has shown, then moved into the inbox. */
+export interface ReminderLogItem { id: number; title: string; body: string; at: string; url?: string; app?: string }
 export interface PlanSettings {
   trialDays: number; freeSearchesPerDay: number; freeChatsPerDay: number; freeAlerts: number;
   priceMonthly: number; priceYearly: number; adminPin: string;
@@ -122,6 +135,8 @@ export interface AppState {
   follows: { exams: string[]; colleges: number[] };
   shortlist: number[];
   inbox: InboxItem[];
+  /** Phone reminders set and not yet shown (lib/inbox.ts moves shown ones into the inbox). */
+  reminderLog?: ReminderLogItem[];
   plan: PlanState;
   settings: PlanSettings;
   chat: ChatMsg[];

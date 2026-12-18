@@ -36,7 +36,7 @@ const UNIT_LABEL: Record<Unit, string> = {
 };
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
 
-export function CollegeDetail({ id, from }: { id: number; from?: 'chat' }) {
+export function CollegeDetail({ id, from }: { id: number; from?: 'chat' | 'alerts' }) {
   const nav = useNav();
   const [scoreOpen, setScoreOpen] = useState(false);
   const s = useStore((x) => x);
@@ -92,12 +92,12 @@ export function CollegeDetail({ id, from }: { id: number; from?: 'chat' }) {
     if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
     else nav.toast(r === 'on' ? 'You will get alerts for this college' : 'Alerts turned off');
     // opened from the counsellor chat: once the student acts here, they go back to the chat (Shourya's rule, 14 Dec)
-    if (r === 'on' && from === 'chat') nav.back();
+    if (r === 'on' && from) nav.back();
   };
   const shortlist = () => {
     const was = getState().shortlist.includes(id);
     nav.toast(shortlistToast(id));
-    if (!was && from === 'chat') nav.back();
+    if (!was && from) nav.back();
   };
 
   return (
@@ -105,6 +105,7 @@ export function CollegeDetail({ id, from }: { id: number; from?: 'chat' }) {
       <TopBar title="College" back />
       <div className="page">
         {from === 'chat' && <p className="note profile-why">From your chat. Shortlist it or get its alerts and you go back to the chat, or tap back any time.</p>}
+        {from === 'alerts' && <p className="note profile-why">From your inbox. Shortlist it or get its alerts and you go back to the inbox, or tap back any time.</p>}
         <div className="hero-card">
           <div className="stats">
             {c.kind !== 'Other' && <Badge tone="blue">{c.kind}</Badge>}
