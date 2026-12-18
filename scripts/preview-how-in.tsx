@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LIVE_KEY, LIVE_URL } from '../src/lib/live';
 import { parseRoutes, routesFor } from '../src/lib/howIn';
-import { RouteCard } from '../src/screens/HowToGetIn';
+import { HowInBody } from '../src/screens/HowToGetIn';
 
 const COLLEGES: [number, string][] = [
   [1629, 'Chaitanya Bharathi Institute of Technology, Hyderabad'],
@@ -20,15 +20,13 @@ async function main() {
   for (const [id, name] of COLLEGES) {
     const res = await fetch(`${LIVE_URL}/rpc/college_admission_routes?cid=${id}`, { headers: { apikey: LIVE_KEY, Accept: 'application/json' } });
     const routes = routesFor(parseRoutes(await res.json()), 'Engineering');
-    const head = routes.length > 1 ? `How to get in (${routes.length} ways)` : 'How to get in';
-    const lead = routes.length > 1 ? `<p class="small muted how-lead">This college fills seats in ${routes.length} ways. You can try more than one.</p>` : '';
-    const cards = routes.map((r) => renderToStaticMarkup(<RouteCard r={r} open />)).join('');
-    parts.push(`<div class="phone"><p class="college">${name}</p><section class="section"><div class="section-head"><h2>${head}</h2></div>${lead}${cards}</section></div>`);
+    const body = renderToStaticMarkup(<HowInBody cid={id} routes={routes} category="OPEN" staticAll />);
+    parts.push(`<div class="phone"><p class="college">${name}</p>${body}</div>`);
   }
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
   process.stdout.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to get in: preview</title>
-<meta name="claude:search" content="A preview of the How to get in section of a college page in a student college app. Each college shows its admission routes as cards with the exams it takes, the steps to follow, who can apply and the documents to keep ready.">
+<meta name="claude:search" content="A preview of the How to get in section of a college page in a student college app: who can apply, then a pill for each exam or other way in; a picked pill shows its cutoff at the college, a timeline of steps, then fees, documents and tips.">
 <style>${css}
 body{background:#e9edf3;margin:0}
 .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:20px 12px 40px}
@@ -37,7 +35,8 @@ body{background:#e9edf3;margin:0}
 .phone{width:min(390px,100%);background:var(--bg);border-radius:22px;padding:14px 14px 4px;box-shadow:0 6px 24px rgba(19,35,58,.12)}
 .college{font-weight:700;font-size:16px;margin:4px 0 10px}
 </style></head><body>
-<div class="intro"><h1>How to get in, on the college page</h1><p>Real data for five colleges, as each would show on its page for an engineering student. On the phone each route's steps fold behind a "See the steps" button; here every route is shown open. It sits under "Exams that lead here".</p></div>
-<div class="wrap">${parts.join('')}</div></body></html>`);
+<div class="intro"><h1>How to get in, on the college page</h1><p>Real data for five colleges, as each would show on its page for an engineering student in the General category. Who can apply comes first. Tap an exam pill to see its cutoff at that college, the timeline, then fees and other details. Dashed pills are ways in without an entrance exam. The section sits under "Exams that lead here".</p></div>
+<div class="wrap">${parts.join('')}</div>
+<script>document.querySelectorAll('.phone').forEach(function(ph){ph.querySelectorAll('.how-pills .chip').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-way');ph.querySelectorAll('.how-pills .chip').forEach(function(x){x.classList.toggle('chip-on',x===b);x.setAttribute('aria-selected',String(x===b));});ph.querySelectorAll('.way-panel').forEach(function(p){p.hidden=p.getAttribute('data-way')!==k;});});});});</script></body></html>`);
 }
 void main();

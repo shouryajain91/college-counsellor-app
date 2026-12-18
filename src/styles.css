@@ -784,3 +784,26 @@ p { margin: 0; }
 .route-block { display: flex; flex-direction: column; gap: 3px; }
 .route-docs { margin: 0; padding-left: 18px; }
 .route-src { text-align: left; }
+
+/* How to get in: who can apply, then a pill per way in, then the picked way's cutoff, timeline and fees. */
+.how-elig { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px; background: var(--card, #fff); border: 1px solid var(--line, #e3e8ef); margin-bottom: 10px; }
+.how-pills { margin: 6px 0 10px; }
+.chip.chip-other { border-style: dashed; }
+.way-detail { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 14px; background: var(--card, #fff); border: 1px solid var(--line, #e3e8ef); }
+.way-head { display: flex; flex-direction: column; gap: 2px; }
+.way-head strong { font-size: 16px; }
+.way-block h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
+.way-block .route-block { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.way-cuts { display: flex; flex-direction: column; gap: 8px; }
+.way-cut { display: flex; flex-direction: column; gap: 1px; padding-left: 10px; border-left: 3px solid var(--brand, #2a6fdb); }
+.way-cut strong { font-size: 16px; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; display: flex; flex-direction: column; gap: 1px; padding: 0 0 12px 20px; border-left: 2px solid var(--line, #e3e8ef); margin-left: 5px; }
+.timeline li:last-child { border-left-color: transparent; padding-bottom: 4px; }
+.timeline li::before { content: ''; position: absolute; left: -7px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--card, #fff); border: 2px solid var(--brand, #2a6fdb); }
+.timeline .tl-when { font-weight: 600; color: var(--brand-dark, #1c4f9c); }
+.timeline .tl-gap::before { border-style: dashed; border-color: var(--muted); }
+.tl-next li::before { background: var(--brand, #2a6fdb); }
+.tl-route { margin-top: 4px; }
+.tl-route-name { display: block; font-weight: 600; margin: 4px 0 6px; }
+.way-panel[hidden] { display: none; }

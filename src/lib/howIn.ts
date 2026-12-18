@@ -118,3 +118,48 @@ export function parseRoutes(raw: unknown): AdmissionRoute[] {
       elig: r.elig ?? { class12: null, marks: null, domicile: null },
     }));
 }
+
+/** "not stated" and "not confirmed in sources read" say nothing to a student, so those values stay out. */
+export const said = (v: string | null | undefined): v is string => !!v && !/^not (stated|confirmed)|not confirmed in sources read/i.test(v.trim());
+
+/** One way a student can get a seat here: an entrance exam, class 12 marks, or the NRI quota, with every route that
+ *  uses it. Shourya, 18 Dec: eligibility first, then the exams as pills; a picked exam shows its cutoff, a timeline,
+ *  then fees and the rest. */
+export interface WayIn { key: string; label: string; db: string | null; kind: 'exam' | 'marks' | 'nri'; uses: { route: AdmissionRoute; use: string | null }[] }
+
+const MARKS = /\b(class\s*12|12th|intermediate|2nd PUC|PUC|board|qualifying exam)\b.*\b(marks?|merit|percentage)\b|^\s*(class\s*12|intermediate|board)\b/i;
+
+export function waysIn(routes: AdmissionRoute[]): WayIn[] {
+  const byKey = new Map<string, WayIn>();
+  for (const r of routes) {
+    for (const x of routeExams(r)) {
+      const nri = /\bNRI\b/i.test(x.exam) && !x.db;
+      const marks = !x.db && !nri && MARKS.test(x.exam);
+      // Class 12 marks that only set who may apply, or make up part of an exam's rank, are eligibility, not a way in.
+      if (marks && /eligib|of (the )?rank|weightage/i.test(x.use ?? '')) continue;
+      const kind: WayIn['kind'] = nri ? 'nri' : marks ? 'marks' : 'exam';
+      const label = kind === 'nri' ? 'NRI quota' : kind === 'marks' ? 'Class 12 marks' : (x.db ?? x.exam);
+      const key = kind === 'exam' ? label.toLowerCase() : kind;
+      const w = byKey.get(key) ?? { key, label, db: kind === 'exam' ? x.db : null, kind, uses: [] };
+      if (!w.uses.some((u) => u.route.id === r.id)) w.uses.push({ route: r, use: x.use });
+      byKey.set(key, w);
+    }
+  }
+  const order = { exam: 0, marks: 1, nri: 2 } as const;
+  return [...byKey.values()].sort((a, b) => order[a.kind] - order[b.kind]);
+}
+
+/** Class 12 subjects and marks that hold for most routes: taken from the first route that states them (a general
+ *  private-university route only when no other states them). */
+export function commonElig(routes: AdmissionRoute[]): { class12: string | null; marks: string | null } {
+  const ordered = [...routes.filter((r) => !isGeneralRoute(r)), ...routes.filter(isGeneralRoute)];
+  const clean = (v: string | null) => (said(v) && !/NMIMS|Symbiosis/.test(v) ? v : null);
+  const class12 = ordered.map((r) => clean(r.elig.class12)).find(Boolean) ?? null;
+  const marks = ordered.map((r) => clean(r.elig.marks)).find(Boolean) ?? null;
+  return { class12, marks };
+}
+
+/** Every step fee on a route, for the fees part ("Counselling registration: Rs 1,200 OC/BC"). */
+export function routeFees(r: AdmissionRoute): { t: string; fee: string }[] {
+  return stepsShown(r).filter((s) => said(s.fee) && !/^tuition( fee)?$/i.test(s.fee!.trim())).map((s) => ({ t: s.t, fee: s.fee! }));
+}

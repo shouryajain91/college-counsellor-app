@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coursesWords, docsShown, parseRoutes, routeExams, routesFor, sourceLine, stepsShown, type AdmissionRoute } from '../lib/howIn';
+import { commonElig, coursesWords, docsShown, parseRoutes, routeExams, routeFees, routesFor, sourceLine, stepsShown, waysIn, type AdmissionRoute } from '../lib/howIn';
 
 const base = (o: Partial<AdmissionRoute>): AdmissionRoute => ({
   id: 'tg-eapcet', name: 'Telangana EAPCET counselling', kind: 'state_counselling', conf: 'aggregator', own: false, note: null, generic: false,
@@ -40,5 +40,29 @@ describe('How to get in exam list', () => {
     ] });
     expect(routeExams(r).map((x) => x.exam)).toEqual(['TG EAPCET']);
     expect(routeExams({ ...r, progs: ['Architecture'] }).map((x) => x.exam)).toEqual(['NATA', 'TG EAPCET']);
+  });
+});
+
+describe('How to get in ways', () => {
+  const state = base({ id: 'tg-eapcet', exams: [{ e: 'TG EAPCET', db: 'TG EAPCET', use: 'Rank decides' }, { e: 'Intermediate / class 12 marks', db: null, use: 'Eligibility (45% OC).' }],
+    elig: { class12: 'Maths, Physics, Chemistry', marks: '45% OC', domicile: 'Local status' } });
+  const catB = base({ id: 'tg-bcategory', kind: 'direct_merit', exams: [
+    { e: 'NRI quota (class 12 marks)', db: null, use: 'Up to 15% of seats' },
+    { e: 'JEE Main', db: 'JEE Main', use: 'Category-B seats go first to JEE Main' },
+    { e: 'TG EAPCET', db: 'TG EAPCET', use: 'Then EAPCET rank holders' },
+    { e: 'Class 12 marks', db: null, use: 'Any seats left go on class 12 marks' },
+  ], elig: { class12: 'Same as EAPCET', marks: '45%', domicile: null },
+    steps: [{ t: 'Apply', w: 'July', at: null, d: null, fee: 'Set by each college' }, { t: 'Join', w: null, at: null, d: null, fee: 'Tuition fee' }] });
+  it('lists exams first, then class 12 marks, then the NRI quota, each once with every route', () => {
+    const w = waysIn([state, catB]);
+    expect(w.map((x) => x.label)).toEqual(['TG EAPCET', 'JEE Main', 'Class 12 marks', 'NRI quota']);
+    expect(w[0].uses.map((u) => u.route.id)).toEqual(['tg-eapcet', 'tg-bcategory']);
+  });
+  it('takes class 12 marks used only for eligibility as eligibility, not a way in', () => {
+    expect(waysIn([state]).map((x) => x.label)).toEqual(['TG EAPCET']);
+  });
+  it('shows the eligibility most routes share first, and real step fees only', () => {
+    expect(commonElig([catB, state].reverse())).toEqual({ class12: 'Maths, Physics, Chemistry', marks: '45% OC' });
+    expect(routeFees(catB)).toEqual([{ t: 'Apply', fee: 'Set by each college' }]);
   });
 });
