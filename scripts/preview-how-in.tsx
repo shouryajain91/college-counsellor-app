@@ -10,6 +10,8 @@ import { HowInBody } from '../src/screens/HowToGetIn';
 const COLLEGES: [number, string][] = [
   [138, 'Delhi Technological University'],
   [142, 'IIIT-Delhi'],
+  [2272, 'Plaksha University'],
+  [2331, 'KIIT, Bhubaneswar'],
   [1629, 'Chaitanya Bharathi Institute of Technology, Hyderabad'],
   [901, 'R.V. College of Engineering, Bengaluru'],
   [51, 'NIT Warangal'],
