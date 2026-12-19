@@ -1,0 +1,40 @@
+name: Preview home-state check (branch only)
+
+# Builds a one-file preview of the home-state (domicile) check with a demo student, screenshots it in headless
+# Chrome and saves it on the preview-domicile branch (never main). Builds no APK and publishes no app update.
+on:
+  push:
+    branches: [domicile-check]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - name: Build the one-file page
+        run: |
+          npx vite build --config scripts/preview-domicile/vite.config.ts
+          node scripts/preview-domicile/inline.mjs > /tmp/domicile-preview.html
+      - name: Screenshot the questions and the results
+        run: |
+          cp /tmp/domicile-preview.html /tmp/p.html
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=6000 --window-size=412,2400 --screenshot=/tmp/domicile-results.png file:///tmp/p.html
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=6000 --window-size=412,2200 --screenshot=/tmp/domicile-form.png 'file:///tmp/p.html#form'
+          ls -la /tmp/domicile-results.png /tmp/domicile-form.png
+      - name: Save on the preview-domicile branch
+        run: |
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git checkout --orphan preview-domicile && git rm -rfq . && git clean -fdq && cp /tmp/domicile-preview.html /tmp/domicile-results.png /tmp/domicile-form.png .
+          git add domicile-preview.html domicile-results.png domicile-form.png && git commit -qm "Preview from ${GITHUB_SHA::7}"
+          git push -f origin preview-domicile

@@ -54,6 +54,25 @@ export interface Dataset {
 
 /** A student's result in one exam. When status is 'upcoming' the numbers are the student's own estimate. */
 export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categoryRank?: number; percentile?: number; score?: number }
+/** Answers to the domicile checker. Each is unset until answered. A state is a name from the rules, or 'Outside India'. */
+export interface DomicileAnswers {
+  born?: string;
+  /** Where the father and the mother were born (one or two states). */
+  parentBorn?: string[];
+  /** The state of each school stage: classes 1-5, 6-8, 9-10 and 11-12 (11-12 is where class 12 is or will be passed). */
+  school?: { c1_5?: string; c6_8?: string; c9_10?: string; c11_12?: string };
+  /** The state the family lives in now, and for how many years. */
+  lives?: string;
+  livesYears?: number;
+  /** States whose domicile, residence or permanent resident certificate the student, or a parent, already holds ([] = none). */
+  ownCert?: string[];
+  parentCert?: string[];
+  /** A parent's job: Government of India or central PSU, defence or CAPF, a state government (cadre: which state),
+   *  or an IAS/IPS/IFoS officer (cadre: which state); posted: where they work now; hometown: a soldier's declared home state. */
+  job?: { kind: 'none' | 'central' | 'defence' | 'state' | 'ais'; posted?: string; cadre?: string; hometown?: string };
+  savedAt?: string;
+}
+
 export interface Profile {
   name: string;
   /** Broad stream: Engineering, Medical, Design, Law, Sciences or Commerce. Older profiles have none and count as Engineering. */
@@ -75,6 +94,8 @@ export interface Profile {
   alsoHome?: string[];
   /** States the student said no to, so the app doesn't ask again. */
   notHome?: string[];
+  /** The student's answers to the domicile checker, which works out the states they count as a home-state student of. */
+  domicile?: DomicileAnswers;
   category: Category;
   gender: Gender;
   scores: Record<string, ExamScore>;

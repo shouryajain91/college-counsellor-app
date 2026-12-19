@@ -993,3 +993,41 @@ p { margin: 0; }
 .aid-list-nums s { font-size: 12px; color: #6b7a8c; }
 .aid-list-nums strong { color: var(--green-dark); }
 .cp-high-cost { display: block; margin-top: 4px; font-weight: 650; color: var(--green-dark); }
+
+/* Home-state (domicile) check, 19 Dec 2026. Rich gradients with a sheen, per Shourya's design rule. */
+.dc-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; color: #fff; border-radius: 22px; padding: 20px;
+  background: linear-gradient(135deg, #5b3fd1 0%, #378add 55%, #1d9e75 120%); box-shadow: 0 12px 30px rgba(91, 63, 209, .28); }
+.dc-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 38%); pointer-events: none; }
+.dc-hero small { opacity: .9; font-weight: 650; font-size: 13px; }
+.dc-hero strong { font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.dc-hero span { font-size: 13.5px; opacity: .95; }
+.dc-entry { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; border: 0; text-align: left; color: #fff; border-radius: 18px; padding: 16px;
+  background: linear-gradient(135deg, #6a4be0 0%, #4c7fe0 60%, #2fb08a 130%); box-shadow: 0 10px 24px rgba(106, 75, 224, .25); margin: 4px 0 14px; }
+.dc-entry::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 40%); pointer-events: none; }
+.dc-entry span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.dc-entry strong { font-size: 15.5px; } .dc-entry small { opacity: .9; font-size: 12.5px; }
+.dc-entry:active { transform: scale(.985); }
+.dc-form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.dc-q { background: linear-gradient(180deg, #ffffff 0%, #f4f8fd 100%); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 10px rgba(31, 111, 191, .06); }
+.dc-q h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-dark); }
+.dc-q p { margin: 0; }
+.dc-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.dc-field > span { flex: 1; color: var(--text); }
+.dc-select { flex: 1.3; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; color: var(--text); }
+.dc-sub { font-size: 13px; color: var(--muted, #6b7280); }
+.dc-group { font-size: 14px; margin: 18px 2px 8px; color: var(--text); }
+.dc-card { display: flex; flex-direction: column; gap: 8px; border-left: 4px solid var(--line); }
+.dc-card.v-yes { border-left-color: #1d9e75; background: linear-gradient(135deg, #ffffff 0%, #eefaf5 100%); }
+.dc-card.v-can { border-left-color: #378add; background: linear-gradient(135deg, #ffffff 0%, #eef5fd 100%); }
+.dc-card.v-limited { border-left-color: #7a5af0; background: linear-gradient(135deg, #ffffff 0%, #f3f0fe 100%); }
+.dc-card.v-maybe { border-left-color: #e0a12b; background: linear-gradient(135deg, #ffffff 0%, #fdf7ea 100%); }
+.dc-card-head { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; text-align: left; color: var(--text); width: 100%; }
+.dc-card-head > span { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.dc-card-head small { font-size: 12px; }
+.dc-get { margin: 0; font-size: 13px; color: var(--brand-dark); background: rgba(55, 138, 221, .08); border-radius: 10px; padding: 8px 10px; }
+.dc-way { font-size: 13px; line-height: 1.45; display: flex; flex-direction: column; gap: 2px; }
+.dc-way small { color: var(--muted, #6b7280); font-size: 12px; }
+.dc-way .dc-check { color: #a16207; }
+.dc-others ul { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; }
+.dc-applied { font-size: 13px; color: #157a5b; background: rgba(29, 158, 117, .1); border-radius: 10px; padding: 8px 10px; margin: 8px 0 0; }
+.dc-plist { margin-top: -6px; margin-bottom: 14px; }

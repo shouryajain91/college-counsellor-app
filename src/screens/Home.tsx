@@ -1,4 +1,6 @@
 import { nirfOf, nirfSortKey } from '../lib/nirf';
+import { MapPinned } from 'lucide-react';
+import { checkAll } from '../lib/domicileCheck';
 import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Columns3, Compass, Crown, Gauge, Heart, ListOrdered, MessageCircle, Sparkles, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
@@ -134,6 +136,8 @@ export function Home() {
           <ArrowRight size={18} />
         </button>
 
+        <DomicileEntry />
+
         <Section title={following ? 'Your next dates' : `Coming up for ${firstExam}`} action={<button className="link" onClick={() => nav.push({ name: 'alerts' })}>All dates</button>}>
           <div className="card dates">
             {upcoming.length === 0 && <p className="muted small">Nothing coming up yet.</p>}
@@ -150,6 +154,23 @@ export function Home() {
       </div>
       <ScoreSheet open={scoreOpen} only={awaitingScore(p)} onClose={() => setScoreOpen(false)} />
     </>
+  );
+}
+
+/** The home-state check: what it found, or an ask to run it. Domicile decides which state seats a student gets. */
+function DomicileEntry() {
+  const nav = useNav();
+  const p = useStore((x) => x.profile)!;
+  const yes = p.domicile ? checkAll(p.domicile, p).filter((r) => r.verdict === 'yes').map((r) => r.state) : [];
+  return (
+    <button className="dc-entry" onClick={() => nav.push({ name: 'domicile' })}>
+      <MapPinned size={22} />
+      <span>
+        <strong>{p.domicile ? (yes.length ? `Home-state seats in ${yes.slice(0, 3).join(', ')}${yes.length > 3 ? ` and ${yes.length - 3} more` : ''}` : 'No home-state seats found yet') : 'Which states count you as their student?'}</strong>
+        <small>{p.domicile ? 'Your domicile check, used in your college lists' : 'Check your domicile in 1 minute and get the right state seats in your lists'}</small>
+      </span>
+      <ArrowRight size={18} />
+    </button>
   );
 }
 

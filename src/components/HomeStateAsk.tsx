@@ -17,6 +17,7 @@ export function HomeStateAsk({ state, via, exam }: { state: string; via: string;
       <strong><MapPin size={15} /> Are you also a student of {state}?</strong>
       <p>{via} is {state}'s {exam ? 'entrance exam' : 'counselling'}, and most of its seats are for {state} students. Your home state is {p.homeState}. If you also count as a {state} student, those seats open to you too.</p>
       <DomicileRuleBox state={state} p={p} />
+      <button className="link-btn" onClick={() => nav.push({ name: 'domicile' })}>Not sure? Check your domicile for every state</button>
       <div className="row-btns">
         <button className="btn btn-soft" onClick={() => answer(false)}>No</button>
         <button className="btn btn-primary" onClick={() => answer(true)}>Yes, add {state}</button>

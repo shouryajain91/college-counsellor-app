@@ -26,6 +26,7 @@ import { Scholarships } from './screens/Scholarships';
 import { Saved } from './screens/Saved';
 import { Similar } from './screens/Similar';
 import { Compare } from './screens/Compare';
+import { DomicileCheck } from './screens/DomicileCheck';
 import { Choices } from './screens/Choices';
 import { PrepMock } from './screens/prep/PrepMock';
 import { showPrepTab } from './lib/prep/bank';
@@ -98,6 +99,7 @@ function render(s: Screen) {
     case 'prepPapers': return <PrepPapers />;
     case 'prepImport': return staffOnly(PrepImport);
     case 'prepChapters': return <PrepChapters />;
+    case 'domicile': return <DomicileCheck />;
   }
 }
 

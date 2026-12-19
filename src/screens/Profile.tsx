@@ -190,6 +190,7 @@ export function Profile({ why }: { why?: string } = {}) {
         {why && <p className="note profile-why">{why}</p>}
         <PlanBanner />
         <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
+        <div className="plist dc-plist"><button className="prow" onClick={() => nav.push({ name: 'domicile' })}><span><small>Domicile check</small><strong>{p.domicile ? 'See where you count as a home-state student' : 'Check which states count you as their student'}</strong></span><ChevronRight size={18} /></button></div>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
         <Section title="For scholarships"><div className="plist">{extraQuestionsFor(p).map(row)}</div></Section>
         <MovePhone />
