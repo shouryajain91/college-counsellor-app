@@ -47,7 +47,7 @@ jobs:
           cp /tmp/new-look-preview.html /tmp/p.html
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,1800 --screenshot=/tmp/new-look-home.png file:///tmp/p.html
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --dump-dom file:///tmp/p.html > /tmp/new-look-home-dom.html
-          grep -c 'ux-story' /tmp/new-look-home-dom.html
+          grep -c 'ux-insight' /tmp/new-look-home-dom.html
           for v in story college exam; do
             google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,1400 --screenshot=/tmp/new-look-$v.png "file:///tmp/p.html#$v"
           done
