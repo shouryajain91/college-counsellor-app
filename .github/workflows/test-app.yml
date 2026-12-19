@@ -35,6 +35,8 @@ jobs:
           npx vite-node scripts/pull-full.ts || echo "Full data pull failed; bundling the sample"
           NEW_UX=1 npm run build
           grep -q "ux-ask" dist/assets/*.js
+          # The app names no real person anywhere (rule of 19 Dec); the release address on GitHub is the only match allowed.
+          ! grep -ohiE "shourya[a-z0-9]*" dist/assets/* | grep -viE "^shouryajain91$"
       - name: Build the one-file preview page
         run: |
           npx vite build --config scripts/preview-app/vite.config.ts
