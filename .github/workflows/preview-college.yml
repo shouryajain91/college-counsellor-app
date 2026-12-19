@@ -4,7 +4,7 @@ name: Preview college page (branch only)
 # preview-college-page branch (never main). Builds no APK and publishes no app update.
 on:
   push:
-    branches: [redesign, usp-highlights]
+    branches: [redesign, usp-highlights, scholarship-predictor]
   workflow_dispatch:
 
 permissions:

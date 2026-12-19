@@ -29,6 +29,8 @@ import { feeText, seatsText, sortOffered } from '../lib/offered';
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
+import { CostAfterAid, costLine } from '../components/CostAfterAid';
+import { costAfterAid } from '../lib/aid';
 import { StateSeatsTag } from '../components/StateSeats';
 import { HowInBody, nextForCollege, nextWords, RemindButton, type DateEntry } from './HowToGetIn';
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
@@ -118,6 +120,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   // Colleges with no cutoff at all that pick by their own test, an interview or marks: say how, with a rough guide.
   const guide = (cutoffsByCollege.get(id) ?? []).length ? null : admissionGuide(id);
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
+  // Central, state and college schemes that can take money off the fee here (scholarship predictor).
+  const aidCount = costAfterAid(c, p).lines.length;
   const picked = pickedBranches(p);
   const mains = mainRows(rows, p.category);
   const mainKeys = new Set(mains.map((r) => `${r.r}|${r.q}|${r.k}`));
@@ -193,7 +197,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <p className="muted cp-place"><MapPin size={14} /> {placeOf(c)}</p>
           <Kpis c={c} stream={stream} facts={facts} standing={standing} onFee={fees.length ? () => setFeeOpen(true) : undefined} />
           {next && <NextStrip cid={id} next={next} today={today} onMore={() => setTab('admissions')} />}
-          <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} onScholarships={toFees} />
+          <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} cost={costLine(c, p)} onScholarships={toFees} />
         </div>
 
         <div ref={tabsTop} className="cp-tabs-top" />
@@ -233,9 +237,10 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
 
           <AboutCollege facts={facts} stream={stream} />
 
-          {(fees.length > 0 || schemes.length > 0) && (
+          {(fees.length > 0 || schemes.length > 0 || aidCount > 0) && (
             <Section title="Fees and scholarships">
               <div id={`cp-fees-${id}`} className="cp-anchor" />
+              <CostAfterAid c={c} p={p} />
               {fees.length > 0 && <Card className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card>}
               {schemes.map((x) => {
                 const r = evalScholarship(x, p);
@@ -360,9 +365,9 @@ function VerdictBadge({ v }: { v: Verdict }) {
 
 /** Top of the page, highlighted (Shourya, 19 Dec): what stands out about the college, then its scholarships, with the
  *  best one for the student or the biggest offer here. Shows nothing when the college has neither. */
-function Highlights({ points, p, schemes, onScholarships }: { points: string[]; p: Profile; schemes: typeof data.scholarships; onScholarships: () => void }) {
+function Highlights({ points, p, schemes, cost, onScholarships }: { points: string[]; p: Profile; schemes: typeof data.scholarships; cost: string | null; onScholarships: () => void }) {
   const nav = useNav();
-  if (!points.length && !schemes.length) return null;
+  if (!points.length && !schemes.length && !cost) return null;
   const res = schemes.map((x) => evalScholarship(x, p));
   const best = res.find((r) => r.verdict === 'Eligible') ?? res.find((r) => r.verdict === 'Possibly') ?? null;
   const top = Math.max(0, ...schemes.flatMap((x) => x.tiers.filter((t) => t.type === 'pct_of_fee').map((t) => t.value ?? 0)));
@@ -378,10 +383,18 @@ function Highlights({ points, p, schemes, onScholarships }: { points: string[]; 
           </ul>
         </>
       )}
+      {n === 0 && cost && (
+        <div className="cp-high-aid">
+          <div className="college-top"><span className="cp-high-aid-title"><Award size={15} /> Scholarships for you here</span></div>
+          <small>{cost}</small>
+          <div className="cp-chance-btns"><button className="link small cp-link" onClick={onScholarships}>See how <ChevronRight size={14} /></button></div>
+        </div>
+      )}
       {n > 0 && (
         <div className="cp-high-aid">
           <div className="college-top"><span className="cp-high-aid-title"><Award size={15} /> {n} scholarship{n === 1 ? '' : 's'} here</span>{best ? <VerdictBadge v={best.verdict} /> : !missing ? <Badge>None for you yet</Badge> : null}</div>
           <small>{best ? `${best.s.name}${best.best ? `: ${describeTier(best.best.tier)}` : ''}` : top > 0 ? `Up to ${top}% of fees off for students who qualify.` : `${schemes[0].name}${n > 1 ? ` and ${n - 1} more` : ''}.`}</small>
+          {cost && <small className="cp-high-cost">{cost}</small>}
           <div className="cp-chance-btns">
             <button className="link small cp-link" onClick={onScholarships}>See {n === 1 ? 'it' : 'them all'} <ChevronRight size={14} /></button>
             {missing && <button className="link small cp-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check</button>}

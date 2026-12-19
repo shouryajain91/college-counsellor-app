@@ -12,6 +12,7 @@ const FIELD_LABEL: Record<string, string> = {
   institution_type: 'type of college', admission_route: 'how you are admitted', year_of_study: 'year of study',
   govt_school: 'government school', first_graduate: 'first graduate in family', hosteller: 'staying in hostel',
   rank_order_in_college: 'your merit position at the college', domicile_state: 'home state',
+  class12_pcm_pct: 'Class 12 PCM marks', class10_pct: 'Class 10 marks', defence_ward: 'defence family',
 };
 
 const inRange = (v: number, min: number | null, max: number | null) => (min == null || v >= min) && (max == null || v <= max);
@@ -65,6 +66,21 @@ export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: st
       return p.hosteller == null ? { ok: null, why: label } : { ok: p.hosteller, why: label };
     case 'first_graduate':
       return p.firstGraduate == null ? { ok: null, why: label } : { ok: p.firstGraduate, why: label };
+    case 'govt_school':
+      return p.govtSchool == null ? { ok: null, why: label } : { ok: p.govtSchool, why: text ?? label };
+    case 'class12_pcm_pct':
+      if (p.class12PcmPct == null) return { ok: null, why: label };
+      return { ok: inRange(p.class12PcmPct, min, max), why: `${min}%+ in Class 12 PCM` };
+    case 'class10_pct':
+      if (p.class10Pct == null) return { ok: null, why: label };
+      return { ok: inRange(p.class10Pct, min, max), why: `${min}%+ in Class 10` };
+    case 'defence_ward': {
+      // A plain "yes" (any defence or police family) settles it; a narrower rule (ward of a martyr, gallantry award) stays to check.
+      const why = text && text !== 'yes' ? `for a ${text}` : 'for defence families';
+      if (p.defenceWard === false) return { ok: false, why };
+      if (p.defenceWard && (!text || text === 'yes' || /dependent of defence/i.test(text))) return { ok: true, why };
+      return { ok: null, why };
+    }
     case 'course': {
       // "BE/BTech or MBBS", "BSc… in natural and basic sciences": a course list that leaves out the student's stream rules them out.
       const said = COURSE_WORDS.filter(([, re]) => re.test(text ?? '')).map(([st]) => st);

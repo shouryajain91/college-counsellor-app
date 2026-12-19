@@ -16,6 +16,8 @@ export interface College {
   feeSrc?: string;
   /** A short note on the fee, e.g. how an estimate was made. */
   feeNote?: string;
+  /** Tuition alone, in rupees a year, when the college or its fee regulator publishes it. Most fee waivers are a share of this. */
+  tuitionYear?: number;
 }
 export type FeeConf = 'official' | 'listed' | 'estimate';
 export interface Route { name: string; unit: Unit; year: number }
@@ -38,7 +40,8 @@ export interface Exam {
 export interface CalEvent { id: number; kind: string; date: string; conf: string; label: string; exams: string[]; source?: string }
 /** [field, exam, min, max, text] */
 export type Cond = [string, string | null, number | null, number | null, string | null];
-export interface Tier { label: string; type: string; value: number | null; period: string; cap?: number; conds: Cond[] }
+/** applies: what a pct_of_fee tier is a share of (tuition, all_inclusive_academic, any...), as the scheme says. */
+export interface Tier { label: string; type: string; value: number | null; period: string; cap?: number; conds: Cond[]; applies?: string[] }
 export interface Scholarship {
   id: number; name: string; level: 'central' | 'state' | 'college'; state?: string; college_ids?: number[]; tiers: Tier[];
 }
@@ -89,6 +92,10 @@ export interface Profile {
   hosteller?: boolean;
   firstGraduate?: boolean;
   govtSchool?: boolean;
+  /** Child or ward of a serving, retired or martyred member of the armed forces or police (scholarships only). */
+  defenceWard?: boolean;
+  /** Class 12 average in Physics, Chemistry and Maths, which some engineering scholarships use instead of the overall %. */
+  class12PcmPct?: number;
 }
 
 /**

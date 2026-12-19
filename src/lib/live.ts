@@ -193,7 +193,7 @@ export function toCollege(r: CollegeRow): College {
  *  colleges with no published fee, an estimate from similar colleges (kept apart so it is never shown as a fact). */
 export interface FeeRow {
   id: number; fee_est_lakh?: number | string | null; fee_conf?: string | null; fee_years?: number | string | null;
-  fee_source?: string | null; fee_note?: string | null;
+  fee_source?: string | null; fee_note?: string | null; tuition_per_year?: number | string | null;
 }
 const FEE_CONF: Record<string, FeeConf> = { official: 'official', 'proxy-high': 'listed', 'proxy-low': 'estimate' };
 const plain = (s: string | null | undefined, max: number) => {
@@ -220,9 +220,11 @@ export function applyFees(colleges: College[], rows: FeeRow[]): void {
     if (src) c.feeSrc = src;
     const note = plain(r.fee_note, 140);
     if (note) c.feeNote = note;
+    const tui = n(r.tuition_per_year);
+    if (tui != null && tui > 0) c.tuitionYear = tui;
   }
 }
-export const FEE_SELECT = 'id,fee_est_lakh,fee_conf,fee_years,fee_source,fee_note';
+export const FEE_SELECT = 'id,fee_est_lakh,fee_conf,fee_years,fee_source,fee_note,tuition_per_year';
 /** Fee labels for these colleges. Optional: if the server does not share them yet, fees show as before. */
 async function addFees(f: Fetch, colleges: College[], signal?: AbortSignal) {
   try {
@@ -252,7 +254,7 @@ export function toExam(r: ExamRow): Exam {
 }
 
 interface CondRow { field?: string; exam?: string | null; min?: number | null; max?: number | null; text?: string | null }
-interface TierRow { label?: string; type?: string; value?: number | null; period?: string; cap?: number | null; conds?: CondRow[] }
+interface TierRow { label?: string; type?: string; value?: number | null; period?: string; cap?: number | null; conds?: CondRow[]; applies?: unknown }
 interface ScholarshipRow { id: number; name: string; level: string; state: string | null; college_id: number | null; tiers: TierRow[] | null }
 export function toScholarship(r: ScholarshipRow): Scholarship | null {
   if (r.level !== 'central' && r.level !== 'state' && r.level !== 'college') return null;
@@ -260,6 +262,7 @@ export function toScholarship(r: ScholarshipRow): Scholarship | null {
     const conds: Cond[] = (t.conds ?? []).filter((c) => c && c.field).map((c) => [c.field!, c.exam ?? null, c.min ?? null, c.max ?? null, c.text ?? null]);
     const tier: Tier = { label: t.label ?? '', type: t.type ?? 'unknown', value: t.value ?? null, period: t.period ?? 'year', conds };
     if (t.cap != null) tier.cap = t.cap;
+    if (Array.isArray(t.applies) && t.applies.length) tier.applies = t.applies.map(String);
     return tier;
   });
   const s: Scholarship = { id: r.id, name: r.name, level: r.level, tiers };

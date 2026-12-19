@@ -951,3 +951,45 @@ p { margin: 0; }
 .cp-high-list li svg { flex-shrink: 0; margin-top: 2px; color: #b7791f; }
 .cp-high-aid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
 .cp-high-aid-title { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 13.5px; color: var(--cp-green); }
+
+/* Scholarship predictor: cost after scholarships (rich, with gradient and sheen, per Shourya's rule 19 Dec). */
+.aid-cost, .aid-list {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 14px 14px 12px; margin: 0 0 12px;
+  background: linear-gradient(150deg, #e9f8f1 0%, #eef5fd 55%, #f6f0ff 100%);
+  border: 1px solid rgba(29, 158, 117, .22); box-shadow: 0 8px 22px rgba(19, 122, 90, .12), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.aid-cost::before, .aid-list::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 46%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0));
+}
+.aid-cost > *, .aid-list > * { position: relative; }
+.aid-cost-head { display: flex; align-items: center; gap: 6px; color: var(--green-dark); margin-bottom: 8px; }
+.aid-cost-nums { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+.aid-cost-nums > div { display: flex; flex-direction: column; }
+.aid-cost-nums small { color: #4b5d73; font-size: 12px; }
+.aid-was { text-decoration: line-through; color: #6b7a8c; font-weight: 650; }
+.aid-now { flex: 1; padding: 8px 12px; border-radius: 14px; color: #fff;
+  background: linear-gradient(135deg, #22b585 0%, #1d9e75 45%, #157f9e 100%);
+  box-shadow: 0 6px 16px rgba(29, 158, 117, .35), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.aid-now small { color: rgba(255, 255, 255, .88); }
+.aid-now strong { font-size: 22px; line-height: 1.15; }
+.aid-line { padding: 8px 10px; border-radius: 12px; margin-top: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7)); border: 1px solid rgba(55, 138, 221, .14); }
+.aid-line.aid-extra { opacity: .9; }
+.aid-line-top { display: flex; gap: 8px; align-items: center; }
+.aid-line-top strong { font-size: 14px; }
+.aid-line small { display: block; color: #4b5d73; margin-top: 2px; }
+.aid-odds { flex-shrink: 0; font-size: 11px; font-weight: 750; padding: 2px 8px; border-radius: 999px; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+.aid-odds.o-sure { background: linear-gradient(135deg, #2cc391, #138a63); }
+.aid-odds.o-likely { background: linear-gradient(135deg, #5aa6ee, #1f6fbf); }
+.aid-odds.o-check { background: linear-gradient(135deg, #f6c04f, #d98a12); }
+.aid-also { margin: 10px 0 0; font-size: 12px; color: #4b5d73; font-weight: 650; }
+.aid-fine { margin: 10px 0 0; font-size: 11px; color: #6b7a8c; }
+.aid-list-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid rgba(55, 138, 221, .14);
+  border-radius: 12px; padding: 9px 10px; margin-bottom: 6px; background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .75)); }
+.aid-list-row > span:first-child { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.aid-list-row small { color: #4b5d73; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aid-list-nums { display: flex; flex-direction: column; align-items: flex-end; }
+.aid-list-nums s { font-size: 12px; color: #6b7a8c; }
+.aid-list-nums strong { color: var(--green-dark); }
+.cp-high-cost { display: block; margin-top: 4px; font-weight: 650; color: var(--green-dark); }

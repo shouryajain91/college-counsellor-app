@@ -7,7 +7,10 @@ import { canUse } from '../lib/plan';
 import { describeTier, fitsStream, myScholarships, type Verdict } from '../lib/scholarships';
 import { useStore } from '../lib/store';
 import type { Scholarship } from '../lib/types';
-import { EditSheet, EXTRA_QUESTIONS } from './Profile';
+import { EditSheet, extraQuestionsFor, QUESTION_FOR_FIELD } from './Profile';
+import { costAfterAid, rupees } from '../lib/aid';
+import { checkCond } from '../lib/scholarships';
+import { shortName } from '../lib/names';
 import type { Question } from './questions';
 
 const TONE: Record<Verdict, 'green' | 'amber' | 'gray'> = { Eligible: 'green', Possibly: 'amber', 'Not eligible': 'gray' };
@@ -28,7 +31,15 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
   // A college's own scheme only counts for the student when that college is on their list or within reach.
   const mine = useMemo(() => myScholarships(p, s, predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id)), [p, s.shortlist, s.follows.colleges]);
   const [editing, setEditing] = useState<Question | null>(null);
-  const asks = EXTRA_QUESTIONS.filter((q) => (q.id === 'income' && !p.incomeInr) || (q.id === 'marks' && p.class12Pct == null));
+  // Ask only what a "check a detail" scheme is waiting on, income and marks first.
+  const waiting = new Set(mine.filter((r) => r.verdict === 'Possibly' && r.best).flatMap((r) => r.best!.tier.conds.filter((c) => checkCond(c, p).ok === null).map((c) => QUESTION_FOR_FIELD[c[0]]).filter(Boolean)));
+  const asks = extraQuestionsFor(p).filter((q) => (q.id === 'income' && !p.incomeInr) || (q.id === 'marks' && p.class12Pct == null) || waiting.has(q.id)).slice(0, 3);
+  // What each of the student's colleges costs once scholarships come off, cheapest first.
+  const costs = useMemo(() => [...new Set([...s.shortlist, ...s.follows.colleges])]
+    .map((id) => collegeById.get(id)).filter((c): c is NonNullable<typeof c> => !!c)
+    .map((c) => ({ c, v: costAfterAid(c, p) }))
+    .filter((x) => x.v.fee != null)
+    .sort((a, b) => a.v.afterLikely! - b.v.afterLikely!), [p, s.shortlist, s.follows.colleges]);
   const eligible = mine.filter((r) => r.verdict === 'Eligible').length;
 
   return (
@@ -55,10 +66,23 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
             {asks.map((q) => (
               <button key={q.id} className="ask-card" onClick={() => setEditing(q)}>
                 <span className="ask-ic"><CircleHelp size={20} /></span>
-                <span><strong>{q.id === 'income' ? 'Add your family income' : 'Add your Class 12 marks'}</strong><small>{q.why(p)}</small></span>
+                <span><strong>{q.title(p)}</strong><small>{q.why(p)}</small></span>
                 <ChevronRight size={18} />
               </button>
             ))}
+            {costs.length > 0 && (
+              <div className="aid-list">
+                <div className="aid-cost-head"><Wallet size={16} /> <strong>Your colleges, after scholarships</strong></div>
+                {costs.slice(0, 6).map(({ c, v }) => (
+                  <button key={c.id} className="aid-list-row" onClick={() => nav.push({ name: 'college', id: c.id })}>
+                    <span><strong>{shortName(c)}</strong><small>{v.lines.filter((l) => l.counted).map((l) => l.s.name.replace(/ \(company\/trust\)$/, '')).join(' + ') || 'No scholarship found for you yet'}</small></span>
+                    <span className="aid-list-nums">{v.afterLikely! < v.fee! && <s>{rupees(v.fee!)}</s>}<strong>{rupees(v.afterLikely!)}</strong></span>
+                    <ChevronRight size={16} />
+                  </button>
+                ))}
+                <small className="muted">Course fee minus the scholarships that are sure or likely for you. Tap a college to see which.</small>
+              </div>
+            )}
             {mine.length === 0 && <Empty icon={<Wallet size={28} />}>No matches yet. The details above help us find more.</Empty>}
             {mine.map((r) => (
               <Card key={r.s.id} className="sch" onClick={() => setOpen(open === r.s.id ? null : r.s.id)}>

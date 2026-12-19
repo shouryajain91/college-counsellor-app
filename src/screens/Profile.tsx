@@ -67,7 +67,55 @@ export const EXTRA_QUESTIONS: Question[] = [
     ),
     summary: (p) => (p.firstGraduate == null ? 'Not added' : p.firstGraduate ? 'Yes' : 'No'),
   },
+  yesNo('govt', 'Did you study in a government school?', 'Tamil Nadu waives the full fee for students who studied in government schools, and some colleges have places for them.', 'govtSchool'),
+  yesNo('hostel', 'Will you stay in a hostel at college?', 'Some schemes pay for hostel and mess, like Andhra Pradesh Vasathi Deevena and the Maharashtra hostel allowance.', 'hosteller'),
+  yesNo('defence', 'Is a parent in the armed forces or police (serving, retired or martyred)?', 'Many colleges and the PM Scholarship Scheme set aside money for children of defence and police families.', 'defenceWard'),
+  {
+    id: 'disability', title: () => 'Do you have a certified disability of 40% or more?',
+    why: () => 'Saksham and the post-matric scholarship for students with disabilities, and many colleges, help students with a disability certificate.',
+    optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="choices">{([[0, 'No'], [40, '40% to 59%'], [60, '60% to 79%'], [80, '80% or more']] as const).map(([v, l]) => (
+        <button key={v} className={`choice ${(p.disabilityPct ?? -1) === v ? 'on' : ''}`} onClick={() => set({ ...p, disabilityPct: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>
+      ))}</div>
+    ),
+    summary: (p) => (p.disabilityPct == null ? 'Not added' : p.disabilityPct === 0 ? 'No' : `${p.disabilityPct}% or more`),
+  },
+  {
+    id: 'pcm', title: () => 'What is your average in Physics, Chemistry and Maths in Class 12?',
+    why: () => 'Some engineering colleges give their merit scholarships on PCM marks rather than the overall percentage.',
+    optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="big-number">
+        <small>PCM percentage</small>
+        <input inputMode="decimal" value={p.class12PcmPct ?? ''} placeholder="85" onChange={(e) => set({ ...p, class12PcmPct: e.target.value.trim() === '' ? undefined : Number(e.target.value) })} />
+        <input type="range" className="slider" min={40} max={100} step={0.5} value={p.class12PcmPct ?? 80} onChange={(e) => set({ ...p, class12PcmPct: Number(e.target.value) })} aria-label="Class 12 PCM percentage slider" />
+      </div>
+    ),
+    summary: (p) => (p.class12PcmPct != null ? `${p.class12PcmPct}%` : 'Not added'),
+  },
 ];
+
+/** The scholarship questions that fit this student: PCM marks only for engineering after Class 11. */
+export const extraQuestionsFor = (p: P) => EXTRA_QUESTIONS.filter((q) => q.id !== 'pcm' || (streamOf(p) === 'Engineering' && p.classLevel !== '11'));
+
+/** The profile field each scholarship question fills, by the scheme rule it answers. */
+export const QUESTION_FOR_FIELD: Record<string, string> = {
+  income_inr: 'income', class12_pct: 'marks', class12_board_percentile: 'marks', class12_percentile: 'marks', prev_exam_pct: 'marks',
+  first_graduate: 'first', govt_school: 'govt', hosteller: 'hostel', defence_ward: 'defence', class12_pcm_pct: 'pcm',
+};
+
+function yesNo(id: string, title: string, why: string, key: 'govtSchool' | 'hosteller' | 'defenceWard'): Question {
+  return {
+    id, title: () => title, why: () => why, optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="choices">{([[true, 'Yes'], [false, 'No']] as const).map(([v, l]) => (
+        <button key={l} className={`choice ${p[key] === v ? 'on' : ''}`} onClick={() => set({ ...p, [key]: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>
+      ))}</div>
+    ),
+    summary: (p) => (p[key] == null ? 'Not added' : p[key] ? 'Yes' : 'No'),
+  };
+}
 
 /** Edits one question in a sheet. Saving updates the profile and calls onSaved. */
 export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose: () => void; onSaved?: () => void }) {
@@ -124,7 +172,7 @@ export function Profile({ why }: { why?: string } = {}) {
 
   const row = (q: Question) => {
     const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
-    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', goals: 'After college', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
+    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', goals: 'After college', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', govt: 'Government school', hostel: 'Hostel', defence: 'Defence or police family', disability: 'Disability', pcm: 'Class 12 PCM marks', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
     // A blank exam row says what goes there, so it reads as something to fill in rather than a dead end.
     const blankScore = !!exam && !hasNumber(p.scores[exam]);
     const value = blankScore ? 'Add your rank or score (expected is fine)' : exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
@@ -148,7 +196,7 @@ export function Profile({ why }: { why?: string } = {}) {
         <PlanBanner />
         <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
-        <Section title="For scholarships"><div className="plist">{EXTRA_QUESTIONS.map(row)}</div></Section>
+        <Section title="For scholarships"><div className="plist">{extraQuestionsFor(p).map(row)}</div></Section>
         <MovePhone />
         <Section title="More">
           <div className="plist">
