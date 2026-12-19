@@ -37,7 +37,8 @@ export function needsNewApp(m: unknown, build: number, native: string): boolean 
 }
 
 /** The full Android app on the same release, for builds that can't arrive as an over-the-air update. */
-export const APK_URL = `${RELEASE}College-Counsellor.apk`;
+/** The new app file, through our own site's link, so students never see the code host's account name. */
+export const APK_URL = 'https://college-finder-eosin.vercel.app/get-app';
 
 export type UpdateResult = 'web' | 'none' | 'queued' | 'apk' | 'failed';
 export interface UpdateStatus {

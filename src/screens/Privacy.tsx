@@ -4,6 +4,8 @@ import { openExternal } from '../lib/sources';
 /** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
 export const PRIVACY_URL = 'https://college-finder-eosin.vercel.app/privacy.html';
 export const PRIVACY_UPDATED = '19 December 2026';
+/** Who runs the app and how to reach them (kept in step with college-finder/privacy.html). */
+export const PRIVACY_CONTACT = 'College Counsellor is run by Test User. Contact: testuser@example.com, or message us on our WhatsApp number.';
 
 /** One line for the bottom of My profile. */
 export const PRIVACY_SHORT =
@@ -62,7 +64,7 @@ export function Privacy() {
     <>
       <TopBar title="Privacy" back sub={`Updated ${PRIVACY_UPDATED}`} />
       <div className="page">
-        <Card><p>This page says where each detail you give the app goes, and who gets it.</p></Card>
+        <Card><p>This page says where each detail you give the app goes, and who gets it.</p><p className="muted small">{PRIVACY_CONTACT}</p></Card>
         {PRIVACY_SECTIONS.map((s) => (
           <Section key={s.title} title={s.title}>
             {s.lines.map((l) => <p key={l} className="muted small">{l}</p>)}

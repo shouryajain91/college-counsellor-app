@@ -40,5 +40,6 @@ describe("the students' app", () => {
     const all = PRIVACY_SECTIONS.flatMap((s) => s.lines).join(' ');
     for (const s of ['Vercel', 'Supabase', 'Anthropic', 'Vyapar One', 'Meta', 'GitHub']) expect(all).toContain(s);
     expect(html(<Privacy />)).toContain('Delete my data on this phone');
+    expect(html(<Privacy />)).toContain('Test User');
   });
 });
