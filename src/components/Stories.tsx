@@ -72,6 +72,7 @@ export function StoryViewer({ stories, start, onClose, onAction }: { stories: St
         <button className="ux-v-tap left" aria-label="Previous story" onClick={prev} disabled={i === 0} />
         <button className="ux-v-tap right" aria-label={i + 1 < stories.length ? 'Next story' : 'Close stories'} onClick={next} />
         <div className="ux-v-content">
+          <span className="ux-v-mark" aria-hidden="true"><span className={`ux-dot ux-${st.tone}`}>{st.mark}</span></span>
           {st.tag && <span className="ux-v-tag">{st.tag}</span>}
           <h2>{st.title}</h2>
           {st.body && <p>{st.body}</p>}
