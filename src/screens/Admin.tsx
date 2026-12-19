@@ -12,6 +12,9 @@ import { ADMIN_PANEL_URL } from './ServerAdmin';
 import { getAdminPassword, sendAnnouncement } from '../lib/review';
 import type { PlanSettings } from '../lib/types';
 
+/** The PIN for the admin screen in a staff copy of the app. The students' app has no admin screen at all (lib/staff.ts). */
+const STAFF_PIN = '2468';
+
 const NUM_FIELDS: [keyof PlanSettings, string][] = [
   ['trialDays', 'Free trial length (days)'],
   ['freeSearchesPerDay', 'Free searches a day'],
@@ -45,7 +48,7 @@ export function Admin() {
           <p className="muted">Enter the admin PIN.</p>
           <Field label="PIN"><input inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value)} /></Field>
           <button className="btn btn-primary btn-block" disabled={!pin} onClick={() => {
-            const r = tryAdminPin(pin, settings.adminPin);
+            const r = tryAdminPin(pin, STAFF_PIN);
             setPin('');
             if (r.result === 'ok') setOk(true);
             else if (r.result === 'wrong') nav.toast(`Wrong PIN. ${r.left} ${r.left === 1 ? 'try' : 'tries'} left`);
@@ -91,7 +94,7 @@ export function Admin() {
           <button className="btn btn-ghost btn-block" onClick={() => nav.push({ name: 'serverAdmin' })}>Open it inside the app</button>
           <p className="fine">The admin panel opens in your phone's browser. Opening it inside the app needs the latest app file (APK) installed.</p>
           <button className="btn btn-ghost btn-block" onClick={() => { setUi({ adminUnlocked: false }); nav.toast('Admin hidden on this phone'); nav.back(); }}>Hide admin on this phone</button>
-          <p className="fine">Students never see admin. To open it again, tap Admin at the bottom of My profile, then enter the PIN.</p>
+          <p className="fine">Only staff copies of the app have admin; the students' app has none. To open it again, tap Admin at the bottom of My profile, then enter the PIN.</p>
         </Section>
 
         <Section title="Question bank">
@@ -126,7 +129,6 @@ export function Admin() {
               <input type="number" min={0} value={String(draft[k])} onChange={(e) => setDraft({ ...draft, [k]: Math.max(0, Number(e.target.value) || 0) })} />
             </Field>
           ))}
-          <Field label="Admin PIN"><input value={draft.adminPin} onChange={(e) => setDraft({ ...draft, adminPin: e.target.value.trim() || settings.adminPin })} /></Field>
           <button className="btn btn-primary btn-block" onClick={() => { setState((x) => ({ ...x, settings: draft })); nav.toast('Settings saved'); }}>Save settings</button>
         </Section>
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Badge, Card, Section, TopBar, useNav } from '../../components/ui';
 import { todayISO } from '../../lib/format';
-import { getUi } from '../../lib/ui';
+import { adminOn } from '../../lib/staff';
 import { useStore } from '../../lib/store';
 import { chapterKey, chapterList } from '../../lib/prep/engine';
 import { coverage, coverageLine, type Pacing } from '../../lib/prep/coverage';
@@ -71,7 +71,7 @@ export function PrepChapters() {
     nav.back();
   };
 
-  const tests = getUi().adminUnlocked;
+  const tests = adminOn();
   return (
     <>
       <TopBar title="Where you are in class" back sub="So practice only uses chapters you have studied" />

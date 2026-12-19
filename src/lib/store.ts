@@ -7,7 +7,7 @@ import { resetUi } from './ui';
 const KEY = 'college-counsellor:v1';
 
 export const DEFAULT_SETTINGS: PlanSettings = {
-  trialDays: 7, freeSearchesPerDay: 5, freeChatsPerDay: 3, freeAlerts: 3, priceMonthly: 199, priceYearly: 999, adminPin: '2468',
+  trialDays: 7, freeSearchesPerDay: 5, freeChatsPerDay: 3, freeAlerts: 3, priceMonthly: 199, priceYearly: 999,
 };
 
 export function freshState(now = new Date()): AppState {

@@ -154,7 +154,7 @@ export const CORE_QUESTIONS: Question[] = [
   {
     id: 'name',
     title: () => 'First, what should we call you?',
-    why: () => 'Just so your counsellor can talk to you properly. It stays on your phone unless you turn on AI answers.',
+    why: () => 'Just so your counsellor can talk to you properly. It stays on this phone until you add your mobile number. Then it is saved with your account on our server.',
     valid: (p) => p.name.trim().length > 1,
     render: (p, set) => <input className="big-input" autoFocus value={p.name} onChange={(e) => set({ ...p, name: e.target.value })} placeholder="Your first name" autoComplete="given-name" />,
     summary: (p) => p.name,

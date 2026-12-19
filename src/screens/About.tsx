@@ -58,6 +58,8 @@ export function About() {
             </button>
           )}
         </Card>
+
+        <button className="btn btn-ghost btn-block" onClick={() => nav.push({ name: 'privacy' })}>Privacy: where your details go</button>
       </div>
     </>
   );
