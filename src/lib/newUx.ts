@@ -1,4 +1,4 @@
-// The "new look" test version (Shourya, 19 Dec 2026): a stories-first Home, a centre Ask button and short story
+// The "new look" test version (19 Dec 2026): a stories-first Home, a centre Ask button and short story
 // summaries on college and exam pages. Built only when NEW_UX=1 (the test app on branch new-ux); the live app is
 // built without it and looks as before.
 declare const __NEW_UX__: boolean;

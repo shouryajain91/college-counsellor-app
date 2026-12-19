@@ -1038,7 +1038,7 @@ p { margin: 0; }
 .dc-plist { margin-top: -6px; margin-bottom: 14px; }
 .nocut-lead { margin: 6px 0 4px; font-size: 14px; line-height: 1.45; }
 /* ---------- New-look test app (lib/newUx.ts): stories-first Home, centre Ask, story summaries. ----------
-   Shourya, 19 Dec 2026: colours always carry a sheen and a gradient, so they look rich rather than flat. */
+   Rule of 19 Dec 2026: colours always carry a sheen and a gradient, so they look rich rather than flat. */
 .ux2 {
   --sheen: linear-gradient(180deg, rgba(255, 255, 255, .32) 0%, rgba(255, 255, 255, 0) 52%);
   --g-blue: linear-gradient(140deg, #5aa6ee 0%, #1f6fbf 58%, #164f8a 100%);
