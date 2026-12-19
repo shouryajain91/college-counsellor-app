@@ -34,9 +34,13 @@ export interface CostView {
 /** Schemes that award a fixed number of places among the students who apply, so meeting the rules is no promise. */
 const PICKS_AMONG = /company\/trust|Pragati|Saksham|Swanath|Central Sector|CSSS|INSPIRE|Ishan Uday|PMSSS|Top Class|Merit-cum-Means for minority|Kalpana Chawla|Reliance|LIC|ONGC|SBI|Kotak|FFE/i;
 /** Rules about the college or the admission itself, which the student can't answer but the college usually settles. */
-const ABOUT_COLLEGE = new Set(['institution_type', 'admission_route', 'year_of_study', 'campus', 'admission_window', 'course']);
+const ABOUT_COLLEGE = new Set(['institution_type', 'year_of_study', 'campus', 'course']);
 
 const ODDS_RANK: Record<Odds, number> = { Sure: 0, Likely: 1, Check: 2 };
+const FEE_TYPES = new Set(['pct_of_fee', 'fee_becomes_inr', 'fixed_inr']);
+const countable = (l: AidLine) => l.odds !== 'Check' && !l.upTo && l.save != null && l.save > 0 && FEE_TYPES.has(l.tier.type);
+/** A tuition waiver the student likely gets that stays out of the figure only because the college's tuition isn't known. */
+export const tuitionUnknown = (v: CostView) => v.lines.some((l) => l.odds !== 'Check' && l.upTo && FEE_TYPES.has(l.tier.type));
 
 /** Rupees the tier saves over the course at this college, and whether that is only a ceiling. */
 export function saving(t: Tier, c: College): { save: number | null; upTo: boolean } {
@@ -66,21 +70,26 @@ export function saving(t: Tier, c: College): { save: number | null; upTo: boolea
   }
 }
 
-/** How sure the student can be of one tier, with the reason when it isn't Sure. */
+/** How sure the student can be of one tier, with the reason when it isn't Sure, said as the rest of a sentence. */
 function oddsOf(s: Scholarship, t: Tier, p: Profile): { odds: Odds; why: string | null } | null {
-  const open: string[] = [];
-  let aboutCollege = true;
+  let hard: string | null = null;
+  let soft: string | null = null;
   for (const cond of t.conds) {
     const r = checkCond(cond, p);
     if (r.ok === false) return null;
-    if (r.ok === null) { open.push(r.why); if (!ABOUT_COLLEGE.has(cond[0])) aboutCollege = false; }
+    if (r.ok !== null) continue;
+    const [field, exam, , , text] = cond;
+    if (ABOUT_COLLEGE.has(field)) soft ??= text ? `if the college counts as ${text}` : 'if the college qualifies';
+    else if ((field === 'rank' || field === 'percentile') && exam) hard ??= `your ${exam} ${field}`;
+    else if (field === 'admission_route') hard ??= `admission through ${text ?? 'a set route'}`;
+    else hard ??= r.why;
   }
-  if (open.length && !aboutCollege) return { odds: 'Check', why: open[0] };
+  if (hard) return { odds: 'Check', why: hard };
   if (t.type === 'unknown') return { odds: 'Check', why: 'the amount is set by the scheme' };
-  if (open.length) return { odds: 'Likely', why: open[0] };
+  if (soft) return { odds: 'Likely', why: soft };
   const estimate = t.conds.find((c) => c[1] && (c[0] === 'rank' || c[0] === 'percentile') && p.scores[c[1]]?.status === 'upcoming');
-  if (estimate) return { odds: 'Likely', why: `your ${estimate[1]} score is still an estimate` };
-  if (PICKS_AMONG.test(s.name)) return { odds: 'Likely', why: 'it picks among students who apply' };
+  if (estimate) return { odds: 'Likely', why: `if your ${estimate[1]} result matches your estimate` };
+  if (PICKS_AMONG.test(s.name)) return { odds: 'Likely', why: 'it picks among the students who apply' };
   return { odds: 'Sure', why: null };
 }
 
@@ -113,9 +122,10 @@ export function costAfterAid(c: College, p: Profile, all: Scholarship[] = data.s
     if (best) lines.push(best);
   }
   lines.sort((a, b) => ODDS_RANK[a.odds] - ODDS_RANK[b.odds] || (b.save ?? 0) - (a.save ?? 0));
-  // Count one college scheme and one government scheme that pays fees: the surest, then the biggest.
+  // Count one college scheme and one government scheme that pays fees: the surest, then the biggest. A saving that is
+  // only a ceiling (a tuition waiver where we hold the total fee) or a living allowance stays out of the figure.
   for (const govt of [false, true]) {
-    const pick = lines.find((l) => l.govt === govt && l.odds !== 'Check' && l.save != null && l.save > 0 && l.tier.type !== 'loan_interest_pct');
+    const pick = lines.find((l) => l.govt === govt && countable(l));
     if (pick) pick.counted = true;
   }
   const off = (odds: Odds[]) => lines.filter((l) => l.counted && odds.includes(l.odds)).reduce((n, l) => n + (l.save ?? 0), 0);

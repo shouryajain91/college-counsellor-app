@@ -1,7 +1,7 @@
 // The student's cost at one college once scholarships come off, with each scheme marked Sure, Likely or Check
 // (lib/aid.ts). Styled rich, with gradient and sheen (Shourya's rule, 19 Dec).
 import { ChevronRight, Wallet } from 'lucide-react';
-import { costAfterAid, missingFields, rupees, type AidLine, type Odds } from '../lib/aid';
+import { costAfterAid, missingFields, rupees, tuitionUnknown, type AidLine, type Odds } from '../lib/aid';
 import { describeTier } from '../lib/scholarships';
 import type { College, Profile } from '../lib/types';
 import { useNav } from './ui';
@@ -16,7 +16,7 @@ function Line({ l }: { l: AidLine }) {
         <span className={`aid-odds o-${l.odds.toLowerCase()}`}>{ODDS_WORD[l.odds]}</span>
         <strong>{l.s.name.replace(/ \(company\/trust\)$/, '')}</strong>
       </div>
-      <small>{amount}{l.why ? ` · ${l.odds === 'Check' ? 'needs' : 'because'} ${l.why}` : ''}</small>
+      <small>{amount}{l.why ? ` · ${l.odds === 'Check' ? 'to check: ' : ''}${l.why}` : ''}</small>
     </div>
   );
 }
@@ -57,6 +57,7 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
           Answer {asks} quick question{asks === 1 ? '' : 's'} to firm these up <ChevronRight size={14} />
         </button>
       )}
+      {tuitionUnknown(v) && <p className="aid-fine">Tuition waivers show as "up to" because we don't have this college's tuition on its own yet, so they aren't taken off the fee above.</p>}
       <p className="aid-fine">Worked out from each scheme's own rules and this college's fee. Government fee schemes don't add up with each other, so only the best one counts. Check the scheme page before you apply.</p>
     </div>
   );

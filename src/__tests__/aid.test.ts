@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { costAfterAid, missingFields, rupees, saving, schemesAt } from '../lib/aid';
+import { costAfterAid, missingFields, rupees, saving, schemesAt, tuitionUnknown } from '../lib/aid';
 import { checkCond } from '../lib/scholarships';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
 
@@ -45,7 +45,7 @@ describe('cost after scholarships', () => {
   });
 
   it('counts one college and one government scheme, sure before likely', () => {
-    const v = costAfterAid(college(), student(), all);
+    const v = costAfterAid(college({ tuitionYear: 200000 }), student(), all);
     const byId = new Map(v.lines.map((l) => [l.s.id, l]));
     expect(byId.get(1)!.odds).toBe('Sure');
     expect(byId.get(1)!.tier.label).toBe('95+');
@@ -59,7 +59,7 @@ describe('cost after scholarships', () => {
 
   it('marks a scheme on an estimated score as likely, and drops what the student fails', () => {
     const p = student({ scores: { 'JEE Main': { status: 'upcoming', percentile: 99.5 } }, incomeInr: 1500000 });
-    const v = costAfterAid(college(), p, all);
+    const v = costAfterAid(college({ tuitionYear: 200000 }), p, all);
     const m = v.lines.find((l) => l.s.id === 1)!;
     expect(m.odds).toBe('Likely');
     expect(m.tier.label).toBe('99+');
@@ -75,6 +75,22 @@ describe('cost after scholarships', () => {
     expect(checkCond(['govt_school', null, null, null, 'Class 6-12 in govt schools'], student({ govtSchool: true })).ok).toBe(true);
     expect(checkCond(['class12_pcm_pct', null, 85, 100, null], student({ class12PcmPct: 80 })).ok).toBe(false);
     expect(checkCond(['class12_pcm_pct', null, 85, 100, null], student()).ok).toBeNull();
+  });
+
+  it('keeps "up to" tuition waivers and college-type rules out of the figure', () => {
+    const tfw: Scholarship = { id: 8, name: 'Tuition waiver', level: 'central', tiers: [
+      tier({ value: 100, conds: [['income_inr', null, null, 800000, null], ['institution_type', null, null, null, 'AICTE-approved']] }),
+    ] };
+    const quota: Scholarship = { id: 9, name: 'Quota waiver', level: 'central', tiers: [tier({ value: 100, conds: [['admission_route', null, null, null, 'TFW seat']] })] };
+    const v = costAfterAid(college(), student({ gender: 'male' }), [tfw, quota]);
+    const t = v.lines.find((l) => l.s.id === 8)!;
+    expect(t.odds).toBe('Likely');
+    expect(t.why).toBe('if the college counts as AICTE-approved');
+    expect(t.upTo).toBe(true);
+    expect(t.counted).toBe(false);
+    expect(v.lines.find((l) => l.s.id === 9)!.odds).toBe('Check');
+    expect(v.afterLikely).toBe(800000);
+    expect(tuitionUnknown(v)).toBe(true);
   });
 
   it('says rupees the way the app does', () => {

@@ -12,6 +12,7 @@ const FIELD_LABEL: Record<string, string> = {
   institution_type: 'type of college', admission_route: 'how you are admitted', year_of_study: 'year of study',
   govt_school: 'government school', first_graduate: 'first graduate in family', hosteller: 'staying in hostel',
   rank_order_in_college: 'your merit position at the college', domicile_state: 'home state',
+  bpl_card: 'BPL card', need_based: 'family need', sports: 'sports record', board: 'school board',
   class12_pcm_pct: 'Class 12 PCM marks', class10_pct: 'Class 10 marks', defence_ward: 'defence family',
 };
 
@@ -89,7 +90,7 @@ export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: st
       return { ok: said.includes(streamOf(p)), why };
     }
     default:
-      return { ok: null, why: text ? `${label}: ${text}` : label };
+      return { ok: null, why: text && text !== 'yes' ? `${label}: ${text}` : label };
   }
 }
 
