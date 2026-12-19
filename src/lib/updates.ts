@@ -6,6 +6,7 @@
 // older installs ignore them.
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
+import { NEW_UX } from './newUx';
 
 declare const __APP_BUILD__: string;
 
@@ -59,7 +60,7 @@ let inFlight: Promise<UpdateResult> | null = null;
 /** Checks for a newer build and, if there is one, downloads it to use from the next app start. Never throws.
  *  A second call while one is running waits for that one, so a build is never downloaded twice. */
 export function checkForUpdate(): Promise<UpdateResult> {
-  if (!Capacitor.isNativePlatform()) {
+  if (!Capacitor.isNativePlatform() || NEW_UX) {
     setStatus({ ...status, result: 'web', checkedAt: Date.now() });
     return Promise.resolve('web');
   }
@@ -103,5 +104,7 @@ export async function applyUpdateNow(): Promise<boolean> {
 export function startUpdates() {
   if (!Capacitor.isNativePlatform()) return;
   void CapacitorUpdater.notifyAppReady().catch(() => undefined);
+  // The new-look test app never takes the live app's updates, which would swap its screens for the live ones.
+  if (NEW_UX) return;
   void checkForUpdate();
 }
