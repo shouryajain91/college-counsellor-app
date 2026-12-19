@@ -20,7 +20,7 @@ import { getState, useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
 import { routeStream, streamOf } from '../lib/streams';
 import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
-import { courseWord, whyFits } from '../lib/why';
+import { courseWord, fitsWithoutCutoff, whyFits } from '../lib/why';
 import { courseLabel, GROUP_LABEL, groupCourses, inBranch, type EngGroup } from '../lib/courses';
 import { rowView } from '../lib/cutoffs';
 import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranches } from '../lib/similar';
@@ -223,8 +223,9 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
                   <button className="link small cp-link" onClick={() => toCutoffs(predExam)}>See the cutoffs <ChevronRight size={14} /></button>
                 </div>
               </Card>
-            ) : guide ? (
-              <Card><span>This college publishes no cutoff to compare your score with, so the app can't work out a chance. {modeShort(guide)}: see How it picks on the Cutoffs tab.</span><button className="link small cp-link" onClick={() => setTab('cutoffs')}>How it picks <ChevronRight size={14} /></button></Card>
+            ) : !(cutoffsByCollege.get(id) ?? []).length ? (
+              <NoCutoffFit c={c} p={p} exams={exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG']} guideMode={guide ? modeShort(guide) : null}
+                onHow={() => setTab(guide ? 'cutoffs' : 'admissions')} onScore={() => setScoreOpen(true)} />
             ) : (
               <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
             )}
@@ -356,6 +357,22 @@ function NextStrip({ cid, next, today, onMore }: { cid: number; next: DateEntry;
       </button>
       <RemindButton cid={cid} exam={next.exam} small />
     </div>
+  );
+}
+
+/** Why it fits when the college publishes no cutoff (Shourya, 19 Dec): says so first, then what the app can still tell. */
+function NoCutoffFit({ c, p, exams, guideMode, onHow, onScore }: { c: College; p: Profile; exams: string[]; guideMode: string | null; onHow: () => void; onScore: () => void }) {
+  const fit = fitsWithoutCutoff(p, c, exams);
+  return (
+    <Card className="why-card cp-chance">
+      <div className="college-top"><span className="muted small">{guideMode ?? 'Admission'}</span><Badge>No cutoff published</Badge></div>
+      <p className="nocut-lead">{fit.lead}</p>
+      {fit.reasons.length > 0 && <ReasonList reasons={fit.reasons} />}
+      <div className="cp-chance-btns">
+        <button className="link small cp-link" onClick={onHow}>How it picks <ChevronRight size={14} /></button>
+        <button className="link small cp-link" onClick={onScore}>Add or change my score</button>
+      </div>
+    </Card>
   );
 }
 

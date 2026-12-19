@@ -1036,3 +1036,4 @@ p { margin: 0; }
 .dc-others ul { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; }
 .dc-applied { font-size: 13px; color: #157a5b; background: rgba(29, 158, 117, .1); border-radius: 10px; padding: 8px 10px; margin: 8px 0 0; }
 .dc-plist { margin-top: -6px; margin-bottom: 14px; }
+.nocut-lead { margin: 6px 0 4px; font-size: 14px; line-height: 1.45; }

@@ -4,10 +4,14 @@ import { data } from './data';
 import { CHANCE_ORDER, homeStates, predictAll, type Prediction } from './predict';
 import { describeTier, evalScholarship } from './scholarships';
 import { streamInfo, streamOf, wantsHeadline } from './streams';
-import type { Chance, Profile } from './types';
+import type { Chance, College, Profile } from './types';
+import { admissionGuide, minClass12, type AdmissionGuide, type GuideNumber } from './admission';
+import { chanceFor, softenChance } from './predict';
+import { noCutoffNote } from './estimate';
+import { rankFor } from './scores';
 
 export type Tone = 'good' | 'neutral' | 'warn';
-export interface Reason { kind: 'chance' | 'branch' | 'budget' | 'home' | 'rank' | 'salary' | 'placement' | 'scholarship'; tone: Tone; text: string }
+export interface Reason { kind: 'chance' | 'branch' | 'budget' | 'home' | 'rank' | 'salary' | 'placement' | 'scholarship' | 'admission'; tone: Tone; text: string }
 
 export const CHANCE_LABEL: Record<Chance, string> = { Safe: 'Strong chance', Good: 'Good chance', Reach: 'Stretch', Unlikely: 'Unlikely' };
 
@@ -75,6 +79,15 @@ export function whyFits(profile: Profile, pred: Prediction): Reason[] {
     out.push({ kind: 'branch', tone, text });
   }
 
+  out.push(...collegeReasons(profile, c));
+  return out;
+}
+
+/** What suits the student about a college apart from getting in: fees against their budget, home state, NIRF, pay,
+ *  placements and a scholarship they may get. Shared by colleges with and without a cutoff. */
+export function collegeReasons(profile: Profile, c: College): Reason[] {
+  const stream = streamOf(profile);
+  const out: Reason[] = [];
   const yrs = c.feeYears ?? (stream === 'Engineering' || stream === 'Design' ? 4 : null);
   const years = yrs ? ` for ${fmtYears(yrs)} years` : ' in all';
   if (c.fee4yLakh != null) {
@@ -107,6 +120,65 @@ export function whyFits(profile: Profile, pred: Prediction): Reason[] {
   }
   return out;
 }
+
+const strip = (t: string) => t.replace(/\s*\(.*\)$/, '').trim();
+
+/** The student's rank in one of the college's tests set against the easiest closing rank reported for it (education
+ *  sites, never a cutoff): one step lower than the same gap would give, and never Safe. */
+export function roughFit(g: AdmissionGuide, p: Profile): { chance: Chance; ref: GuideNumber; rank: number; test: string } | null {
+  let best: { chance: Chance; ref: GuideNumber; rank: number; test: string } | null = null;
+  for (const test of new Set(g.numbers.map((x) => strip(x.test)))) {
+    const rank = rankFor(test, p.scores[test]);
+    if (!rank) continue;
+    const refs = g.numbers.filter((x) => strip(x.test) === test && x.unit === 'rank' && /closing/i.test(x.what) && !/exempt|scholarship/i.test(x.what));
+    if (!refs.length) continue;
+    const ref = refs.reduce((a, b) => (b.value > a.value ? b : a));
+    const chance = softenChance(chanceFor('rank', rank, ref.value), 'model');
+    if (!best || CHANCE_ORDER.indexOf(chance) < CHANCE_ORDER.indexOf(best.chance)) best = { chance, ref, rank, test };
+  }
+  return best;
+}
+
+/** "Why it fits you" for a college that publishes no cutoff (Shourya, 19 Dec): say plainly that there is none, then
+ *  what the app can still say: how it picks, the student's score against any reported closing rank, its tests and
+ *  class 12 rule, and the reasons that don't depend on getting in. */
+export function fitsWithoutCutoff(profile: Profile, c: College, appExams: string[]): { lead: string; reasons: Reason[] } {
+  const g = admissionGuide(c.id);
+  const out: Reason[] = [];
+  let lead: string;
+  if (g) {
+    lead = `This college publishes no cutoff, so we can't give you a chance here. ${g.how}`;
+    const rough = roughFit(g, profile);
+    if (rough) {
+      const tone: Tone = rough.chance === 'Unlikely' ? 'warn' : rough.chance === 'Reach' ? 'neutral' : 'good';
+      const said = rough.chance === 'Unlikely' ? 'looks out of reach' : rough.chance === 'Reach' ? 'makes it a stretch' : 'looks within reach';
+      out.push({ kind: 'chance', tone, text: `Education sites report the easiest ${rough.test} closing rank here at about ${n(rough.ref.value)}. Your rank of ${n(rough.rank)} ${said} on that rough guide.` });
+    } else if (g.guide) {
+      out.push({ kind: 'chance', tone: 'neutral', text: `Rough guide, not a cutoff: ${g.guide}` });
+    }
+    const have = g.tests.map(strip).filter((t) => rankFor(t, profile.scores[t]) || profile.scores[t]);
+    const own = g.tests.map(strip).filter((t) => !/^(JEE|CUET|SAT|Class 12|NEET|MHT|State|Olympiad)/i.test(t));
+    if (have.length) out.push({ kind: 'admission', tone: 'good', text: `You've added a ${listWords(have)} score, which it uses to pick students.` });
+    else if (own.length) out.push({ kind: 'admission', tone: 'neutral', text: `You'd need to take ${own[0]}, its own test${g.tests.length > 1 ? ', or one of the other ways in it accepts' : ''}.` });
+    if (g.interview) out.push({ kind: 'admission', tone: 'neutral', text: 'There is an interview as well, so marks alone don\'t decide it.' });
+    const min = minClass12(g);
+    if (min) {
+      out.push(profile.class12Pct == null
+        ? { kind: 'admission', tone: 'neutral', text: `It asks for at least ${min}% in class 12.` }
+        : profile.class12Pct >= min
+          ? { kind: 'admission', tone: 'good', text: `Your ${n(profile.class12Pct)}% in class 12 meets its ${min}% minimum.` }
+          : { kind: 'admission', tone: 'warn', text: `It asks for ${min}% in class 12, above your ${n(profile.class12Pct)}%. Check the subjects it counts.` });
+    }
+  } else {
+    lead = noCutoffNote(c.id, appExams);
+    const have = appExams.filter((e) => profile.scores[e]);
+    if (have.length) out.push({ kind: 'admission', tone: 'good', text: `It admits through ${listWords(have)}, which you've added a score for.` });
+  }
+  out.push(...collegeReasons(profile, c));
+  return { lead, reasons: out };
+}
+
+const listWords = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`);
 
 /** The best few reasons for a list card: the chance first, then anything that warns, then the strongest positives. */
 export function topReasons(profile: Profile, pred: Prediction, max = 3): Reason[] {
