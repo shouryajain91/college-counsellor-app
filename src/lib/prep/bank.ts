@@ -1,7 +1,7 @@
 // Where the questions come from: packs bundled with the app (src/data/prep, made by scripts/prep-import.mjs)
 // and packs loaded onto this phone from Admin > Question bank (kept in the phone's database, not in the app's state).
 // A pack marked for testers shows only on phones where the admin PIN was entered.
-import { getUi } from '../ui';
+import { adminOn } from '../staff';
 import { getState } from '../store';
 import { defaultPicks, subjectsForExams } from './exams';
 import { getPrep, setImported } from './store';
@@ -13,7 +13,7 @@ const bundledFiles = import.meta.glob<Pack>('../../data/prep/packs/*.json', { im
 
 export const BUNDLED: PackMeta[] = (bundledIndex as PackMeta[]).filter((p) => p && p.id);
 
-const canSee = (p: PackMeta) => p.audience === 'everyone' || !!getUi().adminUnlocked;
+const canSee = (p: PackMeta) => p.audience === 'everyone' || adminOn();
 
 /** Packs this phone may show, bundled first; a loaded pack with the same id replaces the bundled one. */
 export function visiblePacks(): (PackMeta & { local: boolean })[] {
@@ -57,7 +57,7 @@ export function prepSubjects(available: string[]): string[] {
 
 /** The Prep tab shows for students in class 11 and 12 once practice questions are in the app,
  *  and on phones with admin on, to try loaded questions. */
-export const showPrepTab = (classLevel: string | undefined, admin = !!getUi().adminUnlocked) =>
+export const showPrepTab = (classLevel: string | undefined, admin = adminOn()) =>
   hasPrep() && (classLevel === '11' || classLevel === '12' || admin);
 
 // ---- The phone's database for loaded packs (IndexedDB), with an in-memory stand-in where there is none (tests).

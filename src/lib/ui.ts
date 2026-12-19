@@ -23,7 +23,10 @@ export interface UiState {
   docsReady?: Record<string, string[]>;
 }
 
-const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', 'admin', 'serverAdmin', 'review', 'shortlist', 'prep', 'prepSubject', 'prepProgress']);
+// Staff screens are restored only in a staff copy of the app (see lib/staff.ts).
+declare const __STAFF__: boolean;
+const STAFF_SCREENS = typeof __STAFF__ !== 'undefined' && __STAFF__ ? ['admin', 'serverAdmin', 'review'] : [];
+const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', ...STAFF_SCREENS, 'shortlist', 'prep', 'prepSubject', 'prepProgress']);
 
 function load(): UiState {
   try {

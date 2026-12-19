@@ -107,7 +107,7 @@ export interface InboxItem {
 export interface ReminderLogItem { id: number; title: string; body: string; at: string; url?: string; app?: string }
 export interface PlanSettings {
   trialDays: number; freeSearchesPerDay: number; freeChatsPerDay: number; freeAlerts: number;
-  priceMonthly: number; priceYearly: number; adminPin: string;
+  priceMonthly: number; priceYearly: number;
 }
 export interface PlanState {
   installedAt: string; premiumUntil: string | null; premiumKind: 'monthly' | 'yearly' | null;

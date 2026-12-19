@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { BookOpenCheck, GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
 import { NavContext, type Nav, type Screen } from './components/ui';
@@ -10,10 +10,9 @@ import { alertsKey, syncAlerts } from './lib/alerts';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
 import { screensForLink } from './lib/applink';
-import { Admin } from './screens/Admin';
+import { STAFF } from './lib/staff';
 import { About } from './screens/About';
-import { ServerAdmin } from './screens/ServerAdmin';
-import { Review } from './screens/Review';
+import { Privacy } from './screens/Privacy';
 import { Alerts } from './screens/Alerts';
 import { Chat } from './screens/Chat';
 import { CollegeDetail } from './screens/CollegeDetail';
@@ -32,13 +31,19 @@ import { PrepMock } from './screens/prep/PrepMock';
 import { showPrepTab } from './lib/prep/bank';
 import { usePrep } from './lib/prep/store';
 import { PrepHome } from './screens/prep/PrepHome';
-import { PrepImport } from './screens/prep/PrepImport';
 import { PrepChapters } from './screens/prep/PrepChapters';
 import { PrepPractice } from './screens/prep/PrepPractice';
 import { PrepProgress } from './screens/prep/PrepProgress';
 import { PrepSubject } from './screens/prep/PrepSubject';
 import { PrepExams } from './screens/prep/PrepExams';
 import { PrepPapers } from './screens/prep/PrepPapers';
+
+// Staff screens exist only in a staff copy of the app; in the students' app these are null and their code is left out.
+const Admin = STAFF ? lazy(() => import('./screens/Admin').then((m) => ({ default: m.Admin }))) : null;
+const ServerAdmin = STAFF ? lazy(() => import('./screens/ServerAdmin').then((m) => ({ default: m.ServerAdmin }))) : null;
+const Review = STAFF ? lazy(() => import('./screens/Review').then((m) => ({ default: m.Review }))) : null;
+const PrepImport = STAFF ? lazy(() => import('./screens/prep/PrepImport').then((m) => ({ default: m.PrepImport }))) : null;
+const staffOnly = (C: ComponentType | null) => (C ? <Suspense fallback={null}><C /></Suspense> : <Home />);
 
 type TabName = 'home' | 'colleges' | 'exams' | 'scholarships' | 'prep' | 'chat';
 const ALL_TABS: { name: TabName; label: string; Icon: typeof House }[] = [
@@ -75,10 +80,11 @@ function render(s: Screen) {
     case 'chat': return <Chat prompt={s.prompt} from={s.from} />;
     case 'profile': return <Profile why={s.why} />;
     case 'paywall': return <Paywall reason={s.reason} />;
-    case 'admin': return <Admin />;
+    case 'admin': return staffOnly(Admin);
     case 'about': return <About />;
-    case 'serverAdmin': return <ServerAdmin />;
-    case 'review': return <Review />;
+    case 'privacy': return <Privacy />;
+    case 'serverAdmin': return staffOnly(ServerAdmin);
+    case 'review': return staffOnly(Review);
     case 'shortlist': return <Saved />;
     case 'similar': return <Similar id={s.id} route={s.route} branch={s.key} />;
     case 'compare': return <Compare />;
@@ -90,7 +96,7 @@ function render(s: Screen) {
     case 'prepProgress': return <PrepProgress />;
     case 'prepExams': return <PrepExams />;
     case 'prepPapers': return <PrepPapers />;
-    case 'prepImport': return <PrepImport />;
+    case 'prepImport': return staffOnly(PrepImport);
     case 'prepChapters': return <PrepChapters />;
   }
 }
@@ -208,7 +214,7 @@ export default function App() {
 
   let body;
   if (!hasProfile) {
-    body = adminFromWelcome ? <Admin /> : <Onboarding onAdmin={() => setAdminFromWelcome(true)} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour(0); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour('done'); showToast('Your saved data is back on this phone'); }} />;
+    body = adminFromWelcome && Admin ? staffOnly(Admin) : <Onboarding onAdmin={() => { if (STAFF) setAdminFromWelcome(true); }} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour(0); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour('done'); showToast('Your saved data is back on this phone'); }} />;
   } else {
     body = (
       <>

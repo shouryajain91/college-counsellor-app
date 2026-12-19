@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronRight, Crown, Heart, Info, Settings2, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Bell, ChevronRight, Crown, Heart, Info, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
 import { Section, Sheet, TopBar, useNav, WhyGet } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
 import { resetState, setState, useStore } from '../lib/store';
-import { getUi } from '../lib/ui';
+import { adminOn, STAFF } from '../lib/staff';
 import { APP_BUILD } from '../lib/updates';
 import type { Profile as P } from '../lib/types';
 import { PlanBanner } from './Home';
 import { MovePhone } from './Restore';
 import { resetSyncMeta } from '../lib/sync';
+import { PRIVACY_SHORT } from './Privacy';
 import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question, whatYouGet } from './questions';
 
 const INCOME = [
@@ -22,7 +23,7 @@ const INCOME = [
 export const EXTRA_QUESTIONS: Question[] = [
   {
     id: 'income', title: () => "What is your family's yearly income?",
-    why: () => 'Most scholarships have an income limit, often ₹2.5 lakh or ₹8 lakh a year. This only checks your eligibility and stays on your phone.',
+    why: () => 'Most scholarships have an income limit, often ₹2.5 lakh or ₹8 lakh a year. We use it only to check what you can get. Once you add your mobile number, it is saved with your profile on our server and the AI counsellor reads it when you chat.',
     optional: true, valid: () => true,
     render: (p, set) => (
       <div className="choices">{INCOME.map((o) => (
@@ -101,9 +102,9 @@ export function Profile({ why }: { why?: string } = {}) {
   const p = s.profile!;
   const [editing, setEditing] = useState<Question | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  // The admin screen is hidden from students. Pressing and holding the name (or seven quick taps) opens its PIN screen; once the PIN has
-  // been entered on this phone, the Admin panel row shows here too.
-  const adminUnlocked = !!getUi().adminUnlocked;
+  // Admin exists only in a staff copy of the app (lib/staff.ts). There, pressing and holding the name (or seven quick taps) opens its
+  // PIN screen; once the PIN has been entered on this phone, the Admin panel row shows here too. The students' app has none of this.
+  const adminUnlocked = adminOn();
   const taps = useRef({ n: 0, at: 0 });
   const tapHead = () => {
     const now = Date.now();
@@ -139,7 +140,7 @@ export function Profile({ why }: { why?: string } = {}) {
     <>
       <TopBar title="My profile" back />
       <div className="page">
-        <div className="profile-head" onClick={tapHead} onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onContextMenu={(e) => e.preventDefault()}>
+        <div className="profile-head" {...(STAFF ? { onClick: tapHead, onPointerDown: startHold, onPointerUp: stopHold, onPointerLeave: stopHold, onPointerCancel: stopHold, onContextMenu: (e: MouseEvent) => e.preventDefault() } : {})}>
           <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
           <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {[p.homeState, ...(p.alsoHome ?? [])].join(', ')} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
         </div>
@@ -154,14 +155,14 @@ export function Profile({ why }: { why?: string } = {}) {
             {st.tier !== 'premium' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
             <button className="prow" onClick={() => nav.push({ name: 'shortlist' })}><span className="ic-row"><Heart size={18} /> My colleges and exams</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
+            <button className="prow" onClick={() => nav.push({ name: 'privacy' })}><span className="ic-row"><ShieldCheck size={18} /> Privacy: where your details go</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'about' })}><span className="ic-row"><Info size={18} /> About this app</span><ChevronRight size={18} /></button>
             {adminUnlocked && <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>}
             <button className="prow danger" onClick={() => { if (confirmReset) { resetState(); resetSyncMeta(); } else setConfirmReset(true); }}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>
           </div>
         </Section>
-        <p className="fine">Your name, mobile, profile and chat questions go to the College Finder server, which answers in Counsellor (the same counsellor as on WhatsApp and the website) and sends the alerts you follow. Once you add your mobile number, your saved colleges, lists, test prep settings and practice answers are also kept with your account there, so you can move to a new phone. The rest stays on this phone.</p>
-        {/* One tap to the admin PIN screen. Students see the link but can't go past the PIN. */}
-        <p className="fine">App build {APP_BUILD || 'dev'}{!adminUnlocked && <> · <button className="link small" onClick={() => nav.push({ name: 'admin' })}>Admin</button></>}</p>
+        <p className="fine">{PRIVACY_SHORT} <button className="link small" onClick={() => nav.push({ name: 'privacy' })}>Privacy details</button></p>
+        <p className="fine">App build {APP_BUILD || 'dev'}{STAFF && !adminUnlocked && <> · <button className="link small" onClick={() => nav.push({ name: 'admin' })}>Admin</button></>}</p>
       </div>
       <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {
         const matches = !!editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing);

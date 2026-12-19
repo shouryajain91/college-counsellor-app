@@ -1,0 +1,75 @@
+import { Card, Section, TopBar } from '../components/ui';
+import { openExternal } from '../lib/sources';
+
+/** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
+export const PRIVACY_URL = 'https://college-finder-eosin.vercel.app/privacy.html';
+export const PRIVACY_UPDATED = '19 December 2026';
+
+/** One line for the bottom of My profile. */
+export const PRIVACY_SHORT =
+  'Without a mobile number, your details stay on this phone. Once you add one, your name, number, profile and chats are kept on our server, and your chat questions and profile go to Claude, the AI from Anthropic, to write answers. WhatsApp messages go through our WhatsApp provider. Deleting here clears this phone only.';
+
+/** Where each detail goes, in the order a student meets it. Keep in step with college-finder/privacy.html. */
+export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
+  {
+    title: 'Before you add a mobile number',
+    lines: [
+      'Your name, profile, saved colleges, lists, ticks, practice answers and reminders stay on this phone.',
+      'To show cutoffs and college facts, the app reads our college database (Supabase). Those requests carry your category and the exams you picked, but never your name or number.',
+      'App updates download from our page on GitHub, which sees only the phone’s internet address.',
+    ],
+  },
+  {
+    title: 'Once you add your mobile number',
+    lines: [
+      'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams and ranks, home state, category, gender, class 12 marks, family income, budget and branches.',
+      'It also keeps your counsellor chat (the last 200 messages), the exams and colleges you follow, your alerts, and a copy of your saved colleges, lists, choices, test prep settings and practice answers, so you can move to a new phone.',
+    ],
+  },
+  {
+    title: 'The AI counsellor',
+    lines: [
+      'When you chat, your question, your recent chat and your profile, family income and category included, go to Anthropic, the company that makes the Claude AI, so it can write the answer. Your name and number are not sent.',
+      'To make answers better, our team uses Claude to read recent chats, with numbers and email addresses removed.',
+    ],
+  },
+  {
+    title: 'WhatsApp',
+    lines: [
+      'If you turn on WhatsApp alerts, link your WhatsApp chat, or ask for a code to move phones, your number, your first name and those messages go through Vyapar One, our WhatsApp service provider, and WhatsApp (Meta).',
+      'Reply STOP on WhatsApp any time to stop alerts.',
+    ],
+  },
+  {
+    title: 'Who sees it and what we never do',
+    lines: [
+      'Only our own team can open student records, through a password-protected admin app.',
+      'We do not sell your details, show ads, or use tracking or analytics tools.',
+    ],
+  },
+  {
+    title: 'How long we keep it and how to delete it',
+    lines: [
+      'We keep your account until you ask us to delete it. Chats keep the last 200 messages.',
+      '“Delete my data on this phone” in My profile clears this phone only. To delete what is on our server, message us on our WhatsApp number and we will delete your account.',
+      'If you are under 18, please use the app with your parent’s or guardian’s OK.',
+    ],
+  },
+];
+
+export function Privacy() {
+  return (
+    <>
+      <TopBar title="Privacy" back sub={`Updated ${PRIVACY_UPDATED}`} />
+      <div className="page">
+        <Card><p>This page says where each detail you give the app goes, and who gets it.</p></Card>
+        {PRIVACY_SECTIONS.map((s) => (
+          <Section key={s.title} title={s.title}>
+            {s.lines.map((l) => <p key={l} className="muted small">{l}</p>)}
+          </Section>
+        ))}
+        <button className="btn btn-soft btn-block" onClick={() => openExternal(PRIVACY_URL)}>Open this page on the web</button>
+      </div>
+    </>
+  );
+}

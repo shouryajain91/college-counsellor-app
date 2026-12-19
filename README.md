@@ -10,13 +10,12 @@ A student app for choosing colleges in India, with an admin screen. Built with R
 - **Counsellor chat:** type "JEE Main rank 25000, OBC, from Rajasthan, CSE under 15 lakh" and get reach, good and safe colleges. Works offline, no AI service needed.
 - **Profile** used across every feature.
 - **Freemium:** 7-day trial with everything; then 5 searches and 3 chats a day and 3 follows free. Premium ₹199/month or ₹999/year. All of these are editable in Admin.
-- **Admin** (PIN 2468): freemium settings, announcements, data counts, trial testing buttons.
+- **Admin:** only in a staff copy of the app (`STAFF_BUILD=1 npm run build`). The app students download has no admin screen; staff use the CC Admin app.
 
 ## Not live yet (by design for this version)
 - **Payments are test mode.** "Start Premium" turns premium on without charging. Real payments need Google Play Billing before launch.
 - **Data is a bundled sample** pulled from the college-finder database on 2026-12-11 (`data/raw`, built into `src/data/dataset.json` by `npm run data`). Live data needs read access to the reference tables or a small API.
 - **Announcements reach only the phone they are sent from.** Sending to every student needs a server with push notifications (Firebase Cloud Messaging).
-- The admin PIN is a demo guard on the phone, not real sign-in.
 
 ## Run it
 Needs Node 22+ for the web app and **Node 24+** for the Capacitor CLI.
