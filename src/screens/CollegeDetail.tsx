@@ -211,9 +211,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <p className="muted cp-place"><MapPin size={14} /> {placeOf(c)}</p>
           <Kpis c={c} stream={stream} facts={facts} standing={standing} onFee={fees.length ? () => setFeeOpen(true) : undefined} />
           {next && <NextStrip cid={id} next={next} today={today} onMore={() => setTab('admissions')} />}
-          {NEW_UX
-            ? <StoryStrip title="30-second summary" stories={briefing} onOpen={setStoryAt} />
-            : <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} cost={costLine(c, p)} onScholarships={toFees} />}
+          <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} cost={costLine(c, p)} onScholarships={toFees} />
+          {NEW_UX && <StoryStrip title="What your numbers mean here" stories={briefing} onOpen={setStoryAt} />}
         </div>
 
         <div ref={tabsTop} className="cp-tabs-top" />

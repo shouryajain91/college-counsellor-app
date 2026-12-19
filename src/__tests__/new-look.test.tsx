@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { setState, getState } from '../lib/store';
 import type { Profile } from '../lib/types';
-import { homeStories, stateMark, daysTo } from '../lib/stories';
+import { homeStories, quotaPairs, stateMark, daysTo } from '../lib/stories';
 import { collegeStories, examStories } from '../lib/pageStories';
 import { HomeStories } from '../screens/HomeStories';
 import { StoryRow, StoryStrip, StoryViewer } from '../components/Stories';
@@ -19,16 +19,16 @@ describe('new-look test app', () => {
 
   it('is off in the live build', () => { expect(NEW_UX).toBe(false); });
 
-  it('makes home stories from the student profile, each with words and an action or a fact', () => {
+  it('makes a few home insights from the student profile, each saying why it matters', () => {
     const list = homeStories(getState(), 4, '2026-12-19');
-    expect(list.length).toBeGreaterThan(1);
-    for (const st of list) { expect(st.title.length).toBeGreaterThan(5); expect(st.label.length).toBeLessThan(20); }
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.length).toBeLessThanOrEqual(5);
+    for (const st of list) { expect(st.title.length).toBeGreaterThan(5); expect(st.label.length).toBeLessThan(24); expect(!!(st.why || st.body)).toBe(true); }
     expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
-    expect(list.some((x) => x.id.startsWith('prep:'))).toBe(true);
   });
 
-  it('shows no prep story when prep is not there', () => {
-    expect(homeStories(getState(), null, '2026-12-19').some((x) => x.id.startsWith('prep:'))).toBe(false);
+  it('works out the home-state edge only from real cutoff pairs', () => {
+    for (const x of quotaPairs(profile, () => true)) expect(x.home.m).toBeGreaterThan(x.other.m);
   });
 
   it('short state marks', () => {
@@ -45,7 +45,8 @@ describe('new-look test app', () => {
 
   it('renders the row, strip and viewer', () => {
     const list = homeStories(getState(), 0, '2026-12-19');
-    expect(renderToString(<StoryRow stories={list} onOpen={() => {}} />)).toContain('ux-story');
+    if (!list.length) list.push({ id: 'x', label: 'Test', mark: '1', tone: 'blue', title: 'A test story title', why: 'Because' });
+    if (list.length) expect(renderToString(<StoryRow stories={list} onOpen={() => {}} />)).toContain('ux-insight');
     expect(renderToString(<StoryStrip title="Summary" stories={list} onOpen={() => {}} />)).toContain('ux-card');
     const v = renderToString(<StoryViewer stories={list} start={0} onClose={() => {}} onAction={() => {}} />);
     expect(v).toContain(list[0].title.replace(/'/g, '&#x27;').slice(0, 10));

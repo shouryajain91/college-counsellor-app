@@ -39,6 +39,8 @@ jobs:
           ! grep -ohiE "shourya[a-z0-9]*" dist/assets/* | grep -viE "^shouryajain91$"
       - name: Build the one-file preview page
         run: |
+          npx vite-node scripts/preview-app/record.ts > scripts/preview-app/recorded.json || echo '{"at":"","payload":null,"seen":{}}' > scripts/preview-app/recorded.json
+          ls -la scripts/preview-app/recorded.json
           npx vite build --config scripts/preview-app/vite.config.ts
           node scripts/preview-app/inline.mjs > /tmp/new-look-preview.html
           ls -la /tmp/new-look-preview.html

@@ -1,67 +1,68 @@
 // The short story summaries at the top of college and exam pages in the new-look test app (lib/newUx.ts).
 // Each card is one fact the page already has, said in a line, with the tab or section that has the detail.
 import { data, EXAM_INPUTS, examByName } from './data';
-import { feeAmount, FEE_CONF_LABEL, fmtYears } from './fees';
+import { feeAmount, FEE_CONF_LABEL } from './fees';
 import { EVENT_KIND, fmtDate, todayISO } from './format';
 import { examTimeline } from './notify';
 import type { Prediction } from './predict';
-import { stateSeatsOf } from './stateSeats';
-import { daysTo, quotaLabel, stateMark, type Story } from './stories';
+import { daysTo, quotaLabel, quotaPairs, stateMark, type Story } from './stories';
 import type { College, Profile, Scholarship } from './types';
-import { CHANCE_LABEL } from './why';
 import type { WayIn } from './howIn';
 
-const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const fmtN = (n: number) => Math.round(n).toLocaleString('en-IN');
 
+/** Insights at the top of a college page: what the student's numbers mean at this college. The college's own
+ *  highlights (why it stands out, scholarships, cost after them) stay in their card above these. */
 export function collegeStories(a: {
   c: College; p: Profile; pred: Prediction | null; standsOut: string[]; ways: WayIn[]; schemes: Scholarship[]; short: string;
 }): Story[] {
-  const { c, p, pred, standsOut, ways, schemes, short } = a;
+  const { c, p, pred, ways, short } = a;
   const out: Story[] = [];
-  if (standsOut.length) {
-    out.push({
-      id: `c${c.id}:usp`, label: 'Why it stands out', mark: '★', tone: 'purple', tag: 'From the app',
-      title: `${cap(standsOut[0])}.`.replace(/\.\.$/, '.'),
-      body: standsOut.slice(1, 3).map((x) => `${cap(x)}`.replace(/\.?$/, '.')).join(' ') || undefined,
-      action: { label: 'See the full overview', do: { kind: 'tab-in-page', tab: 'overview' } },
-    });
-  }
-  if (pred) {
+  if (pred && pred.unit === 'rank' && pred.mine > 0 && pred.closing > 0) {
+    const inside = (pred.closing - pred.mine) / pred.closing;
+    const pct = Math.round(Math.abs(inside) * 100);
     const tone = pred.chance === 'Safe' ? 'green' : pred.chance === 'Good' ? 'blue' : 'amber';
     out.push({
-      id: `c${c.id}:chance:${pred.chance}`, label: 'Your chance', mark: pred.chance === 'Safe' ? 'A' : pred.chance === 'Good' ? 'B' : 'C', tone,
-      tag: pred.estimated ? 'Estimated cutoff' : "Last year's closing",
-      title: `${CHANCE_LABEL[pred.chance]} through ${pred.route}.`,
-      body: `Worked out from last year's closing for your category${p.homeState === c.state ? ' and your home-state seats' : ''}. Cutoffs move a little each year.`,
+      id: `c${c.id}:margin:${pred.mine}`, label: inside >= 0 ? `${pct}% to spare` : `${pct}% short`, mark: `${inside >= 0 ? '+' : '-'}${pct}%`, tone,
+      tag: pred.estimated ? 'Estimated cutoff' : `${pred.route} cutoffs`,
+      title: inside >= 0
+        ? `Your ${pred.expected ? 'expected ' : ''}rank is ${pct}% inside where a typical branch closed here last year.`
+        : `Your ${pred.expected ? 'expected ' : ''}rank is ${pct}% short of where a typical branch closed here last year.`,
+      compare: [{ label: pred.expected ? 'Your expected rank' : 'Your rank', value: fmtN(pred.mine) }, { label: 'Typical branch closed at', value: fmtN(pred.closing) }],
+      why: pred.cseClosing ? `${pred.cseName ?? 'Computer Science'} closed at ${fmtN(pred.cseClosing)}. Cutoffs move a little each year.` : 'Cutoffs move a little each year, so a small margin can go either way.',
+      action: { label: 'See every branch', do: { kind: 'tab-in-page', tab: 'cutoffs' } },
+    });
+  }
+  const pair = quotaPairs(p, (id) => id === c.id).sort((x, y) => y.home.m / y.other.m - x.home.m / x.other.m)[0];
+  if (pair) {
+    const mine = p.homeState === c.state || (p.alsoHome ?? []).includes(c.state);
+    out.push({
+      id: `c${c.id}:edge:${mine}`, label: quotaLabel(c.state), mark: stateMark(c.state), tone: mine ? 'green' : 'blue', tag: `${pair.r} cutoffs`,
+      title: mine ? `Your ${c.state} seats here close much later than the rest.` : `${c.state} students get in here at much easier ranks.`,
+      body: `Last year a typical branch closed at ${fmtN(pair.home.m)} for ${c.state} students and at ${fmtN(pair.other.m)} for everyone else.`,
+      compare: [{ label: `${c.state} students`, value: fmtN(pair.home.m) }, { label: 'Everyone else', value: fmtN(pair.other.m) }],
+      why: mine ? `You said you are from ${c.state}, so these seats can count for you. Register for the state's counselling too.` : `These seats count for you only if you are a ${c.state} student.`,
       action: { label: 'See the cutoffs', do: { kind: 'tab-in-page', tab: 'cutoffs' } },
     });
   }
-  if (ways.length) {
+  if (c.salaryLpa && c.fee4yLakh) {
+    const months = Math.max(1, Math.round((c.fee4yLakh / c.salaryLpa) * 12));
+    out.push({
+      id: `c${c.id}:value`, label: `${months} months to pay back`, mark: '₹', tone: 'amber', tag: c.feeConf ? `Fees: ${FEE_CONF_LABEL[c.feeConf]}` : undefined,
+      title: `The ${c.feeConf === 'estimate' ? 'estimated ' : ''}fees here equal about ${months} months of the median salary.`,
+      compare: [{ label: 'Total fees', value: feeAmount(c.fee4yLakh) }, { label: 'Median package a year', value: `₹${c.salaryLpa.toLocaleString('en-IN', { maximumFractionDigits: 1 })}L` }],
+      why: 'Packages differ a lot by branch, and scholarships can bring the fees down.',
+      action: { label: 'See fees and scholarships', do: { kind: 'tab-in-page', tab: 'fees' } },
+    });
+  }
+  if (ways.length > 1) {
     // Every way in is listed (rule of 18 Dec: always show multiple exam routes when there are any).
     out.push({
-      id: `c${c.id}:ways:${ways.length}`, label: ways.length === 1 ? '1 way in' : `${ways.length} ways in`, mark: String(ways.length), tone: 'blue', tag: 'Admission rules',
-      title: ways.length === 1 ? `One way to get into ${short}: ${ways[0].label}.` : `${ways.length} ways to get into ${short}.`,
-      body: ways.length > 1 ? `${ways.map((w) => w.label).join(', ')}.` : undefined,
+      id: `c${c.id}:ways:${ways.length}`, label: `${ways.length} ways in`, mark: String(ways.length), tone: 'purple', tag: 'Admission rules',
+      title: `${ways.length} different ways to get into ${short}.`,
+      body: `${ways.map((w) => w.label).join(', ')}.`,
+      why: 'Many students only try the first one they hear about. Each way has its own form and dates.',
       action: { label: 'See how to apply', do: { kind: 'tab-in-page', tab: 'admissions' } },
-    });
-  }
-  const seats = stateSeatsOf(c.id, true);
-  if (seats) {
-    const mine = p.homeState === seats.state || (p.alsoHome ?? []).includes(seats.state);
-    out.push({
-      id: `c${c.id}:state:${mine}`, label: quotaLabel(seats.state), mark: stateMark(seats.state), tone: mine ? 'green' : 'blue', tag: 'Cutoff data',
-      title: `${short} keeps seats for ${seats.state} students.`,
-      body: `Through ${seats.routes.join(', ')}. ${mine ? `You said you are from ${seats.state}, so these seats can count for you.` : `You count for them only if you are a ${seats.state} student.`}`,
-      action: { label: 'See the cutoffs', do: { kind: 'tab-in-page', tab: 'cutoffs' } },
-    });
-  }
-  if (c.fee4yLakh != null) {
-    const conf = c.feeConf ? FEE_CONF_LABEL[c.feeConf] : undefined;
-    out.push({
-      id: `c${c.id}:fee`, label: 'Fees', mark: '₹', tone: 'amber', tag: conf,
-      title: `${c.feeConf === 'estimate' ? 'About ' : ''}${feeAmount(c.fee4yLakh)} in fees${c.feeYears ? ` for ${fmtYears(c.feeYears)} years` : ''}.`,
-      body: c.feeConf === 'estimate' ? 'Estimated from similar colleges nearby. Check with the college.' : schemes.length ? `${schemes.length} scholarship${schemes.length === 1 ? '' : 's'} here can bring this down.` : undefined,
-      action: { label: 'See fees and scholarships', do: { kind: 'tab-in-page', tab: 'fees' } },
     });
   }
   return out;

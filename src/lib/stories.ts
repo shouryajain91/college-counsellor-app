@@ -2,17 +2,18 @@
 // profile and the app's data, each with where it comes from and one thing to do next. Nothing here is invented:
 // a story shows only when the app has the data behind it.
 import type { Screen } from '../components/ui';
-import { data } from './data';
-import { domicileRule } from './domicile';
+import { collegeById, data, routeByName } from './data';
+import { feeAmount, FEE_CONF_LABEL } from './fees';
+import { shortName } from './names';
+import { STATE_ROUTE } from './stateSeats';
 import { EVENT_KIND, fmtDate, todayISO } from './format';
 import { examTimeline, followedTimeline } from './notify';
-import { hasAnyScore, predictAll } from './predict';
-import { anyExpected } from './scores';
-import { myScholarships } from './scholarships';
-import { stateSeatsOf } from './stateSeats';
+import { hasAnyScore, predictAll, type Prediction } from './predict';
+import { rankFor, rankFromPercentile } from './scores';
+import { describeTier, myScholarships } from './scholarships';
 import { examsOf, streamInfo, streamOf } from './streams';
-import type { AppState } from './types';
-import { matches } from './why';
+import type { AppState, Cutoff, Profile } from './types';
+import { CHANCE_LABEL, matches } from './why';
 
 export type StoryTone = 'blue' | 'green' | 'purple' | 'red' | 'amber';
 export type StoryDo =
@@ -37,13 +38,15 @@ export interface Story {
   body?: string;
   stat?: string;
   statSub?: string;
+  /** Two numbers side by side that make the point (e.g. home-state closing vs everyone else's). */
+  compare?: { label: string; value: string }[];
+  /** Why it matters for the student, in a line or two. */
+  why?: string;
   action?: { label: string; do: StoryDo };
 }
 
 const DAY = 86_400_000;
 export const daysTo = (date: string, today = todayISO()) => Math.round((Date.parse(date) - Date.parse(today)) / DAY);
-
-const CONF_TAG: Record<string, string> = { official: 'Official rule', mixed: 'Official and other sites', aggregator: 'Listed online' };
 
 const STATE_CODE: Record<string, string> = {
   'Andhra Pradesh': 'AP', 'Arunachal Pradesh': 'AR', Assam: 'AS', Bihar: 'BR', Chhattisgarh: 'CG', Goa: 'GA', Gujarat: 'GJ', Haryana: 'HR',
@@ -63,14 +66,123 @@ export function stateMark(state: string): string {
 /** "Delhi quota", or "UP quota" for a long state name. */
 export const quotaLabel = (state: string) => `${state.length <= 9 ? state : stateMark(state)} quota`;
 
-/** The first sentence of a longer text, so a story stays short. */
-function firstSentence(t: string, max = 200): string {
-  const m = t.match(/^.*?[.!?](\s|$)/);
-  const s = (m ? m[0] : t).trim();
-  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+
+const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
+const lakh = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 1 });
+
+/** "One more percentile point adds N strong colleges": the student's score as the lever that moves their list most. */
+export function scoreLever(p: Profile): Story | null {
+  const s = p.scores['JEE Main'];
+  if (!s || (!s.percentile && !s.rank)) return null;
+  const now = matches(p);
+  const strong = now.filter((x) => x.chance === 'Safe').length;
+  let better: Profile; let what: string; let detail: string;
+  if (s.percentile && !s.rank) {
+    const up = Math.min(99.9, Math.round((s.percentile + 1) * 10) / 10);
+    if (up <= s.percentile) return null;
+    better = { ...p, scores: { ...p.scores, 'JEE Main': { ...s, percentile: up } } };
+    const r1 = rankFromPercentile(s.percentile); const r2 = rankFromPercentile(up);
+    what = `One more percentile point in JEE Main`;
+    detail = `${s.percentile} percentile is about rank ${fmt(r1)}. ${up} percentile is about rank ${fmt(r2)}, ${fmt(r1 - r2)} places higher.`;
+  } else {
+    const r1 = rankFor('JEE Main', s)!;
+    const r2 = Math.max(1, Math.round(r1 * 0.85));
+    better = { ...p, scores: { ...p.scores, 'JEE Main': { ...s, rank: r2, percentile: undefined } } };
+    what = `A 15% better JEE Main rank`;
+    detail = `That is rank ${fmt(r2)} in place of ${fmt(r1)}.`;
+  }
+  const strong2 = matches(better).filter((x) => x.chance === 'Safe').length;
+  const gain = strong2 - strong;
+  if (gain < 3) return null;
+  return {
+    id: `lever:${strong}:${strong2}`, label: `+${gain} colleges`, mark: `+${gain}`, tone: 'green', tag: "Worked out from last year's cutoffs",
+    title: `${what} adds ${gain} colleges where your chances are strong.`,
+    body: detail,
+    compare: [{ label: 'Strong chances now', value: fmt(strong) }, { label: 'With that one step', value: fmt(strong2) }],
+    why: 'A few more marks change your list more than anything else you can do before the exam.',
+    action: { label: 'Practise with the Daily 10', do: { kind: 'prep' } },
+  };
 }
 
-/** Stories for Home, most pressing first. prepToday: Daily 10 questions done today, or null when Prep isn't there. */
+/** Rank-based rows at one college for the student's category, by quota. */
+export function quotaPairs(p: Profile, inState: (c: number) => boolean): { c: number; r: string; home: Cutoff; other: Cutoff }[] {
+  const by = new Map<string, Partial<Record<'H' | 'O' | 'A', Cutoff>>>();
+  for (const x of data.cutoffs) {
+    if (x.k !== p.category || x.e || !inState(x.c)) continue;
+    if ((routeByName.get(x.r)?.unit ?? 'rank') !== 'rank') continue;
+    const k = `${x.c}|${x.r}`;
+    const o = by.get(k) ?? {};
+    o[x.q] = x;
+    by.set(k, o);
+  }
+  const out: { c: number; r: string; home: Cutoff; other: Cutoff }[] = [];
+  for (const [k, o] of by) {
+    const other = o.O ?? o.A;
+    if (o.H && other && o.H.m > other.m * 1.15) out.push({ c: Number(k.split('|')[0]), r: k.split('|')[1], home: o.H, other });
+  }
+  return out;
+}
+
+/** "Being from your state makes X much easier": the biggest home-state gap at a college in the student's state. */
+export function homeEdge(p: Profile, prefer: Set<number>): Story | null {
+  const state = p.homeState;
+  if (!state) return null;
+  const pairs = quotaPairs(p, (c) => collegeById.get(c)?.state === state);
+  if (!pairs.length) return null;
+  const score = (x: (typeof pairs)[number]) => (prefer.has(x.c) ? 10 : 0) + x.home.m / x.other.m + (collegeById.get(x.c)?.nirf ? 1 : 0);
+  const best = pairs.sort((a, b) => score(b) - score(a))[0];
+  const c = collegeById.get(best.c)!;
+  const n = new Set(pairs.map((x) => x.c)).size;
+  const route = Object.entries(STATE_ROUTE).find(([, st]) => st === state)?.[0];
+  return {
+    id: `edge:${best.c}:${best.r}:${best.home.m}`, label: `${quotaLabel(state)} edge`, mark: stateMark(state), tone: 'blue', tag: `${best.r} cutoffs`,
+    title: `Being from ${state} makes ${shortName(c)} far easier to get into.`,
+    body: `Last year a typical branch there closed at rank ${fmt(best.home.m)} for ${state} students, but at ${fmt(best.other.m)} for everyone else.`,
+    compare: [{ label: `${state} students`, value: fmt(best.home.m) }, { label: 'Everyone else', value: fmt(best.other.m) }],
+    why: `${n} college${n === 1 ? '' : 's'} in ${state} ${n === 1 ? 'has' : 'have'} a gap like this.${route ? ` Register for ${route} as well as the all-India counselling, or you miss these seats.` : ' Register for your state\'s counselling too, or you miss these seats.'}`,
+    action: { label: `See colleges in ${state}`, do: { kind: 'state', state } },
+  };
+}
+
+/** Best value among the colleges the student can get into: the median package against the total fees. */
+export function bestValue(list: Prediction[]): Story | null {
+  const ok = list.filter((x) => (x.chance === 'Safe' || x.chance === 'Good') && x.college.salaryLpa && x.college.fee4yLakh && x.college.feeConf !== 'estimate');
+  if (ok.length < 2) return null;
+  const val = (x: Prediction) => x.college.salaryLpa! / x.college.fee4yLakh!;
+  const best = [...ok].sort((a, b) => val(b) - val(a))[0];
+  const c = best.college;
+  const months = Math.max(1, Math.round((c.fee4yLakh! / c.salaryLpa!) * 12));
+  const costly = [...ok].sort((a, b) => b.college.fee4yLakh! - a.college.fee4yLakh!)[0];
+  const contrast = costly.college.id !== c.id && costly.college.fee4yLakh! > c.fee4yLakh! * 1.5
+    ? ` ${shortName(costly.college)} costs ${feeAmount(costly.college.fee4yLakh!)} for a ₹${lakh(costly.college.salaryLpa!)} lakh median.` : '';
+  return {
+    id: `value:${c.id}`, label: 'Best value', mark: '₹', tone: 'amber', tag: c.feeConf ? `Fees: ${FEE_CONF_LABEL[c.feeConf]}` : undefined,
+    title: `${shortName(c)} pays back its fees fastest of the colleges you can get into.`,
+    body: `${feeAmount(c.fee4yLakh!)} in total fees, and a median package of ₹${lakh(c.salaryLpa!)} lakh a year: about ${months} months of salary.${contrast}`,
+    compare: [{ label: 'Total fees', value: feeAmount(c.fee4yLakh!) }, { label: 'Median package a year', value: `₹${lakh(c.salaryLpa!)}L` }],
+    why: `Your chance there: ${CHANCE_LABEL[best.chance].toLowerCase()}. Packages differ by branch, so check the branch you want.`,
+    action: { label: `Open ${shortName(c)}`, do: { kind: 'push', screen: { name: 'college', id: c.id } } },
+  };
+}
+
+/** A highly ranked college where the student's chance is strong and that they haven't saved yet. */
+export function hiddenGem(list: Prediction[], shortlist: number[]): Story | null {
+  const strong = list.filter((x) => x.chance === 'Safe' && x.college.nirf && !shortlist.includes(x.college.id));
+  if (!strong.length) return null;
+  const g = [...strong].sort((a, b) => a.college.nirf! - b.college.nirf!)[0];
+  const saved = shortlist.map((id) => collegeById.get(id)).filter((c): c is NonNullable<typeof c> => !!c && !!c.nirf);
+  const worse = saved.filter((c) => c.nirf! > g.college.nirf!).sort((a, b) => b.nirf! - a.nirf!)[0];
+  return {
+    id: `gem:${g.college.id}`, label: 'Hidden gem', mark: `#${g.college.nirf}`, tone: 'purple', tag: 'NIRF rank and your score',
+    title: `${shortName(g.college)} is ranked #${g.college.nirf} in India, and your chance there is strong.`,
+    body: worse ? `That is above ${shortName(worse)} on your shortlist, ranked #${worse.nirf}.` : `It isn't on your shortlist yet.`,
+    compare: g.college.salaryLpa ? [{ label: 'NIRF rank', value: `#${g.college.nirf}` }, { label: 'Median package', value: `₹${lakh(g.college.salaryLpa)}L` }] : undefined,
+    why: 'Strong colleges outside the famous names often close at easier ranks, because fewer students look at them.',
+    action: { label: `Open ${shortName(g.college)}`, do: { kind: 'push', screen: { name: 'college', id: g.college.id } } },
+  };
+}
+
+/** A few insights for Home, each worked out for this student: the ones the data supports, strongest first. */
 export function homeStories(s: AppState, prepToday: number | null, today = todayISO()): Story[] {
   const p = s.profile;
   if (!p) return [];
@@ -78,104 +190,60 @@ export function homeStories(s: AppState, prepToday: number | null, today = today
   const stream = streamOf(p);
   const following = s.follows.exams.length + s.follows.colleges.length > 0;
   const main = streamInfo(stream).main[0];
+  const list = hasAnyScore(p) ? matches(p) : [];
 
-  // 1. The next date within six weeks for what the student follows (or their stream's main exam).
+  // A form closing within a week comes first: missing it closes a door.
   const dates = (following ? followedTimeline(s, today) : examTimeline(main)).filter((i) => i.date >= today);
-  const soon = dates.find((i) => daysTo(i.date, today) <= 45);
-  if (soon) {
-    const d = daysTo(soon.date, today);
-    const when = d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`;
-    const followed = !!soon.exam && s.follows.exams.includes(soon.exam);
+  const closing = dates.find((i) => i.kind === 'apply_close' && daysTo(i.date, today) <= 7);
+  if (closing) {
+    const d = daysTo(closing.date, today);
     out.push({
-      id: `date:${soon.key}:${soon.date}`, label: d <= 0 ? 'Today' : `${d} days left`, mark: d <= 0 ? '!' : `${d}d`, tone: d <= 14 ? 'red' : 'amber',
-      tag: soon.conf === 'exact' ? 'Official date' : 'Expected date',
-      title: `${soon.title} ${when}`,
-      body: `${EVENT_KIND[soon.kind] ?? 'Date'}: ${fmtDate(soon.date)}.${soon.conf === 'exact' ? '' : ' This date is worked out from last year, so it may move.'}`,
-      action: soon.exam
-        ? followed ? { label: `Open ${soon.exam} dates`, do: { kind: 'push', screen: { name: 'exam', exam: soon.exam } } }
-          : { label: `Remind me about ${soon.exam}`, do: { kind: 'follow', exam: soon.exam } }
-        : undefined,
+      id: `close:${closing.key}:${closing.date}`, label: d <= 0 ? 'Closes today' : `${d} days left`, mark: `${Math.max(d, 0)}d`, tone: 'red',
+      tag: closing.conf === 'exact' ? 'Official date' : 'Expected date',
+      title: `${closing.title} ${d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`}.`,
+      body: `${EVENT_KIND[closing.kind] ?? 'Date'}: ${fmtDate(closing.date)}. After this, the colleges that take ${closing.exam ?? 'this exam'} are closed to you this year.`,
+      action: closing.exam ? { label: `Open ${closing.exam} dates`, do: { kind: 'push', screen: { name: 'exam', exam: closing.exam } } } : undefined,
     });
   }
 
-  // 2. Home-state seats: the state's rule, and how many of its colleges keep seats for its students.
-  const rule = p.homeState ? domicileRule(p.homeState, p) : null;
-  if (rule) {
-    const n = data.colleges.filter((c) => c.state === p.homeState && stateSeatsOf(c.id)).length;
-    if (n > 0) {
-      const way = rule.rule.ways[0];
-      out.push({
-        id: `quota:${p.homeState}:${n}`, label: quotaLabel(p.homeState), mark: stateMark(p.homeState), tone: 'blue',
-        tag: CONF_TAG[rule.rule.conf] ?? 'Listed online',
-        title: `You may count as a ${p.homeState} student for its home-state seats.`,
-        body: way ? firstSentence(way) : undefined,
-        stat: String(n), statSub: `colleges in ${p.homeState} keep seats for its students`,
-        action: { label: `See colleges in ${p.homeState}`, do: { kind: 'state', state: p.homeState } },
-      });
-    }
-  }
+  const lever = scoreLever(p);
+  if (lever) out.push(lever);
+  const edge = homeEdge(p, new Set([...s.shortlist, ...list.map((x) => x.college.id)]));
+  if (edge) out.push(edge);
+  const value = bestValue(list);
+  if (value) out.push(value);
+  const gem = hiddenGem(list, s.shortlist);
+  if (gem) out.push(gem);
 
-  // 3. Where the student's score (or expected score) gets them in.
-  if (hasAnyScore(p)) {
-    const top = matches(p);
-    const safe = top.filter((x) => x.chance === 'Safe').length;
-    const good = top.filter((x) => x.chance === 'Good').length;
-    const reach = top.filter((x) => x.chance === 'Reach').length;
-    if (top.length) {
-      out.push({
-        id: `match:${safe}:${good}:${reach}`, label: `${top.length} matches`, mark: String(top.length), tone: 'green',
-        tag: anyExpected(p) ? 'From your expected score' : 'From your score',
-        title: safe ? `${safe} college${safe === 1 ? '' : 's'} where your chances are strong.` : `${top.length} colleges are within reach.`,
-        body: `${good} more look good and ${reach} are a stretch, going by last year's closing ranks.`,
-        stat: String(top.length), statSub: 'colleges that match you',
-        action: { label: 'See my matches', do: { kind: 'tab', screen: { name: 'colleges', mode: 'foryou' } } },
-      });
-    }
-  }
-
-  // 4. Scholarships the student qualifies for, or might once income and marks are added.
-  const reachable = hasAnyScore(p) ? predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id) : [];
-  const sch = myScholarships(p, s, reachable);
-  const yes = sch.filter((r) => r.verdict === 'Eligible');
-  const maybe = sch.filter((r) => r.verdict === 'Possibly');
-  if (yes.length) {
+  // Money the student qualifies for, with how much.
+  const reachable = list.length ? predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id) : [];
+  const yes = myScholarships(p, s, reachable).filter((r) => r.verdict === 'Eligible' && r.best);
+  if (yes.length && out.length < 5) {
+    const top = yes[0];
     out.push({
-      id: `sch:${yes.length}`, label: `${yes.length} scholarship${yes.length === 1 ? '' : 's'}`, mark: '₹', tone: 'green', tag: 'Checked against your profile',
-      title: `You qualify for ${yes.length} scholarship${yes.length === 1 ? '' : 's'}.`,
-      body: `${yes.slice(0, 2).map((r) => r.s.name).join(' and ')}${yes.length > 2 ? `, and ${yes.length - 2} more` : ''}.`,
+      id: `sch:${top.s.id}:${yes.length}`, label: 'Money for you', mark: '₹', tone: 'green', tag: 'Checked against your profile',
+      title: `You qualify for ${top.s.name}: ${describeTier(top.best!.tier)}.`,
+      body: yes.length > 1 ? `And ${yes.length - 1} more scheme${yes.length === 2 ? '' : 's'} you qualify for.` : undefined,
+      why: 'Most students never apply for schemes they qualify for. Each one has its own form and dates.',
       action: { label: 'See my scholarships', do: { kind: 'push', screen: { name: 'scholarships' } } },
     });
-  } else if (maybe.length) {
-    out.push({
-      id: `sch-maybe:${maybe.length}`, label: 'Scholarships', mark: '₹', tone: 'green', tag: 'Possibly',
-      title: `${maybe.length} scholarship${maybe.length === 1 ? '' : 's'} might fit you.`,
-      body: 'Add your family income and Class 12 marks and the app checks each one for you.',
-      action: { label: 'See the scholarships', do: { kind: 'push', screen: { name: 'scholarships' } } },
-    });
   }
 
-  // 5. Other exams in the stream the student hasn't picked: more ways in.
-  const picked = new Set(Object.keys(p.scores ?? {}));
-  const known = new Set(data.exams.map((e) => e.name));
-  const others = examsOf(stream).filter((e) => !picked.has(e) && known.has(e));
-  if (others.length >= 2) {
-    out.push({
-      id: `exams:${others.length}`, label: 'More exams', mark: `+${others.length}`, tone: 'purple',
-      title: `${others.length} more ${streamInfo(stream).label.toLowerCase()} exams could open other colleges for you.`,
-      body: `${others.slice(0, 3).join(', ')} and more. Taking more than one exam gives you more than one way in.`,
-      action: { label: 'See the exams', do: { kind: 'tab', screen: { name: 'exams' } } },
-    });
+  // Fewer exams picked than the stream offers: more ways in, only when nothing stronger is there.
+  if (out.length < 3) {
+    const picked = new Set(Object.keys(p.scores ?? {}));
+    const known = new Set(data.exams.map((e) => e.name));
+    const others = examsOf(stream).filter((e) => !picked.has(e) && known.has(e));
+    if (others.length >= 2) {
+      out.push({
+        id: `exams:${others.length}`, label: 'More ways in', mark: `+${others.length}`, tone: 'purple',
+        title: `${others.length} more ${streamInfo(stream).label.toLowerCase()} exams could open other colleges for you.`,
+        body: `${others.slice(0, 3).join(', ')} and more.`,
+        why: 'Each exam is a separate way in, so one bad exam day doesn\'t decide your year.',
+        action: { label: 'See the exams', do: { kind: 'tab', screen: { name: 'exams' } } },
+      });
+    }
   }
-
-  // 6. Today's practice.
-  if (prepToday != null) {
-    const done = prepToday >= 10;
-    out.push({
-      id: `prep:${today}:${Math.min(prepToday, 10)}`, label: 'Daily 10', mark: done ? '10' : `${prepToday}/10`, tone: 'amber', tag: 'Your progress',
-      title: done ? 'Daily 10 done today. Nice work!' : prepToday ? `${prepToday} of today's 10 questions done.` : "Today's 10 practice questions are ready.",
-      body: 'Ten questions a day, each with a full solution, keeps your exam practice steady.',
-      action: done ? undefined : { label: prepToday ? 'Finish the Daily 10' : 'Start the Daily 10', do: { kind: 'prep' } },
-    });
-  }
-  return out;
+  void prepToday;
+  return out.slice(0, 5);
 }

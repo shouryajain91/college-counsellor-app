@@ -73,14 +73,14 @@ export function HomeStories() {
         </>
       } />
       <div className="page">
-        <PlanBanner />
-
         {stories.length > 0 && (
           <section className="ux-section">
-            <div className="ux-label"><Sparkles size={14} /> New for you</div>
+            <div className="ux-head"><h2 className="ux-big"><Sparkles size={18} /> Did you know?</h2><small>Worked out for you</small></div>
             <StoryRow stories={stories} onOpen={setOpen} />
           </section>
         )}
+
+        <PlanBanner />
 
         {next && (() => {
           const d = Math.max(0, daysTo(next.date, today));
