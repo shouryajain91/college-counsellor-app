@@ -1093,9 +1093,11 @@ p { margin: 0; }
 .ux-strip-head small { font-size: 12px; font-weight: 700; color: var(--brand-dark); }
 .ux-strip { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
 .ux-strip::-webkit-scrollbar { display: none; }
-.ux-card { flex-shrink: 0; width: 116px; min-height: 88px; border: 0; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: left; color: #fff; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 14px rgba(19, 35, 58, .14); }
-.ux-card strong { font-size: 13.5px; line-height: 1.2; }
+.ux-card { flex-shrink: 0; width: 228px; min-height: 132px; border: 0; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; text-align: left; color: #fff; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 18px rgba(19, 35, 58, .18); }
+.ux-card strong { font-size: 14px; line-height: 1.35; font-weight: 750; }
+.ux-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ux-card-mark { font-size: 20px; font-weight: 800; line-height: 1; }
 .ux-card-tag { align-self: flex-start; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .22); }
 
 /* Full-screen story viewer */
@@ -1133,3 +1135,28 @@ p { margin: 0; }
 .ux-v-mark { width: 84px; height: 84px; border-radius: 50%; padding: 4px; box-sizing: border-box; display: block;
   background: conic-gradient(from 210deg, #ffffff, rgba(255, 255, 255, .35), #ffffff); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
 .ux-v-mark .ux-dot { font-size: 22px; border-width: 3px; }
+
+/* Home: big "Did you know?" insight cards */
+.ux-big { display: inline-flex; align-items: center; gap: 6px; font-size: 19px !important; }
+.ux-big svg { color: #6f4fd8; }
+.ux-insights { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; }
+.ux-insights::-webkit-scrollbar { display: none; }
+.ux-insight { scroll-snap-align: start; flex-shrink: 0; width: 84%; max-width: 420px; min-height: 196px; border: 0; border-radius: 24px; padding: 16px 18px; color: #fff; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 14px 30px rgba(19, 35, 58, .22); position: relative; overflow: hidden; }
+.ux-insight::after { content: ''; position: absolute; width: 180px; height: 180px; right: -60px; top: -70px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)); pointer-events: none; }
+.ux-insight-top { display: flex; align-items: center; justify-content: space-between; }
+.ux-insight-mark { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.ux-new { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #13233a; }
+.ux-insight > strong { font-size: 17px; line-height: 1.35; font-weight: 750; text-wrap: pretty; flex: 1; }
+.ux-insight-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ux-insight-foot small { font-size: 11px; font-weight: 700; opacity: .9; }
+.ux-insight-foot > span { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .2); flex-shrink: 0; }
+.ux-insight.seen { opacity: .92; }
+.ux-v-body { overflow-y: auto; align-items: flex-start; }
+.ux-v-body .ux-v-content { margin: auto 0; padding: 8px 0; }
+.ux-v-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ux-v-compare > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .28); background: linear-gradient(160deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .06) 100%); }
+.ux-v-compare strong { font-size: 24px; font-weight: 800; line-height: 1.15; } .ux-v-compare span { font-size: 12.5px; color: rgba(255, 255, 255, .88); }
+.ux-v-why { padding: 12px 14px; border-radius: 16px; background: rgba(0, 0, 0, .18); }
+.ux-v-why small { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: rgba(255, 255, 255, .8); margin-bottom: 4px; }
+.ux-v-why p { margin: 0; font-size: 14px; line-height: 1.5; color: #fff; }

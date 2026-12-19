@@ -5,19 +5,24 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../../src/styles.css';
-import type { Profile } from '../../src/lib/types';
+import recorded from './recorded.json';
+import { keyOf } from '../preview-college/shared';
+import { DEMO, SHORTLIST } from './demo';
 
+// Live answers saved in CI by record.ts; anything else (chat, alerts, sync) gets an empty answer and goes nowhere.
+const saved = recorded as unknown as { at: string; payload: unknown; seen: Record<string, unknown> };
 try { localStorage.clear(); } catch { /* private mode */ }
-globalThis.fetch = (async () => new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } })) as typeof fetch;
-
-const DEMO: Profile = {
-  name: 'Aarav', stream: 'Engineering', classLevel: '12', homeState: 'Uttar Pradesh', category: 'OPEN', gender: 'male',
-  scores: { 'JEE Main': { status: 'upcoming', percentile: 94 } }, branches: ['Computer Science'], class12Pct: 88, incomeInr: 600000,
-};
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = String(input instanceof Request ? input.url : input);
+  const hit = saved.seen[keyOf(url)];
+  return new Response(JSON.stringify(hit ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
+}) as typeof fetch;
 
 async function boot() {
+  const live = await import('../../src/lib/live');
+  try { live.applyLive(saved.payload as Parameters<typeof live.applyLive>[0]); } catch { /* bundled data stays */ }
   const store = await import('../../src/lib/store');
-  store.setState((s) => ({ ...s, profile: DEMO, shortlist: [511, 510, 138], follows: { exams: ['JEE Main'], colleges: [511, 510, 138] } }));
+  store.setState((s) => ({ ...s, profile: DEMO, shortlist: SHORTLIST, follows: { exams: ['JEE Main'], colleges: SHORTLIST } }));
   // #college, #exam and #story open those views straight away, for the build's screenshots.
   const ui = await import('../../src/lib/ui');
   const hash = location.hash;

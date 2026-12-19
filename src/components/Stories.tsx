@@ -13,17 +13,21 @@ function markSeen(id: string) {
   if (!seen.includes(id)) setUi({ storiesSeen: [...seen, id].slice(-200) });
 }
 
-/** Home: circles, unseen ones with a coloured ring. */
+/** Home: big insight cards across the top, the first one partly showing the next so it reads as a row to swipe. */
 export function StoryRow({ stories, onOpen }: { stories: Story[]; onOpen: (i: number) => void }) {
   if (!stories.length) return null;
   return (
-    <div className="ux-stories" role="list" aria-label="New for you">
+    <div className="ux-insights" role="list" aria-label="Did you know">
       {stories.map((st, i) => {
         const seen = isSeen(st.id);
         return (
-          <button key={st.id} role="listitem" className={`ux-story${seen ? ' seen' : ''}`} onClick={() => onOpen(i)} aria-label={`${st.label}${seen ? '' : ', new'}`}>
-            <span className="ux-ring"><span className={`ux-dot ux-${st.tone}`}>{st.mark}</span></span>
-            <small>{st.label}</small>
+          <button key={st.id} role="listitem" className={`ux-insight ux-${st.tone}${seen ? ' seen' : ''}`} onClick={() => onOpen(i)}>
+            <span className="ux-insight-top">
+              <span className="ux-insight-mark">{st.mark}</span>
+              {!seen && <span className="ux-new">New</span>}
+            </span>
+            <strong>{st.title}</strong>
+            <span className="ux-insight-foot">{st.tag ? <small>{st.tag}</small> : <small />}<span>Why it matters <ChevronRight size={14} /></span></span>
           </button>
         );
       })}
@@ -31,17 +35,17 @@ export function StoryRow({ stories, onOpen }: { stories: Story[]; onOpen: (i: nu
   );
 }
 
-/** College and exam pages: a short strip of cards, each opening the viewer. */
+/** College and exam pages: a strip of smaller insight cards with their headline, each opening the viewer. */
 export function StoryStrip({ title, stories, onOpen }: { title: string; stories: Story[]; onOpen: (i: number) => void }) {
   if (!stories.length) return null;
   return (
     <div className="ux-strip-wrap">
-      <div className="ux-strip-head"><strong>{title}</strong><small>Tap a card</small></div>
+      <div className="ux-strip-head"><strong>{title}</strong><small>Swipe for more</small></div>
       <div className="ux-strip">
         {stories.map((st, i) => (
           <button key={st.id} className={`ux-card ux-${st.tone}`} onClick={() => onOpen(i)}>
-            {st.tag ? <span className="ux-card-tag">{st.tag}</span> : <span />}
-            <strong>{st.label}</strong>
+            <span className="ux-card-top"><span className="ux-card-mark">{st.mark}</span>{st.tag && <span className="ux-card-tag">{st.tag}</span>}</span>
+            <strong>{st.title}</strong>
           </button>
         ))}
       </div>
@@ -77,6 +81,12 @@ export function StoryViewer({ stories, start, onClose, onAction }: { stories: St
           <h2>{st.title}</h2>
           {st.body && <p>{st.body}</p>}
           {st.stat && <div className="ux-v-stat"><strong>{st.stat}</strong><span>{st.statSub}</span></div>}
+          {st.compare && (
+            <div className="ux-v-compare">
+              {st.compare.map((x) => <div key={x.label}><strong>{x.value}</strong><span>{x.label}</span></div>)}
+            </div>
+          )}
+          {st.why && <div className="ux-v-why"><small>Why it matters</small><p>{st.why}</p></div>}
         </div>
       </div>
       <div className="ux-v-foot">

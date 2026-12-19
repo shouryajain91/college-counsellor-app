@@ -8,3 +8,5 @@ android/app/src/main/assets/public
 data/full
 scripts/preview-college/recorded.json
 scripts/preview-college/dist/
+scripts/preview-app/recorded.json
+scripts/preview-app/dist/
