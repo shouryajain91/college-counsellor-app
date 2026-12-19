@@ -3,7 +3,7 @@
 // closings, one exam at a time; Admissions has every way in with its dates, cutoff, steps, documents and fees.
 // Everything the page showed before stays: it has only moved into a tab.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Award, Bell, BellRing, Briefcase, ChevronRight, Columns3, Gauge, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, TrendingUp, Trophy, Users } from 'lucide-react';
+import { Award, Bell, BellRing, Briefcase, Check, ChevronRight, Columns3, Gauge, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonList, Section, Sheet, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName, ROUTE_EXAM } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
@@ -193,6 +193,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <p className="muted cp-place"><MapPin size={14} /> {placeOf(c)}</p>
           <Kpis c={c} stream={stream} facts={facts} standing={standing} onFee={fees.length ? () => setFeeOpen(true) : undefined} />
           {next && <NextStrip cid={id} next={next} today={today} onMore={() => setTab('admissions')} />}
+          <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} onScholarships={toFees} />
         </div>
 
         <div ref={tabsTop} className="cp-tabs-top" />
@@ -217,7 +218,6 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
                   <button className="link small cp-link" onClick={() => setScoreOpen(true)}>Change my score</button>
                   <button className="link small cp-link" onClick={() => toCutoffs(predExam)}>See the cutoffs <ChevronRight size={14} /></button>
                 </div>
-                {schemes.length > 0 && <AidLine p={p} schemes={schemes} onMore={toFees} />}
               </Card>
             ) : guide ? (
               <Card><span>This college publishes no cutoff to compare your score with, so the app can't work out a chance. {modeShort(guide)}: see How it picks on the Cutoffs tab.</span><button className="link small cp-link" onClick={() => setTab('cutoffs')}>How it picks <ChevronRight size={14} /></button></Card>
@@ -358,20 +358,36 @@ function VerdictBadge({ v }: { v: Verdict }) {
   return v === 'Eligible' ? <Badge tone="green">You qualify</Badge> : v === 'Possibly' ? <Badge tone="amber">You may qualify</Badge> : <Badge>Not for you</Badge>;
 }
 
-/** The scholarship line under the chance: the best scheme here for the student, or what to add to check. */
-function AidLine({ p, schemes, onMore }: { p: Profile; schemes: typeof data.scholarships; onMore: () => void }) {
+/** Top of the page, highlighted (Shourya, 19 Dec): what stands out about the college, then its scholarships, with the
+ *  best one for the student or the biggest offer here. Shows nothing when the college has neither. */
+function Highlights({ points, p, schemes, onScholarships }: { points: string[]; p: Profile; schemes: typeof data.scholarships; onScholarships: () => void }) {
   const nav = useNav();
+  if (!points.length && !schemes.length) return null;
   const res = schemes.map((x) => evalScholarship(x, p));
   const best = res.find((r) => r.verdict === 'Eligible') ?? res.find((r) => r.verdict === 'Possibly') ?? null;
+  const top = Math.max(0, ...schemes.flatMap((x) => x.tiers.filter((t) => t.type === 'pct_of_fee').map((t) => t.value ?? 0)));
   const missing = p.incomeInr == null || p.class12Pct == null;
+  const n = schemes.length;
   return (
-    <div className="cp-aid">
-      <div className="college-top"><span className="muted small">Scholarship</span>{best ? <VerdictBadge v={best.verdict} /> : <Badge>None for you yet</Badge>}</div>
-      <small>{best ? `${best.s.name}${best.best ? `: ${describeTier(best.best.tier)}` : ''}` : `${schemes.length} scheme${schemes.length === 1 ? '' : 's'} here, none that fits your profile now.`}</small>
-      <div className="cp-chance-btns">
-        <button className="link small cp-link" onClick={onMore}>All scholarships here <ChevronRight size={14} /></button>
-        {missing && <button className="link small cp-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check</button>}
-      </div>
+    <div className="cp-high">
+      {points.length > 0 && (
+        <>
+          <div className="cp-high-head"><Sparkles size={16} /> <strong>Why it stands out</strong></div>
+          <ul className="cp-high-list">
+            {points.slice(0, 3).map((x, i) => <li key={i}><Check size={14} strokeWidth={3} /><span>{x.charAt(0).toUpperCase() + x.slice(1)}</span></li>)}
+          </ul>
+        </>
+      )}
+      {n > 0 && (
+        <div className="cp-high-aid">
+          <div className="college-top"><span className="cp-high-aid-title"><Award size={15} /> {n} scholarship{n === 1 ? '' : 's'} here</span>{best ? <VerdictBadge v={best.verdict} /> : !missing ? <Badge>None for you yet</Badge> : null}</div>
+          <small>{best ? `${best.s.name}${best.best ? `: ${describeTier(best.best.tier)}` : ''}` : top > 0 ? `Up to ${top}% of fees off for students who qualify.` : `${schemes[0].name}${n > 1 ? ` and ${n - 1} more` : ''}.`}</small>
+          <div className="cp-chance-btns">
+            <button className="link small cp-link" onClick={onScholarships}>See {n === 1 ? 'it' : 'them all'} <ChevronRight size={14} /></button>
+            {missing && <button className="link small cp-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check</button>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -656,14 +672,12 @@ function AboutCollege({ facts, stream }: { facts: CollegeFacts | null; stream: R
   }
   // For law, design and sciences placements come last: they're one point among several, not the main one.
   if (facts.placements) rows.push([placementsMatter(stream) ? 'Placements' : 'Placements, as reported', facts.placements]);
-  if (!rows.length && !facts.standsOut.length) return null;
+  // What stands out moved to the highlights card at the top of the page (Shourya, 19 Dec).
+  if (!rows.length) return null;
   return (
     <Section title={stream === 'Law' ? 'What sets it apart' : 'About the course'}>
       <Card className="facts-card">
         {rows.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}
-        {facts.standsOut.length > 0 && (
-          <div className="fact-row"><small className="muted">What stands out</small><ul className="stand-out">{facts.standsOut.map((x, i) => <li key={i}>{x.charAt(0).toUpperCase() + x.slice(1)}</li>)}</ul></div>
-        )}
       </Card>
     </Section>
   );

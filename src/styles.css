@@ -941,3 +941,13 @@ p { margin: 0; }
 .match-title .state-seats { margin-top: 4px; }
 .state-you { padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; margin: 0; }
 .state-you.mine { background: #ecfdf5; border-color: #a7f3d0; }
+
+/* Highlights at the top of the college page (19 Dec): what stands out, then scholarships. */
+.cp-high { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff8e6, #fffdf5); border: 1px solid #f5d98b; }
+.cp-high-head { display: flex; align-items: center; gap: 6px; color: #92590a; font-size: 14px; }
+.cp-high-head svg { color: #d4920f; }
+.cp-high-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cp-high-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.4; color: var(--cp-ink); }
+.cp-high-list li svg { flex-shrink: 0; margin-top: 2px; color: #b7791f; }
+.cp-high-aid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
+.cp-high-aid-title { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 13.5px; color: var(--cp-green); }
