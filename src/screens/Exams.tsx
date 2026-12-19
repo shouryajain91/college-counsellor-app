@@ -1,4 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { NEW_UX } from '../lib/newUx';
+import { examStories } from '../lib/pageStories';
+import { StoryStrip, StoryViewer } from '../components/Stories';
+import { runStory } from '../lib/storyActions';
 import { Bell, BellRing, CalendarDays, GraduationCap, Search, Trophy, Users } from 'lucide-react';
 import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data, examByName, EXAM_INPUTS } from '../lib/data';
@@ -76,6 +80,9 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
   const e = examByName.get(exam);
   const items = examTimeline(exam);
   const today = todayISO();
+  const [storyAt, setStoryAt] = useState<number | null>(null);
+  const closeStory = useCallback(() => setStoryAt(null), []);
+  const briefing = NEW_UX ? examStories(exam, today) : [];
   const follow = () => {
     const r = toggleFollow('exams', exam);
     if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
@@ -103,6 +110,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
             {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
           </div>
         </div>
+        {NEW_UX && <StoryStrip title="Exam in 30 seconds" stories={briefing} onOpen={setStoryAt} />}
         <Section title="Dates">
           <div className="card timeline">
           {items.length === 0 && <p className="empty">No dates in the data yet.</p>}
@@ -115,6 +123,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
           </div>
         </Section>
       </div>
+      {NEW_UX && storyAt != null && <StoryViewer stories={briefing} start={storyAt} onClose={closeStory} onAction={(st) => runStory(st, nav)} />}
     </>
   );
 }

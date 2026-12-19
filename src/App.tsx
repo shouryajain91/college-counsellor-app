@@ -19,6 +19,8 @@ import { CollegeDetail } from './screens/CollegeDetail';
 import { Colleges } from './screens/Colleges';
 import { ExamDetail, Exams } from './screens/Exams';
 import { Home } from './screens/Home';
+import { HomeStories } from './screens/HomeStories';
+import { NEW_UX, overlay } from './lib/newUx';
 import { Onboarding } from './screens/Onboarding';
 import { Paywall } from './screens/Paywall';
 import { Profile } from './screens/Profile';
@@ -57,7 +59,7 @@ const ALL_TABS: { name: TabName; label: string; Icon: typeof House }[] = [
 ];
 
 /** Five tabs: Prep takes the place of Scholarships when it shows (Scholarships stays a tile on Home). */
-const tabsFor = (prep: boolean) => ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep'));
+const tabsFor = (prep: boolean) => ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep') && !(NEW_UX && t.name === 'chat'));
 
 /** The guide shown once after onboarding, one bottom tab at a time. */
 const TOUR: Record<TabName, string> = {
@@ -71,7 +73,7 @@ const TOUR: Record<TabName, string> = {
 
 function render(s: Screen) {
   switch (s.name) {
-    case 'home': return <Home />;
+    case 'home': return NEW_UX ? <HomeStories /> : <Home />;
     case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} />;
     case 'college': return <CollegeDetail id={s.id} from={s.from} />;
     case 'exams': return <Exams />;
@@ -138,6 +140,7 @@ export default function App() {
   // Android back button: go back a screen, or leave the app from the first screen.
   useEffect(() => {
     const sub = CapApp.addListener('backButton', () => {
+      if (overlay.close) { overlay.close(); return; }
       if (stackRef.current.length > 1 || adminFromWelcome) nav.back();
       else if (stackRef.current[0].name !== 'home') nav.tab({ name: 'home' });
       else void CapApp.exitApp();
@@ -223,7 +226,7 @@ export default function App() {
         <main className={`screen ${stack.length > 1 ? 'slide-in' : 'fade-in'}`} key={`${stack.length}-${keyRef.current}-${dataVersion}`}>{render(top)}</main>
         {stack.length === 1 && typeof tour === 'number' && tour < TABS.length && (
           <div className="tour" role="dialog" aria-label="How the app works">
-            <div className="tour-bubble" style={{ ['--tour-x' as string]: `${(tour + 0.5) * (100 / TABS.length)}%` }}>
+            <div className="tour-bubble" style={{ ['--tour-x' as string]: `${(tour + (NEW_UX && tour >= 2 ? 1 : 0) + 0.5) * (100 / (TABS.length + (NEW_UX ? 1 : 0)))}%` }}>
               <small>{tour + 1} of {TABS.length}</small>
               <p>{TOUR[TABS[tour].name]}</p>
               <div className="tour-actions">
@@ -238,11 +241,13 @@ export default function App() {
         )}
         {stack.length === 1 && (
           <nav className="tabbar">
-            {TABS.map((t, i) => (
+            {TABS.map((t, i) => [
               <button key={t.name} className={`${rootTab === t.name ? 'on' : ''}${typeof tour === 'number' && tour === i ? ' tour-hl' : ''}`} onClick={() => nav.tab({ name: t.name })}>
                 <t.Icon size={22} strokeWidth={rootTab === t.name ? 2.4 : 1.8} aria-hidden />{t.label}
-              </button>
-            ))}
+              </button>,
+              // New look: the counsellor is a raised Ask button in the middle of the bar, not a tab of its own.
+              NEW_UX && i === 1 ? <button key="ask" className={`ux-ask${rootTab === 'chat' ? ' on' : ''}`} aria-label="Ask the counsellor" onClick={() => nav.tab({ name: 'chat' })}><span><MessageCircle size={24} strokeWidth={2.2} aria-hidden /></span>Ask</button> : null,
+            ])}
           </nav>
         )}
       </>
@@ -251,7 +256,7 @@ export default function App() {
 
   return (
     <NavContext.Provider value={nav}>
-      <div className="app">
+      <div className={`app${NEW_UX ? ' ux2' : ''}`}>
         {body}
         {toast && <div className="toast" role="status">{toast}</div>}
       </div>

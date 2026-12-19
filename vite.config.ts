@@ -8,6 +8,8 @@ export default defineConfig({
     __APP_BUILD__: JSON.stringify(process.env.GITHUB_RUN_NUMBER ?? '0'),
     // Staff tools only in a staff copy (STAFF_BUILD=1) and in tests; the students' app is built without them.
     __STAFF__: JSON.stringify(process.env.STAFF_BUILD === '1' || !!process.env.VITEST),
+    // The new-look test app (lib/newUx.ts); off for the live app.
+    __NEW_UX__: JSON.stringify(process.env.NEW_UX === '1'),
   },
   plugins: [react()],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1500 },

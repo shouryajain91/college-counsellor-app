@@ -2,7 +2,7 @@
 // then three tabs. Overview has the student's chances, the facts, fees and scholarships; Cutoffs has last year's
 // closings, one exam at a time; Admissions has every way in with its dates, cutoff, steps, documents and fees.
 // Everything the page showed before stays: it has only moved into a tab.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Award, Bell, BellRing, Briefcase, Check, ChevronRight, Columns3, Gauge, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonList, Section, Sheet, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName, ROUTE_EXAM } from '../lib/data';
@@ -40,6 +40,10 @@ import { collegeFacts, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
+import { NEW_UX } from '../lib/newUx';
+import { collegeStories } from '../lib/pageStories';
+import { StoryStrip, StoryViewer } from '../components/Stories';
+import type { Story } from '../lib/stories';
 
 const UNIT_LABEL: Record<Unit, string> = {
   rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score', score250: 'Closing score', score400: 'Closing score',
@@ -60,6 +64,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const nav = useNav();
   const [scoreOpen, setScoreOpen] = useState(false);
   const [feeOpen, setFeeOpen] = useState(false);
+  const [storyAt, setStoryAt] = useState<number | null>(null);
+  const closeStory = useCallback(() => setStoryAt(null), []);
   const [tab, setTabState] = useState<Tab>(() => openTab.get(id) ?? 'overview');
   const [cut, setCutState] = useState<string | null>(() => openCut.get(id) ?? null);
   const tabsTop = useRef<HTMLDivElement>(null);
@@ -155,6 +161,14 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   };
   const setCut = (e: string) => { openCut.set(id, e); setCutState(e); };
   const toCutoffs = (exam?: string | null) => { if (exam && cutExams.includes(exam)) setCut(exam); setTab('cutoffs'); };
+  // New look (lib/newUx.ts): the summary cards, and what each card's button opens on this page.
+  const briefing = NEW_UX ? collegeStories({ c, p, pred, standsOut: facts?.standsOut ?? [], ways, schemes, short }) : [];
+  const runBriefing = (st: Story) => {
+    const d = st.action?.do;
+    if (d?.kind !== 'tab-in-page') return;
+    if (d.tab === 'fees') toFees();
+    else setTab(d.tab as Tab);
+  };
   const toFees = () => {
     setFeeOpen(false);
     setTab('overview');
@@ -197,7 +211,9 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <p className="muted cp-place"><MapPin size={14} /> {placeOf(c)}</p>
           <Kpis c={c} stream={stream} facts={facts} standing={standing} onFee={fees.length ? () => setFeeOpen(true) : undefined} />
           {next && <NextStrip cid={id} next={next} today={today} onMore={() => setTab('admissions')} />}
-          <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} cost={costLine(c, p)} onScholarships={toFees} />
+          {NEW_UX
+            ? <StoryStrip title="30-second summary" stories={briefing} onOpen={setStoryAt} />
+            : <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} cost={costLine(c, p)} onScholarships={toFees} />}
         </div>
 
         <div ref={tabsTop} className="cp-tabs-top" />
@@ -342,6 +358,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         <div className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</div>
         <p className="fine">Fees change each year. The college's fee notice for your year has the final figure.</p>
       </Sheet>
+      {NEW_UX && storyAt != null && <StoryViewer stories={briefing} start={storyAt} onClose={closeStory} onAction={runBriefing} />}
     </>
   );
 }

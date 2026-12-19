@@ -21,6 +21,8 @@ export interface UiState {
   alertsTab?: 'dates' | 'inbox';
   /** Documents the student ticked as ready on a college page's Admissions tab, by college id. */
   docsReady?: Record<string, string[]>;
+  /** Stories already opened in the new-look test app (lib/stories.ts ids), so new ones stand out. */
+  storiesSeen?: string[];
 }
 
 // Staff screens are restored only in a staff copy of the app (see lib/staff.ts).
