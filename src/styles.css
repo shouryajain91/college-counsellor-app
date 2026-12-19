@@ -1173,3 +1173,7 @@ p { margin: 0; }
 .ux-v-nav { display: flex; justify-content: space-between; }
 .ux-v-nav button { min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #fff; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .ux-v-nav button:disabled { opacity: .4; }
+
+.ux-v-mark { width: 84px; height: 84px; border-radius: 50%; padding: 4px; box-sizing: border-box; display: block;
+  background: conic-gradient(from 210deg, #ffffff, rgba(255, 255, 255, .35), #ffffff); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.ux-v-mark .ux-dot { font-size: 22px; border-width: 3px; }
