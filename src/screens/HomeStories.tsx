@@ -25,6 +25,12 @@ import { PlanBanner } from './Home';
 import { ScoreSheet } from './ScoreSheet';
 import type { Profile } from '../lib/types';
 
+/** Up to three letters for a college's badge: "Harcourt Butler Technical University" -> "HBT", "DTU" -> "DTU". */
+const initials = (name: string) => {
+  const words = name.split(/[\s,.-]+/).filter((w) => /^[A-Z]/.test(w));
+  return (words.length > 1 ? words.map((w) => w[0]).join('') : name.replace(/[^A-Za-z]/g, '')).slice(0, 3).toUpperCase();
+};
+
 const CLASS_WORD: Record<Profile['classLevel'], string> = { '11': 'Class 11', '12': 'Class 12', other: 'After Class 12' };
 
 export function HomeStories() {
@@ -123,7 +129,7 @@ export function HomeStories() {
             const pr = predictCollege(p, id);
             return (
               <button key={id} className="ux-row" onClick={() => nav.push({ name: 'college', id })}>
-                <span className="ux-logo">{shortName(c).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase()}</span>
+                <span className="ux-logo">{initials(shortName(c))}</span>
                 <span className="ux-row-text"><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></span>
                 {pr && <ChanceBadge chance={pr.chance} />}
               </button>

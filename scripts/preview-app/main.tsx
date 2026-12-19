@@ -18,7 +18,12 @@ const DEMO: Profile = {
 async function boot() {
   const store = await import('../../src/lib/store');
   store.setState((s) => ({ ...s, profile: DEMO, shortlist: [511, 510, 138], follows: { exams: ['JEE Main'], colleges: [511, 510, 138] } }));
+  // #college, #exam and #story open those views straight away, for the build's screenshots.
+  const ui = await import('../../src/lib/ui');
+  const hash = location.hash;
+  ui.setUi({ tour: 'done', stack: hash === '#college' ? [{ name: 'home' }, { name: 'college', id: 511 }] : hash === '#exam' ? [{ name: 'home' }, { name: 'exam', exam: 'JEE Main' }] : [{ name: 'home' }] });
   const { default: App } = await import('../../src/App');
   createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+  if (hash === '#story') setTimeout(() => (document.querySelector('.ux-story') as HTMLButtonElement | null)?.click(), 300);
 }
 void boot();

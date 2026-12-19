@@ -44,6 +44,9 @@ jobs:
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,1800 --screenshot=/tmp/new-look-home.png file:///tmp/p.html
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --dump-dom file:///tmp/p.html > /tmp/new-look-home-dom.html
           grep -c 'ux-story' /tmp/new-look-home-dom.html
+          for v in story college exam; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,1400 --screenshot=/tmp/new-look-$v.png "file:///tmp/p.html#$v"
+          done
       - name: Make the test app its own app
         run: |
           sed -i 's/applicationId "in.collegecounsellor.app"/applicationId "in.collegecounsellor.app.newlook"/' android/app/build.gradle
@@ -68,6 +71,6 @@ jobs:
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
           git checkout -- android
           git checkout --orphan preview-new-look && git rm -rfq . && git clean -fdq
-          cp /tmp/new-look-preview.html /tmp/new-look-home.png /tmp/new-look-home-dom.html .
-          git add new-look-preview.html new-look-home.png new-look-home-dom.html && git commit -qm "New-look preview from ${GITHUB_SHA::7}"
+          cp /tmp/new-look-preview.html /tmp/new-look-*.png /tmp/new-look-home-dom.html .
+          git add new-look-preview.html new-look-*.png new-look-home-dom.html && git commit -qm "New-look preview from ${GITHUB_SHA::7}"
           git push -f origin preview-new-look
