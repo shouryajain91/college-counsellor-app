@@ -994,7 +994,7 @@ p { margin: 0; }
 .aid-list-nums strong { color: var(--green-dark); }
 .cp-high-cost { display: block; margin-top: 4px; font-weight: 650; color: var(--green-dark); }
 
-/* Home-state (domicile) check, 19 Dec 2026. Rich gradients with a sheen, per Shourya's design rule. */
+/* Home-state (domicile) check, 19 Dec 2026. Rich gradients with a sheen. */
 .dc-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; color: #fff; border-radius: 22px; padding: 20px;
   background: linear-gradient(135deg, #5b3fd1 0%, #378add 55%, #1d9e75 120%); box-shadow: 0 12px 30px rgba(91, 63, 209, .28); }
 .dc-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 38%); pointer-events: none; }

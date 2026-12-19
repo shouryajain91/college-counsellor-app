@@ -1,7 +1,7 @@
 // Home-state check: the student answers a few questions about where they were born, studied and live, and their
 // parents' birthplace, certificates and jobs; the app shows every state where they count as a home-state student now,
 // where a certificate would make them one, and which seats that opens. Saving also adds those states to the home
-// states the college lists use (Shourya 19 Dec 2026: domicile decides which colleges to recommend).
+// states the college lists use (19 Dec 2026: domicile decides which colleges to recommend).
 import { useMemo, useState } from 'react';
 import { BadgeCheck, ChevronDown, FileCheck2, Home as HomeIc, MapPinned, Pencil, Search } from 'lucide-react';
 import { Badge, Chip, TopBar, useNav } from '../components/ui';
