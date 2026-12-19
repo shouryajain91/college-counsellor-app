@@ -994,7 +994,7 @@ p { margin: 0; }
 .aid-list-nums strong { color: var(--green-dark); }
 .cp-high-cost { display: block; margin-top: 4px; font-weight: 650; color: var(--green-dark); }
 /* ---------- New-look test app (lib/newUx.ts): stories-first Home, centre Ask, story summaries. ----------
-   Shourya, 19 Dec 2026: colours always carry a sheen and a gradient, so they look rich rather than flat. */
+   Rule of 19 Dec 2026: colours always carry a sheen and a gradient, so they look rich rather than flat. */
 .ux2 {
   --sheen: linear-gradient(180deg, rgba(255, 255, 255, .32) 0%, rgba(255, 255, 255, 0) 52%);
   --g-blue: linear-gradient(140deg, #5aa6ee 0%, #1f6fbf 58%, #164f8a 100%);

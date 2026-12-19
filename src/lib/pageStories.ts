@@ -37,7 +37,7 @@ export function collegeStories(a: {
     });
   }
   if (ways.length) {
-    // Every way in is listed (Shourya, 18 Dec: always show multiple exam routes when there are any).
+    // Every way in is listed (rule of 18 Dec: always show multiple exam routes when there are any).
     out.push({
       id: `c${c.id}:ways:${ways.length}`, label: ways.length === 1 ? '1 way in' : `${ways.length} ways in`, mark: String(ways.length), tone: 'blue', tag: 'Admission rules',
       title: ways.length === 1 ? `One way to get into ${short}: ${ways[0].label}.` : `${ways.length} ways to get into ${short}.`,
