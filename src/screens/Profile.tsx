@@ -69,10 +69,10 @@ export const EXTRA_QUESTIONS: Question[] = [
   },
   yesNo('govt', 'Did you study in a government school?', 'Tamil Nadu waives the full fee for students who studied in government schools, and some colleges have places for them.', 'govtSchool'),
   yesNo('hostel', 'Will you stay in a hostel at college?', 'Some schemes pay for hostel and mess, like Andhra Pradesh Vasathi Deevena and the Maharashtra hostel allowance.', 'hosteller'),
-  yesNo('defence', 'Is a parent in the armed forces or police (serving, retired or martyred)?', 'Many colleges and the PM Scholarship Scheme set aside money for children of defence and police families.', 'defenceWard'),
+  yesNo('defence', 'Is a parent in the armed forces or police (serving, retired or martyred)?', 'Many colleges and the PM Scholarship Scheme set aside money for children of defence and police families. Once you add your mobile number, this answer is saved with your profile on our server.', 'defenceWard'),
   {
     id: 'disability', title: () => 'Do you have a certified disability of 40% or more?',
-    why: () => 'Saksham and the post-matric scholarship for students with disabilities, and many colleges, help students with a disability certificate.',
+    why: () => 'Saksham and the post-matric scholarship for students with disabilities, and many colleges, help students with a disability certificate. Once you add your mobile number, this answer is saved with your profile on our server.',
     optional: true, valid: () => true,
     render: (p, set) => (
       <div className="choices">{([[0, 'No'], [40, '40% to 59%'], [60, '60% to 79%'], [80, '80% or more']] as const).map(([v, l]) => (
