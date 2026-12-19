@@ -1118,7 +1118,7 @@ p { margin: 0; }
 .ux-v-close { width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(255, 255, 255, .14); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .ux-v-body { flex: 1; position: relative; display: flex; align-items: center; min-height: 0; }
 .ux-v-tap { position: absolute; top: 0; bottom: 0; border: 0; background: transparent; cursor: pointer; z-index: 1; }
-.ux-v-tap.left { left: -20px; width: 35%; } .ux-v-tap.right { right: -20px; width: 65%; }
+.ux-v-tap.left { left: 0; width: 35%; } .ux-v-tap.right { right: 0; width: 65%; }
 .ux-v-content { position: relative; display: flex; flex-direction: column; gap: 14px; pointer-events: none; }
 .ux-v-tag { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #0f5e45; background: linear-gradient(170deg, #f1fbf7 0%, #cdeedf 100%); padding: 4px 10px; border-radius: 999px; }
 .ux-v-content h2 { margin: 0; font-size: 26px; line-height: 1.22; font-weight: 800; text-wrap: pretty; }
@@ -1152,7 +1152,7 @@ p { margin: 0; }
 .ux-insight-foot small { font-size: 11px; font-weight: 700; opacity: .9; }
 .ux-insight-foot > span { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .2); flex-shrink: 0; }
 .ux-insight.seen { opacity: .92; }
-.ux-v-body { overflow-y: auto; align-items: flex-start; }
+.ux-v-body { overflow-y: auto; overflow-x: hidden; align-items: flex-start; }
 .ux-v-body .ux-v-content { margin: auto 0; padding: 8px 0; }
 .ux-v-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ux-v-compare > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .28); background: linear-gradient(160deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .06) 100%); }
