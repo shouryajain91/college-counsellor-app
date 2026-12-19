@@ -99,11 +99,6 @@ export const EXTRA_QUESTIONS: Question[] = [
 /** The scholarship questions that fit this student: PCM marks only for engineering after Class 11. */
 export const extraQuestionsFor = (p: P) => EXTRA_QUESTIONS.filter((q) => q.id !== 'pcm' || (streamOf(p) === 'Engineering' && p.classLevel !== '11'));
 
-/** The profile field each scholarship question fills, by the scheme rule it answers. */
-export const QUESTION_FOR_FIELD: Record<string, string> = {
-  income_inr: 'income', class12_pct: 'marks', class12_board_percentile: 'marks', class12_percentile: 'marks', prev_exam_pct: 'marks',
-  first_graduate: 'first', govt_school: 'govt', hosteller: 'hostel', defence_ward: 'defence', class12_pcm_pct: 'pcm',
-};
 
 function yesNo(id: string, title: string, why: string, key: 'govtSchool' | 'hosteller' | 'defenceWard'): Question {
   return {

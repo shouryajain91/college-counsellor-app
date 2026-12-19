@@ -85,6 +85,8 @@ function oddsOf(s: Scholarship, t: Tier, p: Profile): { odds: Odds; why: string 
     else hard ??= r.why;
   }
   if (hard) return { odds: 'Check', why: hard };
+  // The AICTE tuition waiver comes only with a TFW seat taken in counselling, which the student has to apply and qualify for.
+  if (/\bTFW\b/.test(s.name)) return { odds: 'Check', why: 'a TFW seat in counselling' };
   if (t.type === 'unknown') return { odds: 'Check', why: 'the amount is set by the scheme' };
   if (soft) return { odds: 'Likely', why: soft };
   const estimate = t.conds.find((c) => c[1] && (c[0] === 'rank' || c[0] === 'percentile') && p.scores[c[1]]?.status === 'upcoming');
@@ -142,9 +144,18 @@ export function rupees(n: number): string {
   return `₹${Math.round(n).toLocaleString('en-IN')}`;
 }
 
-/** The profile fields a Check line is waiting on, so the app can ask for just those. */
+/** The profile question that answers each scheme rule (ids of the questions under "For scholarships"). */
+export const QUESTION_FOR_FIELD: Record<string, string> = {
+  income_inr: 'income', class12_pct: 'marks', class12_board_percentile: 'marks', class12_percentile: 'marks', prev_exam_pct: 'marks',
+  first_graduate: 'first', govt_school: 'govt', hosteller: 'hostel', defence_ward: 'defence', class12_pcm_pct: 'pcm', gender: 'gender',
+};
+
+/** The profile questions that would settle a Check line, so the app can ask for just those. */
 export function missingFields(lines: AidLine[], p: Profile): Set<string> {
   const out = new Set<string>();
-  for (const l of lines) if (l.odds === 'Check') for (const c of l.tier.conds) if (checkCond(c, p).ok === null && !ABOUT_COLLEGE.has(c[0])) out.add(c[0]);
+  for (const l of lines) if (l.odds === 'Check') for (const c of l.tier.conds) {
+    const q = QUESTION_FOR_FIELD[c[0]];
+    if (q && checkCond(c, p).ok === null) out.add(q);
+  }
   return out;
 }

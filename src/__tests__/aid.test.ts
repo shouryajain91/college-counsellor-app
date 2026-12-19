@@ -54,7 +54,7 @@ describe('cost after scholarships', () => {
     expect(byId.get(5)!.odds).toBe('Check'); // defence family not answered
     expect(v.lines.filter((l) => l.counted).map((l) => l.s.id).sort()).toEqual([1, 3]);
     expect(v.afterSure).toBe(0); // 50% + 50% of the course fee
-    expect(missingFields(v.lines, student())).toEqual(new Set(['defence_ward']));
+    expect(missingFields(v.lines, student())).toEqual(new Set(['defence']));
   });
 
   it('marks a scheme on an estimated score as likely, and drops what the student fails', () => {
