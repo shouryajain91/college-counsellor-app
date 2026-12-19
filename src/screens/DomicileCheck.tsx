@@ -84,7 +84,7 @@ function Questions({ start, onDone }: { start: DomicileAnswers; onDone: (a: Domi
         {job && job.kind !== 'none' && <Place label="Posted in now" value={job.posted} onChange={(v) => set({ job: { ...job, posted: v } })} />}
         {job?.kind === 'defence' && <Place label="Home state given when they joined" value={job.hometown} onChange={(v) => set({ job: { ...job, hometown: v } })} unsure="Not sure" />}
       </div>
-      <button className="btn btn-primary btn-block btn-lg" disabled={!answered(a)} onClick={() => onDone({ ...a, savedAt: new Date().toISOString() })}>See my home states</button>
+      <button className="btn btn-primary btn-block btn-lg dc-go" disabled={!answered(a)} onClick={() => onDone({ ...a, savedAt: new Date().toISOString() })}>See my home states</button>
       {!answered(a) && <p className="muted small center">Add where you study classes 11 and 12 and where your family lives.</p>}
     </div>
   );
@@ -104,7 +104,7 @@ function StateCard({ r, p, home }: { r: StateResult; p: Profile; home: boolean }
       <button className="dc-card-head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span><strong>{r.state}{home ? ' (your home state)' : ''}</strong>{r.term && <small className="muted">{r.term}</small>}</span>
         <Badge tone={v.tone}>{r.verdict === 'yes' && r.unsure ? 'Likely, confirm' : v.text}</Badge>
-        <ChevronDown size={18} className={`caret ${open ? 'up' : ''}`} />
+        <ChevronDown size={18} className={`dc-caret ${open ? 'up' : ''}`} />
       </button>
       {r.get && (
         <p className="dc-get">
