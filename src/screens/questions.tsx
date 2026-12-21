@@ -5,7 +5,8 @@ import { ALL_STATES, examByName } from '../lib/data';
 import { fmtDate, todayISO } from '../lib/format';
 import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
 import { goalOptions, STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
-import type { Category, ExamScore, Profile } from '../lib/types';
+import { STAGES } from '../lib/progress';
+import type { Category, ExamScore, ExamStage, Profile } from '../lib/types';
 
 export const emptyProfile = (): Profile => ({
   name: '', classLevel: '12', homeState: '', category: 'OPEN', gender: 'other', scores: {}, branches: [],
@@ -65,7 +66,7 @@ const niceRank = (r: number) => (r < 1000 ? Math.round(r / 10) * 10 || 1 : r < 1
 const toRank = (t: number, min: number, max: number) => niceRank(Math.exp(Math.log(min) + (t / 1000) * (Math.log(max) - Math.log(min))));
 const fromRank = (r: number, min: number, max: number) => Math.round(((Math.log(Math.max(min, r)) - Math.log(min)) / (Math.log(max) - Math.log(min))) * 1000);
 
-export function ScoreEditor({ exam, value, category, onChange }: { exam: string; value: ExamScore; category: Category; onChange: (s: ExamScore) => void }) {
+export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { exam: string; value: ExamScore; category: Category; onChange: (s: ExamScore) => void; hideStatus?: boolean }) {
   const status = value.status ?? defaultStatus(exam);
   const kind = examInput(exam)?.kind ?? 'rank';
   const spec = sliderSpec(exam);
@@ -82,10 +83,23 @@ export function ScoreEditor({ exam, value, category, onChange }: { exam: string;
 
   return (
     <div className="score-editor">
-      <div className="seg">
-        <button className={!upcoming ? 'on' : ''} onClick={() => set({ status: 'taken' })}>I have my result</button>
-        <button className={upcoming ? 'on' : ''} onClick={() => set({ status: 'upcoming' })}>Not yet</button>
-      </div>
+      {!hideStatus && (
+        <div className="seg">
+          <button className={!upcoming ? 'on' : ''} onClick={() => set({ status: 'taken' })}>I have my result</button>
+          <button className={upcoming ? 'on' : ''} onClick={() => set({ status: 'upcoming' })}>Not yet</button>
+        </div>
+      )}
+      {upcoming && !hideStatus && (
+        <div className="pg-stage-row" role="group" aria-label={`Where are you with ${exam}?`}>
+          <small className="muted">Where are you with it?</small>
+          <div className="chips">
+            {STAGES.filter((x) => x.value !== 'result').map((x) => (
+              <button key={x.value} className={`chip${value.stage === x.value ? ' chip-on' : ''}`} aria-pressed={value.stage === x.value}
+                onClick={() => set({ stage: value.stage === x.value ? undefined : x.value as ExamStage, stageAt: todayISO() })}>{x.short}</button>
+            ))}
+          </div>
+        </div>
+      )}
       {e?.examDate && <p className="muted small">{exam} {e.examDate >= todayISO() ? `is on ${fmtDate(e.examDate)}` : `was held on ${fmtDate(e.examDate)}`}{e.resultDate ? `, result ${e.resultDate >= todayISO() ? 'due' : 'out'} ${fmtDate(e.resultDate)}` : ''}.</p>}
 
       {exam === 'JEE Main' && (

@@ -259,7 +259,7 @@ export function withStream(p: Profile, stream: Stream): Profile {
 export function ensureMainExams(p: Profile): Profile {
   const info = streamInfo(streamOf(p));
   if (Object.keys(p.scores).some((e) => examsOf(streamOf(p)).includes(e))) return p;
-  const missing = info.main.filter((e) => !(e in p.scores));
+  const missing = info.main.filter((e) => !(e in p.scores) && !(p.notTaking ?? []).includes(e));
   if (!missing.length) return p;
   const scores = { ...p.scores };
   for (const e of missing) scores[e] = { status: defaultStatus(e) };

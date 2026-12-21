@@ -10,6 +10,8 @@ export default defineConfig({
     __STAFF__: JSON.stringify(process.env.STAFF_BUILD === '1' || !!process.env.VITEST),
     // The new-look test app (lib/newUx.ts); off for the live app.
     __NEW_UX__: JSON.stringify(process.env.NEW_UX === '1'),
+    // A test app built beside the live one (TEST_APP=1): it takes no over-the-air updates from the live app.
+    __TEST_APP__: JSON.stringify(process.env.TEST_APP === '1'),
   },
   plugins: [react()],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1500 },

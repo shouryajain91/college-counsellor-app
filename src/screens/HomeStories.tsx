@@ -22,6 +22,7 @@ import { dayOf } from '../lib/prep/engine';
 import { usePrep } from '../lib/prep/store';
 import { shortName } from '../lib/names';
 import { DomicileEntry, PlanBanner } from './Home';
+import { ProgressCheck } from '../components/ProgressCheck';
 import { ScoreSheet } from './ScoreSheet';
 import type { Profile } from '../lib/types';
 
@@ -101,6 +102,8 @@ export function HomeStories() {
             </div>
           );
         })()}
+
+        <ProgressCheck />
 
         {scored && top.length > 0 ? (
           <section className="ux-section">

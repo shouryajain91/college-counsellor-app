@@ -8,12 +8,13 @@ import { shortName } from './names';
 import { STATE_ROUTE } from './stateSeats';
 import { EVENT_KIND, fmtDate, todayISO } from './format';
 import { examTimeline, followedTimeline } from './notify';
-import { hasAnyScore, predictAll, type Prediction } from './predict';
+import { hasAnyScore, predictAll, predictCollege, type Prediction } from './predict';
 import { rankFor, rankFromPercentile } from './scores';
 import { describeTier, myScholarships } from './scholarships';
 import { examsOf, streamInfo, streamOf } from './streams';
 import type { AppState, Cutoff, Profile } from './types';
 import { CHANCE_LABEL, matches } from './why';
+import { applicationsList, SENT } from './progress';
 
 export type StoryTone = 'blue' | 'green' | 'purple' | 'red' | 'amber';
 export type StoryDo =
@@ -199,6 +200,25 @@ export function hiddenGem(list: Prediction[], shortlist: number[]): Story | null
   };
 }
 
+/** "Every college you applied to is a stretch": the student's applications, checked against their chances. */
+export function applicationSpread(p: Profile): Story | null {
+  const sent = applicationsList(p).filter((a) => SENT.includes(a.status) && a.status !== 'rejected');
+  if (sent.length < 2) return null;
+  const chances = sent.map((a) => predictCollege(p, a.c)?.chance ?? null);
+  const known = chances.filter((x): x is NonNullable<typeof x> => !!x);
+  if (known.length < 2) return null;
+  const safe = known.filter((x) => x === 'Safe').length;
+  const risky = known.filter((x) => x === 'Reach' || x === 'Unlikely').length;
+  if (safe > 0 || risky < 2) return null;
+  return {
+    id: `spread:${sent.length}:${risky}`, label: 'Your applications', mark: `${risky}/${known.length}`, tone: 'red', tag: 'Your applications and last year\'s cutoffs',
+    title: `${risky} of the ${known.length} colleges you applied to are a stretch for you, and none is a strong chance.`,
+    compare: [{ label: 'Stretch or unlikely', value: String(risky) }, { label: 'Strong chances', value: '0' }],
+    why: 'Students who apply only to stretch colleges often end up with no seat. One or two strong-chance colleges keep you safe.',
+    action: { label: 'See my strong chances', do: { kind: 'tab', screen: { name: 'colleges', mode: 'foryou' } } },
+  };
+}
+
 /** A few insights for Home, each worked out for this student: the ones the data supports, strongest first. */
 export function homeStories(s: AppState, prepToday: number | null, today = todayISO()): Story[] {
   const p = s.profile;
@@ -223,6 +243,8 @@ export function homeStories(s: AppState, prepToday: number | null, today = today
     });
   }
 
+  const spread = applicationSpread(p);
+  if (spread) out.push(spread);
   const lever = scoreLever(p);
   if (lever) out.push(lever);
   const edge = homeEdge(p, new Set([...s.shortlist, ...list.map((x) => x.college.id)]));

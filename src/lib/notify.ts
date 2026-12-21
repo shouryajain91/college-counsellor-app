@@ -3,6 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { cutoffsByCollege, data, examByName, ROUTE_EXAM } from './data';
 import { todayISO } from './format';
 import { logReminders } from './inbox';
+import { pastForm } from './progress';
 import { shortName } from './names';
 import { PREP_REMINDER_ID } from './prep/ids';
 import { eventSource, examSource, hostOf, isUrl, openExternal } from './sources';
@@ -43,9 +44,12 @@ export function examTimeline(exam: string): TimelineItem[] {
 /** Upcoming dates for everything the student follows, without duplicates. */
 export function followedTimeline(s: AppState, from = todayISO()): TimelineItem[] {
   const seen = new Map<string, TimelineItem>();
+  // Once the student says they registered for an exam (or wrote it), its form dates are no longer theirs to act on.
+  const formDone = (exam: string) => pastForm(s.profile?.scores[exam]);
   const add = (exam: string, why?: string) => {
     for (const it of examTimeline(exam)) {
       if (it.date < from) continue;
+      if ((it.kind === 'apply_open' || it.kind === 'apply_close') && formDone(exam)) continue;
       if (!seen.has(it.key)) seen.set(it.key, { ...it, why });
     }
   };

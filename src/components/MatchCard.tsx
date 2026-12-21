@@ -10,6 +10,7 @@ import { topReasons } from '../lib/why';
 import { ChanceBadge, ReasonList, useNav } from './ui';
 import { fullName, shortName } from '../lib/names';
 import { StateSeatsTag } from './StateSeats';
+import { ApplicationPill } from './ApplicationSheet';
 
 /** other: the course within reach when only a branch the student didn't pick is; the card is marked in purple. */
 export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reasons?: number; other?: string | null }) {
@@ -23,6 +24,7 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
       <div className="match-head">
         <div className="match-title">
           <ChanceBadge chance={pred.chance} estimated={!!pred.estimated} />
+          <ApplicationPill cid={c.id} />
           <strong>{shortName(c)}</strong>
           {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
           <small className="muted"><MapPin size={12} /> {placeOf(c)}</small>

@@ -25,6 +25,7 @@ import { usePrep } from '../lib/prep/store';
 import { shortName } from '../lib/names';
 import { homeTasks, type HomeTask } from '../lib/hometasks';
 import type { ReactNode } from 'react';
+import { ProgressCheck } from '../components/ProgressCheck';
 
 export function Home() {
   const nav = useNav();
@@ -101,6 +102,8 @@ export function Home() {
           </button>
         )}
 
+        <ProgressCheck />
+
         <Section title="What do you want to do?">
           <div className="tasks">
             {homeTasks(p.classLevel, prepOn).map((t) => {
@@ -132,7 +135,7 @@ export function Home() {
 
         <button className="card card-btn saved-entry" onClick={() => nav.push({ name: 'shortlist' })}>
           <Heart size={20} />
-          <span><strong>My colleges and exams</strong><small className="muted">{s.shortlist.length} shortlisted · {Object.keys(p.scores).length} {Object.keys(p.scores).length === 1 ? 'exam' : 'exams'}</small></span>
+          <span><strong>My colleges and exams</strong><small className="muted">{s.shortlist.length} shortlisted{p.applications?.length ? ` · ${p.applications.length} ${p.applications.length === 1 ? 'application' : 'applications'}` : ''} · {Object.keys(p.scores).length} {Object.keys(p.scores).length === 1 ? 'exam' : 'exams'}</small></span>
           <ArrowRight size={18} />
         </button>
 

@@ -9,6 +9,10 @@ import { shortName } from '../lib/names';
 import { predictCollege } from '../lib/predict';
 import { defaultStatus } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
+import { ApplicationSheet } from '../components/ApplicationSheet';
+import { ExamStageSheet } from '../components/ExamStageSheet';
+import { examsForCollege } from '../lib/notify';
+import { appStatusInfo, applicationsList, stageOf, stageShort } from '../lib/progress';
 import { streamInfo, streamOf } from '../lib/streams';
 
 export function Saved() {
@@ -16,6 +20,9 @@ export function Saved() {
   const s = useStore((x) => x);
   const p = s.profile!;
   const [adding, setAdding] = useState(false);
+  const [appOpen, setAppOpen] = useState<number | null>(null);
+  const [stageOpen, setStageOpen] = useState<string | null>(null);
+  const apps = applicationsList(p);
   const colleges = s.shortlist.map((id) => collegeById.get(id)).filter((c) => c != null);
   const exams = Object.keys(p.scores);
   const info = streamInfo(streamOf(p));
@@ -30,7 +37,7 @@ export function Saved() {
   };
   // adding an exam here also turns on its alerts (Shourya 15 Dec 2026)
   const addExam = (e: string) => {
-    setState((x) => ({ ...x, profile: { ...x.profile!, scores: { ...x.profile!.scores, [e]: { status: defaultStatus(e) } } } }));
+    setState((x) => ({ ...x, profile: { ...x.profile!, scores: { ...x.profile!.scores, [e]: { status: defaultStatus(e) } }, notTaking: (x.profile!.notTaking ?? []).filter((n) => n !== e) } }));
     nav.toast(followOn('exams', e) === 'limit' ? `Added ${e}. Your free alerts are used up, so alerts for it are off.` : `Added ${e}. You will get its alerts.`);
   };
   const bell = (on: boolean) => on
@@ -41,6 +48,27 @@ export function Saved() {
     <>
       <TopBar title="My colleges and exams" back />
       <div className="page">
+        <Section title={`My applications (${apps.length})`}>
+          {apps.length === 0 && <p className="muted small">Applied somewhere, or planning to? Open the college and tap "Yes, I've applied" in its Admissions tab, or tap Applied? on a shortlisted college below. We then stop its form reminders and keep its next steps here.</p>}
+          {apps.length > 0 && (
+            <div className="card slim-list">
+              {apps.map((a) => {
+                const c = collegeById.get(a.c)!;
+                const info = appStatusInfo(a.status);
+                return (
+                  <div className="slim-row" key={a.c}>
+                    <button className="slim-main pg-app-main" onClick={() => nav.push({ name: 'college', id: a.c })}>
+                      <strong>{shortName(c)}</strong>
+                      <small className="muted">{[a.via ? (a.via === 'own' ? 'Own form' : a.via) : null, a.course].filter(Boolean).join(' · ') || c.city}</small>
+                    </button>
+                    <button className={`badge b-${info.tone} pg-pill pg-pill-btn`} aria-label={`${info.label}. Tap to change`} onClick={() => setAppOpen(a.c)}>{info.short}</button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Section>
+
         <Section title={`Shortlisted colleges (${colleges.length})`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}><Search size={14} /> Find more</button>}>
           {colleges.length === 0 && <Empty icon={<Heart size={28} />}>Tap the heart on any college to keep it here.</Empty>}
           {colleges.length > 0 && (
@@ -55,6 +83,7 @@ export function Saved() {
                     </button>
                     {bell(s.follows.colleges.includes(c.id))}
                     {pred && <ChanceBadge chance={pred.chance} estimated={!!pred.estimated} />}
+                    {!apps.some((a) => a.c === c.id) && <button className="pg-ask" onClick={() => setAppOpen(c.id)}>Applied?</button>}
                     <button className="slim-x" aria-label={`Remove ${shortName(c)}`} onClick={() => { toggleShortlist(c.id); nav.toast(`Removed ${shortName(c)}. Its alerts are off.`); }}><X size={16} /></button>
                   </div>
                 );
@@ -78,12 +107,14 @@ export function Saved() {
                   <button className="slim-main" onClick={() => nav.push({ name: 'exam', exam: e })}>
                     <strong>{e}</strong>
                   </button>
+                  <button className={`pg-stage${stageOf(p.scores[e]) ? ' set' : ''}`} aria-label={`${e}: ${stageShort(stageOf(p.scores[e]))}. Tap to change`} onClick={() => setStageOpen(e)}>{stageShort(stageOf(p.scores[e]))}</button>
                   {bell(s.follows.exams.includes(e))}
                   <button className="slim-x" aria-label={`Remove ${e}`} onClick={() => removeExam(e)}><X size={16} /></button>
                 </div>
               ))}
             </div>
           )}
+          {exams.length > 0 && <p className="fine">Tap the label beside an exam to say where you are with it: planning, registered, written or result out. Form reminders stop once you've registered.</p>}
           {adding && info.groups.map(([g, list]) => {
             const rest = list.filter((e) => !exams.includes(e));
             if (!rest.length) return null;
@@ -96,6 +127,8 @@ export function Saved() {
           })}
         </Section>
       </div>
+      {appOpen != null && <ApplicationSheet cid={appOpen} open onClose={() => setAppOpen(null)} ways={[...examsForCollege(appOpen), 'own']} />}
+      {stageOpen && <ExamStageSheet exam={stageOpen} open onClose={() => setStageOpen(null)} />}
     </>
   );
 }
