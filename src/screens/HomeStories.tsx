@@ -1,20 +1,21 @@
 // Home in CC v2 (lib/newUx.ts), from Shourya's sketches (21 Dec): it leads with the products that matter most to this
 // student right now (lib/homePlan.ts). "Did you know?" stories come first, one for each of the top three products and
-// in the same order; then all five products as cards in that order, the top three large and the other two smaller.
+// in the same order; then the first product as one main card and the other four as short rows (Shourya, 21 Dec: Home
+// was too busy). A menu at the top lists every product, since Scholarships has no tab of its own.
 // Dates for exams and colleges that fit the student but aren't on their list count too, each with Add (and a way to
 // hide it); dates on their list carry Remove.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Bell, BookOpenCheck, CalendarClock, ChevronRight, GraduationCap, Heart, MessageCircle, NotebookPen, Plus, Sparkles, Wallet, X } from 'lucide-react';
-import { ChanceBadge, TopBar, useNav } from '../components/ui';
+import { ArrowRight, Bell, BookOpenCheck, CalendarClock, ChevronRight, GraduationCap, Menu, MessageCircle, NotebookPen, Plus, Sparkles, UserRound, Wallet, X } from 'lucide-react';
+import { Sheet, TopBar, useNav } from '../components/ui';
 import { runStory } from '../lib/storyActions';
 import { StoryRow, StoryViewer } from '../components/Stories';
 import { collegeById } from '../lib/data';
 import { followOff, followOn, toggleShortlist } from '../lib/follow';
-import { fmtDate, todayISO, placeOf } from '../lib/format';
+import { fmtDate, todayISO } from '../lib/format';
 import { dataSourceLine, loadApplyWindows, useLiveStatus, type ApplyWindow } from '../lib/live';
 import { collegesToWatch, daysBetween, homePlan, PRODUCT_NAME, STAGE_WORDS, URGENT_DAYS, whenWords, type HomePlan, type Moment, type Product } from '../lib/homePlan';
 import { topStories } from '../lib/productStories';
-import { hasAnyScore, predictCollege } from '../lib/predict';
+import { hasAnyScore } from '../lib/predict';
 import { anyExpected, awaitingScore } from '../lib/scores';
 import { evalAll } from '../lib/scholarships';
 import { useStore } from '../lib/store';
@@ -24,16 +25,10 @@ import { dayOf } from '../lib/prep/engine';
 import { usePrep } from '../lib/prep/store';
 import { shortName } from '../lib/names';
 import { getUi, setUi } from '../lib/ui';
-import { DomicileEntry, PlanBanner } from './Home';
+import { PlanBanner } from './Home';
 import { ProgressCheck } from '../components/ProgressCheck';
 import { ScoreSheet } from './ScoreSheet';
 import type { AppState, Profile } from '../lib/types';
-
-/** Up to three letters for a college's badge: "Harcourt Butler Technical University" -> "HBT", "DTU" -> "DTU". */
-const initials = (name: string) => {
-  const words = name.split(/[\s,.-]+/).filter((w) => /^[A-Z]/.test(w));
-  return (words.length > 1 ? words.map((w) => w[0]).join('') : name.replace(/[^A-Za-z]/g, '')).slice(0, 3).toUpperCase();
-};
 
 const CLASS_WORD: Record<Profile['classLevel'], string> = { '11': 'Class 11', '12': 'Class 12', other: 'After Class 12' };
 const ICON: Record<Product, typeof Wallet> = { prep: BookOpenCheck, scholarships: Wallet, counsellor: MessageCircle, exams: NotebookPen, colleges: GraduationCap };
@@ -46,6 +41,7 @@ export function HomeStories() {
   const p = s.profile!;
   const [open, setOpen] = useState<number | null>(null);
   const [scoreOpen, setScoreOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [hidden, setHidden] = useState<string[]>(() => getUi().homeHidden ?? []);
   const [windows, setWindows] = useState<Map<number, ApplyWindow[]>>(new Map());
   usePrep((x) => x.imported);
@@ -76,6 +72,7 @@ export function HomeStories() {
     <div className="ux2-home">
       <TopBar title={`Hi ${p.name.split(' ')[0]}`} sub={sub} right={
         <>
+          <button className="icon-btn" aria-label="All sections" onClick={() => setMenu(true)}><Menu size={22} /></button>
           <button className="icon-btn" aria-label="Alerts" onClick={() => nav.push({ name: 'alerts' })}><Bell size={22} />{unread > 0 && <span className="dot">{unread}</span>}</button>
           <button className="avatar sm" aria-label="My profile" onClick={() => nav.push({ name: 'profile' })}>{p.name.slice(0, 1).toUpperCase()}</button>
         </>
@@ -88,25 +85,54 @@ export function HomeStories() {
           </section>
         )}
 
-        <PlanBanner />
         <ProgressCheck />
 
-        {plan.order.slice(0, 3).map((product) => (
-          <ProductCard key={product} product={product} big plan={plan} s={s} today={today} prepOn={prepOn} dailyToday={dailyToday}
-            onScore={() => setScoreOpen(true)} onHide={hide} />
-        ))}
-        <div className="ux-pc-grid">
-          {plan.order.slice(3).map((product) => (
-            <ProductCard key={product} product={product} plan={plan} s={s} today={today} prepOn={prepOn} dailyToday={dailyToday}
-              onScore={() => setScoreOpen(true)} onHide={hide} />
-          ))}
-        </div>
+        <ProductCard product={plan.order[0]} big plan={plan} s={s} today={today} prepOn={prepOn} dailyToday={dailyToday}
+          onScore={() => setScoreOpen(true)} onHide={hide} />
+
+        <section className="ux-section">
+          <div className="ux-head"><h2>Also for you</h2></div>
+          <div className="ux-pc-list">
+            {plan.order.slice(1).map((product) => (
+              <ProductCard key={product} product={product} plan={plan} s={s} today={today} prepOn={prepOn} dailyToday={dailyToday}
+                onScore={() => setScoreOpen(true)} onHide={hide} />
+            ))}
+          </div>
+        </section>
+
+        <PlanBanner />
 
         <p className="fine">{dataSourceLine(live)} Expected dates are worked out from last year. This information is for guidance only. Please check the official sites, as we can't take responsibility for its accuracy.</p>
       </div>
       {open != null && <StoryViewer stories={stories} start={open} onClose={close} onAction={(st) => runStory(st, nav)} />}
       <ScoreSheet open={scoreOpen} only={awaitingScore(p)} onClose={() => setScoreOpen(false)} />
+      <MenuSheet open={menu} onClose={() => setMenu(false)} plan={plan} p={p} />
     </div>
+  );
+}
+
+/** Every product in one list, for the ones without a tab (Scholarships) and for jumping anywhere from Home. */
+function MenuSheet({ open, onClose, plan, p }: { open: boolean; onClose: () => void; plan: HomePlan; p: Profile }) {
+  const nav = useNav();
+  const openProduct = useOpenProduct();
+  const go = (f: () => void) => { onClose(); f(); };
+  return (
+    <Sheet open={open} onClose={onClose} title="Everything in the app">
+      <div className="ux-menu">
+        {(['colleges', 'scholarships', 'exams', 'prep', 'counsellor'] as Product[]).map((product) => {
+          const Icon = ICON[product];
+          return (
+            <button key={product} className={`ux-menu-row ux-pc-${TONE[product]}`} onClick={() => go(() => openProduct(product, p))}>
+              <span className="ux-pc-icon"><Icon size={18} /></span><strong>{PRODUCT_NAME[product]}</strong>
+              {plan.order[0] === product && <span className="ux-tag ok">Most useful now</span>}
+              <ChevronRight size={18} />
+            </button>
+          );
+        })}
+        <button className="ux-menu-row plain" onClick={() => go(() => nav.push({ name: 'alerts' }))}><span className="ux-pc-icon"><Bell size={18} /></span><strong>Alerts</strong><ChevronRight size={18} /></button>
+        <button className="ux-menu-row plain" onClick={() => go(() => nav.push({ name: 'profile' }))}><span className="ux-pc-icon"><UserRound size={18} /></span><strong>My profile</strong><ChevronRight size={18} /></button>
+      </div>
+    </Sheet>
   );
 }
 
@@ -134,16 +160,16 @@ function ProductCard({ product, big, plan, s, today, prepOn, dailyToday, onScore
 
   if (!big) {
     return (
-      <button className={`ux-pc small ux-pc-${TONE[product]}`} onClick={() => openProduct(product, p)}>
+      <button className={`ux-pc-row ux-pc-${TONE[product]}`} onClick={() => openProduct(product, p)}>
         <span className="ux-pc-icon"><Icon size={18} /></span>
-        <strong>{PRODUCT_NAME[product]}</strong>
-        <small>{line}</small>
-        {next && <span className={`ux-tag ${hot ? 'hot' : 'est'}`}>Next date {whenWords(next.date, today)}</span>}
+        <span className="ux-pc-title"><strong>{PRODUCT_NAME[product]}</strong><small>{line}</small></span>
+        {next && daysBetween(next.date, today) <= 30 && <span className={`ux-tag ${hot ? 'hot' : 'est'}`}>{whenWords(next.date, today)}</span>}
+        <ChevronRight size={18} />
       </button>
     );
   }
 
-  const dated = plan.moments.filter((m) => m.product === product).slice(0, 3);
+  const dated = plan.moments.filter((m) => m.product === product).slice(0, 2);
   return (
     <section className={`ux-pc ux-pc-${TONE[product]}`}>
       <button className="ux-pc-head" onClick={() => openProduct(product, p)}>
@@ -244,23 +270,6 @@ function CardBody({ product, s, plan, prepOn, dailyToday, onScore }: { product: 
           <span><strong>See where you can get in</strong><small>{anyExpected(p) ? 'From your expected score' : 'Add the rank or score you have or expect'}</small></span><ArrowRight size={18} />
         </button>
       )}
-      <DomicileEntry />
-      {s.shortlist.length === 0 ? (
-        <button className="ux-wide" onClick={() => nav.tab({ name: 'colleges', mode: scored ? 'foryou' : 'explore' })}>
-          <span><strong>Nothing saved yet</strong><small>Tap the heart on any college to keep it here</small></span><Heart size={18} />
-        </button>
-      ) : s.shortlist.slice(0, 2).map((id) => {
-        const c = collegeById.get(id);
-        if (!c) return null;
-        const pr = predictCollege(p, id);
-        return (
-          <button key={id} className="ux-row" onClick={() => nav.push({ name: 'college', id })}>
-            <span className="ux-logo">{initials(shortName(c))}</span>
-            <span className="ux-row-text"><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></span>
-            {pr && <ChanceBadge chance={pr.chance} />}
-          </button>
-        );
-      })}
     </>
   );
 }

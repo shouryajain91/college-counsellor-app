@@ -1306,3 +1306,15 @@ p { margin: 0; }
 /* CC v2: five product tabs plus the Ask button, so the bar sizes to however many it has */
 .ux2 .tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .ux2 .tabbar button { font-size: 10.5px; }
+/* CC v2 Home, cleaner (21 Dec): one main card, the other products as short rows, and a menu of everything */
+.ux-pc-list { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; border: 1px solid #e3e9f2; background: linear-gradient(180deg, #fff 0%, #f8fafd 100%); }
+.ux-pc-row, .ux-menu-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--text); font: inherit; }
+.ux-pc-row + .ux-pc-row { border-top: 1px solid #edf1f6; }
+.ux-pc-row .ux-pc-icon, .ux-menu-row .ux-pc-icon { width: 36px; height: 36px; border-radius: 11px; color: #fff; background: var(--sheen), var(--pc); }
+.ux-pc-row .ux-pc-title strong { font-size: 14.5px; } .ux-pc-row .ux-pc-title small { color: var(--muted); opacity: 1; font-size: 12px; font-weight: 600; }
+.ux-pc-row > svg, .ux-menu-row > svg { color: var(--faint); flex-shrink: 0; }
+.ux-pc-row .ux-tag { align-self: center; flex-shrink: 0; }
+.ux-menu { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; }
+.ux-menu-row { border-radius: 14px; } .ux-menu-row strong { flex: 1; font-size: 15px; } .ux-menu-row:hover { background: #f3f6fb; }
+.ux-menu-row.plain .ux-pc-icon { background: linear-gradient(170deg, #eef3fa 0%, #dde6f2 100%); color: var(--text); }
+.ux-menu-row .ux-tag { align-self: center; }

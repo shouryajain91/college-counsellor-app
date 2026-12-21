@@ -59,10 +59,10 @@ const ALL_TABS: { name: TabName; label: string; Icon: typeof House }[] = [
 ];
 
 /** Five tabs: Prep takes the place of Scholarships when it shows (Scholarships stays a tile on Home). */
-// CC v2: the counsellor is the centre Ask button, so every product keeps its own tab (Shourya's sketch: all products
-// reachable from every screen).
+// CC v2: the counsellor is the centre Ask button. Shourya found six items too crowded (21 Dec), so Scholarships moves
+// to the menu at the top of Home (and its card on Home): Home, Colleges, Ask, Exams, Prep.
 const tabsFor = (prep: boolean) => (NEW_UX
-  ? ALL_TABS.filter((t) => t.name !== 'chat' && (prep || t.name !== 'prep'))
+  ? ALL_TABS.filter((t) => t.name !== 'chat' && t.name !== 'scholarships' && (prep || t.name !== 'prep'))
   : ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep')));
 
 /** The guide shown once after onboarding, one bottom tab at a time. */

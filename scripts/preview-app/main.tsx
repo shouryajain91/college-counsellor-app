@@ -40,6 +40,7 @@ async function boot() {
   ui.setUi({ tour: 'done', stack: hash === '#college' ? [{ name: 'home' }, { name: 'college', id: 511 }] : hash === '#exam' ? [{ name: 'home' }, { name: 'exam', exam: 'JEE Main' }] : [{ name: 'home' }] });
   const { default: App } = await import('../../src/App');
   createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+  if (hash === '#menu') setTimeout(() => (document.querySelector('[aria-label="All sections"]') as HTMLButtonElement | null)?.click(), 1500);
   if (hash === '#story') setTimeout(() => (document.querySelector('.ux-insight') as HTMLButtonElement | null)?.click(), 1500);
 }
 void boot();
