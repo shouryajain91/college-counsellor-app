@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CC v2: test preview</title>
-<meta name="claude:search" content="Preview of a test version of a student college app with a stories-first Home, a centre Ask button and short story summaries on college and exam pages, shown for a sample Class 12 engineering student from Uttar Pradesh.">
+<meta name="claude:search" content="Preview of a test version of a student college app with a Home ordered by what matters to the student now, a new onboarding, a centre Ask button and short story summaries on college and exam pages, shown for a sample Class 12 engineering student from Uttar Pradesh.">
 <style>
 .pv-bar{max-width:560px;margin:0 auto;padding:8px 16px;background:#0f172a;color:#e2e8f0;font:12.5px/1.4 system-ui,sans-serif}
+.pv-bar button{margin:6px 6px 0 0;padding:4px 10px;border-radius:999px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
-<body><div class="pv-bar">CC v2 test preview with a sample student (Aarav, Class 12, Uttar Pradesh, expecting 94 percentile in JEE Main). The colleges, exams and dates are the app's real data. Taps work; nothing is sent anywhere.</div><div id="root"></div><script type="module" src="./main.tsx"></script></body>
+<body><div class="pv-bar">CC v2 test preview with a sample student (Aarav, Class 12, Uttar Pradesh, expecting 94 percentile in JEE Main). The colleges, exams and dates are the app's real data. Taps work; nothing is sent anywhere.<br><button onclick="location.hash='';location.reload()">Show Home</button><button onclick="location.hash='get';location.reload()">Show onboarding (after the questions)</button></div><div id="root"></div><script type="module" src="./main.tsx"></script></body>
 </html>
