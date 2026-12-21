@@ -123,24 +123,38 @@ export function quotaPairs(p: Profile, inState: (c: number) => boolean): { c: nu
   return out;
 }
 
-/** "Being from your state makes X much easier": the biggest home-state gap at a college in the student's state. */
+/** "Being from your state makes X much easier": the biggest home-state gap at a college in a state that counts the
+ *  student as its own (their home state, and any the home-state check added). */
 export function homeEdge(p: Profile, prefer: Set<number>): Story | null {
-  const state = p.homeState;
-  if (!state) return null;
-  const pairs = quotaPairs(p, (c) => collegeById.get(c)?.state === state);
+  const states = [...new Set([p.homeState, ...(p.alsoHome ?? [])].filter(Boolean))];
+  if (!states.length) return null;
+  const pairs = quotaPairs(p, (c) => states.includes(collegeById.get(c)?.state ?? ''));
   if (!pairs.length) return null;
   const score = (x: (typeof pairs)[number]) => (prefer.has(x.c) ? 10 : 0) + x.home.m / x.other.m + (collegeById.get(x.c)?.nirf ? 1 : 0);
   const best = pairs.sort((a, b) => score(b) - score(a))[0];
   const c = collegeById.get(best.c)!;
-  const n = new Set(pairs.map((x) => x.c)).size;
+  const state = c.state;
+  const n = new Set(pairs.filter((x) => collegeById.get(x.c)?.state === state).map((x) => x.c)).size;
   const route = Object.entries(STATE_ROUTE).find(([, st]) => st === state)?.[0];
   return {
     id: `edge:${best.c}:${best.r}:${best.home.m}`, label: `${quotaLabel(state)} edge`, mark: stateMark(state), tone: 'blue', tag: `${best.r} cutoffs`,
-    title: `Being from ${state} makes ${shortName(c)} far easier to get into.`,
+    title: `Counting as a ${state} student makes ${shortName(c)} far easier to get into.`,
     body: `Last year a typical branch there closed at rank ${fmt(best.home.m)} for ${state} students, but at ${fmt(best.other.m)} for everyone else.`,
     compare: [{ label: `${state} students`, value: fmt(best.home.m) }, { label: 'Everyone else', value: fmt(best.other.m) }],
-    why: `${n} college${n === 1 ? '' : 's'} in ${state} ${n === 1 ? 'has' : 'have'} a gap like this.${route ? ` Register for ${route} as well as the all-India counselling, or you miss these seats.` : ' Register for your state\'s counselling too, or you miss these seats.'}`,
+    why: `${n} college${n === 1 ? '' : 's'} in ${state} ${n === 1 ? 'has' : 'have'} a gap like this.${route ? ` Register for ${route} as well as the all-India counselling, or you miss these seats.` : ' Register for that state\'s counselling too, or you miss these seats.'}`,
     action: { label: `See colleges in ${state}`, do: { kind: 'state', state } },
+  };
+}
+
+/** Before the home-state check is done: the student may count for more than one state's seats. */
+export function domicileNudge(p: Profile): Story | null {
+  if (p.domicile) return null;
+  return {
+    id: 'domicile-check', label: 'Home-state check', mark: '2+', tone: 'purple', tag: "Each state's own rules",
+    title: 'You may count as a home-state student in more than one state.',
+    body: 'Where you passed Class 10 and 12, and where your parents hold a domicile, count differently from state to state.',
+    why: 'Home-state seats close at much easier ranks. A one-minute check finds every state that counts you, and your college lists use it.',
+    action: { label: 'Check my home states', do: { kind: 'push', screen: { name: 'domicile' } } },
   };
 }
 
@@ -210,6 +224,8 @@ export function homeStories(s: AppState, prepToday: number | null, today = today
   if (lever) out.push(lever);
   const edge = homeEdge(p, new Set([...s.shortlist, ...list.map((x) => x.college.id)]));
   if (edge) out.push(edge);
+  const nudge = domicileNudge(p);
+  if (nudge) out.push(nudge);
   const value = bestValue(list);
   if (value) out.push(value);
   const gem = hiddenGem(list, s.shortlist);

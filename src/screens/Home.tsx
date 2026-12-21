@@ -158,7 +158,7 @@ export function Home() {
 }
 
 /** The home-state check: what it found, or an ask to run it. Domicile decides which state seats a student gets. */
-function DomicileEntry() {
+export function DomicileEntry() {
   const nav = useNav();
   const p = useStore((x) => x.profile)!;
   const yes = p.domicile ? checkAll(p.domicile, p).filter((r) => r.verdict === 'yes').map((r) => r.state) : [];

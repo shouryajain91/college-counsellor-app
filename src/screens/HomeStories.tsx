@@ -21,7 +21,7 @@ import { hasPrep, showPrepTab } from '../lib/prep/bank';
 import { dayOf } from '../lib/prep/engine';
 import { usePrep } from '../lib/prep/store';
 import { shortName } from '../lib/names';
-import { PlanBanner } from './Home';
+import { DomicileEntry, PlanBanner } from './Home';
 import { ScoreSheet } from './ScoreSheet';
 import type { Profile } from '../lib/types';
 
@@ -116,6 +116,8 @@ export function HomeStories() {
             <span><strong>See where you can get in</strong><small>{scored ? 'Add another exam to find more matches' : 'Add the rank or score you have or expect'}</small></span><ArrowRight size={18} />
           </button>
         )}
+
+        <DomicileEntry />
 
         <section className="ux-section">
           <div className="ux-head"><h2>Your shortlist</h2>{s.shortlist.length > 0 && <button className="link" onClick={() => nav.push({ name: 'shortlist' })}>See all</button>}</div>

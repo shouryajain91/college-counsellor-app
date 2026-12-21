@@ -1,12 +1,12 @@
-name: New-look test app (branch new-ux only)
+name: CC v2 test app (branch cc-v2 only)
 
-# Builds the new-look test version (lib/newUx.ts) as its own Android app, "CC New Look", with its own app id, so it
+# Builds CC v2, the new-look test version (lib/newUx.ts), as its own Android app, "CC v2", with its own app id, so it
 # installs beside the live app and never replaces it. It takes no over-the-air updates from the live app, and the
 # live app never gets this one: android-apk.yml builds only main. Also saves a one-file browser preview on the
-# preview-new-look branch.
+# preview-cc-v2 branch.
 on:
   push:
-    branches: [new-ux]
+    branches: [cc-v2]
   workflow_dispatch:
 
 permissions:
@@ -53,8 +53,8 @@ jobs:
           done
       - name: Make the test app its own app
         run: |
-          sed -i 's/applicationId "in.collegecounsellor.app"/applicationId "in.collegecounsellor.app.newlook"/' android/app/build.gradle
-          sed -i 's#<string name="app_name">College Counsellor</string>#<string name="app_name">CC New Look</string>#; s#<string name="title_activity_main">College Counsellor</string>#<string name="title_activity_main">CC New Look</string>#' android/app/src/main/res/values/strings.xml
+          sed -i 's/applicationId "in.collegecounsellor.app"/applicationId "in.collegecounsellor.app.v2"/' android/app/build.gradle
+          sed -i 's#<string name="app_name">College Counsellor</string>#<string name="app_name">CC v2</string>#; s#<string name="title_activity_main">College Counsellor</string>#<string name="title_activity_main">CC v2</string>#' android/app/src/main/res/values/strings.xml
           grep -n 'applicationId' android/app/build.gradle
           npx cap sync android
       - name: Build the debug APK
@@ -62,19 +62,19 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-      - name: Attach the APK to the new-look-test pre-release
+      - name: Attach the APK to the cc-v2 pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk CC-New-Look.apk
-          gh release delete new-look-test --yes --cleanup-tag || true
-          gh release create new-look-test CC-New-Look.apk --prerelease --latest=false --target "${GITHUB_SHA}" --title "CC New Look (test, not for students)" \
-            --notes "Test build ${GITHUB_RUN_NUMBER} from branch new-ux, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app named CC New Look. It does not update the live app and takes no updates from it."
-      - name: Save the preview on the preview-new-look branch
+          cp android/app/build/outputs/apk/debug/app-debug.apk CC-v2.apk
+          gh release delete cc-v2 --yes --cleanup-tag || true
+          gh release create cc-v2 CC-v2.apk --prerelease --latest=false --target "${GITHUB_SHA}" --title "CC v2 (test, not for students)" \
+            --notes "Test build ${GITHUB_RUN_NUMBER} from branch cc-v2, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app named CC v2. It does not update the live app and takes no updates from it."
+      - name: Save the preview on the preview-cc-v2 branch
         run: |
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
           git checkout -- android
-          git checkout --orphan preview-new-look && git rm -rfq . && git clean -fdq
+          git checkout --orphan preview-cc-v2 && git rm -rfq . && git clean -fdq
           cp /tmp/new-look-preview.html /tmp/new-look-*.png /tmp/new-look-home-dom.html .
-          git add new-look-preview.html new-look-*.png new-look-home-dom.html && git commit -qm "New-look preview from ${GITHUB_SHA::7}"
-          git push -f origin preview-new-look
+          git add new-look-preview.html new-look-*.png new-look-home-dom.html && git commit -qm "CC v2 preview from ${GITHUB_SHA::7}"
+          git push -f origin preview-cc-v2
