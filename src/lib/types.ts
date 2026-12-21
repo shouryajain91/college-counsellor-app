@@ -53,7 +53,29 @@ export interface Dataset {
 }
 
 /** A student's result in one exam. When status is 'upcoming' the numbers are the student's own estimate. */
-export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categoryRank?: number; percentile?: number; score?: number }
+export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categoryRank?: number; percentile?: number; score?: number;
+  /** Where the student is with the exam before its result (lib/progress.ts): planning to apply, registered (form filled),
+   *  or appeared (written, result awaited). Unset until they say. The result itself is status 'taken'. */
+  stage?: ExamStage;
+  /** When the student last set the stage (ISO date). */
+  stageAt?: string }
+export type ExamStage = 'planning' | 'registered' | 'appeared';
+/** Where an application to one college stands, in the student's own words (lib/progress.ts APP_STATUS). */
+export type AppStatus = 'planning' | 'applied' | 'called' | 'offer' | 'waitlist' | 'rejected' | 'joined';
+/** One college the student applied to (or plans to): set by the student in the app, never worked out by it. */
+export interface Application {
+  /** College id. */ c: number;
+  /** The college's name when saved, for the counsellor chat on the server, which knows colleges by name. */ n?: string;
+  status: AppStatus;
+  /** The way in they applied through: an exam name, or 'own' for the college's own form or test. */
+  via?: string;
+  /** The course they applied for, as the college names it. */
+  course?: string;
+  /** The day they applied (YYYY-MM-DD), when they said. */
+  appliedOn?: string;
+  /** When the status last changed (ISO). */
+  at: string;
+}
 /** Answers to the domicile checker. Each is unset until answered. A state is a name from the rules, or 'Outside India'. */
 export interface DomicileAnswers {
   born?: string;
@@ -117,6 +139,10 @@ export interface Profile {
   defenceWard?: boolean;
   /** Class 12 average in Physics, Chemistry and Maths, which some engineering scholarships use instead of the overall %. */
   class12PcmPct?: number;
+  /** Colleges the student applied to or plans to, newest change first (lib/progress.ts). */
+  applications?: Application[];
+  /** Exams the student said they are not taking, so the app stops asking and adding them. */
+  notTaking?: string[];
 }
 
 /**
@@ -184,6 +210,8 @@ export interface AppState {
   account?: { id: string; token: string; phone: string };
   /** What was last sent to the server (phone, WhatsApp choice, follows), so unchanged settings aren't sent again. */
   alertsSynced?: string;
+  /** Progress questions on Home the student put off ("Not now"): question id -> the day it may come back (YYYY-MM-DD). */
+  checksSnoozed?: Record<string, string>;
   /** Colleges picked to compare side by side, at most 3. */
   compare?: number[];
   /** The student's ordered choice-filling list for one counselling route. */

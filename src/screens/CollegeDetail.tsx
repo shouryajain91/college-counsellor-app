@@ -32,6 +32,7 @@ import { ScoreSheet } from './ScoreSheet';
 import { CostAfterAid, costLine } from '../components/CostAfterAid';
 import { costAfterAid } from '../lib/aid';
 import { StateSeatsTag } from '../components/StateSeats';
+import { ApplicationCard, ApplicationPill } from '../components/ApplicationSheet';
 import { HowInBody, nextForCollege, nextWords, RemindButton, type DateEntry } from './HowToGetIn';
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
 import { fullName, shortName } from '../lib/names';
@@ -190,6 +191,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             {c.ownership && <Badge>{c.ownership}</Badge>}
             {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
             {listed && <Badge tone="red"><Heart size={11} fill="currentColor" /> Shortlisted</Badge>}
+            <ApplicationPill cid={id} />
             <StateSeatsTag collegeId={id} withCourses />
           </div>
           <h2 className="detail-title cp-name">{short}</h2>
@@ -322,6 +324,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
 
         {/* Admissions */}
         <div className="cp-panel" role="tabpanel" hidden={tab !== 'admissions'}>
+          <ApplicationCard cid={id} ways={[...new Set([...ways.filter((w) => w.kind !== 'nri').map((w) => w.label), ...exams, 'own'])]} />
           {routeList == null ? <p className="muted small cp-wait">Getting the ways into {short}…</p>
             : routes.length ? <HowInBody cid={id} routes={routes} apply={apply} category={p.category ?? 'OPEN'} mine={mine} today={today} intent={intent} onCutoffs={toCutoffs} />
             : (

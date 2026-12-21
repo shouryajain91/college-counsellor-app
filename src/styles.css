@@ -1037,3 +1037,37 @@ p { margin: 0; }
 .dc-applied { font-size: 13px; color: #157a5b; background: rgba(29, 158, 117, .1); border-radius: 10px; padding: 8px 10px; margin: 8px 0 0; }
 .dc-plist { margin-top: -6px; margin-bottom: 14px; }
 .nocut-lead { margin: 6px 0 4px; font-size: 14px; line-height: 1.45; }
+
+/* Exams taken and colleges applied (lib/progress.ts). Sheen and gradient on coloured fills (Shourya's rule, 19 Dec). */
+.pg-sheen { position: relative; overflow: hidden; background: linear-gradient(135deg, #4f9ae6 0%, #378add 45%, #1f6fbf 100%); box-shadow: 0 6px 18px rgba(31, 111, 191, .32); }
+.pg-sheen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 46%); pointer-events: none; }
+.pg-sheen:disabled { background: var(--line); box-shadow: none; }
+.pg-check { position: relative; overflow: hidden; margin: 4px 0 18px; padding: 14px 14px 10px; border-radius: 18px; border: 1px solid #d7e6f7;
+  background: linear-gradient(135deg, #ffffff 0%, #eef5fd 55%, #f3f0fe 100%); box-shadow: 0 6px 20px rgba(31, 111, 191, .1); display: flex; flex-direction: column; gap: 10px; }
+.pg-check::before { content: ''; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0)); pointer-events: none; }
+.pg-check-head { position: relative; display: flex; gap: 10px; align-items: flex-start; }
+.pg-check-head > svg { flex-shrink: 0; margin-top: 2px; color: var(--brand); }
+.pg-check-head > span:first-of-type { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.pg-check-head strong { font-size: 15px; } .pg-check-head small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.pg-count { font-size: 11.5px; font-weight: 650; color: var(--brand-dark); background: rgba(55, 138, 221, .12); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.pg-check-btns { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
+.pg-check-btns .btn { flex: 1 1 auto; min-height: 40px; }
+.pg-later { position: relative; align-self: center; color: var(--muted); }
+.pg-app-card { position: relative; overflow: hidden; margin: 6px 0 16px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6fd 100%); box-shadow: 0 3px 12px rgba(31, 111, 191, .08); }
+.pg-app-card::before { content: ''; position: absolute; inset: 0 0 60% 0; background: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,0)); pointer-events: none; }
+.pg-app-card > * { position: relative; }
+.pg-app-card.pg-tone-blue { border-left: 4px solid #378add; background: linear-gradient(135deg, #ffffff 0%, #eaf3fc 100%); }
+.pg-app-card.pg-tone-green { border-left: 4px solid #1d9e75; background: linear-gradient(135deg, #ffffff 0%, #e9f8f1 100%); }
+.pg-app-card.pg-tone-purple { border-left: 4px solid #7a5af0; background: linear-gradient(135deg, #ffffff 0%, #f1edfe 100%); }
+.pg-app-card.pg-tone-amber { border-left: 4px solid #e0a12b; background: linear-gradient(135deg, #ffffff 0%, #fdf5e6 100%); }
+.pg-app-card.pg-tone-red { border-left: 4px solid #d9534f; background: linear-gradient(135deg, #ffffff 0%, #fdeeee 100%); }
+.pg-app-card.pg-tone-gray { border-left: 4px solid #9aa7b8; }
+.pg-app-top { display: flex; align-items: center; justify-content: space-between; } .pg-app-top small { color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
+.pg-app-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; } .pg-app-btns .btn { flex: 1 1 auto; }
+.pg-app-btn { align-self: flex-start; margin-top: 4px; }
+.pg-pill { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 3px rgba(19, 35, 58, .08); }
+.pg-pill-btn { border: 0; cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 650; }
+.pg-ask, .pg-stage { flex-shrink: 0; border: 1px dashed #b9cbe0; background: #fff; color: var(--brand-dark); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.pg-stage.set { border-style: solid; border-color: transparent; color: #fff; background: linear-gradient(135deg, #4f9ae6 0%, #378add 50%, #1f6fbf 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(31, 111, 191, .25); }
+.pg-stage-row { display: flex; flex-direction: column; gap: 6px; }

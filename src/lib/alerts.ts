@@ -8,6 +8,7 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { data } from './data';
 import { examsForCollege } from './notify';
 import type { AppState } from './types';
+import { applicationOf, stageOf } from './progress';
 
 export const SERVER = 'https://college-finder-eosin.vercel.app';
 
@@ -39,10 +40,16 @@ export function tenDigits(p: string | undefined): string | null {
 
 /** What the server is told the student follows: exams by name, colleges by name with the exams they admit through. */
 export function followPayload(s: AppState) {
-  const exams = s.follows.exams.map((key) => ({ type: 'exam', key }));
+  // stage: where the student said they are with the exam; applied: their application's status at the college. The
+  // server stops form reminders once an exam is registered or a college applied to (lib/progress.ts).
+  const exams = s.follows.exams.map((key) => {
+    const stage = stageOf(s.profile?.scores[key]);
+    return stage ? { type: 'exam', key, meta: { stage } } : { type: 'exam', key };
+  });
   const colleges = s.follows.colleges.flatMap((id) => {
     const c = data.colleges.find((x) => x.id === id);
-    return c ? [{ type: 'college', key: c.name, meta: { exams: examsForCollege(id).slice(0, 10) } }] : [];
+    const app = applicationOf(s.profile, id);
+    return c ? [{ type: 'college', key: c.name, meta: { exams: examsForCollege(id).slice(0, 10), ...(app ? { applied: app.status } : {}) } }] : [];
   });
   return [...exams, ...colleges].slice(0, 100);
 }
