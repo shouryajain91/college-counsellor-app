@@ -4,6 +4,7 @@
 // the zip is downloaded and switched in the next time the app goes to the background.
 // A new phone permission or plugin still needs a new APK: such builds carry a new native version and
 // older installs ignore them.
+declare const __TEST_APP__: boolean;
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 
@@ -60,7 +61,8 @@ let inFlight: Promise<UpdateResult> | null = null;
 /** Checks for a newer build and, if there is one, downloads it to use from the next app start. Never throws.
  *  A second call while one is running waits for that one, so a build is never downloaded twice. */
 export function checkForUpdate(): Promise<UpdateResult> {
-  if (!Capacitor.isNativePlatform()) {
+  // A test app (TEST_APP=1, e.g. the exams-and-applications test) must never take the live app's screens.
+  if (!Capacitor.isNativePlatform() || __TEST_APP__) {
     setStatus({ ...status, result: 'web', checkedAt: Date.now() });
     return Promise.resolve('web');
   }

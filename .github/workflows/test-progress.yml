@@ -1,0 +1,73 @@
+name: Exams and applications test app (branch my-applications only)
+
+# Builds the exams-and-applications test version as its own Android app, "CC Applications Test", with its own app id,
+# so it installs beside the live app and never replaces it. android-apk.yml builds only main, so students never get it.
+# Also saves a one-file browser preview with screenshots on the preview-progress branch.
+on:
+  push:
+    branches: [my-applications]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install and test
+        run: |
+          npm ci
+          npm run data
+          npm test
+      - name: Build the one-file preview page and its screenshots
+        run: |
+          npx vite build --config scripts/preview-progress/vite.config.ts
+          node scripts/preview-progress/inline.mjs > /tmp/progress-preview.html
+          cp /tmp/progress-preview.html /tmp/p.html
+          for v in home saved college; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,2000 --screenshot=/tmp/progress-$v.png "file:///tmp/p.html#$v"
+          done
+          ls -la /tmp/progress-*.png
+      - name: Bundle the full data and build the web app
+        run: |
+          npx vite-node scripts/pull-full.ts || echo "Full data pull failed; bundling the sample"
+          TEST_APP=1 npm run build
+          ! grep -ohiE "shourya[a-z0-9]*" dist/assets/* | grep -viE "^shouryajain91$"
+      - name: Make the test app its own app
+        run: |
+          sed -i 's/applicationId "in.collegecounsellor.app"/applicationId "in.collegecounsellor.app.apptest"/' android/app/build.gradle
+          sed -i 's#<string name="app_name">College Counsellor</string>#<string name="app_name">CC Applications Test</string>#; s#<string name="title_activity_main">College Counsellor</string>#<string name="title_activity_main">CC Applications Test</string>#' android/app/src/main/res/values/strings.xml
+          grep -n 'applicationId' android/app/build.gradle
+          npx cap sync android
+      - name: Build the debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Attach the APK to the applications-test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk CC-Applications-Test.apk
+          gh release delete applications-test --yes --cleanup-tag || true
+          gh release create applications-test CC-Applications-Test.apk --prerelease --latest=false --target "${GITHUB_SHA}" --title "CC Applications Test (test, not for students)" \
+            --notes "Test build ${GITHUB_RUN_NUMBER} from branch my-applications, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app. It does not update the live app."
+      - name: Save the preview on the preview-progress branch
+        run: |
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git checkout -- android
+          git checkout --orphan preview-progress && git rm -rfq . && git clean -fdq
+          cp /tmp/progress-preview.html /tmp/progress-*.png .
+          git add progress-preview.html progress-*.png && git commit -qm "Preview from ${GITHUB_SHA::7}"
+          git push -f origin preview-progress
