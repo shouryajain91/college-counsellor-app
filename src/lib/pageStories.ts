@@ -5,7 +5,7 @@ import { feeAmount, FEE_CONF_LABEL } from './fees';
 import { EVENT_KIND, fmtDate, todayISO } from './format';
 import { examTimeline } from './notify';
 import type { Prediction } from './predict';
-import { daysTo, quotaLabel, quotaPairs, stateMark, type Story } from './stories';
+import { aState, daysTo, quotaLabel, quotaPairs, stateMark, type Story } from './stories';
 import type { College, Profile, Scholarship } from './types';
 import type { WayIn } from './howIn';
 
@@ -41,7 +41,7 @@ export function collegeStories(a: {
       title: mine ? `Your ${c.state} seats here close much later than the rest.` : `${c.state} students get in here at much easier ranks.`,
       body: `Last year a typical branch closed at ${fmtN(pair.home.m)} for ${c.state} students and at ${fmtN(pair.other.m)} for everyone else.`,
       compare: [{ label: `${c.state} students`, value: fmtN(pair.home.m) }, { label: 'Everyone else', value: fmtN(pair.other.m) }],
-      why: mine ? `You said you are from ${c.state}, so these seats can count for you. Register for the state's counselling too.` : `These seats count for you only if you are a ${c.state} student.`,
+      why: mine ? `You said you are from ${c.state}, so these seats can count for you. Register for the state's counselling too.` : `These seats count for you only if you are ${aState(c.state)} student.`,
       action: { label: 'See the cutoffs', do: { kind: 'tab-in-page', tab: 'cutoffs' } },
     });
   }

@@ -67,6 +67,9 @@ export function stateMark(state: string): string {
 export const quotaLabel = (state: string) => `${state.length <= 9 ? state : stateMark(state)} quota`;
 
 
+/** "a Delhi student", "an Uttar Pradesh student". */
+export const aState = (state: string) => `${/^[AEIOU]/i.test(state) ? 'an' : 'a'} ${state}`;
+
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
 const lakh = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 1 });
 
@@ -138,7 +141,7 @@ export function homeEdge(p: Profile, prefer: Set<number>): Story | null {
   const route = Object.entries(STATE_ROUTE).find(([, st]) => st === state)?.[0];
   return {
     id: `edge:${best.c}:${best.r}:${best.home.m}`, label: `${quotaLabel(state)} edge`, mark: stateMark(state), tone: 'blue', tag: `${best.r} cutoffs`,
-    title: `Counting as a ${state} student makes ${shortName(c)} far easier to get into.`,
+    title: `Counting as ${aState(state)} student makes ${shortName(c)} far easier to get into.`,
     body: `Last year a typical branch there closed at rank ${fmt(best.home.m)} for ${state} students, but at ${fmt(best.other.m)} for everyone else.`,
     compare: [{ label: `${state} students`, value: fmt(best.home.m) }, { label: 'Everyone else', value: fmt(best.other.m) }],
     why: `${n} college${n === 1 ? '' : 's'} in ${state} ${n === 1 ? 'has' : 'have'} a gap like this.${route ? ` Register for ${route} as well as the all-India counselling, or you miss these seats.` : ' Register for that state\'s counselling too, or you miss these seats.'}`,
