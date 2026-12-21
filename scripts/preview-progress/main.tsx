@@ -27,9 +27,13 @@ async function boot() {
   store.setState((s) => ({ ...s, profile: DEMO, shortlist: SHORTLIST, follows: { exams: ['JEE Main', 'VITEEE', 'BITSAT'], colleges: SHORTLIST } }));
   const ui = await import('../../src/lib/ui');
   const hash = location.hash;
-  ui.setUi({ tour: 'done', stack: hash === '#saved' ? [{ name: 'home' }, { name: 'shortlist' }] : hash === '#college' ? [{ name: 'home' }, { name: 'college', id: 2269 }] : [{ name: 'home' }] });
+  const saved = hash.startsWith('#saved'), college = hash.startsWith('#college');
+  ui.setUi({ tour: 'done', stack: saved ? [{ name: 'home' }, { name: 'shortlist' }] : college ? [{ name: 'home' }, { name: 'college', id: 2269 }] : [{ name: 'home' }] });
   const { default: App } = await import('../../src/App');
   createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
-  if (hash === '#college') setTimeout(() => (Array.from(document.querySelectorAll('.cp-tabs button')).find((b) => b.textContent === 'Admissions') as HTMLButtonElement | undefined)?.click(), 400);
+  const tap = (sel: string, text: string) => (Array.from(document.querySelectorAll(sel)).find((b) => b.textContent === text) as HTMLButtonElement | undefined)?.click();
+  // #college-sheet and #saved-stage also open the application sheet and an exam's stage sheet, for the screenshots.
+  if (college) setTimeout(() => { tap('.cp-tabs button', 'Admissions'); if (hash === '#college-sheet') setTimeout(() => tap('.pg-app-btns button', "Yes, I've applied"), 300); }, 400);
+  if (hash === '#saved-stage') setTimeout(() => tap('.pg-stage', 'Tell us'), 400);
 }
 void boot();

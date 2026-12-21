@@ -35,7 +35,7 @@ jobs:
           npx vite build --config scripts/preview-progress/vite.config.ts
           node scripts/preview-progress/inline.mjs > /tmp/progress-preview.html
           cp /tmp/progress-preview.html /tmp/p.html
-          for v in home saved college; do
+          for v in home saved college saved-stage college-sheet; do
             google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,2000 --screenshot=/tmp/progress-$v.png "file:///tmp/p.html#$v"
           done
           ls -la /tmp/progress-*.png

@@ -57,7 +57,7 @@ export function Saved() {
                 const info = appStatusInfo(a.status);
                 return (
                   <div className="slim-row" key={a.c}>
-                    <button className="slim-main" onClick={() => nav.push({ name: 'college', id: a.c })}>
+                    <button className="slim-main pg-app-main" onClick={() => nav.push({ name: 'college', id: a.c })}>
                       <strong>{shortName(c)}</strong>
                       <small className="muted">{[a.via ? (a.via === 'own' ? 'Own form' : a.via) : null, a.course].filter(Boolean).join(' · ') || c.city}</small>
                     </button>
