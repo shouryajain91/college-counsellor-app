@@ -22,10 +22,21 @@ async function boot() {
   const live = await import('../../src/lib/live');
   try { live.applyLive(saved.payload as Parameters<typeof live.applyLive>[0]); } catch { /* bundled data stays */ }
   const store = await import('../../src/lib/store');
-  store.setState((s) => ({ ...s, profile: DEMO, shortlist: SHORTLIST, follows: { exams: ['JEE Main'], colleges: SHORTLIST } }));
-  // #college, #exam and #story open those views straight away, for the build's screenshots.
   const ui = await import('../../src/lib/ui');
   const hash = location.hash;
+  // #get, #miss and #choose open the onboarding steps after the questions, for the sample student's answers.
+  const pitch = ['#get', '#miss', '#choose'].indexOf(hash);
+  if (pitch >= 0) {
+    const { questionsFor } = await import('../../src/screens/questions');
+    const n = questionsFor(DEMO, { onboarding: true }).filter((q) => q.id !== 'alerts').length;
+    store.setState((s) => ({ ...s, profile: null }));
+    ui.setUi({ onboarding: { step: n + pitch, draft: { ...DEMO, phone: undefined } } });
+    const { default: App } = await import('../../src/App');
+    createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+    return;
+  }
+  store.setState((s) => ({ ...s, profile: DEMO, shortlist: SHORTLIST, follows: { exams: ['JEE Main'], colleges: SHORTLIST } }));
+  // #college, #exam and #story open those views straight away, for the build's screenshots.
   ui.setUi({ tour: 'done', stack: hash === '#college' ? [{ name: 'home' }, { name: 'college', id: 511 }] : hash === '#exam' ? [{ name: 'home' }, { name: 'exam', exam: 'JEE Main' }] : [{ name: 'home' }] });
   const { default: App } = await import('../../src/App');
   createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

@@ -1,0 +1,90 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { setState, getState } from '../lib/store';
+import type { Profile } from '../lib/types';
+import { data } from '../lib/data';
+import { BASE_ORDER, daysBetween, examsToSuggest, homePlan, mainExam, stageFor } from '../lib/homePlan';
+import { topStories } from '../lib/productStories';
+import { pitchPairs, OnboardingPitch } from '../screens/OnboardingPitch';
+import { examsOf } from '../lib/streams';
+
+const profile: Profile = {
+  name: 'Aarav', stream: 'Engineering', classLevel: '12', homeState: 'Uttar Pradesh', category: 'OPEN', gender: 'male',
+  scores: { 'JEE Main': { status: 'upcoming', percentile: 94 } }, branches: ['Computer Science'],
+};
+const shift = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString().slice(0, 10);
+
+describe('CC v2 home order', () => {
+  beforeAll(() => { setState((x) => ({ ...x, profile, shortlist: [511, 138], follows: { exams: ['JEE Main'], colleges: [] } })); });
+
+  it('picks the main exam and the stage from its dates', () => {
+    expect(mainExam(profile)).toBe('JEE Main');
+    const jee = data.exams.find((e) => e.name === 'JEE Main');
+    if (jee?.examDate) {
+      expect(stageFor(profile, shift(jee.examDate, -10)).stage).toBe('before');
+      expect(stageFor(profile, shift(jee.examDate, 1)).stage).not.toBe('before');
+    }
+    expect(stageFor({ ...profile, classLevel: '11' }, '2027-12-31').stage).toBe('before');
+  });
+
+  it('keeps all five products, and with no near date keeps the stage order', () => {
+    const plan = homePlan(getState(), {}, '2026-12-21');
+    expect(new Set(plan.order).size).toBe(5);
+    for (const x of BASE_ORDER[plan.stage]) expect(plan.order).toContain(x);
+  });
+
+  it('puts Exams first when a form closes within 14 days, even before the main exam', () => {
+    const other = data.exams.find((e) => e.name !== 'JEE Main' && examsOf('Engineering').includes(e.name) && e.apply.length && e.apply[0][1]);
+    if (!other) return;
+    const close = other.apply[0][1];
+    const s = { ...getState(), profile: { ...profile, scores: { ...profile.scores, [other.name]: { status: 'upcoming' as const } } }, follows: { exams: ['JEE Main', other.name], colleges: [] } };
+    const today = shift(close, -5);
+    const plan = homePlan(s, {}, today);
+    const m = plan.next.exams;
+    expect(m).toBeTruthy();
+    expect(daysBetween(m!.date, today)).toBeLessThanOrEqual(14);
+    // Exams comes before every product whose next date is later or that has none.
+    const i = plan.order.indexOf('exams');
+    for (const x of plan.order.slice(i + 1)) { const n = plan.next[x]; if (n) expect(n.date >= m!.date).toBe(true); }
+    expect(plan.order[0] === 'exams' || (plan.next[plan.order[0]]?.date ?? '9') <= m!.date).toBe(true);
+  });
+
+  it('suggests exams the student has not added, never ones on their list', () => {
+    const mine = new Set(['JEE Main', ...Object.keys(profile.scores)]);
+    for (const x of examsToSuggest(getState())) { expect(mine.has(x.exam)).toBe(false); expect(x.why.length).toBeGreaterThan(3); }
+  });
+
+  it('marks dates for hidden suggestions out, and suggested dates are not on the list', () => {
+    const plan = homePlan(getState(), {}, '2026-12-21');
+    for (const m of plan.moments) if (!m.mine && m.exam && m.exam !== 'JEE Main') expect(getState().follows.exams.includes(m.exam)).toBe(false);
+    const sug = examsToSuggest(getState())[0];
+    if (sug) {
+      const hidden = homePlan(getState(), { hidden: [`exam:${sug.exam}`] }, '2026-12-21');
+      expect(hidden.moments.some((m) => m.exam === sug.exam && !m.mine)).toBe(false);
+    }
+  });
+
+  it('makes one story for each of the top three products', () => {
+    const plan = homePlan(getState(), {}, '2026-12-21');
+    const top = topStories(getState(), plan, 0, '2026-12-21');
+    expect(top.length).toBeGreaterThan(0);
+    expect(top.length).toBeLessThanOrEqual(3);
+    top.forEach((x, i) => expect(x.product).toBe(plan.order.filter((p) => top.some((t) => t.product === p))[i]));
+    expect(new Set(top.map((x) => x.story.id)).size).toBe(top.length);
+  });
+});
+
+describe('CC v2 onboarding pitch', () => {
+  it('gives five get-and-miss pairs from the answers', () => {
+    const pairs = pitchPairs(profile, '2026-12-21');
+    expect(pairs).toHaveLength(5);
+    for (const x of pairs) { expect(x.get.length).toBeGreaterThan(10); expect(x.miss.length).toBeGreaterThan(10); }
+  });
+
+  it('shows the disclaimer on the choice step', () => {
+    const html = renderToString(<OnboardingPitch step={2} draft={profile} setDraft={() => {}} total={10} done={6} onStep={() => {}} onBack={() => {}} onFinish={() => {}} />);
+    expect(html).toContain('Get alerts on WhatsApp');
+    expect(html).toContain('Explore the app');
+    expect(html).toContain('guidance only');
+  });
+});

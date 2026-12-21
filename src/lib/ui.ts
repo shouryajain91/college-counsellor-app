@@ -23,6 +23,8 @@ export interface UiState {
   docsReady?: Record<string, string[]>;
   /** Stories already opened in the new-look test app (lib/stories.ts ids), so new ones stand out. */
   storiesSeen?: string[];
+  /** CC v2 Home: suggested exams and colleges the student hid ('exam:BITSAT', 'college:510'). */
+  homeHidden?: string[];
 }
 
 // Staff screens are restored only in a staff copy of the app (see lib/staff.ts).

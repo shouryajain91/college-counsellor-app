@@ -24,6 +24,7 @@ export function StoryRow({ stories, onOpen }: { stories: Story[]; onOpen: (i: nu
           <button key={st.id} role="listitem" className={`ux-insight ux-${st.tone}${seen ? ' seen' : ''}`} onClick={() => onOpen(i)}>
             <span className="ux-insight-top">
               <span className="ux-insight-mark">{st.mark}</span>
+              {st.label && <span className="ux-insight-label">{st.label}</span>}
               {!seen && <span className="ux-new">New</span>}
             </span>
             <strong>{st.title}</strong>

@@ -40,7 +40,8 @@ describe('new-look test app', () => {
   it('renders the new home', () => {
     const html = renderToString(<HomeStories />);
     expect(html).toContain('Hi Aarav');
-    expect(html).toContain('Your shortlist');
+    expect(html).toContain('ux-pc');
+    expect(html).toContain('Colleges');
   });
 
   it('renders the row, strip and viewer', () => {

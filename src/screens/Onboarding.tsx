@@ -9,6 +9,8 @@ import type { Profile } from '../lib/types';
 import { Demo } from './Demo';
 import { Restore } from './Restore';
 import { emptyProfile, useQuestions, whatYouGet } from './questions';
+import { NEW_UX } from '../lib/newUx';
+import { OnboardingPitch, PITCH_STEPS } from './OnboardingPitch';
 
 export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: () => void; onRestored?: () => void }) {
   // Carry on from the same question if the app was closed part-way.
@@ -26,7 +28,9 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
   };
   useEffect(() => { if (!finding) setUi({ onboarding: step >= 0 ? { step, draft } : undefined }); }, [step, draft]); // eslint-disable-line react-hooks/exhaustive-deps
   const trialDays = useStore((x) => x.settings.trialDays);
-  const qs = useQuestions(draft, { onboarding: true });
+  const allQs = useQuestions(draft, { onboarding: true });
+  // CC v2: the number step moves to the end of the pitch (OnboardingPitch), and only on the WhatsApp path.
+  const qs = NEW_UX ? allQs.filter((q) => q.id !== 'alerts') : allQs;
 
   useEffect(() => {
     if (!finding) return;
@@ -85,16 +89,21 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
     );
   }
 
+  if (NEW_UX && step >= qs.length) {
+    return <OnboardingPitch step={step - qs.length} draft={draft} setDraft={setDraft} total={qs.length + PITCH_STEPS} done={qs.length}
+      onStep={(n) => setStep(qs.length + n)} onBack={() => setStep(qs.length - 1)} onFinish={() => setFinding(true)} />;
+  }
+
   const q = qs[Math.min(step, qs.length - 1)];
   const last = step >= qs.length - 1;
-  const next = () => (last ? setFinding(true) : setStep(step + 1));
+  const next = () => (last ? (NEW_UX ? setStep(qs.length) : setFinding(true)) : setStep(step + 1));
 
   return (
     <div className="wizard">
       <div className="wizard-top">
         <button className="icon-btn" aria-label="Back" onClick={() => setStep(step - 1)}><ArrowLeft size={22} /></button>
-        <Progress value={(step + 1) / qs.length} />
-        <span className="step-count">{step + 1}/{qs.length}</span>
+        <Progress value={(step + 1) / (qs.length + (NEW_UX ? PITCH_STEPS : 0))} />
+        <span className="step-count">{step + 1}/{qs.length + (NEW_UX ? PITCH_STEPS : 0)}</span>
       </div>
       <div className="wizard-body" key={q.id}>
         <h1 className="q-title">{q.title(draft)}</h1>
@@ -104,7 +113,7 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
       <div className="wizard-foot">
         {q.optional && <button className="btn btn-ghost" onClick={next}>Skip</button>}
         <button className="btn btn-primary btn-lg grow" disabled={!q.valid(draft)} onClick={next}>
-          {last ? <><Sparkles size={18} /> See my colleges</> : <>Continue <ArrowRight size={18} /></>}
+          {last && !NEW_UX ? <><Sparkles size={18} /> See my colleges</> : <>Continue <ArrowRight size={18} /></>}
         </button>
       </div>
     </div>
