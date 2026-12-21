@@ -67,7 +67,7 @@ export function pitchPairs(p: Profile, today = todayISO()): Pair[] {
 function PairCard({ Icon, title, more, tone }: { Icon: typeof Wallet; title: string; more: string; tone: 'get' | 'miss' }) {
   const [open, setOpen] = useState(false);
   return (
-    <button className={`pitch-card ${tone}${open ? ' open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open}>
+    <button className={`pitch-card pitch-${tone}${open ? ' pitch-open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open}>
       <span className="pitch-icon"><Icon size={18} /></span>
       <span className="pitch-text"><strong>{title}</strong>{open && <small>{more}</small>}</span>
       <ChevronDown size={16} className="pitch-chev" />
@@ -96,7 +96,7 @@ export function OnboardingPitch({ step, draft, setDraft, total, done, onStep, on
       <div className="wizard pitch">
         {head}
         <div className="wizard-body" key={step}>
-          <div className={`pitch-hero ${get ? 'get' : 'miss'}`}>
+          <div className={`pitch-hero ${get ? 'pitch-get' : 'pitch-miss'}`}>
             <small>{get ? `Worked out for you${first ? `, ${first}` : ''}` : 'Without the right help'}</small>
             <h1>{get ? 'What you get' : 'What students often miss'}</h1>
           </div>
@@ -117,13 +117,13 @@ export function OnboardingPitch({ step, draft, setDraft, total, done, onStep, on
       <div className="wizard pitch">
         {head}
         <div className="wizard-body" key={step}>
-          <div className="pitch-hero get"><small>Last step</small><h1>How should we keep you on track?</h1></div>
-          <button className="pitch-choice wa" onClick={() => onStep(3)}>
+          <div className="pitch-hero pitch-get"><small>Last step</small><h1>How should we keep you on track?</h1></div>
+          <button className="pitch-choice pitch-wa" onClick={() => onStep(3)}>
             <span className="pitch-icon"><BellRing size={20} /></span>
             <span className="pitch-text"><strong>Get alerts on WhatsApp</strong><small>Before every form, exam, result and counselling date. Needs your mobile number.</small></span>
             <ArrowRight size={18} />
           </button>
-          <button className="pitch-choice app" onClick={onFinish}>
+          <button className="pitch-choice pitch-app" onClick={onFinish}>
             <span className="pitch-icon"><Compass size={20} /></span>
             <span className="pitch-text"><strong>Explore the app</strong><small>Start now. You can add your number for alerts any time from My profile.</small></span>
             <ArrowRight size={18} />

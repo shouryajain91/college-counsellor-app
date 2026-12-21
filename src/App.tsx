@@ -59,7 +59,11 @@ const ALL_TABS: { name: TabName; label: string; Icon: typeof House }[] = [
 ];
 
 /** Five tabs: Prep takes the place of Scholarships when it shows (Scholarships stays a tile on Home). */
-const tabsFor = (prep: boolean) => ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep') && !(NEW_UX && t.name === 'chat'));
+// CC v2: the counsellor is the centre Ask button, so every product keeps its own tab (Shourya's sketch: all products
+// reachable from every screen).
+const tabsFor = (prep: boolean) => (NEW_UX
+  ? ALL_TABS.filter((t) => t.name !== 'chat' && (prep || t.name !== 'prep'))
+  : ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep')));
 
 /** The guide shown once after onboarding, one bottom tab at a time. */
 const TOUR: Record<TabName, string> = {
@@ -246,7 +250,7 @@ export default function App() {
                 <t.Icon size={22} strokeWidth={rootTab === t.name ? 2.4 : 1.8} aria-hidden />{t.label}
               </button>,
               // New look: the counsellor is a raised Ask button in the middle of the bar, not a tab of its own.
-              NEW_UX && i === 1 ? <button key="ask" className={`ux-ask${rootTab === 'chat' ? ' on' : ''}`} aria-label="Ask the counsellor" onClick={() => nav.tab({ name: 'chat' })}><span><MessageCircle size={24} strokeWidth={2.2} aria-hidden /></span>Ask</button> : null,
+              NEW_UX && i === (TABS.length >= 5 ? 2 : 1) ? <button key="ask" className={`ux-ask${rootTab === 'chat' ? ' on' : ''}`} aria-label="Ask the counsellor" onClick={() => nav.tab({ name: 'chat' })}><span><MessageCircle size={24} strokeWidth={2.2} aria-hidden /></span>Ask</button> : null,
             ])}
           </nav>
         )}
