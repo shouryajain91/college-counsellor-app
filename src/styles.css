@@ -1085,3 +1085,40 @@ p { margin: 0; }
 .match-course { font-size: 12.5px; font-weight: 650; color: var(--ink, #1f2937); }
 .legend-other { display: flex; align-items: center; gap: 6px; margin: 6px 2px 0; }
 .dot-other { width: 10px; height: 10px; border-radius: 3px; background: var(--purple-soft); border: 1.5px solid var(--purple); flex-shrink: 0; }
+
+/* For you: a heading per group of matches with a sideways row of short cards (tester feedback, 21 Dec). */
+.bucket { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.bucket-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.bucket-title { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.bucket-title h2 { margin: 0; font-size: 16.5px; font-weight: 750; display: flex; align-items: center; gap: 8px; }
+.bucket-title small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.bucket-head > .link { flex-shrink: 0; font-weight: 650; padding: 6px 0; min-height: 32px; }
+.bucket-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 3px rgba(19, 35, 58, .18); }
+.bucket-safe .bucket-dot { background: linear-gradient(135deg, #4fd1a5 0%, #1d9e75 55%, #137a5a 100%); }
+.bucket-good .bucket-dot { background: linear-gradient(135deg, #7cb8f0 0%, #378add 55%, #1f6fbf 100%); }
+.bucket-reach .bucket-dot { background: linear-gradient(135deg, #f3c56b 0%, #c47f12 60%, #9a630c 100%); }
+.bucket-count { font-size: 12px; font-weight: 700; color: var(--muted); background: linear-gradient(180deg, #fff 0%, var(--gray-soft) 100%); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
+.bucket-means { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* A sideways row: about 80% of the screen per card, the next one peeking, snapping card by card. */
+.card-row { scroll-padding-inline: 16px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; align-items: stretch; }
+.card-row > .row-slide { flex: 0 0 80%; max-width: 340px; }
+.card-row > .row-slide > .card { width: 100%; }
+
+/* The short card in a row: the same facts as the full card, set tighter. */
+.match-compact { gap: 8px; padding: 12px 14px; background: linear-gradient(160deg, #ffffff 0%, #f7fafe 70%, #eef4fc 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), var(--shadow-sm); }
+.bucket-safe .match-compact:not(.match-other) { background: linear-gradient(160deg, #ffffff 0%, #f6fcf9 65%, #e6f6ef 100%); }
+.bucket-reach .match-compact:not(.match-other) { background: linear-gradient(160deg, #ffffff 0%, #fffaf2 65%, #fcf0dc 100%); }
+.match-compact.match-other { background: linear-gradient(160deg, #ffffff 0%, #f6f3fe 60%, var(--purple-soft) 100%); }
+.mc-top { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+.mc-gap { flex: 1; }
+.match-compact .heart { width: 36px; height: 36px; margin: -6px -8px -6px 0; }
+.match-compact .match-title { gap: 3px; }
+.mc-name { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mc-place { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.match-compact .reasons li { font-size: 12.5px; line-height: 1.4; gap: 8px; }
+.match-compact .reasons li > span:last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.match-compact .match-stats { padding-top: 8px; margin-top: auto; gap: 5px; }
+.match-compact .stat { font-size: 11.5px; padding: 3px 8px; }
+.match-course-note { font-size: 12px; color: var(--muted); }
+.see-all-slide { color: var(--brand-dark); background: linear-gradient(160deg, #ffffff 0%, var(--brand-soft) 100%); gap: 4px; }

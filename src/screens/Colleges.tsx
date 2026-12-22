@@ -1,8 +1,9 @@
 import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Columns3, Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Columns3, Crown, Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
+import { CardRow, RowSlide } from '../components/CardRow';
 import { OtherBranchNote } from '../components/OtherBranch';
 import { HomeStateAsk } from '../components/HomeStateAsk';
 import { examHomeState, shouldAskState } from '../lib/homeStates';
@@ -14,11 +15,11 @@ import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
 import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
-import { getUi, setUi } from '../lib/ui';
+import { getListShown, getUi, setListShown, setUi } from '../lib/ui';
 import { ScoreSheet } from './ScoreSheet';
 import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf, type Stream } from '../lib/streams';
-import { CHANCE_LABEL, matches } from '../lib/why';
+import { CHANCE_LABEL, CHANCE_MEANS, matches } from '../lib/why';
 import { NOUN, noCutoffYet, noMatchReason, streamPool } from '../lib/pool';
 import { admissionGuide, directColleges, modeShort, type DirectCollege } from '../lib/admission';
 import { fullName, matchesCollege, shortName } from '../lib/names';
@@ -26,7 +27,14 @@ import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 export { NOUN, noMatchReason, streamPool };
 
-export function Colleges({ mode, exam, fresh, from }: { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat' }) {
+type CollegesProps = { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance };
+
+export function Colleges(props: CollegesProps) {
+  // "See all" on a group of matches opens that group as its own screen, so Back returns to the groups.
+  return props.bucket ? <BucketPage chance={props.bucket} /> : <CollegeTabs {...props} />;
+}
+
+function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
   // Coming back from a college page (or reopening the app) keeps the tab the student was on.
   const [tab, setTabState] = useState<'foryou' | 'explore'>(exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
   const setTab = (t: 'foryou' | 'explore') => { setTabState(t); setUi({ collegesTab: t }); };
@@ -76,7 +84,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
         {placementsMatter(stream) && c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
       </div>
       {entry && <small className="entry-line">{entry}</small>}
-      {!entry && noCutoffYet(c, stream) && noCutoffLine(c.id) && <small className="entry-line muted">{noCutoffLine(c.id)}</small>}
+      {!entry && noCutoffLine(c.id) && <small className="entry-line muted">{noCutoffLine(c.id)}</small>}
     </button>
   );
 }
@@ -126,24 +134,103 @@ function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => voi
 /** Why a score found no college: how far last year's seats went for each exam the student scored. */
 const list3 = (xs: string[]) => xs.join(', ').replace(/, ([^,]*)$/, ' and $1');
 
+/** The groups of matches on the For you tab, best chance first. */
+const BUCKETS: Chance[] = ['Safe', 'Good', 'Reach'];
+/** Cards in a group's sideways row before its "See all" card. */
+const ROW_MAX = 10;
+/** Matches shown on the free plan, across all groups. */
+const FREE_LIMIT = 3;
+
+/** The student's matches, and the colleges where only a branch they didn't pick is within reach: marked, or left out
+ *  when the student says so. */
+function useMatches(p: Profile) {
+  const every = useMemo(() => matches(p), [p]);
+  const other = useMemo(() => new Map(every.map((m) => [m.college.id, otherBranchOnly(p, m)] as const).filter(([, v]) => v)), [every, p]);
+  const all = p.otherBranches === 'hide' ? every.filter((m) => !other.has(m.college.id)) : every;
+  const free = useMemo(() => new Set(all.slice(0, FREE_LIMIT).map((m) => m.college.id)), [all]);
+  return { all, other, free };
+}
+
+const otherLegend = <p className="muted small legend-other"><span className="dot-other" /> Purple cards: your branch is out of reach there, but another branch is within reach.</p>;
+
+/** One group of matches: a heading with what it means, a sideways row of short cards, and "See all" for the full list. */
+function Bucket({ chance, items, other, unlocked, free }: { chance: Chance; items: Prediction[]; other: Map<number, string | null>; unlocked: boolean; free: Set<number> }) {
+  const nav = useNav();
+  if (!items.length) return null;
+  const cards = unlocked ? items.slice(0, ROW_MAX) : items.filter((m) => free.has(m.college.id));
+  const rest = items.length - cards.length;
+  const seeAll = () => nav.push({ name: 'colleges', mode: 'foryou', bucket: chance });
+  return (
+    <section className={`bucket bucket-${chance.toLowerCase()}`}>
+      <div className="bucket-head">
+        <div className="bucket-title">
+          <h2><i className="bucket-dot" />{CHANCE_LABEL[chance]} <span className="bucket-count">{items.length}</span></h2>
+          <small>{CHANCE_MEANS[chance]}</small>
+        </div>
+        <button className="link small" onClick={seeAll} aria-label={`See all ${items.length} colleges with ${CHANCE_LABEL[chance].toLowerCase()}`}>See all</button>
+      </div>
+      <CardRow id={`foryou:${chance}`} label={CHANCE_LABEL[chance]}>
+        {cards.map((m) => <RowSlide key={m.college.id}><MatchCard compact pred={m} other={other.get(m.college.id)} /></RowSlide>)}
+        {rest > 0 && (
+          <RowSlide>
+            {unlocked ? (
+              <button className="card card-btn more-slide see-all-slide" onClick={seeAll}><strong>See all {items.length}</strong><small>{rest} more in this group</small></button>
+            ) : (
+              <button className="card card-btn more-slide" onClick={() => nav.push({ name: 'paywall', reason: 'predictor' })}><Crown size={22} /><strong>{rest} more</strong><small>Unlock with Premium</small></button>
+            )}
+          </RowSlide>
+        )}
+      </CardRow>
+      {cards.some((m) => other.has(m.college.id)) && otherLegend}
+    </section>
+  );
+}
+
+/** Every college in one group, as full cards: what "See all" opens. */
+function BucketPage({ chance }: { chance: Chance }) {
+  const s = useStore((x) => x);
+  const p = s.profile!;
+  const nav = useNav();
+  const unlocked = canUse(s, 'predictor');
+  const { all, other, free } = useMatches(p);
+  const items = all.filter((m) => m.chance === chance);
+  // How far the list was opened stays put when the student comes back from a college page.
+  const key = `bucket:${chance}`;
+  const [shown, setShownState] = useState(() => getListShown(key, 12));
+  const setShown = (n: number) => { setShownState(n); setListShown(key, n); };
+  const visible = unlocked ? items.slice(0, shown) : items.filter((m) => free.has(m.college.id));
+  const locked = items.length - (unlocked ? items.length : visible.length);
+  return (
+    <>
+      <TopBar title={CHANCE_LABEL[chance]} back sub={`${items.length} ${items.length === 1 ? 'college' : 'colleges'}`} />
+      <div className="page">
+        <p className="bucket-means">{CHANCE_MEANS[chance]} Tap a college to see why it fits and how to apply.</p>
+        {items.length === 0 && (
+          <Empty>
+            No colleges are in this group now.
+            <br /><button className="btn btn-soft mt" onClick={nav.back}>Back to all groups</button>
+          </Empty>
+        )}
+        {visible.some((m) => other.has(m.college.id)) && otherLegend}
+        {visible.map((m) => <MatchCard key={m.college.id} pred={m} other={other.get(m.college.id)} />)}
+        {unlocked && items.length > shown && <button className="btn btn-soft btn-block" onClick={() => setShown(shown + 12)}>Show more ({items.length - shown} left)</button>}
+        {locked > 0 && <LockCard title={`${locked} more ${locked === 1 ? 'college' : 'colleges'} in this group`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />}
+      </div>
+    </>
+  );
+}
+
 function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }) {
   const s = useStore((x) => x);
   const p = s.profile!;
   const unlocked = canUse(s, 'predictor');
-  const every = useMemo(() => matches(p), [p]);
-  // Colleges where only a branch the student didn't pick is within reach: marked, or left out when the student says so.
-  const other = useMemo(() => new Map(every.map((m) => [m.college.id, otherBranchOnly(p, m)] as const).filter(([, v]) => v)), [every, p]);
-  const all = p.otherBranches === 'hide' ? every.filter((m) => !other.has(m.college.id)) : every;
+  const { all, other, free } = useMatches(p);
   // A state's own exam picked outside the student's home state: ask whether they also count as a student there.
   const askState = Object.keys(p.scores).map((exam) => ({ exam, state: examHomeState(exam) })).find((x): x is { exam: string; state: string } => shouldAskState(p, x.state));
   const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
-  const [f, setF] = useState<'all' | Chance>('all');
-  const [shown, setShown] = useState(12);
   // Scores are added and changed in a sheet over this list, so the student stays where they are.
   const [scoreFor, setScoreFor] = useState<string[] | null>(null);
   const sheet = <ScoreSheet open={scoreFor != null} only={scoreFor ?? undefined} onClose={() => setScoreFor(null)} />;
-  const count = (c: Chance) => all.filter((x) => x.chance === c).length;
-  const list = f === 'all' ? all : all.filter((x) => x.chance === f);
 
   if (!hasAnyScore(p)) {
     // No rank or score yet: show this stream's colleges, best known first. Ask for a score only once a result is out.
@@ -168,8 +255,6 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       </>
     );
   }
-  const freeLimit = 3;
-  const visible = unlocked ? list.slice(0, shown) : list.slice(0, freeLimit);
 
   return (
     <>
@@ -185,10 +270,6 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
       {askState && <HomeStateAsk state={askState.state} via={askState.exam} exam />}
       {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}
-      <div className="chips scroll">
-        <Chip label={`All ${all.length}`} active={f === 'all'} onClick={() => setF('all')} />
-        {(['Safe', 'Good', 'Reach'] as Chance[]).map((c) => <Chip key={c} label={`${CHANCE_LABEL[c]} ${count(c)}`} active={f === c} onClick={() => setF(c)} />)}
-      </div>
       {all.length === 0 && (
         <>
           <div className="note">
@@ -198,10 +279,9 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
           <Clusters onExplore={onExplore} />
         </>
       )}
-      {visible.map((m) => <MatchCard key={m.college.id} pred={m} other={other.get(m.college.id)} />)}
-      {unlocked && list.length > shown && <button className="btn btn-soft btn-block" onClick={() => setShown(shown + 12)}>Show more ({list.length - shown} left)</button>}
-      {!unlocked && list.length > freeLimit && (
-        <LockCard title={`${list.length - freeLimit} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />
+      {BUCKETS.map((b) => <Bucket key={b} chance={b} items={all.filter((m) => m.chance === b)} other={other} unlocked={unlocked} free={free} />)}
+      {!unlocked && all.length > FREE_LIMIT && (
+        <LockCard title={`${all.length - FREE_LIMIT} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />
       )}
       <DirectList p={p} unlocked={unlocked} />
       {sheet}

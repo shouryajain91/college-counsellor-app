@@ -20,6 +20,31 @@ const QUOTA: Record<string, string> = { A: '', H: ' for home-state seats', O: ' 
 /** The word for one programme at a college: branch for engineering, course for the rest. */
 export const courseWord = (p: Profile | null) => (streamOf(p) === 'Engineering' ? 'branch' : 'course');
 
+/** What each group of matches means, in one short line under its heading on the Colleges tab. */
+export const CHANCE_MEANS: Record<Chance, string> = {
+  Safe: "Comfortably inside last year's cutoff.",
+  Good: "Just inside last year's cutoff.",
+  Reach: "Just outside last year's cutoff. Possible if seats go further this year.",
+  Unlikely: "Well outside last year's cutoff.",
+};
+
+/** The course a card's chance is for, so a card never leaves the student asking "which course?" (tester, 21 Dec).
+ *  The chance is for a typical course at the college, unless only some course there is within reach. note gives the
+ *  student's own course when its chance differs. */
+export function chanceCourse(profile: Profile, pred: Prediction): { course: string; note: string | null } {
+  const word = courseWord(profile);
+  const most = `Most ${word === 'branch' ? 'branches' : 'courses'}`;
+  if (pred.someCourse) return { course: pred.anyName ?? `Some ${word}`, note: null };
+  if (pred.cseChance) {
+    // The stream's main course (Computer Science, MBBS...), by its exact name when known.
+    const head = pred.cseName ?? streamInfo(streamOf(profile)).headline.label;
+    if (pred.cseChance === pred.chance) return { course: head, note: null };
+    return { course: most, note: wantsHeadline(profile) || pred.cseName ? `${head}: ${CHANCE_LABEL[pred.cseChance].toLowerCase()}` : null };
+  }
+  // One course at the college: its easiest closing is its typical one.
+  return { course: pred.anyName && pred.anyClosing === pred.closing ? pred.anyName : most, note: null };
+}
+
 function chanceReason(p: Pick<Prediction, 'unit' | 'mine' | 'closing' | 'chance' | 'expected' | 'quota' | 'category' | 'estimated'>, word = 'branch'): Reason {
   const your = p.expected ? 'Your expected' : 'Your';
   const seats = `${p.category !== 'OPEN' ? ` (${p.category} seats)` : ''}${QUOTA[p.quota] ?? ''}`;

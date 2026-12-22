@@ -4,6 +4,7 @@ import { checkAll } from '../lib/domicileCheck';
 import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Columns3, Compass, Crown, Gauge, Heart, ListOrdered, MessageCircle, Sparkles, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
+import { CardRow, RowSlide } from '../components/CardRow';
 import { Badge, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
 import { dataSourceLine, useLiveStatus } from '../lib/live';
@@ -126,10 +127,10 @@ export function Home() {
 
         {top.length > 0 && (
           <Section title="Best fits for you" action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>See all</button>}>
-            <div className="carousel">
-              {top.slice(0, predictorOn ? 6 : 2).map((m) => <div className="slide" key={m.college.id}><MatchCard pred={m} reasons={2} other={otherBranchOnly(p, m)} /></div>)}
-              {!predictorOn && <div className="slide"><button className="card card-btn more-slide" onClick={() => nav.push({ name: 'paywall', reason: 'predictor' })}><Crown size={22} /><strong>{top.length - 2} more matches</strong><small>Unlock with Premium</small></button></div>}
-            </div>
+            <CardRow id="home:best" label="Best fits for you">
+              {top.slice(0, predictorOn ? 6 : 2).map((m) => <RowSlide key={m.college.id}><MatchCard compact pred={m} other={otherBranchOnly(p, m)} /></RowSlide>)}
+              {!predictorOn && <RowSlide><button className="card card-btn more-slide" onClick={() => nav.push({ name: 'paywall', reason: 'predictor' })}><Crown size={22} /><strong>{top.length - 2} more matches</strong><small>Unlock with Premium</small></button></RowSlide>}
+            </CardRow>
             {top.slice(0, predictorOn ? 6 : 2).some((m) => otherBranchOnly(p, m)) && <p className="muted small legend-other"><span className="dot-other" /> Purple cards: your branch is out of reach there, but another branch is within reach.</p>}
           </Section>
         )}
