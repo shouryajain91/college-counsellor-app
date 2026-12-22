@@ -570,7 +570,7 @@ async function onboard(page, p, { step, tap, keyboard }) {
         const chips = await chipStates(page);
         for (const c of chips) {
           const want = p.exams.includes(c.label);
-          if (want !== c.on) await page.locator('.wizard-body button.chip').nth(c.i).click();
+          if (want !== c.on) await page.locator(PICKS).nth(c.i).click();
         }
         for (const e of p.exams) if (!chips.some((c) => c.label === e)) find('moderate', 'onboarding', `${e} is not offered on the exams step for ${p.stream}`);
         await page.waitForTimeout(150);
@@ -593,7 +593,7 @@ async function onboard(page, p, { step, tap, keyboard }) {
         const chips = await chipStates(page);
         const c = chips.find((x) => x.label === b);
         if (!c) { find('minor', 'onboarding', `"${b}" is not offered on "${title}"`); continue; }
-        if (!c.on) await page.locator('.wizard-body button.chip').nth(c.i).click();
+        if (!c.on) await page.locator(PICKS).nth(c.i).click();
       }
       if (!(p.branches ?? []).length && (await skip.count())) { await tap(skip, 'Skip (branch)'); continue; }
     } else if (/What do you want to do after college/i.test(title)) {
@@ -632,10 +632,13 @@ async function choose(page, label) {
 }
 
 /** The chips on the current onboarding question: their own label (without the small line under it) and whether ticked. */
+// Picks on a step: plain chips, or the exam step's tiles (name in <strong>), both with aria-pressed.
+const PICKS = '.wizard-body button.chip, .wizard-body button.ep-tile';
 function chipStates(page) {
-  return page.evaluate(() => [...document.querySelectorAll('.wizard-body button.chip')].map((b, i) => ({
-    i, on: b.getAttribute('aria-pressed') === 'true', label: [...b.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim(),
-  })));
+  return page.evaluate((sel) => [...document.querySelectorAll(sel)].map((b, i) => ({
+    i, on: b.getAttribute('aria-pressed') === 'true',
+    label: (b.classList.contains('ep-tile') ? b.querySelector('strong')?.textContent ?? '' : [...b.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('')).trim(),
+  })), PICKS);
 }
 
 async function waitForReply(page) {

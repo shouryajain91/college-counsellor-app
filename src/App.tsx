@@ -146,9 +146,14 @@ export default function App() {
     else if (how === 'restore') {
       const y = scrolls.current[stack.length - 1] ?? 0;
       scrolls.current.length = stack.length;
-      // The page may still be laying out its data, so try again on the next frame.
-      window.scrollTo(0, y);
-      requestAnimationFrame(() => window.scrollTo(0, y));
+      // The screen is drawn again from scratch and may still be laying out its data, so keep trying for about a
+      // second until the page is tall enough to reach the old spot (persona test, 22 Dec: Back landed at the top).
+      let tries = 0;
+      const go = () => {
+        window.scrollTo(0, y);
+        if (Math.abs(window.scrollY - y) > 4 && tries++ < 60) requestAnimationFrame(go);
+      };
+      go();
     }
   }, [stack]);
 
