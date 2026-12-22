@@ -4,7 +4,7 @@ name: Tester fixes test app (branch tester-fixes only)
 # so it installs beside the live app and never replaces it. android-apk.yml builds only main, so students never get it.
 on:
   push:
-    branches: [tester-fixes]
+    branches: [tester-fixes, tester-fixes-2]
   workflow_dispatch:
 
 permissions:
@@ -52,4 +52,4 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk CC-Fixes-Test.apk
           gh release delete fixes-test --yes --cleanup-tag || true
           gh release create fixes-test CC-Fixes-Test.apk --prerelease --latest=false --target "${GITHUB_SHA}" --title "CC Fixes Test (test, not for students)" \
-            --notes "Test build ${GITHUB_RUN_NUMBER} from branch tester-fixes, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app. It does not update the live app."
+            --notes "Test build ${GITHUB_RUN_NUMBER} from branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app. It does not update the live app."
