@@ -1170,3 +1170,51 @@ p { margin: 0; }
 .ef-college strong { font-size: 14px; line-height: 1.25; }
 .ef-college small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ef-college svg { color: var(--faint); }
+/* Courses offered on a college page (tester, 21 Dec): summary on top, the student's courses first, the rest folded by
+ *  degree. Rich, with gradients and a sheen (Shourya's rule, 19 Dec). */
+.oc-sum { position: relative; overflow: hidden; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 10px; padding: 12px; border-radius: 18px; color: #fff;
+  background: linear-gradient(135deg, #4f9ae6 0%, #378add 45%, #5b3fd1 120%); box-shadow: 0 8px 22px rgba(31, 111, 191, .28); }
+.oc-sum::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,0) 45%); pointer-events: none; }
+.oc-sum > div { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 8px 10px; border-radius: 12px;
+  background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.oc-sum svg { opacity: .9; margin-bottom: 2px; }
+.oc-sum strong { font-size: 17px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.oc-sum small { font-size: 11.5px; opacity: .92; font-weight: 600; }
+.oc-group { position: relative; overflow: hidden; margin: 0 0 8px; border-radius: 16px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%); box-shadow: 0 2px 10px rgba(31, 111, 191, .06); }
+.oc-group.is-open { border-color: #cfe0f4; }
+.oc-lead { border-left: 4px solid #378add; background: linear-gradient(135deg, #ffffff 0%, #eef5fd 100%); }
+.oc-lead.is-mine { border-left-color: #1d9e75; background: linear-gradient(135deg, #ffffff 0%, #e9f8f1 60%, #eef5fd 120%); }
+.oc-group::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 34px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); pointer-events: none; }
+.oc-head { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; background: none; text-align: left; color: var(--text); }
+.oc-head > svg:first-child { color: var(--brand); }
+.oc-lead.is-mine .oc-head > svg:first-child { color: var(--green-dark); }
+.oc-head > span:not(.oc-count) { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.oc-head strong { font-size: 14.5px; }
+.oc-head small { font-size: 12px; color: var(--muted); }
+.oc-count { flex-shrink: 0; min-width: 26px; text-align: center; font-size: 12px; font-weight: 750; padding: 2px 8px; border-radius: 999px; color: #fff;
+  background: linear-gradient(135deg, #5aa6ee, #1f6fbf); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+.oc-caret { flex-shrink: 0; color: var(--faint); transition: transform .2s; } .oc-caret.up { transform: rotate(180deg); }
+.oc-toggle:active { background: rgba(55, 138, 221, .06); }
+.oc-rows { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 0 10px 10px; }
+.oc-row { display: flex; flex-direction: column; gap: 5px; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(55, 138, 221, .12);
+  background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, .8)); box-shadow: 0 1px 3px rgba(19, 35, 58, .04); }
+.oc-name { font-size: 14px; line-height: 1.35; font-weight: 700; color: var(--text); }
+.oc-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.oc-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 2px rgba(19, 35, 58, .06); }
+.oc-seats { color: #1f4f86; background: linear-gradient(180deg, #f1f7fe, #e1edfb); border: 1px solid #c9ddf5; }
+.oc-fee { color: #0f6b4f; background: linear-gradient(180deg, #eefaf5, #dcf3e9); border: 1px solid #b8e6d2; }
+.oc-yrs { color: #4b5d73; background: linear-gradient(180deg, #f7f9fc, #eef1f6); border: 1px solid var(--line); }
+.oc-off { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 750; color: #fff;
+  background: linear-gradient(135deg, #2cc391, #138a63); }
+.oc-more { position: relative; display: block; margin: -2px 12px 10px; padding: 0; min-height: 32px; }
+.oc-all { margin: 2px 0 4px; }
+
+/* The course a chance is for, at the top of the Why it fits card (tester, 21 Dec: "How do I know which course"). */
+.cp-for { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; color: #1f4f86;
+  background: linear-gradient(135deg, #eef5fd 0%, #f3f0fe 100%); border: 1px solid #d5e4f6; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
+.cp-for > svg { color: var(--brand); }
+.cp-for > span { display: flex; flex-direction: column; min-width: 0; }
+.cp-for small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.cp-for strong { font-size: 14.5px; line-height: 1.3; color: var(--text); }
