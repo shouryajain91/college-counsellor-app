@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react';
-import { Bell, BellRing, CalendarDays, GraduationCap, Search, Trophy, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Bell, BellRing, Building2, CalendarDays, ChevronRight, Gauge, GraduationCap, Search, Users } from 'lucide-react';
 import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
-import { data, examByName, EXAM_INPUTS } from '../lib/data';
+import { collegeById, data, examByName, EXAM_INPUTS } from '../lib/data';
+import { exampleColleges, examFacts, roughCount, examOverview } from '../lib/examInfo';
 import { toggleFollow } from '../lib/follow';
-import { EVENT_KIND, fmtDate, fmtShort, relDays, sureTag, todayISO } from '../lib/format';
+import { EVENT_KIND, fmtDate, fmtShort, placeOf, relDays, sureTag, todayISO } from '../lib/format';
+import { ensureColleges, loadExamOverview } from '../lib/live';
+import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
@@ -76,12 +79,29 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
   const e = examByName.get(exam);
   const items = examTimeline(exam);
   const today = todayISO();
+  // Fresh counts from the server when it has them; the bundled copy shows straight away (and offline).
+  const [, setFresh] = useState(0);
+  useEffect(() => {
+    let live = true;
+    loadExamOverview(exam).then((changed) => { if (changed && live) setFresh((n) => n + 1); });
+    return () => { live = false; };
+  }, [exam]);
+  const stream = examStreams(exam).includes(mine) ? mine : examStreams(exam)[0];
+  const facts = examFacts(exam, mine);
+  const examples = exampleColleges(exam, stream);
+  const n = examOverview(exam)?.n ?? 0;
   const follow = () => {
     const r = toggleFollow('exams', exam);
     if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
     else nav.toast(r === 'on' ? `You will get alerts for ${exam}` : 'Alerts turned off');
     // opened from the counsellor chat: once alerts are on, the student goes back to the chat (Shourya's rule, 14 Dec)
     if (r === 'on' && from) nav.back();
+  };
+  // A college page opens on top of this one, so Back comes straight back here.
+  const openCollege = async (id: number) => {
+    if (!collegeById.has(id)) await ensureColleges([id]);
+    if (collegeById.has(id)) nav.push({ name: 'college', id });
+    else nav.toast('Connect to the internet to open this college');
   };
   return (
     <>
@@ -92,18 +112,51 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
         <div className="hero-card">
           <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.conf && e.conf !== 'exact' && <Badge tone={e.conf === 'tentative' ? 'amber' : 'gray'}>{e.conf === 'tentative' ? 'Dates tentative' : 'Dates expected'}</Badge>}</div>
           <h2 className="detail-title">{exam}</h2>
-          {e?.note && <p className="muted">{e.note}</p>}
+          <p className="muted">{facts.who}</p>
           <div className="kpis">
-            <div><CalendarDays size={16} /><strong>{e?.examDate ? fmtShort(e.examDate) : '—'}</strong><small>Exam day</small></div>
-            <div><Trophy size={16} /><strong>{e?.resultDate ? fmtShort(e.resultDate) : '—'}</strong><small>Result</small></div>
-            <div><Users size={16} /><strong>{e?.pool ? `${(e.pool / 100000).toFixed(1)}L` : '—'}</strong><small>Candidates</small></div>
+            <div><Building2 size={16} /><strong>{n > 0 ? n.toLocaleString('en-IN') : '—'}</strong><small>Colleges take it</small></div>
+            <div><Users size={16} /><strong>{e?.pool ? roughCount(e.pool) : '—'}</strong><small>Students take it</small></div>
+            <div><CalendarDays size={16} /><strong>{e?.examDate ? fmtShort(e.examDate) : '—'}</strong><small>Exam day{e?.examDate ? sureTag(e.conf, ', ') : ''}</small></div>
           </div>
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
             {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
           </div>
         </div>
+        {(facts.colleges || facts.hard || facts.takers) && (
+          <Section title="What it gets you">
+            <div className="card exam-facts">
+              {facts.colleges && <div className="ef-row"><span className="ef-ic"><Building2 size={17} /></span><p><strong>{facts.colleges}</strong><small className="muted">From their admission pages and last year's closing ranks.</small></p></div>}
+              {facts.hard && <div className="ef-row"><span className="ef-ic ef-hard"><Gauge size={17} /></span><p><strong>How hard</strong><small>{facts.hard}</small></p></div>}
+              {!facts.hard && facts.takers && <div className="ef-row"><span className="ef-ic"><Users size={17} /></span><p><strong>{facts.takers}</strong><small className="muted">Each year, going by the last exam.</small></p></div>}
+            </div>
+          </Section>
+        )}
+        {examples.length > 0 && (
+          <Section title="Colleges that take it">
+            <div className="ef-colleges">
+              {examples.map((c) => (
+                <button key={c.id} className="card card-btn ef-college" onClick={() => openCollege(c.id)}>
+                  <span><strong>{shortName(c)}</strong><small className="muted">{placeOf(c)}</small></span>
+                  <ChevronRight size={18} />
+                </button>
+              ))}
+            </div>
+          </Section>
+        )}
+        {facts.also.length > 0 && (
+          <Section title="Many of these colleges also take">
+            <div className="chips">
+              {facts.also.map((a) => (
+                <button key={a.exam} className="chip has-sub" onClick={() => nav.push({ name: 'exam', exam: a.exam })}>
+                  {a.exam}<small>{a.n.toLocaleString('en-IN')} of the same colleges</small>
+                </button>
+              ))}
+            </div>
+          </Section>
+        )}
         <Section title="Dates">
+          {e?.note && <p className="muted small">{e.note}</p>}
           <div className="card timeline">
           {items.length === 0 && <p className="empty">No dates in the data yet.</p>}
           {items.map((i) => (

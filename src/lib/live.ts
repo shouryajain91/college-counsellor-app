@@ -10,6 +10,7 @@ import { headlinePattern, routeInStream, setListedStreams, streamOf } from './st
 import type { CalEvent, Category, College, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
+import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
@@ -831,3 +832,64 @@ export async function loadApplyWindows(collegeId: number, opts: { f?: Fetch; now
     return cached?.list ?? [];
   }
 }
+
+// ---- what an exam opens up (exam page: how many colleges take it, examples, how hard) --------------------------
+
+const OVERVIEW_KEY = 'cc-exam-overview-v1';
+/** Set once the server says it has no exam_overview yet, so the app stops asking until next start. */
+let overviewMissing = false;
+
+/** Checks a server answer has the shape the app reads, and drops anything else. */
+export function parseOverview(raw: unknown): ExamOverview | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.n !== 'number' || !Number.isFinite(r.n) || r.n < 0) return null;
+  const o: ExamOverview = { n: Math.round(r.n) };
+  if (Array.isArray(r.top)) {
+    o.top = r.top.filter((x): x is OverviewCollege => !!x && typeof x === 'object' && Number.isInteger((x as OverviewCollege).id) && typeof (x as OverviewCollege).name === 'string')
+      .map((x) => ({ id: x.id, name: x.name, city: typeof x.city === 'string' ? x.city : '', state: typeof x.state === 'string' ? x.state : '', ...(x.k ? { k: 1 } : {}) }));
+  }
+  if (Array.isArray(r.also)) o.also = r.also.filter((x): x is { e: string; n: number } => !!x && typeof x.e === 'string' && typeof x.n === 'number');
+  const h = r.hard as ExamOverview['hard'] | undefined;
+  if (h && typeof h.median === 'number' && typeof h.colleges === 'number' && typeof h.year === 'number') o.hard = { route: String(h.route ?? ''), year: h.year, colleges: h.colleges, median: h.median, ...(h.home ? { home: 1 } : {}) };
+  return o;
+}
+
+/** Postgres array literal for a GET call: {"JoSAA (NIT/IIIT/GFTI)","Maharashtra CAP (AI, JEE Main)"}. */
+const pgArray = (vals: string[]) => `{${vals.map((v) => `"${v.replace(/["\\]/g, '')}"`).join(',')}}`;
+
+/** The exam's overview through a read-only function that returns counts, names and ranks only, no links. */
+export async function fetchExamOverview(exam: string, f: Fetch = fetch, signal?: AbortSignal): Promise<ExamOverview | null> {
+  return parseOverview(await getJson<unknown>(f, `rpc/exam_overview?ex=${q(exam)}&rts=${q(pgArray(routesOfExam(exam)))}`, signal));
+}
+
+/**
+ * Fresh numbers for the exam page: a copy saved in the last day, else read live. Until the server has the function
+ * (or when offline) the page keeps the bundled copy. Never throws; true when something new was applied.
+ */
+export async function loadExamOverview(exam: string, opts: { f?: Fetch; now?: Date } = {}): Promise<boolean> {
+  const now = opts.now ?? new Date();
+  let all: Record<string, { at: string; o: ExamOverview }> = {};
+  try { all = JSON.parse(localStorage.getItem(OVERVIEW_KEY) ?? '{}'); } catch { /* none saved */ }
+  const cached = all[exam];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) { setLiveOverview(exam, cached.o); return true; }
+  if (overviewMissing) { if (cached) setLiveOverview(exam, cached.o); return !!cached; }
+  try {
+    const o = await fetchExamOverview(exam, opts.f ?? fetch);
+    if (!o) return false;
+    setLiveOverview(exam, o);
+    try {
+      all[exam] = { at: now.toISOString(), o };
+      const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+      for (const k of keys.slice(40)) delete all[k];
+      localStorage.setItem(OVERVIEW_KEY, JSON.stringify(all));
+    } catch { /* storage full: it still shows this time */ }
+    return true;
+  } catch (e) {
+    if (/ 404$/.test(String((e as Error)?.message))) overviewMissing = true;
+    if (cached) setLiveOverview(exam, cached.o);
+    return !!cached;
+  }
+}
+/** Tests only. */
+export const resetOverviewMissing = () => { overviewMissing = false; };
