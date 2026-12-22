@@ -17,6 +17,8 @@ export interface CycleDate {
   tentative: boolean;
   /** For a tentative date, the date as last cycle had it. */
   lastYear: string | null;
+  /** For an exam's own date: reported (tentative, not yet on the official site) rather than estimated. */
+  reported?: boolean;
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -81,10 +83,10 @@ export function onCycle(text: string | null | undefined, today: Date): CycleDate
 }
 
 /** A date from the exam list: dates there are already this cycle's; estimated ones are not out yet. */
-export function examDate(from: string, to: string | null, estimated: boolean, today: Date): CycleDate {
+export function examDate(from: string, to: string | null, estimated: boolean, today: Date, reported = false): CycleDate {
   const start = new Date(`${from}T00:00:00`);
   const end = to ? new Date(`${to}T00:00:00`) : start;
-  return { start, end, status: statusOf(start, end, today), tentative: estimated, lastYear: null };
+  return { start, end, status: statusOf(start, end, today), tentative: estimated, lastYear: null, ...(estimated && reported ? { reported: true } : {}) };
 }
 
 const fmt = (d: Date, year: boolean) => d.toLocaleDateString('en-IN', year ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });

@@ -138,13 +138,17 @@ export const FALLBACK_TEXT: Record<FallbackWhy, string> = {
 
 /** A student who isn't sure of a stream is sent without one (and without branches), so the counsellor asks which
  *  streams they're considering and what they enjoy, instead of taking the engineering the app shows meanwhile. */
+/** The college page a chat was opened from; the server answers questions without a college name about it. */
+export interface ChatCollege { id: number; name: string }
+const withCollege = (college?: ChatCollege | null) => (college && Number.isInteger(college.id) ? { college: { id: college.id, name: college.name.slice(0, 120) } } : {});
+
 export function forServer(profile: Profile | null): Profile | null {
   if (!profile?.streamUnsure) return profile;
   return { ...profile, stream: undefined, branches: [] };
 }
 
-export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null): Promise<AiAnswer> {
-  const r = await post<{ text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown }>({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile) });
+export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null, college?: ChatCollege | null): Promise<AiAnswer> {
+  const r = await post<{ text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown }>({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), ...withCollege(college) });
   if (r.status === 401) return { kind: 'signup' };
   if (r.status === 0) return { kind: 'fail', why: 'offline' };
   if (r.status === 429) return { kind: 'fail', why: 'busy' };
@@ -205,20 +209,20 @@ export async function readLive(res: Response, onWords: (text: string) => void): 
  * Uses the web view's own fetch, since the native one only hands back whole answers. If that can't reach the server,
  * or the answer isn't live, it asks again the usual way, so the student still gets an answer.
  */
-export async function aiAskLive(acct: AiAccount, text: string, profile: Profile | null, onWords: (text: string) => void): Promise<AiAnswer> {
+export async function aiAskLive(acct: AiAccount, text: string, profile: Profile | null, onWords: (text: string) => void, college?: ChatCollege | null): Promise<AiAnswer> {
   const f = underTest ? fetcher : typeof fetch === 'function' ? fetch : null;
-  if (!f) return aiAsk(acct, text, profile);
+  if (!f) return aiAsk(acct, text, profile, college);
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   let timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : undefined;
   try {
-    const res = await f(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), stream: true }), signal: ctl?.signal });
+    const res = await f(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), ...withCollege(college), stream: true }), signal: ctl?.signal });
     const type = res.headers?.get?.('content-type') ?? '';
     if (res.status === 200 && type.includes('ndjson')) {
       // a long answer may take longer than the usual wait, as long as words keep coming
       if (timer) { clearTimeout(timer); timer = ctl ? setTimeout(() => ctl.abort(), 120000) : undefined; }
       const live = await readLive(res, onWords);
       if (live) { if (live.kind === 'ok') status = 'on'; return live; }
-      return aiAsk(acct, text, profile);
+      return aiAsk(acct, text, profile, college);
     }
     // plain answers: refusals, limits, sign-in or server errors
     let json: { text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown } | null = null;
@@ -231,7 +235,7 @@ export async function aiAskLive(acct: AiAccount, text: string, profile: Profile 
     return okAnswer(json);
   } catch {
     // the web view couldn't reach the server (or was cut off before any words): ask the usual way
-    return aiAsk(acct, text, profile);
+    return aiAsk(acct, text, profile, college);
   } finally {
     if (timer) clearTimeout(timer);
   }

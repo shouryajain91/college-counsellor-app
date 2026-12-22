@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { BookOpenCheck, GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
 import { NavContext, type Nav, type Screen } from './components/ui';
@@ -78,7 +78,7 @@ function render(s: Screen) {
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
     case 'scholarships': return <Scholarships from={s.from} />;
     case 'alerts': return <Alerts />;
-    case 'chat': return <Chat prompt={s.prompt} from={s.from} />;
+    case 'chat': return <Chat prompt={s.prompt} from={s.from} college={s.college} />;
     case 'profile': return <Profile why={s.why} />;
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return staffOnly(Admin);
@@ -125,15 +125,32 @@ export default function App() {
     window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2400);
   }, []);
 
+  // Where each screen in the stack was scrolled to. A new screen opens at the top; going back returns the student to
+  // the spot they left (tester, 21 Dec: an exam opened at the bottom of the next page, because the scroll carried over).
+  const scrolls = useRef<number[]>([]);
+  const scrollTo = useRef<'top' | 'restore' | null>(null);
   const nav: Nav = useMemo(() => ({
-    push: (s) => { keyRef.current++; setStack((st) => [...st, s]); },
+    push: (s) => { scrolls.current[stackRef.current.length - 1] = window.scrollY; scrollTo.current = 'top'; keyRef.current++; setStack((st) => [...st, s]); },
     back: () => {
       if (adminFromWelcome && stackRef.current.length <= 1) { setAdminFromWelcome(false); return; }
+      scrollTo.current = 'restore';
       setStack((st) => (st.length > 1 ? st.slice(0, -1) : st));
     },
-    tab: (s) => { keyRef.current++; setStack([s]); },
+    tab: (s) => { scrolls.current = []; scrollTo.current = 'top'; keyRef.current++; setStack([s]); },
     toast: showToast,
   }), [showToast, adminFromWelcome]);
+  useLayoutEffect(() => {
+    const how = scrollTo.current;
+    scrollTo.current = null;
+    if (how === 'top') window.scrollTo(0, 0);
+    else if (how === 'restore') {
+      const y = scrolls.current[stack.length - 1] ?? 0;
+      scrolls.current.length = stack.length;
+      // The page may still be laying out its data, so try again on the next frame.
+      window.scrollTo(0, y);
+      requestAnimationFrame(() => window.scrollTo(0, y));
+    }
+  }, [stack]);
 
   // Android back button: go back a screen, or leave the app from the first screen.
   useEffect(() => {
@@ -153,7 +170,7 @@ export default function App() {
     const open = (url?: string) => {
       if (!url || !linkCtx.current.hasProfile) return;
       const screens = screensForLink(url, linkCtx.current.prep);
-      if (screens) { keyRef.current++; setStack(screens); }
+      if (screens) { scrolls.current = []; scrollTo.current = 'top'; keyRef.current++; setStack(screens); }
     };
     void CapApp.getLaunchUrl().then((r) => open(r?.url)).catch(() => {});
     const sub = CapApp.addListener('appUrlOpen', (e) => open(e.url));

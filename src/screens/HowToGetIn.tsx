@@ -49,9 +49,10 @@ export function wayDates(w: WayIn, apply: ApplyWindow[], today: Date): DateEntry
   const e = w.db ? examByName.get(w.db) : undefined;
   if (e && w.db) {
     const est = e.conf !== 'exact';
-    e.apply.forEach(([a, b], i) => out.push({ title: `Apply for ${w.db}${e.apply.length > 1 ? ` (window ${i + 1})` : ''}`, cd: examDate(a, b, est, today), when: null, notes: [], exam: w.db, kind: 'apply' }));
-    if (e.examDate) out.push({ title: `${w.db} exam`, cd: examDate(e.examDate, null, est, today), when: null, notes: [], exam: w.db, kind: 'exam' });
-    if (e.resultDate) out.push({ title: `${w.db} result`, cd: examDate(e.resultDate, null, est, today), when: null, notes: [], exam: w.db, kind: 'result' });
+    const rep = e.conf === 'tentative';
+    e.apply.forEach(([a, b], i) => out.push({ title: `Apply for ${w.db}${e.apply.length > 1 ? ` (window ${i + 1})` : ''}`, cd: examDate(a, b, est, today, rep), when: null, notes: [], exam: w.db, kind: 'apply' }));
+    if (e.examDate) out.push({ title: `${w.db} exam`, cd: examDate(e.examDate, null, est, today, rep), when: null, notes: [], exam: w.db, kind: 'exam' });
+    if (e.resultDate) out.push({ title: `${w.db} result`, cd: examDate(e.resultDate, null, est, today, rep), when: null, notes: [], exam: w.db, kind: 'result' });
   }
   return out;
 }
@@ -209,9 +210,9 @@ function WayDetail({ cid, w, apply, total, category, common, today, ask, intent,
 
       {next && nw && (
         <div className={`cp-open${nw.open ? ' is-open' : ''}`}>
-          <span className="cp-open-tag">{nw.open && <i className="cp-pulse" />}{nw.open ? 'Open now' : next.cd!.status === 'soon' ? 'In the next 7 days' : 'Next date'}{next.cd!.tentative ? ' · Tentative' : ''}</span>
+          <span className="cp-open-tag">{nw.open && <i className="cp-pulse" />}{nw.open ? 'Open now' : next.cd!.status === 'soon' ? 'In the next 7 days' : 'Next date'}{next.cd!.tentative ? (next.cd!.reported ? ' · Tentative' : ' · Expected') : ''}</span>
           <strong>{nw.head}</strong>
-          <small>{nw.sub}.{next.cd!.tentative ? " Based on last cycle's dates, as this cycle's are not out yet." : next.cd!.start.getTime() !== next.cd!.end.getTime() ? ` ${rangeWords(next.cd!)}.` : ''}</small>
+          <small>{nw.sub}.{next.cd!.tentative ? (next.cd!.reported ? ' Reported, not yet on the official site.' : " Based on last cycle's dates, as this cycle's are not out yet.") : next.cd!.start.getTime() !== next.cd!.end.getTime() ? ` ${rangeWords(next.cd!)}.` : ''}</small>
           <RemindButton cid={cid} exam={next.exam} />
         </div>
       )}
@@ -240,7 +241,7 @@ function WayDetail({ cid, w, apply, total, category, common, today, ask, intent,
         )}
         {nSteps > 0 && (
           <details className="cp-fold cp-steps">
-            <summary>{w.db && hasDates(w.db) ? 'After the exam: ' : ''}{nSteps} admission step{nSteps === 1 ? '' : 's'}{tentative ? ', some tentative' : ''}</summary>
+            <summary>{w.db && hasDates(w.db) ? 'After the exam: ' : ''}{nSteps} admission step{nSteps === 1 ? '' : 's'}{tentative ? ', some dates expected' : ''}</summary>
             {steps.map(({ r, list }) => {
               const cds = isGeneralRoute(r) ? [] : stepsOnCycle(list.map((s) => s.w), today);
               return (
@@ -359,10 +360,10 @@ function TimelineItem({ cd, when = null, title, children }: { cd: CycleDate | nu
       <span className="tl-date">
         {cd ? <small className="tl-when">{cd.tentative ? 'Around ' : ''}{rangeWords(cd)}</small> : when && <small className="tl-when">{when}</small>}
         {tag && <span className={`tl-tag tl-tag-${cd!.status}`}>{tag}</span>}
-        {cd?.tentative && <span className="tl-tag tl-tag-tent">Tentative</span>}
+        {cd?.tentative && <span className="tl-tag tl-tag-tent">{cd.reported ? 'Tentative' : 'Expected'}</span>}
       </span>
       <strong>{title}</strong>
-      {cd?.tentative && <small className="muted tl-last">{cd.lastYear ? `Last cycle: ${cd.lastYear}. ` : "Based on last cycle's dates. "}This cycle's dates are not out yet.</small>}
+      {cd?.tentative && <small className="muted tl-last">{cd.reported ? 'Reported, not yet on the official site.' : <>{cd.lastYear ? `Last cycle: ${cd.lastYear}. ` : "Based on last cycle's dates. "}This cycle's dates are not out yet.</>}</small>}
       {children}
     </li>
   );
@@ -394,7 +395,7 @@ function FeesPart({ cid, routes }: { cid: number; routes: AdmissionRoute[] }) {
   return (
     <div className="route-block">
       {c?.fee4yLakh != null && (
-        <small><span className="muted">Course fee here:</span> {c.feeConf === 'estimate' ? 'about ' : ''}{feeWords(c.fee4yLakh)}{c.feeYears ? ` for ${fmtYears(c.feeYears)} years` : ''}{c.feeConf ? ` (${FEE_CONF_LABEL[c.feeConf].toLowerCase()})` : ''}</small>
+        <small><span className="muted">Course fee here:</span> {c.feeConf === 'estimate' ? 'about ' : ''}{feeWords(c.fee4yLakh)}{c.feeYears ? ` for ${fmtYears(c.feeYears)} years` : ''}{c.feeConf && c.feeConf !== 'listed' ? ` (${FEE_CONF_LABEL[c.feeConf].toLowerCase()})` : ''}</small>
       )}
       {fees.map((f, i) => <small key={i}><span className="muted">{f.t}:</span> {f.fee}</small>)}
     </div>

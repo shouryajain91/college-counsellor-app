@@ -25,3 +25,13 @@ export const EVENT_KIND: Record<string, string> = {
 
 /** "City, State", or just the state when the city is not known (some newly added medical colleges). */
 export const placeOf = (c: { city: string; state: string }) => [c.city, c.state].filter(Boolean).join(', ');
+
+/**
+ * How sure a date is, from its conf: 'exact' is on the exam body's own site; 'tentative' is reported (a third-party
+ * site, or an official "tentative"); anything else is our estimate from last year. Before, every date that wasn't
+ * exact said "expected", so a reported date looked like a guess (tester, 21 Dec).
+ */
+export type DateSure = 'confirmed' | 'tentative' | 'expected';
+export const dateSure = (conf: string | null | undefined): DateSure => (conf === 'exact' ? 'confirmed' : conf === 'tentative' ? 'tentative' : 'expected');
+/** " · tentative" or " · expected" after a date; nothing for a confirmed one. */
+export const sureTag = (conf: string | null | undefined, sep = ' · ') => { const s = dateSure(conf); return s === 'confirmed' ? '' : `${sep}${s}`; };

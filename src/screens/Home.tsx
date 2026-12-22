@@ -7,7 +7,7 @@ import { MatchCard } from '../components/MatchCard';
 import { Badge, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
 import { dataSourceLine, useLiveStatus } from '../lib/live';
-import { EVENT_KIND, fmtShort, relDays, todayISO, placeOf } from '../lib/format';
+import { EVENT_KIND, fmtShort, relDays, sureTag, todayISO, placeOf } from '../lib/format';
 import { examTimeline, followedTimeline } from '../lib/notify';
 import { canUse, planStatus } from '../lib/plan';
 import { hasAnyScore, predictAll } from '../lib/predict';
@@ -130,6 +130,7 @@ export function Home() {
               {top.slice(0, predictorOn ? 6 : 2).map((m) => <div className="slide" key={m.college.id}><MatchCard pred={m} reasons={2} other={otherBranchOnly(p, m)} /></div>)}
               {!predictorOn && <div className="slide"><button className="card card-btn more-slide" onClick={() => nav.push({ name: 'paywall', reason: 'predictor' })}><Crown size={22} /><strong>{top.length - 2} more matches</strong><small>Unlock with Premium</small></button></div>}
             </div>
+            {top.slice(0, predictorOn ? 6 : 2).some((m) => otherBranchOnly(p, m)) && <p className="muted small legend-other"><span className="dot-other" /> Purple cards: your branch is out of reach there, but another branch is within reach.</p>}
           </Section>
         )}
 
@@ -147,7 +148,7 @@ export function Home() {
             {upcoming.map((i) => (
               <div className="tl-row" key={i.key}>
                 <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{relDays(i.date)}</small></div>
-                <div className="tl-body"><span>{i.title}</span><small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{i.conf !== 'exact' ? ' · expected' : ''}</small><SourceLink url={i.source} /></div>
+                <div className="tl-body"><span>{i.title}</span><small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{sureTag(i.conf)}</small><SourceLink url={i.source} /></div>
               </div>
             ))}
             {!following && <button className="link small" onClick={() => nav.push({ name: 'exam', exam: firstExam })}><CalendarDays size={14} /> Get reminders for {firstExam}</button>}

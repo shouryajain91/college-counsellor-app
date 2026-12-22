@@ -1,10 +1,10 @@
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, GraduationCap, Info, MessageCircle, SendHorizontal, Sparkles } from 'lucide-react';
+import { ChevronRight, GraduationCap, Info, MessageCircle, SendHorizontal, Sparkles, X } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
 import { collegeById, examByName } from '../lib/data';
 import { reply, starters } from '../lib/chat';
-import { aiAskLive, aiClear, aiHistory, aiLink, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type AiAnswer, type FallbackWhy } from '../lib/ai';
+import { aiAskLive, aiClear, aiHistory, aiLink, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type AiAnswer, type ChatCollege, type FallbackWhy } from '../lib/ai';
 import { dayLine, fromServer, mergeChat } from '../lib/chatHistory';
 import { openWhatsApp } from '../lib/share';
 import { App as CapApp } from '@capacitor/app';
@@ -42,7 +42,19 @@ function botFromServer(a: Extract<AiAnswer, { kind: 'ok' }>): ChatMsg {
   };
 }
 
-export function Chat({ prompt, from }: { prompt?: string; from?: 'alerts' }) {
+/** Questions offered as taps when the chat was opened from a college page (tester, 21 Dec: a question typed into
+ *  the box was hard to delete, and follow-ups lost the college). */
+const shortOf = (a: ChatCollege) => {
+  const c = collegeById.get(a.id);
+  if (c) return shortName(c);
+  const s = a.name.split(',')[0].trim();
+  return s.length > 40 ? `${s.slice(0, s.lastIndexOf(' ', 38) > 20 ? s.lastIndexOf(' ', 38) : 38)}…` : s;
+};
+const collegeStarters = ['Is it a good choice for me?', 'What is the cutoff for me?', 'Fees and scholarships', 'How do I get in?'];
+
+export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alerts'; college?: ChatCollege }) {
+  // The college this chat is about, sent with every question until the student clears it.
+  const [about, setAbout] = useState<ChatCollege | null>(college ?? null);
   const nav = useNav();
   const s = useStore((x) => x);
   const st = planStatus(s);
@@ -100,6 +112,8 @@ export function Chat({ prompt, from }: { prompt?: string; from?: 'alerts' }) {
   const offerCheck = !!acct && s.chatCanLink === true && s.chatLinked === false && !s.chatLinkHidden;
   const why: FallbackWhy | null = !acct && !hasPhone ? 'nophone' : server === 'off' || server === 'offline' ? server : lastBot?.fallback ?? null;
 
+  const aboutRef = useRef(about);
+  aboutRef.current = about;
   const send = (raw: string) => {
     const msg = raw.trim();
     if (!msg) return;
@@ -153,7 +167,7 @@ export function Chat({ prompt, from }: { prompt?: string; from?: 'alerts' }) {
         const acctNew = r;
         setState((x) => ({ ...x, ai: acctNew }));
       }
-      const ans = await aiAskLive(a, msg, getState().profile, onWords);
+      const ans = await aiAskLive(a, msg, getState().profile, onWords, aboutRef.current);
       if (ans.kind !== 'signup') return ans;
       a = null;
       setState((x) => ({ ...x, ai: undefined, account: undefined, alertsSynced: undefined }));
@@ -176,7 +190,7 @@ export function Chat({ prompt, from }: { prompt?: string; from?: 'alerts' }) {
   const last = shown[shown.length - 1];
   return (
     <>
-      <TopBar title="Counsellor" back={from === 'alerts'} sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
+      <TopBar title="Counsellor" back={from === 'alerts' || !!college} sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
       <div className="page chat">
         {why && (
           <div className="chat-fallback" role="status">
@@ -192,11 +206,11 @@ export function Chat({ prompt, from }: { prompt?: string; from?: 'alerts' }) {
               <strong>{linking ? 'Sent the code on WhatsApp?' : 'See your WhatsApp and website chats here too'}</strong>
               <p>{linking
                 ? 'Once it is sent, come back here and your chats show up in order. It can take a few seconds.'
-                : "To keep your chats private, we first check this number is yours. WhatsApp opens with a short code typed in. Send it, then come back here."}</p>
+                : 'WhatsApp opens with a short code already typed, like "LINK 4821". Just press send, then come back. It proves this number is yours.'}</p>
               <div className="row">
                 {linking
                   ? <><button className="btn btn-soft btn-sm" onClick={() => void loadHistory()}>Show my chats</button><button className="link" onClick={() => void startCheck()}>Open WhatsApp again</button></>
-                  : <><button className="btn btn-soft btn-sm" onClick={() => void startCheck()}>Open WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
+                  : <><button className="btn btn-soft btn-sm" onClick={() => void startCheck()}>Send code on WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
               </div>
             </div>
           </div>
@@ -245,12 +259,21 @@ export function Chat({ prompt, from }: { prompt?: string; from?: 'alerts' }) {
           );
         })}
         {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot">{liveText ? <span className="pre">{liveText}<span className="caret" aria-hidden /></span> : <span className="typing-dots" aria-label="Typing"><i /><i /><i /></span>}</div></div>}
-        {!busy && !typing && (last?.chips ?? (shown.length === 0 ? STARTERS : [])).length > 0 && (
+        {about && !busy && !typing && (
+          <div className="chips suggest">{collegeStarters.map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
+        )}
+        {!about && !busy && !typing && (last?.chips ?? (shown.length === 0 ? STARTERS : [])).length > 0 && (
           <div className="chips suggest">{(last?.chips ?? STARTERS).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
         )}
         {!allowed && <LockCard title="That's today's free chats" body={`The free plan includes ${s.settings.freeChatsPerDay} questions a day. Premium gives unlimited chat.`} reason="chat" />}
         <div ref={end} />
       </div>
+      {about && (
+        <div className="chat-about">
+          <span>Asking about <b>{shortOf(about)}</b></span>
+          <button type="button" aria-label="Stop asking about this college" onClick={() => setAbout(null)}><X size={15} /></button>
+        </div>
+      )}
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={allowed ? 'Ask about colleges, exams or scholarships' : 'Free chats used up for today'} disabled={!allowed} />
         <button className="send" aria-label="Send" disabled={!allowed || busy || !text.trim()}><SendHorizontal size={20} /></button>

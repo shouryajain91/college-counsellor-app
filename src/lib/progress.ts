@@ -11,7 +11,7 @@
 // reads both from the synced profile (college-finder lib/app-profile.mjs seedProfile).
 import { collegeById, examByName } from './data';
 import { followOff, followOn } from './follow';
-import { todayISO } from './format';
+import { dateSure, todayISO } from './format';
 import { applyDate } from './cycleDates';
 import type { ApplyWindow } from './live';
 import { shortName } from './names';
@@ -164,7 +164,7 @@ export function progressChecks(s: AppState, windows: Map<number, ApplyWindow[]> 
         const left = daysBetween(today, close);
         if (open <= today && left >= 0) {
           out.push({ id: `reg:${exam}:${close}`, exam, order: left, title: `Have you filled the ${exam} form?`,
-            sub: `Forms are open till ${dm(close)}${left <= 3 ? `, ${left === 0 ? 'closing today' : `${left} day${left === 1 ? '' : 's'} left`}` : ''}.${e.conf !== 'exact' ? ' Date expected, check the official site.' : ''}`,
+            sub: `Forms are open till ${dm(close)}${left <= 3 ? `, ${left === 0 ? 'closing today' : `${left} day${left === 1 ? '' : 's'} left`}` : ''}.${e.conf !== 'exact' ? ` Date ${dateSure(e.conf)}, check the official site.` : ''}`,
             answers: [{ label: 'Yes, registered', a: { kind: 'stage', exam, stage: 'registered' }, primary: true }, { label: 'Not yet', a: { kind: 'stage', exam, stage: 'planning' } }, { label: 'Not taking it', a: { kind: 'stage', exam, stage: 'not' } }] });
           break;
         }

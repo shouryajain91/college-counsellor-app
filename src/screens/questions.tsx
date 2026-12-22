@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
-import { fmtDate, todayISO } from '../lib/format';
+import { fmtDate, sureTag, todayISO } from '../lib/format';
 import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
 import { goalOptions, STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
 import { STAGES } from '../lib/progress';
@@ -55,10 +55,10 @@ function StatePicker({ value, onChange }: { value: string; onChange: (s: string)
   );
 }
 
-function examSub(exam: string) {
-  const e = examByName.get(exam);
-  if (!e?.examDate) return undefined;
-  return e.examDate >= todayISO() ? `Exam ${new Date(`${e.examDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Exam done';
+/** No dates on exam chips while picking exams: most aren't announced yet, and a bare date there read as final
+ *  (tester, 21 Dec). The Exams tab has every date with how sure it is. */
+function examSub(_exam: string): string | undefined {
+  return undefined;
 }
 
 /** Turns a slider position (0 to 1000) into a rank on a log scale, so small ranks get fine control. */
@@ -100,7 +100,7 @@ export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { e
           </div>
         </div>
       )}
-      {e?.examDate && <p className="muted small">{exam} {e.examDate >= todayISO() ? `is on ${fmtDate(e.examDate)}` : `was held on ${fmtDate(e.examDate)}`}{e.resultDate ? `, result ${e.resultDate >= todayISO() ? 'due' : 'out'} ${fmtDate(e.resultDate)}` : ''}.</p>}
+      {e?.examDate && <p className="muted small">{exam} {e.examDate >= todayISO() ? `is on ${fmtDate(e.examDate)}${sureTag(e.conf, ' (')}${e.conf === 'exact' ? '' : ')'}` : `was held on ${fmtDate(e.examDate)}`}{e.resultDate ? `, result ${e.resultDate >= todayISO() ? 'due' : 'out'} ${fmtDate(e.resultDate)}` : ''}.</p>}
 
       {exam === 'JEE Main' && (
         <div className="seg seg-sm">
@@ -369,7 +369,6 @@ export const ALERTS_QUESTION: Question = {
             return <Chip key={e} label={e} active={active} onClick={() => set({ ...p, alertsOff: active ? [...off, e] : off.filter((x) => x !== e) })} />;
           })}
         </div>
-        <p className="muted small">You'll get these as notifications on this phone. You can change them any time in Alerts.</p>
         <WhatsAppConsent p={p} set={set} />
       </div>
     );
@@ -398,7 +397,7 @@ function WhatsAppConsent({ p, set }: { p: Profile; set: (p: Profile) => void }) 
     <label className="consent">
       <input type="checkbox" checked={!!p.whatsapp}
         onChange={(e) => set({ ...p, whatsapp: e.target.checked, whatsappAt: e.target.checked ? new Date().toISOString() : undefined })} />
-      <span>Yes, send me exam and college alerts on WhatsApp at this number. I can stop them any time by replying STOP.</span>
+      <span>Also send them on WhatsApp. Reply STOP any time to stop.</span>
     </label>
   );
 }

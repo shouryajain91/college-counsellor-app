@@ -3,7 +3,7 @@ import { Bell, BellRing, CalendarDays, GraduationCap, Search, Trophy, Users } fr
 import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data, examByName, EXAM_INPUTS } from '../lib/data';
 import { toggleFollow } from '../lib/follow';
-import { EVENT_KIND, fmtDate, fmtShort, relDays, todayISO } from '../lib/format';
+import { EVENT_KIND, fmtDate, fmtShort, relDays, sureTag, todayISO } from '../lib/format';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
@@ -57,7 +57,7 @@ export function Exams() {
             <div className="exam-text">
               <div className="college-top"><strong>{e.name}</strong>{following.includes(e.name) ? <span className="following"><BellRing size={14} /> Following</span> : <Badge>{examGroup(e.name, mine)}</Badge>}</div>
               {next ? (
-                <small className="muted">{EVENT_KIND[next.kind] ?? next.title} · {relDays(next.date).toLowerCase()}{next.conf !== 'exact' ? ' · expected' : ''}</small>
+                <small className="muted">{EVENT_KIND[next.kind] ?? next.title} · {relDays(next.date).toLowerCase()}{sureTag(next.conf)}</small>
               ) : (
                 <small className="muted">Next dates not announced yet</small>
               )}
@@ -90,7 +90,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
         {from === 'chat' && <p className="note profile-why">{following ? 'From your chat. You already get alerts for this exam; tap back to return to the chat.' : 'From your chat. Tap Get alerts and you go back to the chat.'}</p>}
         {from === 'alerts' && <p className="note profile-why">{following ? 'From your inbox. You already get alerts for this exam; tap back to return to the inbox.' : 'From your inbox. Tap Get alerts and you go back to the inbox.'}</p>}
         <div className="hero-card">
-          <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.conf && e.conf !== 'exact' && <Badge tone="amber">Dates expected</Badge>}</div>
+          <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.conf && e.conf !== 'exact' && <Badge tone={e.conf === 'tentative' ? 'amber' : 'gray'}>{e.conf === 'tentative' ? 'Dates tentative' : 'Dates expected'}</Badge>}</div>
           <h2 className="detail-title">{exam}</h2>
           {e?.note && <p className="muted">{e.note}</p>}
           <div className="kpis">
@@ -109,7 +109,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
           {items.map((i) => (
             <div className={`tl-row ${i.date < today ? 'past' : ''}`} key={i.key}>
               <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{i.date < today ? 'Done' : relDays(i.date)}</small></div>
-              <div className="tl-body"><span>{i.title}</span><small className="muted">{fmtDate(i.date)}{i.conf !== 'exact' ? ' · expected' : ''}</small><SourceLink url={i.source} /></div>
+              <div className="tl-body"><span>{i.title}</span><small className="muted">{fmtDate(i.date)}{sureTag(i.conf)}</small><SourceLink url={i.source} /></div>
             </div>
           ))}
           </div>

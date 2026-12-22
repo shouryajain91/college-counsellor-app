@@ -3,7 +3,7 @@ import { BellRing, CalendarDays, Inbox, Megaphone, MessageCircle } from 'lucide-
 import { Badge, Card, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { data } from '../lib/data';
 import { toggleFollow } from '../lib/follow';
-import { EVENT_KIND, fmtShort, relDays } from '../lib/format';
+import { EVENT_KIND, fmtShort, relDays, sureTag } from '../lib/format';
 import { followedTimeline, isNative, plannedReminders } from '../lib/notify';
 import { planStatus } from '../lib/plan';
 import { setState, useStore } from '../lib/store';
@@ -86,7 +86,7 @@ export function Alerts() {
                   <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{relDays(i.date)}</small></div>
                   <div className="tl-body">
                     <span>{i.title}</span>
-                    <small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{i.conf !== 'exact' ? ' · expected' : ''}{i.why ? ` · ${i.why}` : ''}</small>
+                    <small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{sureTag(i.conf)}{i.why ? ` · ${i.why}` : ''}</small>
                     <SourceLink url={i.source} />
                   </div>
                 </div>

@@ -43,7 +43,7 @@ export function ExamStageSheet({ exam, open, onClose }: { exam: string; open: bo
     <Sheet open onClose={onClose} title={`Where are you with ${exam}?`} footer={
       <button className="btn btn-primary btn-block btn-lg pg-sheen" disabled={!stage} onClick={save}>Save</button>
     }>
-      {dates && <p className="muted small">{dates}.{e && e.conf !== 'exact' ? ' Dates marked expected are estimates.' : ''}</p>}
+      {dates && <p className="muted small">{dates}.{e && e.conf !== 'exact' ? (e.conf === 'tentative' ? ' Dates marked tentative are reported but not yet on the official site.' : ' Dates marked expected are estimates from last year.') : ''}</p>}
       <Choice options={[...STAGES.map((s) => ({ value: s.value as Stage | 'not', label: s.label })), { value: 'not', label: "I'm not taking it" }]} value={stage ?? undefined} onChange={setStage} />
       {stage === 'result' && examInput(exam) && <ScoreEditor exam={exam} category={p.category} value={score} hideStatus onChange={(s) => setScore({ ...s, status: 'taken' })} />}
       {stage === 'not' && <p className="muted small">It comes off your exams and its alerts stop. Colleges that take only {exam} drop out of your matches. You can add it back in My colleges and exams.</p>}

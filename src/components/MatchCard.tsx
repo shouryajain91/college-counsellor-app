@@ -19,6 +19,8 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
   const listed = useStore((x) => x.shortlist.includes(pred.college.id));
   const c = pred.college;
   const nirf = nirfOf(c.id, streamOf(profile));
+  // The course the chance is for, so a card never leaves the student asking "which course?" (tester, 21 Dec).
+  const course = other ? null : pred.someCourse ? pred.anyName : pred.cseName ?? pred.anyName;
   return (
     <div className={`card match${other ? ' match-other' : ''}`} role="button" tabIndex={0} onClick={() => nav.push({ name: 'college', id: c.id })} onKeyDown={(e) => e.key === 'Enter' && nav.push({ name: 'college', id: c.id })}>
       <div className="match-head">
@@ -28,8 +30,9 @@ export function MatchCard({ pred, reasons = 3, other }: { pred: Prediction; reas
           <strong>{shortName(c)}</strong>
           {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
           <small className="muted"><MapPin size={12} /> {placeOf(c)}</small>
+          {course && <small className="match-course">{course} · through {pred.exam}</small>}
           <StateSeatsTag collegeId={c.id} />
-          {other && <small className="other-line"><span className="tag-other">Other branch</span>{other === 'another branch' ? 'A seat in another branch is within reach' : `Within reach: ${other}`}</small>}
+          {other && <small className="other-line"><span className="tag-other">Other branch</span>{other === 'another branch' ? 'Your branch is out of reach here, but another branch is within reach' : `Your branch is out of reach here. Within reach: ${other}`}</small>}
         </div>
         <button
           className={`heart ${listed ? 'on' : ''}`}

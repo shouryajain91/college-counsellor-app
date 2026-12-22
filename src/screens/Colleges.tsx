@@ -76,7 +76,7 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
         {placementsMatter(stream) && c.salaryLpa != null && <span className="stat">{fmtNum(c.salaryLpa)} LPA</span>}
       </div>
       {entry && <small className="entry-line">{entry}</small>}
-      {!entry && noCutoffYet(c, stream) && <small className="entry-line muted">{noCutoffLine(c.id)}</small>}
+      {!entry && noCutoffYet(c, stream) && noCutoffLine(c.id) && <small className="entry-line muted">{noCutoffLine(c.id)}</small>}
     </button>
   );
 }
@@ -400,8 +400,9 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   );
 }
 
-/** "No cutoff yet", or, for a college that picks by its own test, an interview or marks, how it picks (lib/admission.ts). */
-function noCutoffLine(id: number): string {
+/** For a college that picks by its own test, an interview or marks, how it picks (lib/admission.ts). Nothing when we
+ *  don't know: "No cutoff yet" on every private college read as missing data (tester, 21 Dec). */
+function noCutoffLine(id: number): string | null {
   const g = admissionGuide(id);
-  return g ? `No cutoff · ${modeShort(g)}` : 'No cutoff yet';
+  return g ? `Admission: ${modeShort(g)}` : null;
 }

@@ -9,6 +9,7 @@ import { collegeById, cutoffsByCollege, data, routeByName, ROUTE_EXAM } from '..
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
 import { fmtNum, placeOf } from '../lib/format';
 import { feeAmount, feeSourceLine, feeWords, fmtYears, isEstimate } from '../lib/fees';
+import { hasNumber } from '../lib/scores';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
@@ -229,7 +230,16 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
               <NoCutoffFit c={c} p={p} exams={exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG']} guideMode={guide ? modeShort(guide) : null}
                 onHow={() => setTab(guide ? 'cutoffs' : 'admissions')} onScore={() => setScoreOpen(true)} />
             ) : (
-              <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
+              exams.some((e) => hasNumber(p.scores?.[e])) ? (
+                // The score is in, but none of this college's published cutoffs is for the student's stream, category,
+                // quota or branch. Saying "add a score" again only sent them round in a loop (tester, 21 Dec).
+                <Card>
+                  <span>We have your {exams.filter((e) => hasNumber(p.scores?.[e])).join(', ')} score, but {short}'s published cutoffs are for other seats (another category, state quota or course), so we can't work out your chance here.</span>
+                  <button className="link small cp-link" onClick={() => toCutoffs(predExam)}>See the cutoffs it has <ChevronRight size={14} /></button>
+                </Card>
+              ) : (
+                <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
+              )
             )}
           </Section>
 
@@ -336,7 +346,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
 
         <div className="cp-bottom">
           <button className={`btn btn-soft ${comparing ? 'is-on' : ''}`} onClick={compare}><Columns3 size={17} /> {comparing ? 'In compare' : 'Compare'}</button>
-          <button className="btn btn-primary" onClick={() => nav.tab({ name: 'chat', prompt: `Is ${fullName(c)} a good choice for me?` })}><MessageCircle size={17} /> Ask about {short.length > 18 ? 'this college' : short}</button>
+          <button className="btn btn-primary" onClick={() => nav.push({ name: 'chat', college: { id, name: fullName(c) } })}><MessageCircle size={17} /> Ask about {short.length > 18 ? 'this college' : short}</button>
         </div>
       </div>
       <ScoreSheet open={scoreOpen} only={exams} onClose={() => setScoreOpen(false)} />
@@ -670,17 +680,28 @@ function feeLines(c: College, facts: CollegeFacts | null): [string, string][] {
   const rows: [string, string][] = [];
   if (c.feeConf) rows.push(...feeRows(c));
   else if (facts?.fee != null) {
-    const src = facts.feeSource === 'official' ? 'from the college' : facts.feeSource === 'listed' ? 'as listed online' : null;
+    const src = facts.feeSource === 'official' ? 'from the college' : null;
     rows.push(['Total fees', `${fmtNum(facts.fee)} lakh${facts.feeYears ? ` over ${facts.feeYears} years` : ''}${src ? `, ${src}` : ''}`]);
   }
   if (!facts) return rows;
   if (facts.tuition) rows.push(['Tuition', `${rupees(facts.tuition)} a year`]);
   if (facts.hostel || facts.mess) rows.push(['Hostel and food', [facts.hostel && `Hostel ${rupees(facts.hostel)} a year`, facts.mess && `mess ${rupees(facts.mess)} a year`].filter(Boolean).join(', ')]);
-  if (facts.feeCovers) rows.push(['Fees cover', covers(facts.feeCovers) + (facts.feeYear ? ` (${facts.feeYear})` : '')]);
+  if (facts.feeCovers) rows.push(['What the total includes', covers(facts.feeCovers) + (facts.feeYear ? ` These are ${facts.feeYear} fees.` : '')]);
   return rows;
 }
 
-const covers = (s: string) => s.replace(/\s*\((?:as reported|official|Careers360[^)]*)\)/gi, '').replace(/\(official\)/gi, '').replace(/\+/g, ', ');
+/** "tuition+fees+hostel" as a plain sentence: what the total includes and what is extra (tester, 21 Dec: "Fees cover
+ *  tuition, fees" said nothing). "fees" is the college's other charges: exam, library, labs and the like. */
+function covers(s: string): string {
+  const t = s.toLowerCase();
+  if (/brochure total/.test(t)) return 'Tuition, other college fees and hostel, as in the brochure. It includes deposits you get back later.';
+  const has = (re: RegExp) => re.test(t);
+  const parts = [has(/tuition/) && 'tuition', has(/\bfees\b|academic/) && 'other college fees (exam, library, labs)', has(/hostel/) && 'hostel', has(/mess|food/) && 'food'].filter((x): x is string => !!x);
+  if (!parts.length) return s;
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  const extra = [!has(/hostel/) && 'hostel', !has(/mess|food/) && 'food'].filter(Boolean).join(' and ');
+  return `${list[0].toUpperCase()}${list.slice(1)}.${extra ? ` ${extra[0].toUpperCase()}${extra.slice(1)} ${extra.includes(' and ') ? 'are' : 'is'} extra.` : ''}`;
+}
 
 /** Programmes, seats, course length, rating, what fees cover, placements as reported and what stands out. */
 function AboutCollege({ facts, stream }: { facts: CollegeFacts | null; stream: ReturnType<typeof streamOf> }) {
@@ -689,7 +710,7 @@ function AboutCollege({ facts, stream }: { facts: CollegeFacts | null; stream: R
   if (facts.progs.length) rows.push([facts.progs.length > 1 ? 'Programmes' : 'Programme', facts.progs.join(', ')]);
   if (facts.yrs) rows.push(['Course length', `${facts.yrs} years`]);
   if (facts.intake) {
-    const src = facts.intakeSource === 'official' ? (stream === 'Medical' ? ", from NMC's list" : ', official figure') : facts.intakeSource === 'listed' ? ', as listed online' : '';
+    const src = facts.intakeSource === 'official' ? (stream === 'Medical' ? ", from NMC's list" : ', official figure') : '';
     rows.push(['Seats a year', fmtNum(facts.intake) + src]);
   }
   if (facts.rating) rows.push(['Student rating', facts.rating]);

@@ -1073,3 +1073,15 @@ p { margin: 0; }
 .pg-stage-row { display: flex; flex-direction: column; gap: 6px; }
 .pg-app-main { flex-direction: column; align-items: flex-start; gap: 1px; }
 .pg-app-main strong, .pg-app-main small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* One short grey line under a question, with the reason one tap away (tester feedback, 21 Dec). */
+.q-hint { margin: -2px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.q-hint .q-why { display: block; margin-top: 4px; }
+.q-why-btn { font-size: 13.5px; font-weight: 650; padding: 0; }
+
+/* The college a chat opened from a college page is about. */
+.chat-about { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 12px 6px; padding: 6px 8px 6px 12px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 13px; }
+.chat-about button { border: 0; background: transparent; color: inherit; display: grid; place-items: center; padding: 2px; }
+.match-course { font-size: 12.5px; font-weight: 650; color: var(--ink, #1f2937); }
+.legend-other { display: flex; align-items: center; gap: 6px; margin: 6px 2px 0; }
+.dot-other { width: 10px; height: 10px; border-radius: 3px; background: var(--purple-soft); border: 1.5px solid var(--purple); flex-shrink: 0; }
