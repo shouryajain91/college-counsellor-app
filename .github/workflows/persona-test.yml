@@ -1,0 +1,53 @@
+name: Persona test (tester-* branches and on demand)
+
+# Plays seven students through the app in headless Chrome at a phone size (scripts/persona-test), and keeps the report
+# and a screenshot of every step as the run's artifact. Every call to the live servers is stubbed, so no chat,
+# WhatsApp message or registration leaves the run, and it needs no secrets.
+# Not on main: main's pushes stay fast. Fails when a finding is severe.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Persona ids to run, comma-separated (empty runs them all)'
+        required: false
+        default: ''
+  push:
+    branches: ['tester-*']
+
+permissions:
+  contents: read
+
+jobs:
+  personas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install, with headless Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Build the web app
+        run: npm run build
+      - name: Run the personas
+        env:
+          ONLY: ${{ inputs.only }}
+        run: node scripts/persona-test/run.mjs ${ONLY:+--only "$ONLY"}
+      - name: Report in the run summary
+        if: always()
+        run: |
+          if [ -f persona-test-output/report.md ]; then
+            sed -E 's/\]\(([^)]*\.png)\)/] (\1)/g' persona-test-output/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: persona-test-report
+          path: persona-test-output
+          retention-days: 14
+          if-no-files-found: warn
