@@ -127,16 +127,19 @@ export default function App() {
 
   // Where each screen in the stack was scrolled to. A new screen opens at the top; going back returns the student to
   // the spot they left (tester, 21 Dec: an exam opened at the bottom of the next page, because the scroll carried over).
-  const scrolls = useRef<number[]>([]);
+  // Kept in sessionStorage too, so a screen restored after Android reloads the app (the stack is saved) still opens
+  // where the student left it.
+  const scrolls = useRef<number[]>((() => { try { const v = JSON.parse(sessionStorage.getItem('cc-scrolls') ?? '[]'); return Array.isArray(v) ? v.map(Number) : []; } catch { return []; } })());
+  const keepScrolls = () => { try { sessionStorage.setItem('cc-scrolls', JSON.stringify(scrolls.current)); } catch { /* private mode */ } };
   const scrollTo = useRef<'top' | 'restore' | null>(null);
   const nav: Nav = useMemo(() => ({
-    push: (s) => { scrolls.current[stackRef.current.length - 1] = window.scrollY; scrollTo.current = 'top'; keyRef.current++; setStack((st) => [...st, s]); },
+    push: (s) => { scrolls.current[stackRef.current.length - 1] = window.scrollY; keepScrolls(); scrollTo.current = 'top'; keyRef.current++; setStack((st) => [...st, s]); },
     back: () => {
       if (adminFromWelcome && stackRef.current.length <= 1) { setAdminFromWelcome(false); return; }
       scrollTo.current = 'restore';
       setStack((st) => (st.length > 1 ? st.slice(0, -1) : st));
     },
-    tab: (s) => { scrolls.current = []; scrollTo.current = 'top'; keyRef.current++; setStack([s]); },
+    tab: (s) => { scrolls.current = []; keepScrolls(); scrollTo.current = 'top'; keyRef.current++; setStack([s]); },
     toast: showToast,
   }), [showToast, adminFromWelcome]);
   useLayoutEffect(() => {
@@ -146,6 +149,7 @@ export default function App() {
     else if (how === 'restore') {
       const y = scrolls.current[stack.length - 1] ?? 0;
       scrolls.current.length = stack.length;
+      keepScrolls();
       // The screen is drawn again from scratch and may still be laying out its data, so keep trying for about a
       // second until the page is tall enough to reach the old spot (persona test, 22 Dec: Back landed at the top).
       let tries = 0;
