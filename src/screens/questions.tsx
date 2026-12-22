@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Check, Search } from 'lucide-react';
 import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
+import { examTileLine } from '../lib/examInfo';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
 import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
 import { goalOptions, STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
@@ -55,10 +56,52 @@ function StatePicker({ value, onChange }: { value: string; onChange: (s: string)
   );
 }
 
-/** No dates on exam chips while picking exams: most aren't announced yet, and a bare date there read as final
- *  (tester, 21 Dec). The Exams tab has every date with how sure it is. */
-function examSub(_exam: string): string | undefined {
-  return undefined;
+/** The grey line on an exam tile while picking exams: what the exam opens (colleges), never a date. Most dates aren't
+ *  announced yet, and a bare date there read as final (tester, 21 Dec). The Exams tab has every date with how sure it is. */
+export function examSub(exam: string, stream: Stream, main: boolean): string | undefined {
+  if (main) return 'Main exam, added for you';
+  return examTileLine(exam, stream);
+}
+
+/**
+ * The exam step as tidy two-column tiles under small headings (tester, 21 Dec: "UI can be better", pointing at a clean
+ * teaching app): a highlighted card with what is picked, then each tile with the exam's name and one grey line.
+ */
+function ExamPicker({ p, set }: { p: Profile; set: (p: Profile) => void }) {
+  const info = streamInfo(streamOf(p));
+  const picked = Object.keys(p.scores);
+  const toggle = (exam: string) => {
+    const scores = { ...p.scores };
+    if (exam in scores) delete scores[exam]; else scores[exam] = { status: defaultStatus(exam) };
+    set({ ...p, scores });
+  };
+  return (
+    <div className="exam-pick">
+      <div className="ep-summary" aria-live="polite">
+        <small>{picked.length ? `${picked.length} picked` : 'None picked yet'}</small>
+        <strong>{picked.length ? picked.join(', ') : 'Tap the exams you are taking'}</strong>
+      </div>
+      {info.groups.map(([g, list]) => (
+        <div key={g} className="ep-group">
+          <h3 className="group-label">{g}</h3>
+          <div className="ep-grid">
+            {list.map((exam) => {
+              const on = exam in p.scores;
+              const main = info.main.includes(exam);
+              const sub = examSub(exam, info.id, main);
+              return (
+                <button key={exam} className={`ep-tile${on ? ' on' : ''}${main ? ' main' : ''}`} aria-pressed={on} onClick={() => toggle(exam)}>
+                  <span className="ep-tick">{on && <Check size={13} strokeWidth={3} />}</span>
+                  <strong>{exam}</strong>
+                  {sub && <small>{sub}</small>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** Turns a slider position (0 to 1000) into a rank on a log scale, so small ranks get fine control. */
@@ -233,28 +276,7 @@ export const CORE_QUESTIONS: Question[] = [
       return `${main.join(', ').replace(/, ([^,]*)$/, ' and $1')} ${main.length > 1 ? 'are' : 'is'} the main ${main.length > 1 ? 'exams' : 'exam'} for ${streamOf(p).toLowerCase()}, so we've added ${main.length > 1 ? 'them' : 'it'}. Tap to remove any you're not taking, and pick any others, so we match you only with colleges you can actually reach.${Object.keys(p.scores).some((e) => examInput(e) && !resultOut(e, p.scores[e])) ? " You don't need a score now. We'll ask for it once results are out." : ''}`;
     },
     valid: (p) => Object.keys(p.scores).length > 0,
-    render: (p, set) => (
-      <div className="exam-groups">
-        {streamInfo(streamOf(p)).groups.map(([g, list]) => (
-          <div key={g}>
-            <h3 className="group-label">{g}</h3>
-            <div className="chips">
-              {list.map((exam) => {
-                const on = exam in p.scores;
-                const main = streamInfo(streamOf(p)).main.includes(exam);
-                return (
-                  <Chip key={exam} label={exam} sub={main ? 'Main exam, added for you' : examSub(exam)} active={on} onClick={() => {
-                    const scores = { ...p.scores };
-                    if (on) delete scores[exam]; else scores[exam] = { status: defaultStatus(exam) };
-                    set({ ...p, scores });
-                  }} />
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-    ),
+    render: (p, set) => <ExamPicker p={p} set={set} />,
     summary: (p) => Object.keys(p.scores).join(', ') || 'None yet',
   },
 ];

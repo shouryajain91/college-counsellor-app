@@ -1122,3 +1122,51 @@ p { margin: 0; }
 .match-compact .stat { font-size: 11.5px; padding: 3px 8px; }
 .match-course-note { font-size: 12px; color: var(--muted); }
 .see-all-slide { color: var(--brand-dark); background: linear-gradient(160deg, #ffffff 0%, var(--brand-soft) 100%); gap: 4px; }
+/* Onboarding exam step: tidy two-column tiles under small headings (tester, 21 Dec), rich with gradient and sheen. */
+.exam-pick { display: flex; flex-direction: column; gap: 10px; }
+.ep-summary {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 1px; padding: 12px 14px; border-radius: 16px; color: #fff;
+  background: linear-gradient(135deg, #4f9ae6 0%, #378add 45%, #1d9e75 130%);
+  box-shadow: 0 8px 20px rgba(31, 111, 191, .25), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.ep-summary::before { content: ''; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)); pointer-events: none; }
+.ep-summary > * { position: relative; }
+.ep-summary small { color: rgba(255, 255, 255, .85); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
+.ep-summary strong { font-size: 15px; line-height: 1.35; }
+.ep-group { display: flex; flex-direction: column; gap: 6px; }
+.ep-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ep-tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 30px 10px 12px;
+  text-align: left; border-radius: 14px; border: 1px solid #dde5ef; cursor: pointer;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%); box-shadow: 0 1px 3px rgba(19, 35, 58, .06), inset 0 1px 0 #fff;
+  transition: transform .1s, box-shadow .2s, border-color .2s;
+}
+.ep-tile:active { transform: scale(.98); }
+.ep-tile strong { font-size: 14px; line-height: 1.25; }
+.ep-tile small { color: var(--muted); font-size: 11.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ep-tick { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #c3cfdd; background: #fff; display: grid; place-items: center; color: #fff; }
+.ep-tile.on { border-color: rgba(55, 138, 221, .55); background: linear-gradient(150deg, #eef6ff 0%, #e6f1fc 55%, #e7f7f0 100%); box-shadow: 0 4px 12px rgba(55, 138, 221, .18), inset 0 1px 0 rgba(255, 255, 255, .9); }
+.ep-tile.on .ep-tick { border-color: transparent; background: linear-gradient(135deg, #4f9ae6, #1d9e75); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+.ep-tile.main small { color: var(--green-dark); font-weight: 650; }
+
+/* Exam page: what the exam gets you, above its dates (tester, 21 Dec). */
+.exam-facts {
+  position: relative; overflow: hidden; gap: 10px; border-radius: 18px;
+  background: linear-gradient(150deg, #eef5fd 0%, #f4f8fe 50%, #eaf7f1 100%); border: 1px solid rgba(55, 138, 221, .18);
+  box-shadow: 0 8px 22px rgba(31, 111, 191, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.exam-facts::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 45%; background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); pointer-events: none; }
+.exam-facts > * { position: relative; }
+.ef-row { display: flex; gap: 10px; align-items: flex-start; }
+.ef-row p { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ef-row small { color: #4b5d73; }
+.ef-ic { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, #5aa6ee, #1f6fbf); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 6px rgba(31, 111, 191, .25); }
+.ef-ic.ef-hard { background: linear-gradient(135deg, #f6c04f, #d98a12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 6px rgba(217, 138, 18, .25); }
+.ef-colleges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ef-college { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 10px 10px 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%); }
+.ef-college > span { display: flex; flex-direction: column; min-width: 0; }
+.ef-college strong { font-size: 14px; line-height: 1.25; }
+.ef-college small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ef-college svg { color: var(--faint); }
