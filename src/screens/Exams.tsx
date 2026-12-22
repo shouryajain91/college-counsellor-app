@@ -4,7 +4,7 @@ import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../comp
 import { collegeById, data, examByName, EXAM_INPUTS } from '../lib/data';
 import { exampleColleges, examFacts, roughCount, examOverview } from '../lib/examInfo';
 import { toggleFollow } from '../lib/follow';
-import { EVENT_KIND, fmtDate, fmtShort, placeOf, relDays, sureTag, todayISO } from '../lib/format';
+import { EVENT_KIND, examDateConf, fmtDate, fmtShort, placeOf, relDays, sureTag, todayISO } from '../lib/format';
 import { ensureColleges, loadExamOverview } from '../lib/live';
 import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
@@ -110,13 +110,13 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
         {from === 'chat' && <p className="note profile-why">{following ? 'From your chat. You already get alerts for this exam; tap back to return to the chat.' : 'From your chat. Tap Get alerts and you go back to the chat.'}</p>}
         {from === 'alerts' && <p className="note profile-why">{following ? 'From your inbox. You already get alerts for this exam; tap back to return to the inbox.' : 'From your inbox. Tap Get alerts and you go back to the inbox.'}</p>}
         <div className="hero-card">
-          <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.conf && e.conf !== 'exact' && <Badge tone={e.conf === 'tentative' ? 'amber' : 'gray'}>{e.conf === 'tentative' ? 'Dates tentative' : 'Dates expected'}</Badge>}</div>
+          <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.examDate && (() => { const c = examDateConf(e, 'exam'); return <Badge tone={c === 'exact' ? 'green' : c === 'tentative' ? 'amber' : 'gray'}>{c === 'exact' ? 'Exam date confirmed' : c === 'tentative' ? 'Exam date tentative' : 'Exam date expected'}</Badge>; })()}</div>
           <h2 className="detail-title">{exam}</h2>
           <p className="muted">{facts.who}</p>
           <div className="kpis">
             <div><Building2 size={16} /><strong>{n > 0 ? n.toLocaleString('en-IN') : '—'}</strong><small>Colleges take it</small></div>
             <div><Users size={16} /><strong>{e?.pool ? roughCount(e.pool) : '—'}</strong><small>Students take it</small></div>
-            <div><CalendarDays size={16} /><strong>{e?.examDate ? fmtShort(e.examDate) : '—'}</strong><small>Exam day{e?.examDate ? sureTag(e.conf, ', ') : ''}</small></div>
+            <div><CalendarDays size={16} /><strong>{e?.examDate ? fmtShort(e.examDate) : '—'}</strong><small>Exam day{e?.examDate ? sureTag(examDateConf(e, 'exam'), ', ') : ''}</small></div>
           </div>
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>

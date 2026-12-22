@@ -241,6 +241,19 @@ async function addFees(f: Fetch, colleges: College[], signal?: AbortSignal) {
 }
 
 interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null; source?: string | null; streams?: unknown }
+const CONFS = new Set(['exact', 'tentative', 'estimated']);
+/** exams.date_confs, checked: unknown words are dropped so the exam's own conf is used for that date. */
+export function toDateConfs(v: unknown): Exam['dateConfs'] | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const o = v as Record<string, unknown>;
+  const ok = (x: unknown) => (typeof x === 'string' && CONFS.has(x) ? x : undefined);
+  const out: NonNullable<Exam['dateConfs']> = {};
+  if (Array.isArray(o.apply)) out.apply = o.apply.map((p) => (Array.isArray(p) ? [ok(p[0]) ?? '', ok(p[1]) ?? ''] as [string, string] : ['', ''] as [string, string]));
+  if (ok(o.exam)) out.exam = ok(o.exam);
+  if (ok(o.result)) out.result = ok(o.result);
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function toExam(r: ExamRow): Exam {
   const apply = Array.isArray(r.apply)
     ? (r.apply as unknown[]).filter((x): x is [string, string] => Array.isArray(x) && x.length >= 2).map((x) => [String(x[0]), String(x[1])] as [string, string])
@@ -285,6 +298,14 @@ export function toEvent(r: EventRow): CalEvent | null {
 /** Reads everything the app needs for this student from college-finder. */
 export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signal?: AbortSignal): Promise<LivePayload> {
   const exams = (await getAll<ExamRow>(f, 'exams?select=name,apply,exam_date,result_date,conf,note,pool,streams&order=name', signal)).map(toExam);
+  // Each date's own conf, read on its own so a server without the column (before db 034) changes nothing.
+  try {
+    const confs = await getAll<{ name: string; date_confs: unknown }>(f, 'exams?select=name,date_confs&order=name', signal);
+    const byName = new Map(confs.map((r) => [r.name, toDateConfs(r.date_confs)]));
+    for (const e of exams) { const c = byName.get(e.name); if (c) e.dateConfs = c; }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
   const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers&order=id', signal))
     .map(toScholarship).filter((s): s is Scholarship => s != null);
 

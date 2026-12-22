@@ -3,7 +3,7 @@ import { Check, Search } from 'lucide-react';
 import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
 import { examTileLine } from '../lib/examInfo';
-import { fmtDate, sureTag, todayISO } from '../lib/format';
+import { examDateConf, fmtDate, sureTag, todayISO } from '../lib/format';
 import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
 import { goalOptions, STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
 import { STAGES } from '../lib/progress';
@@ -143,7 +143,7 @@ export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { e
           </div>
         </div>
       )}
-      {e?.examDate && <p className="muted small">{exam} {e.examDate >= todayISO() ? `is on ${fmtDate(e.examDate)}${sureTag(e.conf, ' (')}${e.conf === 'exact' ? '' : ')'}` : `was held on ${fmtDate(e.examDate)}`}{e.resultDate ? `, result ${e.resultDate >= todayISO() ? 'due' : 'out'} ${fmtDate(e.resultDate)}` : ''}.</p>}
+      {e?.examDate && <p className="muted small">{exam} {e.examDate >= todayISO() ? `is on ${fmtDate(e.examDate)}${sureTag(examDateConf(e, 'exam'), ' (')}${examDateConf(e, 'exam') === 'exact' ? '' : ')'}` : `was held on ${fmtDate(e.examDate)}`}{e.resultDate ? `, result ${e.resultDate >= todayISO() ? 'due' : 'out'} ${fmtDate(e.resultDate)}` : ''}.</p>}
 
       {exam === 'JEE Main' && (
         <div className="seg seg-sm">

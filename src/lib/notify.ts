@@ -27,13 +27,16 @@ export function examTimeline(exam: string): TimelineItem[] {
   const e = examByName.get(exam);
   const src = examSource(e, exam);
   if (e) {
+    // Each date's own conf when the server gives it; the exam's weakest conf otherwise (tester, 21 Dec: an announced
+    // exam date read "expected" because the application dates weren't out).
+    const dc = e.dateConfs;
     e.apply.forEach(([open, close], i) => {
       const part = e.apply.length > 1 ? ` (window ${i + 1})` : '';
-      out.push({ key: `${exam}:ao${i}`, date: open, title: `${exam} applications open${part}`, kind: 'apply_open', conf: e.conf, exam, source: src });
-      out.push({ key: `${exam}:ac${i}`, date: close, title: `${exam} applications close${part}`, kind: 'apply_close', conf: e.conf, exam, source: src });
+      out.push({ key: `${exam}:ao${i}`, date: open, title: `${exam} applications open${part}`, kind: 'apply_open', conf: dc?.apply?.[i]?.[0] || e.conf, exam, source: src });
+      out.push({ key: `${exam}:ac${i}`, date: close, title: `${exam} applications close${part}`, kind: 'apply_close', conf: dc?.apply?.[i]?.[1] || e.conf, exam, source: src });
     });
-    if (e.examDate) out.push({ key: `${exam}:ex`, date: e.examDate, title: `${exam} exam day`, kind: 'exam', conf: e.conf, exam, source: src });
-    if (e.resultDate) out.push({ key: `${exam}:rs`, date: e.resultDate, title: `${exam} result`, kind: 'result', conf: e.conf, exam, source: src });
+    if (e.examDate) out.push({ key: `${exam}:ex`, date: e.examDate, title: `${exam} exam day`, kind: 'exam', conf: dc?.exam || e.conf, exam, source: src });
+    if (e.resultDate) out.push({ key: `${exam}:rs`, date: e.resultDate, title: `${exam} result`, kind: 'result', conf: dc?.result || e.conf, exam, source: src });
   }
   for (const ev of data.events) {
     if (ev.exams.includes(exam)) out.push({ key: `ev${ev.id}`, date: ev.date, title: ev.label, kind: ev.kind, conf: ev.conf, exam, source: eventSource(ev, examByName) });

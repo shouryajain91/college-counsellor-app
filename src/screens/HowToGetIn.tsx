@@ -10,7 +10,7 @@ import { EstimatedTag, Section, Sheet, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, examByName, routeByName, ROUTE_EXAM } from '../lib/data';
 import type { ApplyWindow } from '../lib/live';
 import { FEE_CONF_LABEL, feeWords, fmtYears } from '../lib/fees';
-import { fmtNum } from '../lib/format';
+import { examDateConf, fmtNum } from '../lib/format';
 import { rowView } from '../lib/cutoffs';
 import { getState, useStore } from '../lib/store';
 import { followOn, shortlistToast } from '../lib/follow';
@@ -48,11 +48,10 @@ export function wayDates(w: WayIn, apply: ApplyWindow[], today: Date): DateEntry
   }
   const e = w.db ? examByName.get(w.db) : undefined;
   if (e && w.db) {
-    const est = e.conf !== 'exact';
-    const rep = e.conf === 'tentative';
-    e.apply.forEach(([a, b], i) => out.push({ title: `Apply for ${w.db}${e.apply.length > 1 ? ` (window ${i + 1})` : ''}`, cd: examDate(a, b, est, today, rep), when: null, notes: [], exam: w.db, kind: 'apply' }));
-    if (e.examDate) out.push({ title: `${w.db} exam`, cd: examDate(e.examDate, null, est, today, rep), when: null, notes: [], exam: w.db, kind: 'exam' });
-    if (e.resultDate) out.push({ title: `${w.db} result`, cd: examDate(e.resultDate, null, est, today, rep), when: null, notes: [], exam: w.db, kind: 'result' });
+    const at = (c: string) => [c !== 'exact', c === 'tentative'] as const;
+    e.apply.forEach(([a, b], i) => { const [est, rep] = at(examDateConf(e, ['close', i])); out.push({ title: `Apply for ${w.db}${e.apply.length > 1 ? ` (window ${i + 1})` : ''}`, cd: examDate(a, b, est, today, rep), when: null, notes: [], exam: w.db, kind: 'apply' }); });
+    if (e.examDate) { const [est, rep] = at(examDateConf(e, 'exam')); out.push({ title: `${w.db} exam`, cd: examDate(e.examDate, null, est, today, rep), when: null, notes: [], exam: w.db, kind: 'exam' }); }
+    if (e.resultDate) { const [est, rep] = at(examDateConf(e, 'result')); out.push({ title: `${w.db} result`, cd: examDate(e.resultDate, null, est, today, rep), when: null, notes: [], exam: w.db, kind: 'result' }); }
   }
   return out;
 }

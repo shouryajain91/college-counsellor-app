@@ -36,6 +36,9 @@ export interface Exam {
   source?: string;
   /** Streams set for the exam in the exam list (a stream id, or an Other field such as 'Nursing'). */
   streams?: string[];
+  /** Each date's own conf (exams.date_confs, 22 Dec): conf above is the weakest of them, so one estimated date used to
+   *  make every date of the exam read "expected". */
+  dateConfs?: { apply?: [string, string][]; exam?: string; result?: string };
 }
 export interface CalEvent { id: number; kind: string; date: string; conf: string; label: string; exams: string[]; source?: string }
 /** [field, exam, min, max, text] */

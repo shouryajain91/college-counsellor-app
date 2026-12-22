@@ -35,3 +35,12 @@ export type DateSure = 'confirmed' | 'tentative' | 'expected';
 export const dateSure = (conf: string | null | undefined): DateSure => (conf === 'exact' ? 'confirmed' : conf === 'tentative' ? 'tentative' : 'expected');
 /** " · tentative" or " · expected" after a date; nothing for a confirmed one. */
 export const sureTag = (conf: string | null | undefined, sep = ' · ') => { const s = dateSure(conf); return s === 'confirmed' ? '' : `${sep}${s}`; };
+
+/** The conf of one of an exam's dates: its own when the server gives it (exams.date_confs), else the exam's weakest. */
+export function examDateConf(e: { conf: string; dateConfs?: { apply?: [string, string][]; exam?: string; result?: string } }, which: 'exam' | 'result' | ['open' | 'close', number]): string {
+  const dc = e.dateConfs;
+  if (!dc) return e.conf;
+  if (which === 'exam') return dc.exam || e.conf;
+  if (which === 'result') return dc.result || e.conf;
+  return dc.apply?.[which[1]]?.[which[0] === 'open' ? 0 : 1] || e.conf;
+}

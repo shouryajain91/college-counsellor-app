@@ -60,3 +60,17 @@ describe('the line under a question', () => {
     expect(html).not.toContain('What you get');
   });
 });
+
+describe("each exam date's own conf (exams.date_confs)", () => {
+  test('reads only known words, and the timeline uses each date its own', async () => {
+    const { toDateConfs } = await import('../lib/live');
+    const { examDateConf } = await import('../lib/format');
+    expect(toDateConfs({ apply: [['estimated', 'exact']], exam: 'exact', result: 'bogus' })).toEqual({ apply: [['estimated', 'exact']], exam: 'exact' });
+    expect(toDateConfs(null)).toBeUndefined();
+    const e = { conf: 'estimated', dateConfs: { apply: [['estimated', 'tentative']] as [string, string][], exam: 'exact' } };
+    expect(examDateConf(e, 'exam')).toBe('exact');
+    expect(examDateConf(e, 'result')).toBe('estimated');
+    expect(examDateConf(e, ['close', 0])).toBe('tentative');
+    expect(examDateConf({ conf: 'tentative' }, 'exam')).toBe('tentative');
+  });
+});
