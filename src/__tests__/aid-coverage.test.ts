@@ -91,3 +91,14 @@ describe('rules in plain words', () => {
     expect(splitTerms('IITs and NFSA').filter((x) => x.term).map((x) => x.text)).toEqual(['IITs', 'NFSA']);
   });
 });
+
+describe('college-type rules', () => {
+  it('are settled by the official list where it names the college', () => {
+    const top: Scholarship = { id: 193, name: 'Top Class Education Scheme for SC students', level: 'central', tiers: [
+      tier({ value: 100, conds: [['category', null, null, null, 'SC'], ['institution_type', null, null, null, 'notified institutions']] }),
+    ], cover: cover({ scope: 'list', yes: [3] }) };
+    expect(checkCond(['institution_type', null, null, null, 'notified institutions'], student(), { scheme: top, college: iitDelhi }).ok).toBe(true);
+    expect(costAfterAid(iitDelhi, student(), [top]).lines[0].why).not.toMatch(/counts as/);
+    expect(schemesAt(college({ id: 4444 }), student(), [top])).toEqual([]);
+  });
+});

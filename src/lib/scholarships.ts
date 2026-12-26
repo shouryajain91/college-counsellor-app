@@ -115,6 +115,13 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       if (p.class12Pct == null || p.classLevel === '11') return { ok: null, why: min != null ? what : label };
       return { ok: inRange(p.class12Pct, need, max), why: what };
     }
+    case 'institution_type': {
+      // The scheme's official college rules settle this where they name the college (Top Class at IIT Delhi).
+      const fit = ctx?.scheme && ctx.college ? coverageAt(ctx.scheme, ctx.college) : null;
+      if (fit === 'yes') return { ok: true, why: 'this college is covered' };
+      if (fit === 'no') return { ok: false, why: 'this college is not covered' };
+      return { ok: null, why: text && text !== 'yes' ? `${text} (${label})` : label };
+    }
     case 'nfsa_card':
     case 'bpl_card': {
       const why = field === 'nfsa_card' ? 'an NFSA ration card' : 'a BPL card';
