@@ -13,7 +13,7 @@ import { Sheet, useNav } from './ui';
 const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely', Apply: 'Can apply', Check: 'To check' };
 
 function Line({ l, onOpen }: { l: AidLine; onOpen: () => void }) {
-  const amount = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : 'Saves '}${rupees(l.save)}` : describeTier(l.tier);
+  const amount = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : l.odds === 'Sure' || l.odds === 'Likely' ? 'Saves ' : 'Worth '}${rupees(l.save)}` : describeTier(l.tier);
   return (
     <button type="button" className={`aid-line${l.counted ? '' : ' aid-extra'}`} onClick={onOpen} aria-label={`See details of ${l.s.name}`}>
       <span className="aid-line-main">
