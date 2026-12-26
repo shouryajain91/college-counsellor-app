@@ -1,8 +1,8 @@
-// CC v2 onboarding after the basic questions (Shourya's sketch, 21 Dec): what the student gets, what they could miss
-// out on, then a choice between alerts on WhatsApp and exploring the app, with a disclaimer; the mobile number step
+// CC v2 onboarding after the basic questions (Shourya's sketch, 21 Dec): what the student gets, each with one quiet
+// line on what students often miss (Shourya, 26 Dec: two separate screens felt too forceful), then a choice between alerts on WhatsApp and exploring the app, with a disclaimer; the mobile number step
 // comes only on the WhatsApp path. Every figure is worked out from the student's own answers; nothing is made up.
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BellRing, BookOpenCheck, CalendarClock, ChevronDown, Compass, GraduationCap, Route, ShieldAlert, Wallet } from 'lucide-react';
+import { useMemo } from 'react';
+import { ArrowLeft, ArrowRight, BellRing, BookOpenCheck, CalendarClock, Compass, GraduationCap, Route, ShieldAlert, Wallet } from 'lucide-react';
 import { Progress } from '../components/ui';
 import { cutoffsByCollege, data, examByName } from '../lib/data';
 import { fmtDate, todayISO } from '../lib/format';
@@ -15,7 +15,7 @@ import type { Profile } from '../lib/types';
 import { matches } from '../lib/why';
 import { ALERTS_QUESTION } from './questions';
 
-export const PITCH_STEPS = 4;
+export const PITCH_STEPS = 3;
 export const DISCLAIMER = 'This information is for guidance only. Please check the official sites, as we can\'t take responsibility for its accuracy.';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
@@ -56,26 +56,15 @@ export function pitchPairs(p: Profile, today = todayISO()): Pair[] {
   const prepGet = d != null ? `${fmt(d)} days to ${main}. Ten questions a day is ${fmt(d * 10)} questions before it.` : `Daily practice for ${main}, with full solutions.`;
 
   return [
-    { key: 'sch', Icon: Wallet, get: schGet, getMore: schMore, miss: 'Paying more than you need to.', missMore: 'Many students never apply for schemes they qualify for, and pay full fees for a seat that could cost much less.' },
-    { key: 'col', Icon: GraduationCap, get: colGet, getMore: colMore, miss: 'Ending up at a lower-ranked college than you could get.', missMore: 'Students who don\'t know their chances often settle early, or skip colleges where their rank was enough.' },
-    { key: 'date', Icon: CalendarClock, get: dateGet, getMore: dateMore, miss: 'Losing a college because its form closed.', missMore: 'Every exam and college has its own last date. Once it passes, those seats are shut for the year.' },
-    { key: 'route', Icon: Route, get: routeGet, getMore: routeMore, miss: 'Missing easier ways into your dream college.', missMore: 'State quota, other exams and applying early each open seats that one exam alone does not.' },
-    { key: 'prep', Icon: BookOpenCheck, get: prepGet, getMore: 'Practice for your exams, with your progress and weak topics.', miss: 'Falling behind others who practise more.', missMore: `Others taking ${main} are practising every day. A little every day adds up before the exam.` },
+    { key: 'sch', Icon: Wallet, get: schGet, getMore: schMore, miss: 'Many students never apply for schemes they qualify for.', missMore: '' },
+    { key: 'col', Icon: GraduationCap, get: colGet, getMore: colMore, miss: 'It helps you aim for colleges your rank can really reach.', missMore: '' },
+    { key: 'date', Icon: CalendarClock, get: dateGet, getMore: dateMore, miss: 'Each exam and college has its own last date, so none slips by.', missMore: '' },
+    { key: 'route', Icon: Route, get: routeGet, getMore: routeMore, miss: 'One exam is rarely the only way into a college.', missMore: '' },
+    { key: 'prep', Icon: BookOpenCheck, get: prepGet, getMore: 'Practice for your exams, with your progress and weak topics.', miss: 'A little practice every day adds up before the exam.', missMore: '' },
   ];
 }
 
-function PairCard({ Icon, title, more, tone }: { Icon: typeof Wallet; title: string; more: string; tone: 'get' | 'miss' }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <button className={`pitch-card pitch-${tone}${open ? ' pitch-open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open}>
-      <span className="pitch-icon"><Icon size={18} /></span>
-      <span className="pitch-text"><strong>{title}</strong>{open && <small>{more}</small>}</span>
-      <ChevronDown size={16} className="pitch-chev" />
-    </button>
-  );
-}
-
-/** step 0: what you get, 1: what you could miss, 2: alerts or explore, 3: number and alerts. */
+/** step 0: how we can help, 1: alerts or explore, 2: number and alerts. */
 export function OnboardingPitch({ step, draft, setDraft, total, done, onStep, onBack, onFinish }: {
   step: number; draft: Profile; setDraft: (p: Profile) => void; total: number; done: number;
   onStep: (n: number) => void; onBack: () => void; onFinish: () => void;
@@ -90,35 +79,37 @@ export function OnboardingPitch({ step, draft, setDraft, total, done, onStep, on
     </div>
   );
 
-  if (step === 0 || step === 1) {
-    const get = step === 0;
+  if (step === 0) {
     return (
       <div className="wizard pitch">
         {head}
         <div className="wizard-body" key={step}>
-          <div className={`pitch-hero ${get ? 'pitch-get' : 'pitch-miss'}`}>
-            <small>{get ? `Worked out for you${first ? `, ${first}` : ''}` : 'Without the right help'}</small>
-            <h1>{get ? 'What you get' : 'What students often miss'}</h1>
+          <h1 className="q-title">Here's how we can help{first ? `, ${first}` : ''}</h1>
+          <p className="q-hint">Worked out from your answers.</p>
+          <div className="pitch-list calm">
+            {pairs.map((x) => (
+              <div key={x.key} className="pitch-row">
+                <span className="pitch-icon"><x.Icon size={17} /></span>
+                <span className="pitch-text"><strong>{x.get}</strong><small>{x.miss}</small></span>
+              </div>
+            ))}
           </div>
-          <div className="pitch-list">
-            {pairs.map((x) => <PairCard key={x.key} Icon={x.Icon} title={get ? x.get : x.miss} more={get ? x.getMore : x.missMore} tone={get ? 'get' : 'miss'} />)}
-          </div>
-          <p className="muted small">Tap any card for more.</p>
         </div>
         <div className="wizard-foot">
-          <button className="btn btn-primary btn-lg grow" onClick={() => onStep(step + 1)}>{get ? 'And what could go wrong?' : 'Don\'t let that happen'} <ArrowRight size={18} /></button>
+          <button className="btn btn-ghost" onClick={onFinish}>Skip for now</button>
+          <button className="btn btn-primary btn-lg grow" onClick={() => onStep(1)}>Continue <ArrowRight size={18} /></button>
         </div>
       </div>
     );
   }
 
-  if (step === 2) {
+  if (step === 1) {
     return (
       <div className="wizard pitch">
         {head}
         <div className="wizard-body" key={step}>
-          <div className="pitch-hero pitch-get"><small>Last step</small><h1>How should we keep you on track?</h1></div>
-          <button className="pitch-choice pitch-wa" onClick={() => onStep(3)}>
+          <h1 className="q-title">How should we keep you on track?</h1>
+          <button className="pitch-choice pitch-wa" onClick={() => onStep(2)}>
             <span className="pitch-icon"><BellRing size={20} /></span>
             <span className="pitch-text"><strong>Get alerts on WhatsApp</strong><small>Before every form, exam, result and counselling date. Needs your mobile number.</small></span>
             <ArrowRight size={18} />

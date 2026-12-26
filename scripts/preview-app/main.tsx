@@ -24,8 +24,8 @@ async function boot() {
   const store = await import('../../src/lib/store');
   const ui = await import('../../src/lib/ui');
   const hash = location.hash;
-  // #get, #miss and #choose open the onboarding steps after the questions, for the sample student's answers.
-  const pitch = ['#get', '#miss', '#choose'].indexOf(hash);
+  // #get and #choose open the onboarding steps after the questions, for the sample student's answers.
+  const pitch = ['#get', '#choose'].indexOf(hash);
   if (pitch >= 0) {
     const { questionsFor } = await import('../../src/screens/questions');
     const n = questionsFor(DEMO, { onboarding: true }).filter((q) => q.id !== 'alerts').length;

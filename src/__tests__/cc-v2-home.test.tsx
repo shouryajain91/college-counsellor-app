@@ -90,9 +90,16 @@ describe('CC v2 onboarding pitch', () => {
   });
 
   it('shows the disclaimer on the choice step', () => {
-    const html = renderToString(<OnboardingPitch step={2} draft={profile} setDraft={() => {}} total={10} done={6} onStep={() => {}} onBack={() => {}} onFinish={() => {}} />);
+    const html = renderToString(<OnboardingPitch step={1} draft={profile} setDraft={() => {}} total={10} done={6} onStep={() => {}} onBack={() => {}} onFinish={() => {}} />);
     expect(html).toContain('Get alerts on WhatsApp');
     expect(html).toContain('Explore the app');
     expect(html).toContain('guidance only');
+  });
+
+  it('shows what the student gets on one calm screen', () => {
+    const html = renderToString(<OnboardingPitch step={0} draft={profile} setDraft={() => {}} total={9} done={6} onStep={() => {}} onBack={() => {}} onFinish={() => {}} />);
+    expect(html).toContain('how we can help');
+    expect(html).toContain('Skip for now');
+    expect(html).not.toContain('could go wrong');
   });
 });

@@ -1463,3 +1463,9 @@ p { margin: 0; }
 .cp-for > span { display: flex; flex-direction: column; min-width: 0; }
 .cp-for small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
 .cp-for strong { font-size: 14.5px; line-height: 1.3; color: var(--text); }
+/* CC v2 onboarding, calmer (26 Dec): one list of what the student gets, each with a quiet second line */
+.pitch-list.calm { gap: 0; border-radius: 20px; border: 1px solid #e3e9f2; background: linear-gradient(180deg, #fff 0%, #f8fafd 100%); overflow: hidden; }
+.pitch-row { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; }
+.pitch-row + .pitch-row { border-top: 1px solid #edf1f6; }
+.pitch-row .pitch-icon { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 52%), linear-gradient(140deg, #5aa6ee 0%, #1f6fbf 58%, #164f8a 100%); }
+.pitch-row .pitch-text strong { font-size: 14px; font-weight: 700; } .pitch-row .pitch-text small { font-size: 12.5px; }
