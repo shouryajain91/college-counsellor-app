@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Bell, ChevronRight, Crown, Heart, Info, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
-import { Section, Sheet, TopBar, useNav, WhyGet } from '../components/ui';
+import { Bell, ChevronRight, Crown, Heart, Info, Settings2, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { EditSheet } from '../components/EditSheet';
+import { Section, TopBar, useNav } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
-import { resetState, setState, useStore } from '../lib/store';
+import { resetState, useStore } from '../lib/store';
 import { adminOn, STAFF } from '../lib/staff';
 import { APP_BUILD } from '../lib/updates';
 import type { Profile as P } from '../lib/types';
@@ -12,7 +13,7 @@ import { PlanBanner } from './Home';
 import { MovePhone } from './Restore';
 import { resetSyncMeta } from '../lib/sync';
 import { PRIVACY_SHORT } from './Privacy';
-import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question, whatYouGet } from './questions';
+import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
 
 const INCOME = [
   { v: 100000, label: 'Under ₹1 lakh' }, { v: 250000, label: '₹1 to 2.5 lakh' }, { v: 450000, label: '₹2.5 to 4.5 lakh' },
@@ -112,27 +113,6 @@ function yesNo(id: string, title: string, why: string, key: 'govtSchool' | 'host
   };
 }
 
-/** Edits one question in a sheet. Saving updates the profile and calls onSaved. */
-export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose: () => void; onSaved?: () => void }) {
-  const profile = useStore((x) => x.profile)!;
-  const [draft, setDraft] = useState<P>(profile);
-  const [qid, setQid] = useState<string | null>(null);
-  if (q && q.id !== qid) { setQid(q.id); setDraft(profile); }
-  if (!q) return null;
-  return (
-    <Sheet open onClose={onClose} title={q.title(draft)} footer={
-      <button className="btn btn-primary btn-block btn-lg" disabled={!q.valid(draft)} onClick={() => {
-        setState((x) => ({ ...x, profile: { ...draft, name: draft.name.trim() } }));
-        onClose();
-        onSaved?.();
-      }}>Save</button>
-    }>
-      <WhyGet why={q.why(draft)} get={whatYouGet(q, draft)} />
-      <div className="q-input">{q.render(draft, setDraft)}</div>
-    </Sheet>
-  );
-}
-
 /** How long to press and hold the name on My profile to open the admin PIN screen. */
 export const ADMIN_HOLD_MS = 900;
 
@@ -184,8 +164,8 @@ export function Profile({ why }: { why?: string } = {}) {
       <TopBar title="My profile" back />
       <div className="page">
         <div className="profile-head" {...(STAFF ? { onClick: tapHead, onPointerDown: startHold, onPointerUp: stopHold, onPointerLeave: stopHold, onPointerCancel: stopHold, onContextMenu: (e: MouseEvent) => e.preventDefault() } : {})}>
-          <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
-          <div><h2>{p.name}</h2><small className="muted">{streamOf(p)} · {[p.homeState, ...(p.alsoHome ?? [])].join(', ')} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
+          <div className="avatar">{p.name.slice(0, 1).toUpperCase() || <UserRound size={24} />}</div>
+          <div><h2>{p.name || 'Your profile'}</h2><small className="muted">{streamOf(p)} · {[p.homeState, ...(p.alsoHome ?? [])].join(', ')} · {p.category === 'OPEN' ? 'General' : p.category}</small></div>
         </div>
         {why && <p className="note profile-why">{why}</p>}
         <PlanBanner />

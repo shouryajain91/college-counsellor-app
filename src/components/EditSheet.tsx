@@ -1,0 +1,26 @@
+import { useState } from 'react';
+import { setState, useStore } from '../lib/store';
+import type { Profile } from '../lib/types';
+import { whatYouGet, type Question } from '../screens/questions';
+import { Sheet, WhyGet } from './ui';
+
+/** Edits one question in a sheet over the screen it was opened from. Saving updates the profile and calls onSaved. */
+export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose: () => void; onSaved?: () => void }) {
+  const profile = useStore((x) => x.profile)!;
+  const [draft, setDraft] = useState<Profile>(profile);
+  const [qid, setQid] = useState<string | null>(null);
+  if (q && q.id !== qid) { setQid(q.id); setDraft(profile); }
+  if (!q) return null;
+  return (
+    <Sheet open onClose={onClose} title={q.title(draft)} footer={
+      <button className="btn btn-primary btn-block btn-lg" disabled={!q.valid(draft)} onClick={() => {
+        setState((x) => ({ ...x, profile: { ...draft, name: draft.name.trim() } }));
+        onClose();
+        onSaved?.();
+      }}>Save</button>
+    }>
+      <WhyGet why={q.why(draft)} get={whatYouGet(q, draft)} />
+      <div className="q-input">{q.render(draft, setDraft)}</div>
+    </Sheet>
+  );
+}

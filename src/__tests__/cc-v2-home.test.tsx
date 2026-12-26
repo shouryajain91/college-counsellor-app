@@ -5,7 +5,7 @@ import type { Profile } from '../lib/types';
 import { data } from '../lib/data';
 import { BASE_ORDER, daysBetween, examsToSuggest, homePlan, mainExam, stageFor } from '../lib/homePlan';
 import { namesADate, topStories } from '../lib/productStories';
-import { pitchPairs, OnboardingPitch } from '../screens/OnboardingPitch';
+import { readyLines, StartFinish } from '../screens/StartFinish';
 import { examsOf } from '../lib/streams';
 
 const profile: Profile = {
@@ -82,24 +82,26 @@ describe('CC v2 date titles', () => {
   });
 });
 
-describe('CC v2 onboarding pitch', () => {
-  it('gives five get-and-miss pairs from the answers', () => {
-    const pairs = pitchPairs(profile, '2026-12-21');
-    expect(pairs).toHaveLength(5);
-    for (const x of pairs) { expect(x.get.length).toBeGreaterThan(10); expect(x.miss.length).toBeGreaterThan(10); }
+describe('CC v2 last onboarding screen', () => {
+  const show = (p: typeof profile) => renderToString(<StartFinish p={p} set={() => {}} head={null} onFinish={() => {}} />);
+  it('shows three quiet lines worked out from the answers', () => {
+    const lines = readyLines(profile, '2026-12-21');
+    expect(lines.map((x) => x.key)).toEqual(['col', 'date', 'sch']);
+    for (const x of lines) { expect(x.text.length).toBeGreaterThan(10); expect(x.sub.length).toBeGreaterThan(10); }
   });
 
-  it('shows the disclaimer on the choice step', () => {
-    const html = renderToString(<OnboardingPitch step={1} draft={profile} setDraft={() => {}} total={10} done={6} onStep={() => {}} onBack={() => {}} onFinish={() => {}} />);
+  it('offers WhatsApp or exploring on that same screen, with the disclaimer', () => {
+    const html = show({ ...profile, phone: undefined });
     expect(html).toContain('Get alerts on WhatsApp');
     expect(html).toContain('Explore the app');
     expect(html).toContain('guidance only');
+    expect(html).not.toContain('type="checkbox"');
   });
 
-  it('shows what the student gets on one calm screen', () => {
-    const html = renderToString(<OnboardingPitch step={0} draft={profile} setDraft={() => {}} total={9} done={6} onStep={() => {}} onBack={() => {}} onFinish={() => {}} />);
-    expect(html).toContain('how we can help');
-    expect(html).toContain('Skip for now');
-    expect(html).not.toContain('could go wrong');
+  it('asks for consent only once there is a number', () => {
+    const html = show({ ...profile, phone: '9876543210', whatsapp: undefined });
+    expect(html).toContain('Also send them on WhatsApp');
+    expect(html).not.toMatch(/type="checkbox"[^>]*checked/);
+    expect(html).toContain('Save my number');
   });
 });

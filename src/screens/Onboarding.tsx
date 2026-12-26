@@ -1,21 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Sparkles, Wallet } from 'lucide-react';
-import { Progress, WhyGet } from '../components/ui';
+import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Wallet } from 'lucide-react';
+import { Progress } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
 import { routeInStream, streamOf } from '../lib/streams';
+import { missing, restAsk, resumeStart, startSteps, type Asked } from '../lib/start';
 import { getState, setState, useStore } from '../lib/store';
 import { getUi, setUi } from '../lib/ui';
 import type { Profile } from '../lib/types';
 import { Demo } from './Demo';
 import { Restore } from './Restore';
-import { emptyProfile, useQuestions, whatYouGet } from './questions';
-import { NEW_UX } from '../lib/newUx';
-import { OnboardingPitch, PITCH_STEPS } from './OnboardingPitch';
+import { StartFinish } from './StartFinish';
+import { ExamsStep, PlaceStep, ScoresStep, YouStep } from './StartSteps';
+import { emptyProfile } from './questions';
 
+/** Tabs that explain themselves in one line on the student's first visit (App.tsx), in place of a guide over Home. */
+export const TIP_TABS = ['colleges', 'exams', 'scholarships', 'prep'];
+
+/** The start: a welcome, three screens of taps (lib/start.ts), then an optional number. */
 export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: () => void; onRestored?: () => void }) {
-  // Carry on from the same question if the app was closed part-way.
-  const [step, setStep] = useState(() => getUi().onboarding?.step ?? -1);
-  const [draft, setDraft] = useState<Profile>(() => getUi().onboarding?.draft ?? emptyProfile());
+  // Carry on from the same screen if the app was closed part-way.
+  const [saved] = useState(() => resumeStart(getUi().onboarding));
+  const [step, setStep] = useState(saved?.step ?? -1);
+  const [draft, setDraft] = useState<Profile>(() => saved?.draft ?? emptyProfile());
+  const [asked, setAsked] = useState<Asked>(saved?.asked ?? {});
   const [finding, setFinding] = useState(false);
   const [demo, setDemo] = useState(false);
   const [restore, setRestore] = useState(false);
@@ -26,24 +33,22 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
     taps.current = { n: now - taps.current.at < 1500 ? taps.current.n + 1 : 1, at: now };
     if (taps.current.n >= 7) { taps.current = { n: 0, at: 0 }; onAdmin(); }
   };
-  useEffect(() => { if (!finding) setUi({ onboarding: step >= 0 ? { step, draft } : undefined }); }, [step, draft]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Every question starts at the top, so the question itself is never scrolled out of view (tester, 21 Dec).
+  useEffect(() => { if (!finding) setUi({ onboarding: step >= 0 ? { step, draft, asked, v: 2 } : undefined }); }, [step, draft, asked]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Every screen starts at the top, so the question itself is never scrolled out of view (tester, 21 Dec).
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [step]);
   const trialDays = useStore((x) => x.settings.trialDays);
-  const allQs = useQuestions(draft, { onboarding: true });
-  // CC v2: the number step moves to the end of the pitch (OnboardingPitch), and only on the WhatsApp path.
-  const qs = NEW_UX ? allQs.filter((q) => q.id !== 'alerts') : allQs;
 
   useEffect(() => {
     if (!finding) return;
     const t = setTimeout(() => {
-      // Every picked exam becomes a follow, except any the student unticked in the alerts step.
-      const { alertsOff, ...profile } = draft;
-      const follows = Object.keys(draft.scores).filter((e) => !(alertsOff ?? []).includes(e));
-      setUi({ onboarding: undefined, tour: 0 });
-      setState((s) => ({ ...s, profile: { ...profile, name: draft.name.trim() }, follows: { ...s.follows, exams: [...new Set([...s.follows.exams, ...follows])] } }));
+      // Every picked exam becomes a follow, so its dates come as reminders; each can be turned off under Alerts.
+      const follows = Object.keys(draft.scores);
+      setUi({ onboarding: undefined, tips: TIP_TABS });
+      setState((s) => ({ ...s, profile: { ...draft, name: draft.name.trim() }, follows: { ...s.follows, exams: [...new Set([...s.follows.exams, ...follows])] } }));
+      // They just chose to go on without a number, so Home leaves it for a couple of days.
+      if (!draft.phone) restAsk('home', 2);
       onDone();
-    }, 1400);
+    }, 900);
     return () => clearTimeout(t);
   }, [finding]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -60,7 +65,7 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
   if (step < 0 && restore) {
     return <Restore onBack={() => setRestore(false)} onDone={() => {
       setRestore(false);
-      setUi({ onboarding: undefined, tour: 'done' });
+      setUi({ onboarding: undefined, tips: undefined });
       if (getState().profile) (onRestored ?? onDone)(); else setStep(0);
     }} />;
   }
@@ -73,50 +78,54 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
         <div className="welcome-hero">
           <div className="hero-badge" onClick={tapBadge}><GraduationCap size={30} /></div>
           <h1>Find the college that fits you</h1>
-          <p>Your rank, your budget, your state. We show where you can get in, and why.</p>
+          <p>Tell us a little, and see where you can get in and why.</p>
         </div>
-        <ul className="features">
-          <li><span><Search size={18} /></span>Colleges matched to your rank, with reasons</li>
+        <ul className="features es-features">
+          <li><span><Search size={18} /></span>Colleges matched to you, with reasons</li>
           <li><span><Bell size={18} /></span>Reminders for every exam and counselling date</li>
           <li><span><Wallet size={18} /></span>Scholarships you qualify for</li>
           <li><span><MessageCircle size={18} /></span>A counsellor to chat with any time</li>
         </ul>
         <div className="welcome-cta">
-          <button className="btn btn-primary btn-block btn-lg" onClick={() => setDemo(true)}>See how it works <ArrowRight size={18} /></button>
-          <button className="btn btn-ghost btn-block" onClick={() => setStep(0)}>Skip and start</button>
-          <button className="btn btn-ghost btn-block" onClick={() => setRestore(true)}>I've used this app before</button>
-          <p className="fine">Takes about 2 minutes. We need these answers to show the colleges you can actually get into. Everything is free for {trialDays} days.</p>
+          <button className="btn btn-primary btn-block btn-lg" onClick={() => setStep(0)}>Get started <ArrowRight size={18} /></button>
+          <div className="es-links">
+            <button className="link" onClick={() => setDemo(true)}>See an example</button>
+            <button className="link" onClick={() => setRestore(true)}>I've used this app before</button>
+          </div>
+          <p className="fine">Three quick screens, mostly taps. Everything is free for {trialDays} days.</p>
         </div>
       </div>
     );
   }
 
-  if (NEW_UX && step >= qs.length) {
-    return <OnboardingPitch step={step - qs.length} draft={draft} setDraft={setDraft} total={qs.length + PITCH_STEPS} done={qs.length}
-      onStep={(n) => setStep(qs.length + n)} onBack={() => setStep(qs.length - 1)} onFinish={() => setFinding(true)} />;
-  }
+  const steps = startSteps(draft);
+  const at = Math.min(step, steps.length - 1);
+  const name = steps[at];
+  const head = (
+    <div className="wizard-top">
+      <button className="icon-btn" aria-label="Back" onClick={() => setStep(at - 1)}><ArrowLeft size={22} /></button>
+      <Progress value={(at + 1) / steps.length} />
+      <span className="step-count">{at + 1}/{steps.length}</span>
+    </div>
+  );
+  if (name === 'finish') return <StartFinish p={draft} set={setDraft} head={head} onFinish={(p) => { setDraft(p); setFinding(true); }} />;
 
-  const q = qs[Math.min(step, qs.length - 1)];
-  const last = step >= qs.length - 1;
-  const next = () => (last ? (NEW_UX ? setStep(qs.length) : setFinding(true)) : setStep(step + 1));
-
+  const need = missing(name, draft, asked);
+  const props = { p: draft, set: setDraft, asked, tap: (a: Asked) => setAsked({ ...asked, ...a }) };
   return (
     <div className="wizard">
-      <div className="wizard-top">
-        <button className="icon-btn" aria-label="Back" onClick={() => setStep(step - 1)}><ArrowLeft size={22} /></button>
-        <Progress value={(step + 1) / (qs.length + (NEW_UX ? PITCH_STEPS : 0))} />
-        <span className="step-count">{step + 1}/{qs.length + (NEW_UX ? PITCH_STEPS : 0)}</span>
-      </div>
-      <div className="wizard-body" key={q.id}
+      {head}
+      <div className="wizard-body" key={name}
         onFocus={(e) => { const t = e.target; if (t instanceof HTMLInputElement && t.type !== 'checkbox') setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300); }}>
-        <h1 className="q-title">{q.title(draft)}</h1>
-        <WhyGet why={q.why(draft)} get={whatYouGet(q, draft)} />
-        <div className="q-input">{q.render(draft, setDraft)}</div>
+        {name === 'you' && <YouStep {...props} />}
+        {name === 'place' && <PlaceStep {...props} />}
+        {name === 'exams' && <ExamsStep {...props} />}
+        {name === 'scores' && <ScoresStep {...props} />}
       </div>
       <div className="wizard-foot">
-        {q.optional && <button className="btn btn-ghost" onClick={next}>Skip</button>}
-        <button className="btn btn-primary btn-lg grow" disabled={!q.valid(draft)} onClick={next}>
-          {last && !NEW_UX ? <><Sparkles size={18} /> See my colleges</> : <>Continue <ArrowRight size={18} /></>}
+        {name === 'scores' && <button className="btn btn-ghost" onClick={() => setStep(at + 1)}>Skip</button>}
+        <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} disabled={!!need} onClick={() => setStep(at + 1)}>
+          {need ?? <>Continue <ArrowRight size={18} /></>}
         </button>
       </div>
     </div>

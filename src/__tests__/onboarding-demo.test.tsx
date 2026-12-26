@@ -13,12 +13,12 @@ const html = (el: ReactElement) => renderToString(<NavContext.Provider value={na
 describe('onboarding explains itself', () => {
   it('opens on a welcome with a demo, and no admin button for students', () => {
     const out = html(<Onboarding onAdmin={() => {}} onDone={() => {}} />);
-    expect(out).toContain('See how it works');
-    expect(out).toContain('Skip and start');
+    expect(out).toContain('Get started');
+    expect(out).toContain('See an example');
     expect(out).not.toContain('Admin sign-in');
   });
 
-  it('demo starts with the questions and how long they take', () => {
+  it('demo starts with the questions', () => {
     const out = html(<Demo onDone={() => {}} />);
     expect(out).toContain('You answer a few short questions');
     expect(out).toContain('1 of 4');
@@ -36,8 +36,8 @@ describe('onboarding explains itself', () => {
     expect((d?.date ?? '') >= '2026-01-01').toBe(true);
   });
 
-  it('every onboarding question says what the student gets', () => {
+  it('every profile question says what the student gets', () => {
     const p = { ...emptyProfile(), name: 'Asha', stream: 'Engineering' as const, scores: { 'JEE Main': {} } };
-    for (const q of questionsFor(p, { onboarding: true })) expect(whatYouGet(q, p), q.id).toBeTruthy();
+    for (const q of questionsFor(p)) expect(whatYouGet(q, p), q.id).toBeTruthy();
   });
 });

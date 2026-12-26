@@ -120,7 +120,7 @@ const help = (stream: Stream) =>
   `Tell me your exam, rank or score and category, and I will suggest colleges. For example: "${streamInfo(stream).example}". You can also ask about scholarships or exam dates.`;
 
 /** Engineering's state exam for a home state, so the list starts with what fits the student. */
-const HOME_EXAM: Record<string, string[]> = {
+export const HOME_EXAM: Record<string, string[]> = {
   Maharashtra: ['MHT CET'], Karnataka: ['KCET', 'COMEDK'], Telangana: ['TG EAPCET'], 'Andhra Pradesh': ['AP EAPCET'], Kerala: ['KEAM'],
   'West Bengal': ['WBJEE'], 'Tamil Nadu': ['TNEA'], Gujarat: ['GUJCET'], Assam: ['Assam CEE'], Chhattisgarh: ['CG PET'],
   'Jammu and Kashmir': ['JKCET'], 'Himachal Pradesh': ['HPCET'], Tripura: ['TJEE'],

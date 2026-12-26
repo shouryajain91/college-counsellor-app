@@ -138,7 +138,9 @@ export function aggregateCutoffs(rows: CutoffRow[]): Cutoff[] {
   return [...groups.values()].map((g) => {
     // For ranks a bigger closing is easier to get; for percentiles, marks and scores a smaller one is.
     const lenient = g.unit === 'rank' ? Math.max : Math.min;
-    return { c: g.c, r: g.r, k: g.k, q: g.q, a: lenient(...g.all), m: median(g.all), s: g.cse.length ? lenient(...g.cse) : null, ...(g.y ? { y: g.y } : {}) };
+    // a rank is a whole number: the median of two branches can end in .5 ("13,41,655.5", 26 Dec 2026)
+    const mid = median(g.all);
+    return { c: g.c, r: g.r, k: g.k, q: g.q, a: lenient(...g.all), m: g.unit === 'rank' ? Math.round(mid) : mid, s: g.cse.length ? lenient(...g.cse) : null, ...(g.y ? { y: g.y } : {}) };
   });
 }
 

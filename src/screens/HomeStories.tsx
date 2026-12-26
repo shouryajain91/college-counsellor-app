@@ -27,6 +27,8 @@ import { shortName } from '../lib/names';
 import { getUi, setUi } from '../lib/ui';
 import { PlanBanner } from './Home';
 import { ProgressCheck } from '../components/ProgressCheck';
+import { SharpenCard } from '../components/SharpenCard';
+import { hello } from '../lib/start';
 import { ScoreSheet } from './ScoreSheet';
 import type { AppState, Profile } from '../lib/types';
 
@@ -70,11 +72,11 @@ export function HomeStories() {
 
   return (
     <div className="ux2-home">
-      <TopBar title={`Hi ${p.name.split(' ')[0]}`} sub={sub} right={
+      <TopBar title={hello(p)} sub={sub} right={
         <>
           <button className="icon-btn" aria-label="All sections" onClick={() => setMenu(true)}><Menu size={22} /></button>
           <button className="icon-btn" aria-label="Alerts" onClick={() => nav.push({ name: 'alerts' })}><Bell size={22} />{unread > 0 && <span className="dot">{unread}</span>}</button>
-          <button className="avatar sm" aria-label="My profile" onClick={() => nav.push({ name: 'profile' })}>{p.name.slice(0, 1).toUpperCase()}</button>
+          <button className="avatar sm" aria-label="My profile" onClick={() => nav.push({ name: 'profile' })}>{p.name.slice(0, 1).toUpperCase() || <UserRound size={18} />}</button>
         </>
       } />
       <div className="page">
@@ -86,6 +88,7 @@ export function HomeStories() {
         )}
 
         <ProgressCheck />
+        <SharpenCard place="home" />
 
         <ProductCard product={plan.order[0]} big plan={plan} s={s} today={today} prepOn={prepOn} dailyToday={dailyToday}
           onScore={() => setScoreOpen(true)} onHide={hide} />

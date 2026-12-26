@@ -51,7 +51,7 @@ jobs:
           for v in colleges colleges-noscore; do
             google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,915 --dump-dom "file:///tmp/p.html#$v" | grep -o 'swipe-check[^<]*' || echo "swipe-check missing for $v"
           done
-          for v in story menu college exam get choose colleges colleges-noscore; do
+          for v in story menu college exam finish colleges colleges-noscore; do
             google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 --window-size=412,1400 --screenshot=/tmp/new-look-$v.png "file:///tmp/p.html#$v"
           done
       - name: Make the test app its own app

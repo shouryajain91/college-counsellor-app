@@ -1,7 +1,7 @@
 // Where the student was in the app, kept on the phone so that reopening the app (after Android closed it in the
 // background, or after an update switched in) carries on from the same screen, onboarding step and college filters.
 import type { Screen } from '../components/ui';
-import type { Profile } from './types';
+import type { StartState } from './start';
 
 const KEY = 'college-counsellor:ui:v1';
 
@@ -10,9 +10,10 @@ export interface UiState {
   stack?: Screen[];
   collegesTab?: 'foryou' | 'explore';
   explore?: ExploreFilters;
-  onboarding?: { step: number; draft: Profile };
-  /** The bottom-tab guide shown after onboarding: the step reached, or 'done'. */
-  tour?: number | 'done';
+  onboarding?: StartState;
+  /** Bottom tabs that still have their one-line tip to show, each on the first visit to that tab. Set when onboarding
+   *  ends, so students from older builds (which had a five-step guide instead) see none. */
+  tips?: string[];
   /** Set once the admin PIN was entered on this phone; only then does Profile show the Admin panel row. */
   adminUnlocked?: boolean;
   /** Wrong admin PIN tries in a row, and until when the PIN screen is locked after too many. */

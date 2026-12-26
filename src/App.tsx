@@ -65,14 +65,13 @@ const tabsFor = (prep: boolean) => (NEW_UX
   ? ALL_TABS.filter((t) => t.name !== 'chat' && t.name !== 'scholarships' && (prep || t.name !== 'prep'))
   : ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep')));
 
-/** The guide shown once after onboarding, one bottom tab at a time. */
-const TOUR: Record<TabName, string> = {
-  home: 'Home has your matches, your next exam dates and your saved colleges, all in one place.',
-  colleges: 'Colleges shows where you can get in, with your chances. Search any college, even by a short name like DTU.',
-  exams: 'Exams has the dates for every exam. Follow one to get reminders before each deadline.',
-  scholarships: 'Scholarships lists the schemes you qualify for and how much each one pays.',
-  prep: 'Prep has practice questions with full solutions. Do the Daily 10 each day and watch your scores climb.',
-  chat: 'Counsellor answers any question about colleges, cutoffs or exams, any time.',
+/** One line about a tab, shown on the student's first visit to it after onboarding. Home and the counsellor explain
+ *  themselves. It sits above the bar and blocks nothing (it was a five-step guide over Home until 26 Dec). */
+const TIP: Partial<Record<TabName, string>> = {
+  colleges: 'Where you can get in, with your chances. Search any college, even by a short name like DTU.',
+  exams: 'Dates for every exam. Follow one to get reminders before each deadline.',
+  scholarships: 'The schemes you qualify for and how much each one pays.',
+  prep: 'Practice questions with full solutions. Do the Daily 10 and watch your scores climb.',
 };
 
 function render(s: Screen) {
@@ -120,8 +119,7 @@ export default function App() {
   const [stack, setStack] = useState<Screen[]>(() => savedStack() ?? [{ name: 'home' }]);
   const [toast, setToast] = useState<string | null>(null);
   const [adminFromWelcome, setAdminFromWelcome] = useState(false);
-  const [tour, setTourState] = useState(() => getUi().tour);
-  const setTour = (t: number | 'done') => { setTourState(t); setUi({ tour: t }); };
+  const [tips, setTips] = useState<string[]>(() => getUi().tips ?? []);
   const stackRef = useRef(stack);
   stackRef.current = stack;
   const keyRef = useRef(0);
@@ -246,37 +244,30 @@ export default function App() {
 
   const top = stack[stack.length - 1];
   const rootTab = stack[0].name;
+  const tip = stack.length === 1 && tips.includes(rootTab) ? TIP[rootTab as TabName] : undefined;
+  const dropTip = (name: string) => { const left = tips.filter((t) => t !== name); if (left.length !== tips.length) { setTips(left); setUi({ tips: left }); } };
 
   let body;
   if (!hasProfile) {
-    body = adminFromWelcome && Admin ? staffOnly(Admin) : <Onboarding onAdmin={() => { if (STAFF) setAdminFromWelcome(true); }} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour(0); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTour('done'); showToast('Your saved data is back on this phone'); }} />;
+    body = adminFromWelcome && Admin ? staffOnly(Admin) : <Onboarding onAdmin={() => { if (STAFF) setAdminFromWelcome(true); }} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTips(getUi().tips ?? []); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTips([]); showToast('Your saved data is back on this phone'); }} />;
   } else {
     body = (
       <>
         <main className={`screen ${stack.length > 1 ? 'slide-in' : 'fade-in'}`} key={`${stack.length}-${keyRef.current}-${dataVersion}`}>{render(top)}</main>
-        {stack.length === 1 && typeof tour === 'number' && tour < TABS.length && (
-          <div className="tour" role="dialog" aria-label="How the app works">
-            <div className="tour-bubble" style={{ ['--tour-x' as string]: `${(tour + (NEW_UX && tour >= 2 ? 1 : 0) + 0.5) * (100 / (TABS.length + (NEW_UX ? 1 : 0)))}%` }}>
-              <small>{tour + 1} of {TABS.length}</small>
-              <p>{TOUR[TABS[tour].name]}</p>
-              <div className="tour-actions">
-                <button className="link small" onClick={() => { setTour('done'); nav.tab({ name: 'home' }); }}>Skip</button>
-                <button className="btn btn-primary btn-sm" onClick={() => {
-                  const next = tour + 1;
-                  if (next >= TABS.length) { setTour('done'); nav.tab({ name: 'home' }); } else { setTour(next); nav.tab({ name: TABS[next].name }); }
-                }}>{tour + 1 >= TABS.length ? 'Got it' : 'Next'}</button>
-              </div>
-            </div>
+        {tip && (
+          <div className="tab-tip" role="status">
+            <span>{tip}</span>
+            <button className="btn btn-sm" onClick={() => dropTip(rootTab)}>Got it</button>
           </div>
         )}
         {stack.length === 1 && (
           <nav className="tabbar">
             {TABS.map((t, i) => [
-              <button key={t.name} className={`${rootTab === t.name ? 'on' : ''}${typeof tour === 'number' && tour === i ? ' tour-hl' : ''}`} onClick={() => nav.tab({ name: t.name })}>
+              <button key={t.name} className={rootTab === t.name ? 'on' : ''} onClick={() => { dropTip(rootTab); nav.tab({ name: t.name }); }}>
                 <t.Icon size={22} strokeWidth={rootTab === t.name ? 2.4 : 1.8} aria-hidden />{t.label}
               </button>,
               // New look: the counsellor is a raised Ask button in the middle of the bar, not a tab of its own.
-              NEW_UX && i === (TABS.length >= 5 ? 2 : 1) ? <button key="ask" className={`ux-ask${rootTab === 'chat' ? ' on' : ''}`} aria-label="Ask the counsellor" onClick={() => nav.tab({ name: 'chat' })}><span><MessageCircle size={24} strokeWidth={2.2} aria-hidden /></span>Ask</button> : null,
+              NEW_UX && i === (TABS.length >= 5 ? 2 : 1) ? <button key="ask" className={`ux-ask${rootTab === 'chat' ? ' on' : ''}`} aria-label="Ask the counsellor" onClick={() => { dropTip(rootTab); nav.tab({ name: 'chat' }); }}><span><MessageCircle size={24} strokeWidth={2.2} aria-hidden /></span>Ask</button> : null,
             ])}
           </nav>
         )}

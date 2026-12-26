@@ -24,13 +24,10 @@ async function boot() {
   const store = await import('../../src/lib/store');
   const ui = await import('../../src/lib/ui');
   const hash = location.hash;
-  // #get and #choose open the onboarding steps after the questions, for the sample student's answers.
-  const pitch = ['#get', '#choose'].indexOf(hash);
-  if (pitch >= 0) {
-    const { questionsFor } = await import('../../src/screens/questions');
-    const n = questionsFor(DEMO, { onboarding: true }).filter((q) => q.id !== 'alerts').length;
+  // #finish opens the last onboarding screen, for the sample student's answers.
+  if (hash === '#finish') {
     store.setState((s) => ({ ...s, profile: null }));
-    ui.setUi({ onboarding: { step: n + pitch, draft: { ...DEMO, phone: undefined } } });
+    ui.setUi({ onboarding: { step: 9, draft: { ...DEMO, phone: undefined }, asked: { class: true, category: true }, v: 2 } });
     const { default: App } = await import('../../src/App');
     createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
     return;
@@ -41,7 +38,7 @@ async function boot() {
   const profile = noScore ? { ...DEMO, scores: { 'JEE Main': { status: 'upcoming' as const } } } : DEMO;
   store.setState((s) => ({ ...s, profile, shortlist: SHORTLIST, follows: { exams: ['JEE Main'], colleges: SHORTLIST } }));
   if (hash === '#colleges' || noScore) {
-    ui.setUi({ tour: 'done', collegesTab: 'foryou', stack: [{ name: 'colleges', mode: 'foryou' }] });
+    ui.setUi({ collegesTab: 'foryou', stack: [{ name: 'colleges', mode: 'foryou' }] });
     const { default: App } = await import('../../src/App');
     createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
     setTimeout(() => {
@@ -57,7 +54,7 @@ async function boot() {
     return;
   }
   // #college, #exam and #story open those views straight away, for the build's screenshots.
-  ui.setUi({ tour: 'done', stack: hash === '#college' ? [{ name: 'home' }, { name: 'college', id: 511 }] : hash === '#exam' ? [{ name: 'home' }, { name: 'exam', exam: 'JEE Main' }] : [{ name: 'home' }] });
+  ui.setUi({ stack: hash === '#college' ? [{ name: 'home' }, { name: 'college', id: 511 }] : hash === '#exam' ? [{ name: 'home' }, { name: 'exam', exam: 'JEE Main' }] : [{ name: 'home' }] });
   const { default: App } = await import('../../src/App');
   createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
   if (hash === '#menu') setTimeout(() => (document.querySelector('[aria-label="All sections"]') as HTMLButtonElement | null)?.click(), 1500);
