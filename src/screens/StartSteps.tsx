@@ -7,7 +7,7 @@ import { examInput, resultOut } from '../lib/scores';
 import { firstExams, scoresDue, stateExams, type Asked } from '../lib/start';
 import { STREAMS, streamInfo, streamOf } from '../lib/streams';
 import type { Profile } from '../lib/types';
-import { CATS, CLASSES, CORE_QUESTIONS, ExamPicker, pickStream, ScoreEditor, StatePicker, UNSURE } from './questions';
+import { CATS, classChoice, CLASSES, CORE_QUESTIONS, ExamPicker, pickStream, ScoreEditor, StatePicker, UNSURE } from './questions';
 
 export interface StepProps { p: Profile; set: (p: Profile) => void; asked: Asked; tap: (a: Asked) => void }
 const why = (id: string, p: Profile) => CORE_QUESTIONS.find((q) => q.id === id)!.why(p);
@@ -34,8 +34,8 @@ export function YouStep({ p, set, asked, tap }: StepProps) {
       </label>
       <div className="es-block">
         <h2 className="es-label">What class are you in?</h2>
-        <div className="es-three" role="group" aria-label="Class">
-          {CLASSES.map((c) => <Pick key={c.value} on={!!asked.class && p.classLevel === c.value} label={c.value === 'other' ? 'Finished 12' : c.label} onClick={() => { set({ ...p, classLevel: c.value }); tap({ class: true }); }} />)}
+        <div className="es-two es-class" role="group" aria-label="Class">
+          {CLASSES.map((c) => <Pick key={c.value} on={!!asked.class && classChoice(p.classLevel) === c.value} label={c.label} onClick={() => { set({ ...p, classLevel: c.value }); tap({ class: true }); }} />)}
         </div>
       </div>
       <div className="es-block">

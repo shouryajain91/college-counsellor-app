@@ -550,7 +550,7 @@ async function onboard(page, p, { step, tap, keyboard }) {
     await step(`Onboarding: ${title}`, { top: true });
     if (/Tell us about you/i.test(title)) {
       if (await cont.isEnabled()) find('moderate', 'onboarding', 'Continue is on before a class and stream are picked');
-      await pickTile(page, p.cls === 'Finished Class 12' ? 'Finished 12' : p.cls);
+      await pickTile(page, p.cls === 'Class 11' ? p.cls : 'Class 12 or finished');
       await pickTile(page, p.stream);
       const box = page.locator('.wizard-body input.es-input');
       await keyboard(box, 'name');

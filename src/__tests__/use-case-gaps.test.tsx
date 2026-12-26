@@ -8,7 +8,7 @@ import { buildMock, canBuild, mockMarks, paperPlan, scoreMock } from '../lib/pre
 import type { Question } from '../lib/prep/types';
 import { classLevelOf, setState } from '../lib/store';
 import type { Profile } from '../lib/types';
-import { CLASSES } from '../screens/questions';
+import { classChoice, CLASSES } from '../screens/questions';
 import { Home } from '../screens/Home';
 
 const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
@@ -18,7 +18,8 @@ const student = (over: Partial<Profile> = {}): Profile => ({
 
 describe('no drop-year option', () => {
   it('is gone from sign-up, and an old drop-year profile reads as finished class 12', () => {
-    expect(CLASSES.map((c) => c.value)).toEqual(['11', '12', 'other']);
+    expect(CLASSES.map((c) => c.value)).toEqual(['11', '12']);
+    expect(classChoice('other')).toBe('12');
     expect(classLevelOf('dropper')).toBe('other');
     expect(classLevelOf('11')).toBe('11');
     expect(classLevelOf('12')).toBe('12');

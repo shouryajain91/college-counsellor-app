@@ -83,6 +83,14 @@ describe('exams start short, with the state exam in view', () => {
 });
 
 describe('the first screen', () => {
+  test('class 12 and finished class 12 are one choice, and an older answer still shows', () => {
+    const out = html(<YouStep {...step(emptyProfile())} />);
+    expect(out).toContain('Class 12 or finished');
+    expect(out).not.toContain('Finished 12');
+    expect(html(<YouStep {...step({ ...emptyProfile(), classLevel: 'other' }, { class: true })} />)).toMatch(/aria-pressed="true"[^>]*><strong>Class 12 or finished/);
+    expect(questionsFor(emptyProfile()).find((q) => q.id === 'class')!.summary({ ...emptyProfile(), classLevel: 'other' })).toBe('Class 12 or finished');
+  });
+
   test('the name comes first, then class and subject', () => {
     const out = html(<YouStep {...step(emptyProfile())} />);
     expect(out.indexOf('First name')).toBeGreaterThan(0);
