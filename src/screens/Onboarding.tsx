@@ -9,7 +9,7 @@ import { getUi, setUi } from '../lib/ui';
 import type { Profile } from '../lib/types';
 import { Demo } from './Demo';
 import { Restore } from './Restore';
-import { StartFinish } from './StartFinish';
+import { StartFinish, type StartAt } from './StartFinish';
 import { ExamsStep, PlaceStep, ScoresStep, YouStep } from './StartSteps';
 import { emptyProfile } from './questions';
 
@@ -17,13 +17,14 @@ import { emptyProfile } from './questions';
 export const TIP_TABS = ['colleges', 'exams', 'scholarships', 'prep'];
 
 /** The start: a welcome, three screens of taps (lib/start.ts), then an optional number. */
-export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: () => void; onRestored?: () => void }) {
+export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: (at?: StartAt) => void; onRestored?: () => void }) {
   // Carry on from the same screen if the app was closed part-way.
   const [saved] = useState(() => resumeStart(getUi().onboarding));
   const [step, setStep] = useState(saved?.step ?? -1);
   const [draft, setDraft] = useState<Profile>(() => saved?.draft ?? emptyProfile());
   const [asked, setAsked] = useState<Asked>(saved?.asked ?? {});
   const [finding, setFinding] = useState(false);
+  const [opens, setOpens] = useState<StartAt>('home');
   const [demo, setDemo] = useState(false);
   const [restore, setRestore] = useState(false);
   // Admin sign-in is hidden from students: seven quick taps on the badge opens it.
@@ -46,11 +47,22 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
       setUi({ onboarding: undefined, tips: TIP_TABS });
       setState((s) => ({ ...s, profile: { ...draft, name: draft.name.trim() }, follows: { ...s.follows, exams: [...new Set([...s.follows.exams, ...follows])] } }));
       // They just chose to go on without a number, so Home leaves it for a couple of days.
-      if (!draft.phone) restAsk('home', 2);
-      onDone();
+      // Someone who opened the scholarships tile hasn't answered that choice, so Home still offers it.
+      if (!draft.phone && opens === 'home') restAsk('home', 2);
+      onDone(opens);
     }, 900);
     return () => clearTimeout(t);
   }, [finding]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (finding && opens === 'scholarships') {
+    return (
+      <div className="finding">
+        <div className="pulse"><Wallet size={40} /></div>
+        <h2>Opening your scholarships</h2>
+        <p className="muted">Matched to your state, category and exams. Going back takes you to Home.</p>
+      </div>
+    );
+  }
 
   if (finding) {
     return (
@@ -108,7 +120,7 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
       <span className="step-count">{at + 1}/{steps.length}</span>
     </div>
   );
-  if (name === 'finish') return <StartFinish p={draft} set={setDraft} head={head} onFinish={(p) => { setDraft(p); setFinding(true); }} />;
+  if (name === 'finish') return <StartFinish p={draft} set={setDraft} head={head} onFinish={(p, at = 'home') => { setDraft(p); setOpens(at); setFinding(true); }} />;
 
   const need = missing(name, draft, asked);
   const props = { p: draft, set: setDraft, asked, tap: (a: Asked) => setAsked({ ...asked, ...a }) };

@@ -5,7 +5,7 @@ import type { Profile } from '../lib/types';
 import { data } from '../lib/data';
 import { BASE_ORDER, daysBetween, examsToSuggest, homePlan, mainExam, stageFor } from '../lib/homePlan';
 import { namesADate, topStories } from '../lib/productStories';
-import { readyLines, StartFinish } from '../screens/StartFinish';
+import { readyLines, schemeHook, StartFinish } from '../screens/StartFinish';
 import { examsOf } from '../lib/streams';
 
 const profile: Profile = {
@@ -84,10 +84,30 @@ describe('CC v2 date titles', () => {
 
 describe('CC v2 last onboarding screen', () => {
   const show = (p: typeof profile) => renderToString(<StartFinish p={p} set={() => {}} head={null} onFinish={() => {}} />);
-  it('shows three quiet lines worked out from the answers', () => {
+  it('puts scholarships on a highlighted tile first, with colleges and the next date quiet below', () => {
     const lines = readyLines(profile, '2026-12-21');
-    expect(lines.map((x) => x.key)).toEqual(['col', 'date', 'sch']);
+    expect(lines.map((x) => x.key)).toEqual(['col', 'date']);
     for (const x of lines) { expect(x.text.length).toBeGreaterThan(10); expect(x.sub.length).toBeGreaterThan(10); }
+    const html = show({ ...profile, phone: undefined });
+    expect(html).toContain('sch-hook');
+    expect(html.indexOf('sch-hook')).toBeLessThan(html.indexOf('pitch-row'));
+    expect(html).toContain('See my scholarships');
+  });
+
+  it('the tile counts what the Scholarships page shows, and names no loan or rare case as the example', () => {
+    const x = schemesFor(profile);
+    const hook = schemeHook(profile);
+    const reach = predictAll(profile).filter((y) => y.chance !== 'Unlikely').map((y) => y.college.id);
+    const page = myScholarships(profile, { shortlist: [], follows: { colleges: [] } }, reach);
+    if (page.length) expect(hook.n).toBe(page.length); else expect(hook.n).toBe(data.scholarships.length);
+    expect(x.atColleges).toBeGreaterThanOrEqual(0);
+    for (const e of hook.list) expect(e.amount).not.toMatch(/loan|set by the scheme/i);
+  });
+
+  it('opens Scholarships with a way back to Home', () => {
+    setState((s) => ({ ...s, profile }));
+    const page = renderToString(<NavContext.Provider value={{ push() {}, back() {}, tab() {}, toast() {} }}><Scholarships from="home" /></NavContext.Provider>);
+    expect(page).toContain('aria-label="Back"');
   });
 
   it('offers WhatsApp or exploring on that same screen, with the disclaimer', () => {
@@ -98,10 +118,10 @@ describe('CC v2 last onboarding screen', () => {
     expect(html).not.toContain('type="checkbox"');
   });
 
-  it('asks for consent only once there is a number', () => {
+  it('asks for no second consent once there is a number', () => {
     const html = show({ ...profile, phone: '9876543210', whatsapp: undefined });
-    expect(html).toContain('Also send them on WhatsApp');
-    expect(html).not.toMatch(/type="checkbox"[^>]*checked/);
-    expect(html).toContain('Save my number');
+    expect(html).toContain('Reply STOP any time');
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).toContain('Turn on alerts');
   });
 });

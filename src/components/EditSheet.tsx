@@ -14,10 +14,11 @@ export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose
   return (
     <Sheet open onClose={onClose} title={q.title(draft)} footer={
       <button className="btn btn-primary btn-block btn-lg" disabled={!q.valid(draft)} onClick={() => {
-        setState((x) => ({ ...x, profile: { ...draft, name: draft.name.trim() } }));
+        const done = q.onSave ? q.onSave(draft) : draft;
+        setState((x) => ({ ...x, profile: { ...done, name: done.name.trim() } }));
         onClose();
         onSaved?.();
-      }}>Save</button>
+      }}>{q.save ?? 'Save'}</button>
     }>
       <WhyGet why={q.why(draft)} get={whatYouGet(q, draft)} />
       <div className="q-input">{q.render(draft, setDraft)}</div>

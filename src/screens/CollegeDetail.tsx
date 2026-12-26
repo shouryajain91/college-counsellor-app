@@ -297,6 +297,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           {(exams.length > 0 || examChips.own.length > 0 || examChips.nri.length > 0) && (
             <Section title="Exams that lead here">
               {exams.length > 0 && <div className="chips">{exams.map((e) => <button key={e} className="chip" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}</div>}
+              {exams.includes('JEE Advanced') && <p className="fine">JEE Advanced comes after JEE Main: only the top 2.5 lakh in JEE Main may sit it.</p>}
               {examChips.own.length > 0 && (
                 <>
                   <p className="fine">The college's own {examChips.own.length > 1 ? 'tests' : 'test'}:</p>

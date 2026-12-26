@@ -6,7 +6,7 @@ import { CHANCE_LABEL, type Reason } from '../lib/why';
 
 export type Screen =
   | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string } | { name: 'college'; id: number; from?: 'chat' | 'alerts' }
-  | { name: 'exams' } | { name: 'exam'; exam: string; from?: 'chat' | 'alerts' } | { name: 'scholarships'; from?: 'chat' } | { name: 'alerts' }
+  | { name: 'exams' } | { name: 'exam'; exam: string; from?: 'chat' | 'alerts' } | { name: 'scholarships'; from?: 'chat' | 'home' } | { name: 'alerts' }
   | { name: 'chat'; prompt?: string; from?: 'alerts'; college?: { id: number; name: string } } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'privacy' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
   | { name: 'similar'; id: number; route?: string; key?: string } | { name: 'compare' } | { name: 'choices' }
   | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepExams' } | { name: 'prepPapers' } | { name: 'prepImport' }

@@ -17,7 +17,7 @@ import { collegesToWatch, daysBetween, homePlan, PRODUCT_NAME, STAGE_WORDS, URGE
 import { topStories } from '../lib/productStories';
 import { hasAnyScore } from '../lib/predict';
 import { anyExpected, awaitingScore } from '../lib/scores';
-import { evalAll } from '../lib/scholarships';
+import { schemesFor } from '../lib/schemes';
 import { useStore } from '../lib/store';
 import { matches } from '../lib/why';
 import { hasPrep, showPrepTab } from '../lib/prep/bank';
@@ -201,9 +201,9 @@ function cardLine(product: Product, plan: HomePlan, s: AppState, today: string, 
     return prepOn ? `${left} · ${dailyToday >= 10 ? 'today\'s ten done' : `${dailyToday} of today's ten done`}` : left;
   }
   if (product === 'scholarships') {
-    const all = evalAll(p);
-    const yes = all.filter((r) => r.verdict === 'Eligible').length;
-    const maybe = all.filter((r) => r.verdict === 'Possibly').length;
+    const x = schemesFor(p, s);
+    const yes = x.yes.length;
+    const maybe = x.maybe.length;
     return yes ? `You qualify for ${yes}${maybe ? `, and maybe ${maybe} more` : ''}` : maybe ? `You may qualify for ${maybe}` : 'Schemes checked against your profile';
   }
   if (product === 'counsellor') return 'Ask about colleges, exams, fees or dates';

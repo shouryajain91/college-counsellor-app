@@ -249,7 +249,7 @@ export default function App() {
 
   let body;
   if (!hasProfile) {
-    body = adminFromWelcome && Admin ? staffOnly(Admin) : <Onboarding onAdmin={() => { if (STAFF) setAdminFromWelcome(true); }} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTips(getUi().tips ?? []); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTips([]); showToast('Your saved data is back on this phone'); }} />;
+    body = adminFromWelcome && Admin ? staffOnly(Admin) : <Onboarding onAdmin={() => { if (STAFF) setAdminFromWelcome(true); }} onDone={(at) => { keyRef.current++; setStack(at === 'scholarships' ? [{ name: 'home' }, { name: 'scholarships', from: 'home' }] : [{ name: 'home' }]); setTips(getUi().tips ?? []); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTips([]); showToast('Your saved data is back on this phone'); }} />;
   } else {
     body = (
       <>

@@ -76,6 +76,25 @@ describe('How to get in timeline', () => {
   });
 });
 
+describe('How to get in: JEE Advanced colleges (Shourya, 26 Dec 2026)', () => {
+  it('shows one JEE Advanced way at an IIT, with JEE Main as its first step', () => {
+    const iit = base({ id: 'josaa-iit', name: 'JoSAA (IITs)', exams: [
+      { e: 'JEE Advanced', db: 'JEE Advanced', use: 'Category rank in JEE Advanced decides allotment' },
+      { e: 'JEE Main (Paper 1)', db: 'JEE Main', use: 'Qualifier only: top 2.5 lakh may sit JEE Advanced. JEE Main rank is not used for IIT allotment' },
+    ] });
+    const w = waysIn([iit]);
+    expect(w.map((x) => x.label)).toEqual(['JEE Advanced']);
+    expect(w[0].first).toBe('JEE Main');
+  });
+  it('keeps JEE Main as its own way where it gets a seat by itself (best of the two ranks)', () => {
+    const iiitb = base({ id: 'own', name: 'IIIT Bangalore', exams: [
+      { e: 'JEE Main', db: 'JEE Main', use: 'valid JEE Main score required; merit on best AIR of JEE Main or JEE Advanced' },
+      { e: 'JEE Advanced', db: 'JEE Advanced', use: 'AIR may be used instead of JEE Main AIR if better' },
+    ] });
+    expect(waysIn([iiitb]).map((x) => x.label).sort()).toEqual(['JEE Advanced', 'JEE Main']);
+  });
+});
+
 describe('How to get in: exams tied to courses', () => {
   const jac = base({ id: 'jac-delhi', name: 'JAC Delhi', progs: ['CSE', 'ECE', 'CSD'], nprogs: 3, exams: [
     { e: 'JEE Main (Paper 1)', db: 'JEE Main', use: 'rank', p: ['CSE', 'ECE', 'CSD'], np: 3, allp: false },

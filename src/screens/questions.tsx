@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
 import { examTileLine } from '../lib/examInfo';
 import { examDateConf, fmtDate, sureTag, todayISO } from '../lib/format';
+import { badStart, phoneDigits, typePhone, validPhone } from '../lib/phone';
 import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
 import { goalOptions, STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
 import { STAGES } from '../lib/progress';
@@ -22,6 +23,9 @@ export interface Question {
   optional?: boolean;
   valid: (p: Profile) => boolean;
   render: (p: Profile, set: (p: Profile) => void) => React.ReactNode;
+  /** The button's words in the sheet when "Save" doesn't say enough, and what saving adds to the answer. */
+  save?: string;
+  onSave?: (p: Profile) => Profile;
   /** One line for the profile summary. */
   summary: (p: Profile) => string;
 }
@@ -367,7 +371,7 @@ export const PHONE_QUESTION: Question = {
   why: () => "It lets you use the online counsellor, the same one as on WhatsApp and the website, and get WhatsApp alerts if you turn them on. It's saved on College Finder's server for these only.",
   valid: (p) => validPhone(p.phone),
   render: (p, set) => <><PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} /><NameIfBlank p={p} set={set} /></>,
-  summary: (p) => (validPhone(p.phone) ? `+91 ${digits(p.phone)}` : 'Not added'),
+  summary: (p) => (validPhone(p.phone) ? `+91 ${phoneDigits(p.phone)}` : 'Not added'),
 };
 
 export const WHATSAPP_QUESTION: Question = {
@@ -380,19 +384,27 @@ export const WHATSAPP_QUESTION: Question = {
   summary: (p) => (p.whatsapp ? 'On' : 'Off'),
 };
 
-/** The number with the WhatsApp choice (not ticked), asked where reminders come up: Home and Alerts. */
+/** What the student gets on WhatsApp, said on the choice itself, so choosing it once is the opt-in. */
+export const WA_GET = 'A message before form deadlines, exam days and counselling rounds, and when results come out, for your exams and colleges. Reply STOP any time to stop.';
+
+/** Records the one WhatsApp choice. A yes given earlier keeps its own time. */
+export const waOptIn = (p: Profile): Profile => (validPhone(p.phone)
+  ? { ...p, phone: phoneDigits(p.phone), whatsapp: true, whatsappAt: (p.whatsapp && p.whatsappAt) || new Date().toISOString() } : p);
+
+/** Alerts on WhatsApp, asked where reminders come up: Home and Alerts. Saving the number is the yes. */
 export const ALERTS_QUESTION: Question = {
   id: 'alerts',
-  title: () => 'Where should we send your alerts?',
+  title: () => 'Get alerts on WhatsApp',
   why: PHONE_QUESTION.why,
   valid: (p) => validPhone(p.phone),
   render: (p, set) => (
     <div className="alerts-step">
       <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />
       <NameIfBlank p={p} set={set} />
-      <WhatsAppConsent p={p} set={set} />
     </div>
   ),
+  save: 'Turn on alerts',
+  onSave: waOptIn,
   summary: () => '',
 };
 
@@ -408,18 +420,19 @@ export function NameIfBlank({ p, set }: { p: Profile; set: (p: Profile) => void 
   );
 }
 
-const digits = (x: string | undefined) => String(x ?? '').replace(/\D/g, '').replace(/^(91|0)(?=[6-9]\d{9}$)/, '');
-export const validPhone = (x: string | undefined) => /^[6-9]\d{9}$/.test(digits(x));
+export { validPhone };
 
-export function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const bad = value.replace(/\D/g, '').length >= 10 && !validPhone(value);
+/** Ten digits and no more. +91, 0091 or a 0 in front, pasted or filled in by the phone, is dropped (lib/phone.ts). */
+export function PhoneInput({ value, onChange, focus, label = 'Mobile number' }: { value: string; onChange: (v: string) => void; focus?: boolean; label?: string }) {
+  const extra = useRef('');
+  const shown = phoneDigits(value);
   return (
     <>
       <div className="phone-input"><span>+91</span>
-        <input className="big-input" inputMode="tel" autoComplete="tel-national" maxLength={14} value={value} placeholder="10-digit mobile number"
-          onChange={(e) => onChange(e.target.value.replace(/[^\d +-]/g, ''))} />
+        <input className="big-input" inputMode="numeric" autoComplete="tel-national" aria-label={label} autoFocus={focus} value={shown} placeholder="10-digit mobile number"
+          onChange={(e) => { const next = typePhone(shown, extra.current, e.target.value); extra.current = next.extra; onChange(next.value); }} />
       </div>
-      {bad && <p className="err">Enter a 10-digit Indian mobile number.</p>}
+      {badStart(shown) && <p className="err">Indian mobile numbers start with 6, 7, 8 or 9.</p>}
     </>
   );
 }
@@ -494,7 +507,7 @@ const GETS: Record<string, (p: Profile) => string> = {
   budget: () => 'Colleges you can afford shown first, and scholarships that bring the fees down.',
   phone: () => 'Answers from the online counsellor, the same one as on WhatsApp and the website.',
   whatsapp: () => 'A WhatsApp message before each deadline, exam day and result, with a link to the official page.',
-  alerts: () => 'Reminders before every date of the exams you keep on, each with a link to the official page.',
+  alerts: () => WA_GET,
   income: () => 'The scholarships you qualify for, with how much each one pays.',
   marks: () => 'Merit scholarships that pick students by board marks, if you qualify.',
 };

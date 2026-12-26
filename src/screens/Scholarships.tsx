@@ -20,7 +20,7 @@ const LEVEL_IC = { central: <Landmark size={18} />, state: <BadgeIndianRupee siz
 
 const collegeOf = (x: Scholarship) => (x.level === 'college' && x.college_ids?.length ? collegeById.get(x.college_ids[0])?.name ?? null : null);
 
-export function Scholarships({ from }: { from?: 'chat' } = {}) {
+export function Scholarships({ from }: { from?: 'chat' | 'home' } = {}) {
   const nav = useNav();
   const s = useStore((x) => x);
   const p = s.profile!;
@@ -45,7 +45,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
 
   return (
     <>
-      <TopBar title="Scholarships" back={from === 'chat'} />
+      <TopBar title="Scholarships" back={!!from} />
       <div className="page">
         <div className="seg">
           <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>For me</button>

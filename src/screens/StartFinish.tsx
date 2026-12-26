@@ -1,53 +1,75 @@
-// The last screen of the start in CC v2: what is ready for this student in three quiet lines, then one choice, alerts on
-// WhatsApp (which asks for the number right there) or exploring the app, with the disclaimer. It joins the "how we can
-// help", "how should we keep you on track" and number screens (Shourya's sketch, 21 Dec; "what you get" felt too
-// forceful, 26 Dec). Every figure is worked out from the student's own answers; nothing is made up.
+// The last screen of the start in CC v2: the student's scholarships on one highlighted tile (Shourya, 26 Dec: "that is an
+// hook for student to use app"), colleges and the next date in two quiet lines, then one choice, alerts on WhatsApp
+// (which asks for the number right there), or exploring the app, with the disclaimer. It joins the "how we can help",
+// "how should we keep you on track" and number screens (Shourya's sketch, 21 Dec; "what you get" felt too forceful,
+// 26 Dec). Every figure is worked out from the student's own answers; nothing is made up.
 import { useMemo, useState } from 'react';
-import { ArrowRight, BellRing, CalendarClock, GraduationCap, ShieldAlert, Wallet } from 'lucide-react';
-import { WhyGet } from '../components/ui';
+import { ArrowRight, CalendarClock, GraduationCap, ShieldAlert, Wallet } from 'lucide-react';
+import { WaAsk } from '../components/WaAsk';
 import { cutoffsByCollege, data } from '../lib/data';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
+import { phoneNeed } from '../lib/phone';
 import { hasAnyScore } from '../lib/predict';
-import { evalAll } from '../lib/scholarships';
+import { examples, schemesFor } from '../lib/schemes';
 import { firstName, nextDate } from '../lib/start';
 import { routeInStream, streamInfo, streamOf } from '../lib/streams';
 import type { Profile } from '../lib/types';
 import { matches } from '../lib/why';
-import { NameIfBlank, PHONE_QUESTION, PhoneInput, validPhone, WhatsAppConsent } from './questions';
+import { waOptIn } from './questions';
 
-export interface FinishProps { p: Profile; set: (p: Profile) => void; head: React.ReactNode; onFinish: (p: Profile) => void }
+export type StartAt = 'home' | 'scholarships';
+export interface FinishProps { p: Profile; set: (p: Profile) => void; head: React.ReactNode; onFinish: (p: Profile, at?: StartAt) => void }
 export const DISCLAIMER = 'This information is for guidance only. Please check the official sites, as we can\'t take responsibility for its accuracy.';
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
 
-/** Colleges, dates and scholarships, one line each, from the student's own answers. */
+/** Colleges and dates, one quiet line each, from the student's own answers. */
 export function readyLines(p: Profile, today = todayISO()): { key: string; Icon: typeof Wallet; text: string; sub: string }[] {
   const stream = streamOf(p);
   const inStream = data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream)));
   const home = inStream.filter((c) => c.state === p.homeState).length;
   const strong = hasAnyScore(p) ? matches(p).filter((x) => x.chance === 'Safe').length : 0;
   const next = nextDate(p, today);
-  const sch = evalAll(p);
-  const yes = sch.filter((r) => r.verdict === 'Eligible' && r.best).length;
-  const maybe = sch.filter((r) => r.verdict === 'Possibly').length;
   return [
     { key: 'col', Icon: GraduationCap, text: strong ? `${fmt(strong)} colleges where your chances are strong` : `${fmt(inStream.length)} ${streamInfo(stream).label.toLowerCase()} colleges to explore`,
       sub: home ? `${fmt(home)} in ${p.homeState}, where home-state seats often close at easier ranks` : 'With fees, placements and every exam that leads there' },
     { key: 'date', Icon: CalendarClock, text: next ? next.title : 'Reminders for every form, exam and result', sub: next ? `Your next date: ${fmtDate(next.date)}${sureTag(next.conf)}. This phone will remind you` : 'On this phone, the day before and on the day' },
-    { key: 'sch', Icon: Wallet, text: yes ? `${yes} scholarship${yes === 1 ? '' : 's'} you qualify for` : maybe ? `${maybe} scholarships you may qualify for` : 'Scholarships checked against your profile',
-      sub: yes && maybe ? `And ${maybe} more to check with a few answers` : 'A few more answers under Scholarships settle it' },
   ];
+}
+
+/** The scholarships tile's words. The count is the one on the Scholarships page it opens. */
+export function schemeHook(p: Profile): { n: number; head: string; sub: string; list: { amount: string; name: string }[] } {
+  const x = schemesFor(p);
+  const n = x.yes.length + x.maybe.length;
+  const more = x.atColleges > 0 ? ` Colleges give ${fmt(x.atColleges)} more of their own.` : '';
+  if (!n) return { n: data.scholarships.length, head: 'scholarships to check', sub: `Add your family income and marks, and we show the ones you can get.${more}`, list: [] };
+  return {
+    n, head: `scholarship${n === 1 ? '' : 's'} could be yours`, list: examples(x),
+    sub: `${x.yes.length ? `You already qualify for ${x.yes.length === n ? (n === 1 ? 'it' : 'all of them') : x.yes.length}.${x.maybe.length ? ' A few answers settle the rest.' : ''}` : 'A few answers, like your family income, settle which.'}${more}`,
+  };
 }
 
 export function StartFinish({ p, set, head, onFinish }: FinishProps) {
   const lines = useMemo(() => readyLines(p), [p.scores, p.homeState, p.category, p.stream]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sch = useMemo(() => schemeHook(p), [p.scores, p.homeState, p.category, p.stream]); // eslint-disable-line react-hooks/exhaustive-deps
   const [wa, setWa] = useState(() => !!p.phone);
-  const ok = validPhone(p.phone);
-  const without = () => onFinish({ ...p, phone: undefined, whatsapp: undefined, whatsappAt: undefined });
+  const need = wa ? phoneNeed(p.phone) : null;
+  const without = (at?: StartAt) => onFinish({ ...p, phone: undefined, whatsapp: undefined, whatsappAt: undefined }, at);
   return (
     <div className="wizard pitch">
       {head}
       <div className="wizard-body" key="finish">
         <h1 className="q-title">You're all set{firstName(p) ? `, ${firstName(p)}` : ''}</h1>
+        <button type="button" className="sch-hook" onClick={() => without('scholarships')}>
+          <span className="sch-hook-tag"><Wallet size={15} aria-hidden /> Money for your course</span>
+          <span className="sch-hook-n"><strong>{fmt(sch.n)}</strong> {sch.head}</span>
+          {sch.list.length > 0 && (
+            <span className="sch-hook-list">
+              {sch.list.map((x) => <span key={x.name}><strong>{x.amount}</strong><small>{x.name}</small></span>)}
+            </span>
+          )}
+          <small className="sch-hook-sub">{sch.sub}</small>
+          <span className="sch-hook-go">See my scholarships <ArrowRight size={17} aria-hidden /></span>
+        </button>
         <div className="pitch-list calm">
           {lines.map((x) => (
             <div key={x.key} className="pitch-row">
@@ -56,27 +78,13 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
             </div>
           ))}
         </div>
-        {!wa ? (
-          <button className="pitch-choice pitch-wa" onClick={() => setWa(true)}>
-            <span className="pitch-icon"><BellRing size={20} /></span>
-            <span className="pitch-text"><strong>Get alerts on WhatsApp too</strong><small>Optional. Needs your mobile number, and you can add it any time.</small></span>
-            <ArrowRight size={18} />
-          </button>
-        ) : (
-          <div className="es-block es-wa">
-            <h2 className="es-label">Your mobile number</h2>
-            <WhyGet get="For WhatsApp alerts and answers from the counsellor." why={PHONE_QUESTION.why(p)} />
-            <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />
-            {ok && <NameIfBlank p={p} set={set} />}
-            {ok && <WhatsAppConsent p={p} set={set} />}
-          </div>
-        )}
+        <WaAsk p={p} set={set} open={wa} onOpen={() => setWa(true)} />
         <p className="pitch-disclaimer"><ShieldAlert size={16} /><span>{DISCLAIMER}</span></p>
       </div>
       <div className="wizard-foot">
-        {wa && <button className="btn btn-ghost" onClick={without}>Skip</button>}
-        <button className="btn btn-primary btn-lg grow" disabled={wa && !ok} onClick={() => (wa ? onFinish(p) : without())}>
-          {wa ? (p.whatsapp ? 'Turn on alerts' : 'Save my number') : 'Explore the app'} <ArrowRight size={18} />
+        {wa && <button className="btn btn-ghost" onClick={() => without()}>Skip</button>}
+        <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} disabled={!!need} onClick={() => (wa ? onFinish(waOptIn(p)) : without())}>
+          {need ?? <>{wa ? 'Turn on alerts' : 'Explore the app'} <ArrowRight size={18} /></>}
         </button>
       </div>
     </div>

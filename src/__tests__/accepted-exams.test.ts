@@ -17,6 +17,12 @@ describe('every exam route on a college page', () => {
     expect(c.main).toEqual(['JEE Main', 'SAT']);
   });
 
+  test('JEE Main that only lets students sit JEE Advanced is not listed as a way in (IITs, 26 Dec 2026)', () => {
+    const c = collegeExamChips(['JEE Advanced'], [a('JEE Advanced'), { e: 'JEE Main', l: true, n: false, s: true }], 'Engineering');
+    expect(c.main).toEqual(['JEE Advanced']);
+    expect(collegeExamChips([], [a('JEE Main'), a('JEE Advanced')], 'Engineering').main).toEqual(['JEE Main', 'JEE Advanced']);
+  });
+
   test('an exam only for NRI or foreign seats is listed apart, not with the general routes', () => {
     const c = collegeExamChips(['BITSAT'], [a('BITSAT'), a('SAT', true, true)], 'Engineering');
     expect(c.main).toEqual(['BITSAT']);

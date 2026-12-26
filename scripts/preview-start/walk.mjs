@@ -49,9 +49,9 @@ for (let i = 0; i < 30; i++) {
   else if (/entrance exams|Which exams are you/i.test(title)) await tap(page.locator('.ep-tile').filter({ hasText: 'MHT CET' }));
   else if (/Tell us about you/i.test(title)) {
     await shot(`${title} (as it opens)`, false);
+    await type(page.locator('.es-input'), 'Aarav');
     await tap(page.locator('.es-pick').filter({ hasText: /^Class 12/ }));
     await tap(page.locator('.es-pick').filter({ hasText: /^Engineering/ }));
-    await type(page.locator('.es-input'), 'Aarav');
   } else if (/Your state and category/i.test(title)) {
     await shot(`${title} (as it opens)`, false);
     await type(page.locator('.state-picker input'), 'Maha');
@@ -63,14 +63,15 @@ for (let i = 0; i < 30; i++) {
   await shot(title);
   // The last screen also takes a number, then goes on without it: nothing of it may be saved.
   if (/You're all set/i.test(title)) {
-    if (await page.locator('.pitch-wa').count()) await page.locator('.pitch-wa').click();
-    await page.locator('.phone-input input').fill('9000000101');
-    if (await page.locator('.consent input').isChecked()) errors.push('WhatsApp is ticked before the student chose it');
+    await page.locator('button.es-wa-card').click();
+    await page.locator('.phone-input input').fill('+91 90000 00101');
+    const box = await page.locator('.phone-input input').inputValue();
+    if (box !== '9000000101') errors.push(`A pasted +91 number became "${box}"`);
+    if (await page.locator('.wizard input[type="checkbox"]').count()) errors.push('A second consent is asked');
     await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
     await shot(`${title} (with a number)`, false);
     const skip = page.locator('.wizard-foot .btn-ghost');
-    if (await skip.count()) { await tap(skip); continue; }
-    await page.locator('.phone-input input').fill('');
+    await tap(skip); continue;
   }
   // CC v2 before: "How should we keep you on track?" has two big choices in place of a button.
   if (!(await cont.count())) { await tap(page.locator('.pitch-app')); continue; }
@@ -93,6 +94,40 @@ if (await page.locator('.es-later').count()) {
   if (await page.locator('.tab-tip').count()) errors.push('"Got it" does not close the tip');
   await page.locator('.es-later .btn-primary').click();
   await shot('Asked later, in place', false);
+}
+// The short start again, without pictures, for the other ways to end it.
+const again = async (end) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
+  const q = await c.newPage();
+  q.on('pageerror', (e) => errors.push(String(e)));
+  await q.goto(`file://${path.resolve(file)}`);
+  await q.locator('.welcome-cta .btn-primary').click();
+  const pick = (re) => q.locator('.es-pick').filter({ hasText: re }).click();
+  const on = () => q.locator('.wizard-foot .btn-primary').click();
+  await pick(/^Class 12/); await pick(/^Engineering/); await on();
+  await q.locator('.state-picker input').fill('Maha'); await q.locator('.state').filter({ hasText: 'Maharashtra' }).click();
+  await pick(/^General/); await on(); await on();
+  await end(q);
+  await q.waitForSelector('main.screen', { timeout: 15000 });
+  await q.waitForTimeout(600);
+  const kept = await q.evaluate(() => JSON.parse(localStorage.getItem('college-counsellor:v1') ?? '{}').profile ?? {});
+  return { q, c, kept };
+};
+if (/easy|after/.test(name)) {
+  const yes = await again(async (q) => {
+    await q.locator('button.es-wa-card').click();
+    const box = q.locator('.phone-input input');
+    await box.pressSequentially('919000000101');
+    if (await box.inputValue() !== '9000000101') errors.push(`Typing 91 and the number gave "${await box.inputValue()}"`);
+    await box.press('5');
+    if (await box.inputValue() !== '9000000101') errors.push('An eleventh digit was kept');
+    await box.fill('90000');
+    if (await q.locator('.wizard-foot .btn-primary').isEnabled()) errors.push('A half-typed number can be saved');
+    await box.fill('09000000101');
+    await q.locator('.wizard-foot .btn-primary').click();
+  });
+  if (yes.kept.phone !== '9000000101' || yes.kept.whatsapp !== true || !yes.kept.whatsappAt) errors.push(`The WhatsApp yes was not recorded: ${JSON.stringify(yes.kept)}`);
+  await yes.c.close();
 }
 writeFileSync(path.join(out, `${name}.json`), JSON.stringify({ name, ...start, shots, errors }, null, 1));
 console.log(name, JSON.stringify(start), errors.length ? `ERRORS ${errors.join(' | ')}` : 'no errors');

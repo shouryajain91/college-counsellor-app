@@ -5,7 +5,8 @@ import { examByName } from './data';
 import { dateSure, EVENT_KIND, examDateConf, fmtDate, todayISO } from './format';
 import { daysBetween, PRODUCT_NAME, SOON_DAYS, URGENT_DAYS, whenWords, type HomePlan, type Moment, type Product } from './homePlan';
 import { hasAnyScore, predictAll } from './predict';
-import { describeTier, evalAll, myScholarships } from './scholarships';
+import { describeTier } from './scholarships';
+import { schemesFor } from './schemes';
 import { applicationSpread, bestValue, domicileNudge, hiddenGem, homeEdge, scoreLever, type Story } from './stories';
 import { examsOf, streamInfo, streamOf } from './streams';
 import type { AppState } from './types';
@@ -55,9 +56,7 @@ function prepStory(s: AppState, plan: HomePlan, prepToday: number | null, today:
 
 function scholarshipStory(s: AppState): Story | null {
   const p = s.profile!;
-  const list = hasAnyScore(p) ? matches(p) : [];
-  const reachable = list.length ? predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id) : [];
-  const yes = myScholarships(p, s, reachable).filter((r) => r.verdict === 'Eligible' && r.best);
+  const { yes, maybe: check } = schemesFor(p, s);
   if (yes.length) {
     const top = yes[0];
     return {
@@ -68,7 +67,7 @@ function scholarshipStory(s: AppState): Story | null {
       action: { label: 'See my scholarships', do: { kind: 'push', screen: { name: 'scholarships' } } },
     };
   }
-  const maybe = evalAll(p).filter((r) => r.verdict === 'Possibly').length;
+  const maybe = check.length;
   if (!maybe) return null;
   return {
     id: `sch-maybe:${maybe}`, label: PRODUCT_NAME.scholarships, mark: `${maybe}`, tone: 'green', tag: 'Checked against your profile',
