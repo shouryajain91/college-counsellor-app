@@ -429,7 +429,8 @@ export function PhoneInput({ value, onChange, box }: { value: string; onChange: 
   return (
     <>
       <div className="phone-input"><span>+91</span>
-        <input className="big-input" type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="Mobile number" ref={box} value={shown} placeholder="10-digit mobile number"
+        <input className="big-input" type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="Mobile number" ref={box}
+          onFocus={(e) => { const t = e.currentTarget; if (box) setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300); }} value={shown} placeholder="10-digit mobile number"
           onChange={(e) => { const next = typePhone(shown, extra.current, e.target.value); extra.current = next.extra; onChange(next.value); }} />
       </div>
       {badStart(shown) && <p className="err">Indian mobile numbers start with 6, 7, 8 or 9.</p>}
