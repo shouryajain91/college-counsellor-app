@@ -1,4 +1,4 @@
-// The short start (26 Dec 2026, "Simplifying onboarding experience"): three screens of taps, then one optional ask for
+// The short start (26 Dec 2026, "Simplifying onboarding experience"): three screens of taps, then
 // the mobile number. Only what changes a first college list is asked up front. Everything else is asked later, one
 // question at a time, on the screen where the answer changes something (components/SharpenCard.tsx).
 import { HOME_EXAM } from './chat';
