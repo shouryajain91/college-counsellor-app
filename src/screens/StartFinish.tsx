@@ -7,10 +7,9 @@ import { ArrowRight, BellRing, CalendarClock, GraduationCap, ShieldAlert, Wallet
 import { WhyGet } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
-import { examTimeline } from '../lib/notify';
 import { hasAnyScore } from '../lib/predict';
 import { evalAll } from '../lib/scholarships';
-import { firstName } from '../lib/start';
+import { firstName, nextDate } from '../lib/start';
 import { routeInStream, streamInfo, streamOf } from '../lib/streams';
 import type { Profile } from '../lib/types';
 import { matches } from '../lib/why';
@@ -19,11 +18,6 @@ import { NameIfBlank, PHONE_QUESTION, PhoneInput, validPhone, WhatsAppConsent } 
 export interface FinishProps { p: Profile; set: (p: Profile) => void; head: React.ReactNode; onFinish: (p: Profile) => void }
 export const DISCLAIMER = 'This information is for guidance only. Please check the official sites, as we can\'t take responsibility for its accuracy.';
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
-
-/** The next date of the exams the student picked. */
-export function nextDate(p: Profile, today = todayISO()) {
-  return Object.keys(p.scores).flatMap((e) => examTimeline(e)).filter((i) => i.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-}
 
 /** Colleges, dates and scholarships, one line each, from the student's own answers. */
 export function readyLines(p: Profile, today = todayISO()): { key: string; Icon: typeof Wallet; text: string; sub: string }[] {
