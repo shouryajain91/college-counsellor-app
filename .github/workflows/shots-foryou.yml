@@ -1,0 +1,31 @@
+name: For you screenshots (shots-foryou branch only)
+# Before (48e8235, build 87) and after (this branch) phone screenshots of Colleges > For you, saved on branch shots-foryou-out.
+on:
+  push:
+    branches: [shots-foryou]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: After
+        run: |
+          npm run build && (npx vite preview --port 4174 --strictPort &) && sleep 4
+          node scripts/shots/foryou.mjs http://127.0.0.1:4174 /tmp/shots/after
+      - name: Before
+        run: |
+          cp scripts/shots/foryou.mjs /tmp/foryou.mjs
+          git checkout -q 48e8235 && npm ci && npm run build && (npx vite preview --port 4175 --strictPort &) && sleep 4
+          cp /tmp/foryou.mjs scripts/foryou-shots.mjs && node scripts/foryou-shots.mjs http://127.0.0.1:4175 /tmp/shots/before
+      - name: Save
+        run: |
+          git config user.name "shots-bot" && git config user.email "shots-bot@users.noreply.github.com"
+          git checkout -q --orphan shots-foryou-out && git rm -rfq . && git clean -fdq && cp -r /tmp/shots/* .
+          git add -A && git commit -qm "For you shots from ${GITHUB_SHA::7}" && git push -f origin shots-foryou-out
