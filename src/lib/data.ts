@@ -39,8 +39,13 @@ export function setCollegeCourses(collegeId: number, list: Course[]) {
 
 export const STATES: string[] = [];
 
+/** One spelling for each state: colleges come as both "Puducherry" and "Pondicherry", and the student's home state is
+ *  picked from ALL_STATES below, so a mix would hide a student's own colleges. */
+export function stateName(s: string): string { return /^puducherry$/i.test(s) ? 'Pondicherry' : s; }
+
 /** Rebuilds the lookups after the data changes (for example when live data arrives). */
 export function reindex() {
+  for (const c of data.colleges) if (c.state) c.state = stateName(c.state);
   collegeById.clear();
   for (const c of data.colleges) collegeById.set(c.id, c);
   routeByName.clear();

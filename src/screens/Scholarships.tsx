@@ -90,7 +90,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
                 <div className="aid-cost-head"><Wallet size={16} /> <strong>Your colleges, after scholarships</strong></div>
                 {costs.slice(0, 6).map(({ c, v }) => (
                   <button key={c.id} className="aid-list-row" onClick={() => nav.push({ name: 'college', id: c.id })}>
-                    <span><strong>{shortName(c)}</strong><small>{v.lines.filter((l) => l.counted).map((l) => l.s.name.replace(/ \(company\/trust\)$/, '')).join(' + ') || 'No scholarship found for you yet'}</small></span>
+                    <span><strong>{shortName(c)}</strong><small>{v.lines.filter((l) => l.counted && !l.replaced).map((l) => l.s.name.replace(/ \(company\/trust\)$/, '')).join(' + ') || 'No scholarship found for you yet'}</small></span>
                     <span className="aid-list-nums">{v.afterLikely! < v.fee! && <s>{rupees(v.fee!)}</s>}<strong>{rupees(v.afterLikely!)}</strong></span>
                     <ChevronRight size={16} />
                   </button>

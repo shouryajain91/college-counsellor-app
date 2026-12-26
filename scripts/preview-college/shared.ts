@@ -4,6 +4,10 @@ import type { Profile } from '../../src/lib/types';
 export const COLLEGES: [number, string][] = [
   [2311, 'Amity University, Noida'],
   [2331, 'KIIT, Bhubaneswar'],
+  [2609, 'GLA University'],
+  [693, 'K. J. Somaiya College of Engineering'],
+  [2318, 'Bharati Vidyapeeth College of Engineering, Pune'],
+  [8749, 'Puducherry Institute of Medical Sciences'],
   [2260, 'MIT Manipal'],
   [138, 'Delhi Technological University'],
   [3, 'IIT Delhi'],
@@ -21,6 +25,15 @@ export const DEMO: Profile = {
   scores: { 'JEE Main': { status: 'taken', rank: 30000 }, MET: { status: 'taken', rank: 12000 } } as Profile['scores'],
   branches: ['Computer Science'], incomeInr: 800000, class12Pct: 88,
 };
+
+const JEE = (rank: number, percentile: number) => ({ 'JEE Main': { status: 'taken', rank, percentile } }) as Profile['scores'];
+/** Made-up students for trying how scholarships match and count: key, words for the picker, profile, first college. */
+export const STUDENTS: [string, string, Profile, number][] = [
+  ['demo', 'General girl from Delhi, 88%, income Rs 8 lakh', DEMO, 2311],
+  ['top', 'General boy from Telangana, 96%, JEE Main rank 2,000, income Rs 15 lakh', { ...DEMO, name: 'Ravi', classLevel: 'other', gender: 'male', homeState: 'Telangana', class12Pct: 96, class12PcmPct: 96, incomeInr: 1500000, scores: JEE(2000, 99.8), defenceWard: false, hosteller: false }, 2609],
+  ['sc', 'SC boy from Maharashtra, 85%, in the hostel, income Rs 2 lakh', { ...DEMO, name: 'Arun', classLevel: 'other', gender: 'male', homeState: 'Maharashtra', category: 'SC', class12Pct: 85, incomeInr: 200000, scores: JEE(30000, 97), defenceWard: false, hosteller: true }, 3],
+  ['py', 'OBC girl from Puducherry, medical, income Rs 2 lakh', { ...DEMO, name: 'Meena', classLevel: 'other', stream: 'Medical', homeState: 'Pondicherry', category: 'OBC', class12Pct: 88, incomeInr: 200000, scores: { 'NEET UG': { status: 'taken', rank: 90000 } } as Profile['scores'], branches: [], defenceWard: false, hosteller: false }, 8749],
+];
 
 /** A request's key: the page reads a few years relative to today, so years in the query are left out. */
 export const keyOf = (url: string) => url.replace(/year=gte\.\d{4}/g, 'year=gte.Y');

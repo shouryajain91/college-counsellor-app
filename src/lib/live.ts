@@ -5,7 +5,7 @@ import type { AcceptedExam } from './accepted';
 import { parseRoutes, type AdmissionRoute } from './howIn';
 import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
-import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
+import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses, stateName } from './data';
 import { headlinePattern, routeInStream, setListedStreams, streamOf } from './streams';
 import type { CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
@@ -15,7 +15,7 @@ import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
 // v6 (26 Dec): a copy saved before build 91 had no scheme links, and a copy before this build no college coverage.
-const CACHE_KEY = 'cc-live-v6';
+const CACHE_KEY = 'cc-live-v7';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
@@ -186,7 +186,7 @@ export function toCollege(r: CollegeRow): College {
   const band = /(\d+)\s*-\s*(\d+)/.exec(r.nirf ?? '');
   const pl = n(r.placement_pct);
   return {
-    id: r.id, name, city: r.city ?? '', state: r.state ?? '', tier: r.tier ?? '',
+    id: r.id, name, city: r.city ?? '', state: stateName(r.state ?? ''), tier: r.tier ?? '',
     nirf: n(r.nirf_rank), nirfBand: band ? `${band[1]}-${band[2]}` : null,
     salaryLpa: n(r.median_salary_lpa), placementPct: pl == null ? null : Math.min(100, pl),
     fee4yLakh: n(r.fee_4yr_lakh), ownership: ownershipOf.get(r.id) ?? null, kind: kindOf(name),
@@ -283,7 +283,7 @@ export function toScholarship(r: ScholarshipRow): Scholarship | null {
     return tier;
   });
   const s: Scholarship = { id: r.id, name: r.name, level: r.level, tiers };
-  if (r.state) s.state = r.state;
+  if (r.state) s.state = stateName(r.state);
   if (r.college_id != null) s.college_ids = [r.college_id];
   if (isUrl(r.url)) s.url = r.url.trim();
   return s;
@@ -906,7 +906,7 @@ export function parseOverview(raw: unknown): ExamOverview | null {
   const o: ExamOverview = { n: Math.round(r.n) };
   if (Array.isArray(r.top)) {
     o.top = r.top.filter((x): x is OverviewCollege => !!x && typeof x === 'object' && Number.isInteger((x as OverviewCollege).id) && typeof (x as OverviewCollege).name === 'string')
-      .map((x) => ({ id: x.id, name: x.name, city: typeof x.city === 'string' ? x.city : '', state: typeof x.state === 'string' ? x.state : '', ...(x.k ? { k: 1 } : {}) }));
+      .map((x) => ({ id: x.id, name: x.name, city: typeof x.city === 'string' ? x.city : '', state: typeof x.state === 'string' ? stateName(x.state) : '', ...(x.k ? { k: 1 } : {}) }));
   }
   if (Array.isArray(r.also)) o.also = r.also.filter((x): x is { e: string; n: number } => !!x && typeof x.e === 'string' && typeof x.n === 'number');
   const h = r.hard as ExamOverview['hard'] | undefined;

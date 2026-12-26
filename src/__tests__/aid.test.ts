@@ -50,7 +50,7 @@ describe('cost after scholarships', () => {
     expect(byId.get(1)!.odds).toBe('Sure');
     expect(byId.get(1)!.tier.label).toBe('95+');
     expect(byId.get(3)!.odds).toBe('Sure');
-    expect(byId.get(4)!.odds).toBe('Likely'); // Pragati picks among applicants
+    expect(byId.get(4)!.odds).toBe('Apply'); // Pragati picks among applicants, so it never lowers the cost
     expect(byId.get(5)!.odds).toBe('Check'); // defence family not answered
     expect(v.lines.filter((l) => l.counted).map((l) => l.s.id).sort()).toEqual([1, 3]);
     expect(v.afterSure).toBe(0); // 50% + 50% of the course fee

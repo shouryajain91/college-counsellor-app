@@ -4,7 +4,7 @@ name: Preview college page (branch only)
 # preview-college-page branch (never main). Builds no APK and publishes no app update.
 on:
   push:
-    branches: [redesign, usp-highlights, scholarship-predictor, no-cutoff-fit, sch-details, sch-details-2]
+    branches: [redesign, usp-highlights, scholarship-predictor, no-cutoff-fit, sch-details, sch-details-2, sch-matching]
   workflow_dispatch:
 
 permissions:
@@ -42,11 +42,15 @@ jobs:
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=9000 --dump-dom 'file:///tmp/p.html#aid-dtu' > /tmp/aid-dtu-dom.html || true
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=9000 --window-size=412,2600 --screenshot=/tmp/aid-iitd-shot.png 'file:///tmp/p.html#aid-iitd' || true
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=9000 --dump-dom 'file:///tmp/p.html#aid-iitd' > /tmp/aid-iitd-dom.html || true
+          for k in top sc py; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=9000 --window-size=412,2600 --screenshot=/tmp/match-$k-shot.png "file:///tmp/p.html#match-$k" || true
+            google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=9000 --dump-dom "file:///tmp/p.html#match-$k" > /tmp/match-$k-dom.html || true
+          done
           ls -la /tmp/college-page-shot.png /tmp/college-page-dom.html
           grep -c 'cp-tabs' /tmp/college-page-dom.html
       - name: Save the page on the preview-college-page branch
         run: |
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
-          git checkout --orphan preview-college-page && git rm -rfq . && git clean -fdq && cp /tmp/college-page-preview.html /tmp/college-page-shot.png /tmp/college-page-dom.html /tmp/college-cards-shot.png /tmp/college-cards-dom.html /tmp/aid-sheet-shot.png /tmp/aid-sheet-dom.html /tmp/aid-dtu-shot.png /tmp/aid-dtu-dom.html /tmp/aid-iitd-shot.png /tmp/aid-iitd-dom.html .
-          git add college-page-preview.html college-page-shot.png college-page-dom.html college-cards-shot.png college-cards-dom.html aid-sheet-shot.png aid-sheet-dom.html aid-dtu-shot.png aid-dtu-dom.html aid-iitd-shot.png aid-iitd-dom.html && git commit -qm "Preview page from ${GITHUB_SHA::7}"
+          git checkout --orphan preview-college-page && git rm -rfq . && git clean -fdq && cp /tmp/college-page-preview.html /tmp/college-page-shot.png /tmp/college-page-dom.html /tmp/college-cards-shot.png /tmp/college-cards-dom.html /tmp/aid-sheet-shot.png /tmp/aid-sheet-dom.html /tmp/aid-dtu-shot.png /tmp/aid-dtu-dom.html /tmp/aid-iitd-shot.png /tmp/aid-iitd-dom.html /tmp/match-*-shot.png /tmp/match-*-dom.html .
+          git add college-page-preview.html college-page-shot.png college-page-dom.html college-cards-shot.png college-cards-dom.html aid-sheet-shot.png aid-sheet-dom.html aid-dtu-shot.png aid-dtu-dom.html aid-iitd-shot.png aid-iitd-dom.html match-*-shot.png match-*-dom.html && git commit -qm "Preview page from ${GITHUB_SHA::7}"
           git push -f origin preview-college-page

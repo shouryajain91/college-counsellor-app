@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../../src/styles.css';
 import recorded from './recorded.json';
-import { COLLEGES, DEMO, keyOf } from './shared';
+import { COLLEGES, DEMO, keyOf, STUDENTS } from './shared';
 
 const saved = recorded as unknown as { at: string; payload: unknown; seen: Record<string, unknown> };
 try { localStorage.clear(); } catch { /* private mode */ }
@@ -33,13 +33,16 @@ async function boot() {
   // (covered, 55% for SC/ST), and at IIT Delhi, where the Delhi scheme no longer shows.
   const aid = location.hash === '#aid';
   const delhi = location.hash === '#aid-dtu' || location.hash === '#aid-iitd';
-  const first = location.hash === '#aid-dtu' ? 138 : location.hash === '#aid-iitd' ? 3 : COLLEGES[0][0];
-  store.setState((s) => ({ ...s, profile: aid ? { ...DEMO, classLevel: 'other', class12Pct: 92 } : delhi ? { ...DEMO, classLevel: 'other', class12Pct: 57, category: 'SC', incomeInr: 200000 } : DEMO }));
+  // #match-top, #match-sc, #match-py: one of the made-up students, at a college where the matching fixes show.
+  const pick = STUDENTS.find(([k]) => location.hash === `#match-${k}`);
+  const first = pick ? pick[3] : location.hash === '#aid-dtu' ? 138 : location.hash === '#aid-iitd' ? 3 : COLLEGES[0][0];
+  store.setState((s) => ({ ...s, profile: pick ? pick[2] : aid ? { ...DEMO, classLevel: 'other', class12Pct: 92 } : delhi ? { ...DEMO, classLevel: 'other', class12Pct: 57, category: 'SC', incomeInr: 200000 } : DEMO }));
   if (aid) setTimeout(() => document.querySelector<HTMLButtonElement>('button.aid-line')?.click(), 2500);
   if (location.hash === '#aid-dtu') setTimeout(() => [...document.querySelectorAll<HTMLButtonElement>('button.aid-line')].find((b) => /Delhi Merit/.test(b.textContent ?? ''))?.click(), 2500);
 
   function Shell() {
     const [stack, setStack] = useState<number[]>([first]);
+    const [who, setWho] = useState(pick?.[0] ?? 'demo');
     const [list, setList] = useState(location.hash === '#list');
     const [toast, setToast] = useState<string | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -66,13 +69,17 @@ async function boot() {
           <label>College <select value={stack[0]} onChange={(e) => { setList(false); listFrom.current = false; setStack([Number(e.target.value)]); window.scrollTo(0, 0); }}>
             {COLLEGES.map(([cid, name]) => <option key={cid} value={cid}>{name}</option>)}
           </select></label>
-          <small>Preview with real data from {new Date(saved.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, for a General category student with JEE Main rank 30,000 and MET rank 12,000.</small>
+          <label>Student <select value={who} onChange={(e) => {
+            const st = STUDENTS.find(([k]) => k === e.target.value)!;
+            store.setState((s) => ({ ...s, profile: st[2] })); setWho(st[0]); setList(false); listFrom.current = false; setStack([st[3]]); window.scrollTo(0, 0);
+          }}>{STUDENTS.map(([k, words]) => <option key={k} value={k}>{words}</option>)}</select></label>
+          <small>Preview with real data from {new Date(saved.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}. The students are made up. The scholarship card is under Fees and scholarships.</small>
         </div>
         <ui.NavContext.Provider value={nav as never}>
           <div className="app">
             {list
               ? <main className="screen fade-in page" key={`list-${version}`}>{COLLEGES.map(([cid]) => predictCollege(DEMO, cid)).map((m) => m && <MatchCard key={m.college.id} pred={m} />)}</main>
-              : <main className="screen slide-in" key={`${stack.length}-${id}-${version}`}><CollegeDetail id={id} /></main>}
+              : <main className="screen slide-in" key={`${who}-${stack.length}-${id}-${version}`}><CollegeDetail id={id} /></main>}
             {toast && <div className="toast" role="status">{toast}</div>}
           </div>
         </ui.NavContext.Provider>

@@ -1,8 +1,8 @@
 // The student's cost at one college once scholarships come off, with each scheme marked Sure, Likely or Check
 // (lib/aid.ts). Styled rich, with gradient and sheen (Shourya's rule, 19 Dec).
 import { useState } from 'react';
-import { Check, ChevronRight, CircleHelp, ExternalLink, Wallet, X } from 'lucide-react';
-import { costAfterAid, missingFields, rupees, saving, tuitionUnknown, type AidLine, type Odds } from '../lib/aid';
+import { Check, ChevronRight, CircleHelp, ExternalLink, Repeat, Wallet, X } from 'lucide-react';
+import { costAfterAid, missingFields, paysFee, rupees, saving, tuitionUnknown, type AidLine, type Odds } from '../lib/aid';
 import { checkCond, coverageAt, ctxFor, describeTier, evalTier } from '../lib/scholarships';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
@@ -10,7 +10,7 @@ import { hostOf, openExternal } from '../lib/sources';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
 import { Sheet, useNav } from './ui';
 
-const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely', Check: 'To check' };
+const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely', Apply: 'Can apply', Check: 'To check' };
 
 function Line({ l, onOpen }: { l: AidLine; onOpen: () => void }) {
   const amount = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : 'Saves '}${rupees(l.save)}` : describeTier(l.tier);
@@ -76,7 +76,7 @@ function SchemeSheet({ l, c, p, onClose }: { l: AidLine; c: College; p: Profile;
   const host = url ? hostOf(url) : '';
   const college = shortName(c);
   const amount = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : 'About '}${rupees(l.save)} off over the course here` : describeTier(mine);
-  const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, ctx) }));
+  const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) }));
   return (
     <Sheet open onClose={onClose} title={l.s.name.replace(/ \(company\/trust\)$/, '')}
       footer={<button className="btn btn-primary btn-block" onClick={onClose}>Back to the college</button>}>
@@ -96,8 +96,8 @@ function SchemeSheet({ l, c, p, onClose }: { l: AidLine; c: College; p: Profile;
         )}
         {levels.map(({ t, r, sv }, i) => {
           const isMine = t === mine;
-          const tag = isMine ? (l.odds === 'Check' ? 'Could be yours' : 'Best fit for you') : r.verdict === 'Not eligible' ? 'Not for you' : 'You may qualify';
-          const cls = isMine && l.odds !== 'Check' ? 't-mine' : r.verdict === 'Not eligible' ? 't-no' : 't-maybe';
+          const tag = isMine ? (l.odds === 'Check' ? 'Could be yours' : l.odds === 'Apply' ? 'You can apply' : 'Best fit for you') : r.verdict === 'Not eligible' ? 'Not for you' : 'You may qualify';
+          const cls = isMine && (l.odds === 'Sure' || l.odds === 'Likely') ? 't-mine' : r.verdict === 'Not eligible' ? 't-no' : 't-maybe';
           const bits = [coversWhat(t), PERIOD_WORD[t.period], t.cap ? `up to ${rupees(t.cap)} a ${t.period === 'one_time' ? 'time' : 'year'}` : null].filter(Boolean);
           return (
             <div key={i} className={`aid-level${isMine ? ' on' : ''}`}>
@@ -113,11 +113,11 @@ function SchemeSheet({ l, c, p, onClose }: { l: AidLine; c: College; p: Profile;
         <ul className="aid-needs">
           {asks.length === 0 && <li className="ok"><Check size={14} strokeWidth={3} /><span>No conditions are listed for this level.</span></li>}
           {asks.map(({ r }, i) => {
-            const cls = r.ok === true ? 'ok' : r.ok === false ? 'no' : 'ask';
-            const text = r.ok === true ? `You meet this: ${r.why}` : r.ok === false ? `Not met: ${r.why}` : `To check: ${r.why}`;
+            const cls = r.keep ? 'keep' : r.ok === true ? 'ok' : r.ok === false ? 'no' : 'ask';
+            const text = r.keep ? `To keep it: ${r.why}` : r.ok === true ? `You meet this: ${r.why}` : r.ok === false ? `Not met: ${r.why}` : `To check: ${r.why}`;
             return (
               <li key={i} className={cls}>
-                {r.ok === true ? <Check size={14} strokeWidth={3} /> : r.ok === false ? <X size={14} strokeWidth={3} /> : <CircleHelp size={14} />}
+                {r.keep ? <Repeat size={14} /> : r.ok === true ? <Check size={14} strokeWidth={3} /> : r.ok === false ? <X size={14} strokeWidth={3} /> : <CircleHelp size={14} />}
                 <Plain text={text} />
               </li>
             );
@@ -144,8 +144,8 @@ function SchemeSheet({ l, c, p, onClose }: { l: AidLine; c: College; p: Profile;
           </>
         )}
 
-        {l.counted ? <p className="aid-fine">This is the one counted in your cost here.</p>
-          : <p className="aid-fine">It isn't counted in your cost above: {l.odds === 'Check' ? 'a detail still needs checking' : l.upTo ? "we don't have this college's tuition on its own yet" : 'schemes like this usually can\'t be added to the one counted'}.</p>}
+        {l.counted ? <p className="aid-fine">{l.replaced ? 'This is counted in your cost with the sure ones. If the bigger likely one comes through, that takes its place.' : 'This is counted in your cost here.'}</p>
+          : <p className="aid-fine">It isn't counted in your cost above: {l.odds === 'Check' ? 'a detail still needs checking' : l.odds === 'Apply' ? 'it goes to a set number of the students who apply, so it could still be a no' : !paysFee(l.tier) ? 'it pays for hostel, mess or travel, not the course fee' : l.upTo ? "we don't have this college's tuition on its own yet" : 'schemes like this usually can\'t be added to the one counted'}.</p>}
         {url && (
           <>
             <h3 className="aid-sheet-h">Official notice</h3>

@@ -1,4 +1,4 @@
-import { collegeById, cutoffsByCollege, data } from './data';
+import { collegeById, cutoffsByCollege, data, stateName } from './data';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import type { College, Cond, Profile, Scholarship, Tier } from './types';
 import { FIELD_WORDS } from './schemeWords';
@@ -36,14 +36,58 @@ const lakh = (n: number) => `${(n / 100000).toLocaleString('en-IN', { maximumFra
 const COURSE_WORDS: [Stream, RegExp][] = [
   ['Engineering', /\bB\.?\s?E\b|B\.?\s?Tech|engineering/i],
   ['Medical', /MBBS|\bBDS\b|medical|medicine/i],
-  ['Sciences', /\bB\.?\s?Sc\b|\bBS\b|natural and basic sciences/i],
+  ['Sciences', /\bB\.?\s?Sc\b|\bBS\b|natural and basic sciences|science programmes/i],
   ['Law', /\bLL\.?\s?B\b|\blaw\b/i],
   ['Design', /\bB\.?\s?Des\b|\bdesign\b/i],
   ['Commerce', /\bB\.?\s?Com\b|\bBBA\b|commerce/i],
 ];
 
 /** The college and scheme a condition is read at, so rules about the college itself (which campus) can be settled. */
-export interface CondCtx { college?: College; scheme?: Scholarship }
+export interface CondCtx { college?: College; scheme?: Scholarship; /** The level the condition belongs to. */ tier?: Tier }
+
+/** Rules the student meets (or not) before joining. A level that has one of these is decided at admission, so a grade
+ *  rule beside it is only what keeps the award going. */
+const ENTRY_RULES = new Set(['rank', 'percentile', 'exam_score_pct', 'class12_pct', 'class12_pcm_pct', 'class12_board_percentile', 'class12_percentile',
+  'class10_pct', 'cbse_icse_gpa', 'diploma_pct', 'board', 'board_topper', 'class_rank_top_n', 'class_rank_top_pct', 'entrance_and_interview', 'sports',
+  'activities', 'defence_ward', 'disability_pct', 'disability', 'orphan', 'single_parent', 'single_girl_child', 'sibling_enrolled', 'teacher_ward',
+  'govt_school', 'domicile_state', 'mitsucet_rank', 'ecet_rank']);
+/** Whether a college-grade rule only keeps an award the student already has ("CGPA 7.5 each year"), rather than being
+ *  how the award is won ("first in the programme", "top 5% by CGPA"), which nobody can meet before joining. */
+export function isRenewal(cond: Cond, tier: Tier | undefined): boolean {
+  if (cond[0] !== 'cgpa_continuing' || !tier) return false;
+  if (tier.conds.some((c) => c[0] === 'year_of_study' && laterYear(c))) return false;
+  if (tier.conds.some((c) => ENTRY_RULES.has(c[0]))) return true;
+  return /\b(to continue|continues|keeps?|renew|each year|every year|each semester|every semester|later (years|instalments))\b/i.test(cond[4] ?? '');
+}
+/** A rule that starts the award after the first year ("Second year onwards", "semesters 3 and 4"). */
+function laterYear(c: Cond): boolean {
+  if (c[2] != null) return c[2] > 1;
+  return /^(from (the )?)?(second|third|2nd|3rd) year|^semesters? [2-9]|after first year|first-year exam/i.test(c[4] ?? '');
+}
+
+/** How a scheme's category words read for this student: true, false, or, when a word names a group the profile
+ *  doesn't ask about (minority, Jain, SBC, EBC, a part of the OBC list), those words. */
+export function categoryFit(text: string, mine: Profile['category']): boolean | string {
+  const not = /^not\s+(.+)$/i.exec(text.trim());
+  if (not) return !not[1].split(/[,/]|\bor\b/i).some((x) => x.trim().toUpperCase().startsWith(mine));
+  const ask: string[] = [];
+  // Commas inside brackets explain the word before them, so they don't start a new one.
+  for (const raw of text.replace(/\(([^)]*)\)/g, (_, x: string) => `(${x.replace(/[,/]/g, ' ')})`).split(/[,/;]|\bor\b/i)) {
+    const w = raw.trim().toUpperCase();
+    if (!w) continue;
+    const base = w.replace(/\(.*$/, '').trim();
+    const is = /^OC$|^OPEN\b|^GENERAL\b/.test(base) ? 'OPEN' : /^BC\b|^OBC\b/.test(base) ? 'OBC' : /^SCA?\b/.test(base) ? 'SC' : /^STS?\b/.test(base) ? 'ST' : /^EWS\b/.test(base) ? 'EWS' : null;
+    if (is) {
+      if (is !== mine) continue;
+      // One part of the OBC list (Karnataka's Category-1, Dhangar): an OBC student has to say which part is theirs.
+      if (is === 'OBC' && /CATEGORY|2A|DHANGAR/.test(w)) { ask.push(raw.trim()); continue; }
+      return true;
+    }
+    // State lists of backward communities sit outside SC and ST; minority and religion can go with any category.
+    if (/^(EBC|DNT|SBC|VJNT|SEBC|CATEGORY)\b/.test(base)) { if (mine !== 'SC' && mine !== 'ST') ask.push(raw.trim()); } else ask.push(raw.trim());
+  }
+  return ask.length ? ask.join(' or ') : false;
+}
 
 /** Other names a place goes by, so a campus rule written as "Noida" matches a college listed in Gautam Budh Nagar. */
 const PLACE_ALIAS: Record<string, string[]> = {
@@ -87,25 +131,26 @@ export function campusFit(text: string, ctx: CondCtx | undefined): boolean | nul
 }
 
 /** Checks one condition: true, false, or null when the profile can't tell. */
-export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean | null; why: string } {
+export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean | null; why: string; /** Met on entry, and has to be kept up each year. */ keep?: boolean } {
   const [field, exam, min, max, text] = cond;
   const label = FIELD_LABEL[field] ?? field.replace(/_/g, ' ');
   switch (field) {
     case 'gender':
       return { ok: p.gender === text, why: `for ${text} students` };
     case 'category': {
-      const allowed = (text ?? '').split(/[,/]/).map((x) => x.trim().toUpperCase());
-      const ok = allowed.some((a) => a.startsWith(p.category));
-      return { ok, why: `category ${text}` };
+      const ok = categoryFit(text ?? '', p.category);
+      return typeof ok === 'string' ? { ok: null, why: `whether you count as ${ok}` } : { ok, why: `category ${text}` };
     }
     case 'domicile_state':
-      return { ok: (text ?? '').split(',').map((x) => x.trim()).includes(p.homeState), why: `${text} domicile` };
+      return { ok: (text ?? '').split(',').map((x) => stateName(x.trim())).includes(stateName(p.homeState)), why: `${text} domicile` };
     case 'income_inr':
       if (p.incomeInr == null) return { ok: null, why: label };
       return { ok: inRange(p.incomeInr, min, max), why: max != null ? `income up to ${lakh(max)}` : `income above ${lakh(min ?? 0)}` };
-    case 'class12_pct':
     case 'class12_board_percentile':
     case 'class12_percentile':
+      // A percentile is the student's place among everyone in the board, which marks don't tell: 82% can sit outside the top 20%.
+      return { ok: null, why: min != null && min < 100 ? `whether you are in the top ${Math.round((100 - min) * 10) / 10}% of your Class 12 board` : label };
+    case 'class12_pct':
     case 'prev_exam_pct': {
       // A scheme can ask less of some categories (Delhi's 60%, 55% for SC/ST students).
       const relax = ctx?.scheme?.cover?.relax?.find((r) => r.field === field && r.category.split(',').map((x) => x.trim().toUpperCase()).includes(p.category));
@@ -143,8 +188,10 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       if (v == null) return { ok: null, why: what };
       return { ok: inRange(v, min, max), why: what };
     }
-    case 'hosteller':
-      return p.hosteller == null ? { ok: null, why: label } : { ok: p.hosteller, why: label };
+    case 'hosteller': {
+      const day = /\bday scholar|^no\b|not in (a|the) hostel/i.test(text ?? '');
+      return p.hosteller == null ? { ok: null, why: label } : { ok: day ? !p.hosteller : p.hosteller, why: day ? 'for day scholars' : label };
+    }
     case 'first_graduate':
       return p.firstGraduate == null ? { ok: null, why: label } : { ok: p.firstGraduate, why: label };
     case 'govt_school':
@@ -157,6 +204,15 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       if (v == null) return { ok: null, why: label };
       return { ok: inRange(v, min, max), why: `${min}%+ in Class 10` };
     }
+    case 'year_of_study': {
+      // The app is for students about to join, so a first-year rule is met and a later-year one can't be yet.
+      if (laterYear(cond)) return { ok: null, why: `it starts after first year${text ? ` (${text.charAt(0).toLowerCase()}${text.slice(1)})` : ''}` };
+      if (min != null ? min <= 1 : /^(first year|1st (year|to))/i.test(text ?? '') && !/gap|passed in/i.test(text!)) return { ok: true, why: 'for students starting first year' };
+      return { ok: null, why: text ?? label };
+    }
+    case 'cgpa_continuing':
+      if (isRenewal(cond, ctx?.tier)) return { ok: true, why: text ?? `CGPA ${min} or more`, keep: true };
+      return { ok: null, why: text ? `your college results (${text.charAt(0).toLowerCase() + text.slice(1)})` : 'your college results' };
     case 'campus': {
       const fit = campusFit(text ?? '', ctx);
       const where = text && OTHER_CAMPUSES.test(norm(text)) ? 'at its other campuses' : `at ${text ?? 'one campus'}`;
@@ -173,6 +229,9 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       // "BE/BTech or MBBS", "BSc… in natural and basic sciences": a course list that leaves out the student's stream rules them out.
       const said = COURSE_WORDS.filter(([, re]) => re.test(text ?? '')).map(([st]) => st);
       const why = `for ${text}`;
+      // Every student here is headed for a first degree: a rule for any of those is met, one for a later degree or a diploma isn't.
+      if (/^(any |all )?(undergraduate (programmes?|courses?|degrees?)|first degree)\b/i.test(text ?? '')) return { ok: true, why };
+      if (/^(M\.?\s?Tech|MBA|MCA|M\.?\s?Sc|diploma)$/i.test((text ?? '').trim())) return { ok: false, why };
       if (!said.length || !p.stream) return { ok: null, why };
       return { ok: said.includes(streamOf(p)), why };
     }
@@ -184,12 +243,21 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
   }
 }
 
+/** A level whose twin has the same rules plus "stays in the hostel" is the day scholars' one. */
+export function dayScholarLevel(t: Tier, s: Scholarship | undefined): boolean {
+  if (!s || t.conds.some((c) => c[0] === 'hosteller')) return false;
+  const mine = JSON.stringify(t.conds);
+  return s.tiers.some((x) => x !== t && x.type === t.type && x.conds.some((c) => c[0] === 'hosteller' && !/day/i.test(c[4] ?? '')) && JSON.stringify(x.conds.filter((c) => c[0] !== 'hosteller')) === mine);
+}
+
 export function evalTier(tier: Tier, p: Profile, ctx?: CondCtx): TierResult {
   const reasons: string[] = [];
   const unknowns: string[] = [];
   let failed = false;
+  if (dayScholarLevel(tier, ctx?.scheme) && p.hosteller) { failed = true; reasons.push('for day scholars'); }
   for (const c of tier.conds) {
-    const r = checkCond(c, p, ctx);
+    const r = checkCond(c, p, { ...ctx, tier });
+    if (r.keep) { reasons.push(`to keep it: ${r.why}`); continue; }
     if (r.ok === false) { failed = true; reasons.push(r.why); }
     else if (r.ok === null) unknowns.push(r.why);
     else reasons.push(r.why);
@@ -209,7 +277,7 @@ export function coverageAt(s: Scholarship, c: College): CoverFit | null {
   if (v.no.includes(c.id)) return 'no';
   if (v.yes.includes(c.id)) return 'yes';
   // A state scheme that pays for study elsewhere: outside the state only the colleges its rules name are sure.
-  if (s.level === 'state' && s.state && c.state !== s.state) {
+  if (s.level === 'state' && s.state && stateName(c.state) !== stateName(s.state)) {
     if (!v.outside) return 'no';
     return v.scope === 'any' ? 'yes' : v.scope === 'list' && !v.ask.includes(c.id) ? 'no' : 'ask';
   }
@@ -218,19 +286,40 @@ export function coverageAt(s: Scholarship, c: College): CoverFit | null {
   return 'ask';
 }
 
+/** Roughly what a level is worth over the course, in rupees, so levels of different kinds can be put in order (all of the
+ *  fee beats a Rs 45,000 grant). Uses the college's fee, or a middling Rs 1.5 lakh a year where it isn't known. */
+export function worth(t: Tier, c?: College): number {
+  const years = c?.feeYears ?? 4;
+  const yearly = c?.tuitionYear ?? (c?.fee4yLakh != null ? (c.fee4yLakh * 100000) / years : 150000);
+  const v = t.value ?? 0;
+  const span = spanYears(t.period, years);
+  switch (t.type) {
+    case 'pct_of_fee': { const x = (yearly * span * v) / 100; return t.cap ? Math.min(x, t.cap * Math.max(1, span)) : x; }
+    case 'fee_becomes_inr': return Math.max(0, yearly * span - v * payments(t.period, years));
+    case 'fixed_inr': return v * payments(t.period, years);
+    case 'inr_per_month': return v * 10 * span;
+    case 'loan_interest_pct': return v * 100;
+    default: return 0;
+  }
+}
+/** The years of the course a period pays for. A one-time share of fees is the first semester's in every scheme we hold. */
+export const spanYears = (period: string, years: number) => (period === 'first_year' ? Math.min(1, years) : period === 'one_time' ? 0.5 : years);
+/** How many times a rupee amount is paid over the course. */
+export const payments = (period: string, years: number) => (period === 'one_time' || period === 'course' || period === 'first_year' ? 1 : period === 'semester' ? years * 2 : years);
+
 const rankVerdict = (v: Verdict) => (v === 'Eligible' ? 0 : v === 'Possibly' ? 1 : 2);
 
 /** Where a scheme is read: the college given, or for a college's own scheme, that college. */
 export const ctxFor = (s: Scholarship, college?: College): CondCtx => ({ scheme: s, college: college ?? (s.level === 'college' && s.college_ids?.length ? collegeById.get(s.college_ids[0]) : undefined) });
 
 export function evalScholarship(s: Scholarship, p: Profile, college?: College): SchResult {
-  if (s.level === 'state' && s.state && s.state !== p.homeState) {
+  if (s.level === 'state' && s.state && stateName(s.state) !== stateName(p.homeState)) {
     const tiers = s.tiers.map((t) => ({ tier: t, verdict: 'Not eligible' as Verdict, reasons: [`only for ${s.state} students`], unknowns: [] }));
     return { s, verdict: 'Not eligible', best: tiers[0] ?? null, tiers };
   }
   const ctx = ctxFor(s, college);
   const tiers = s.tiers.map((t) => evalTier(t, p, ctx));
-  const best = [...tiers].sort((a, b) => rankVerdict(a.verdict) - rankVerdict(b.verdict) || (b.tier.value ?? 0) - (a.tier.value ?? 0))[0] ?? null;
+  const best = [...tiers].sort((a, b) => rankVerdict(a.verdict) - rankVerdict(b.verdict) || worth(b.tier, ctx.college) - worth(a.tier, ctx.college))[0] ?? null;
   return { s, verdict: best?.verdict ?? 'Not eligible', best, tiers };
 }
 
@@ -255,15 +344,17 @@ export function evalAll(p: Profile): SchResult[] {
     .sort((a, b) => rankVerdict(a.verdict) - rankVerdict(b.verdict) || a.s.name.localeCompare(b.s.name));
 }
 
+const PER: Record<string, string> = { year: ' a year', semester: ' a semester', first_year: ' in first year', one_time: ' once', course: ' for the whole course', month: ' a month' };
+
 export function describeTier(t: Tier): string {
   const v = t.value;
   switch (t.type) {
-    case 'fixed_inr': return `₹${(v ?? 0).toLocaleString('en-IN')} a ${t.period === 'one_time' ? 'one-time grant' : t.period}`;
+    case 'fixed_inr': return `₹${(v ?? 0).toLocaleString('en-IN')}${PER[t.period] ?? ' a year'}`;
     case 'inr_per_month': return `₹${(v ?? 0).toLocaleString('en-IN')} a month`;
-    case 'pct_of_fee': return `${v}% of fees${t.period === 'first_year' ? ' (first year)' : t.period === 'semester' ? ' (each semester)' : ''}${t.cap ? `, up to ₹${t.cap.toLocaleString('en-IN')}` : ''}`;
+    case 'pct_of_fee': return `${v}% of fees${t.period === 'first_year' ? ' (first year)' : t.period === 'one_time' ? ' (one time)' : t.period === 'semester' ? ' (each semester)' : ''}${t.cap ? `, up to ₹${t.cap.toLocaleString('en-IN')}` : ''}`;
     case 'loan_interest_pct': return v === 100 ? 'Full interest support on education loan' : `${v}% interest support on education loan`;
-    case 'fee_becomes_inr': return v === 0 ? 'Fee becomes zero' : `Fee becomes ₹${v}`;
-    case 'in_kind': return 'Loan guarantee support';
+    case 'fee_becomes_inr': return v === 0 ? 'Fee becomes zero' : `Fee becomes ₹${(v ?? 0).toLocaleString('en-IN')}${t.period === 'semester' ? ' a semester' : t.period === 'first_year' ? ' in first year' : ' a year'}`;
+    case 'in_kind': return /credit guarantee|loan/i.test(t.label) ? 'Loan guarantee support' : 'Given as help, not money';
     default: return 'Amount set by the scheme';
   }
 }

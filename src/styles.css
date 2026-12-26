@@ -974,6 +974,7 @@ p { margin: 0; }
 .aid-odds { flex-shrink: 0; font-size: 11px; font-weight: 750; padding: 2px 8px; border-radius: 999px; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
 .aid-odds.o-sure { background: linear-gradient(135deg, #2cc391, #138a63); }
 .aid-odds.o-likely { background: linear-gradient(135deg, #5aa6ee, #1f6fbf); }
+.aid-odds.o-apply { background: linear-gradient(135deg, #a58bf0, #6a4bc4); }
 .aid-odds.o-check { background: linear-gradient(135deg, #f6c04f, #d98a12); }
 .aid-also { margin: 10px 0 0; font-size: 12px; color: #4b5d73; font-weight: 650; }
 .aid-fine { margin: 10px 0 0; font-size: 11px; color: #6b7a8c; }
@@ -1296,7 +1297,7 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .aid-needs { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .aid-needs li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 7px 10px; border-radius: 10px; background: linear-gradient(180deg, #fff, #f6f9fd); border: 1px solid rgba(55, 138, 221, .12); }
 .aid-needs li svg { flex-shrink: 0; margin-top: 2px; }
-.aid-needs li.ok svg { color: var(--green); } .aid-needs li.no svg { color: #c2410c; } .aid-needs li.ask svg { color: #d98a12; }
+.aid-needs li.ok svg { color: var(--green); } .aid-needs li.no svg { color: #c2410c; } .aid-needs li.ask svg { color: #d98a12; } .aid-needs li.keep svg { color: #1f6fbf; }
 .aid-level { padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; border: 1px solid rgba(55, 138, 221, .14); background: linear-gradient(180deg, #fff, #f7fafe); }
 .aid-level.on { border-color: rgba(29, 158, 117, .45); background: linear-gradient(150deg, #eafaf3, #f1f8ff); box-shadow: 0 4px 12px rgba(29, 158, 117, .14); }
 .aid-level small { display: block; color: #4b5d73; margin-top: 2px; }
