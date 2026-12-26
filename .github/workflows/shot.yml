@@ -1,0 +1,14 @@
+name: Look at the before and after page
+on: { push: { branches: [easy-start-page] } }
+permissions: { contents: write }
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir /tmp/w && cd /tmp/w && npm init -y >/dev/null && npm i playwright-core@1.66.1 >/dev/null
+          cp $GITHUB_WORKSPACE/look.cjs . && (cd $GITHUB_WORKSPACE/site && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2; node look.cjs
+          cd $GITHUB_WORKSPACE && git config user.name preview-bot && git config user.email preview-bot@users.noreply.github.com
+          git checkout -q --orphan out && git rm -rfq --cached . && cp /tmp/w/*.png . && git add *.png && git commit -qm "Page pictures" && git push -qf origin out:refs/heads/preview-easy-start-page

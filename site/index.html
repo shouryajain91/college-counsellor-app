@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simpler onboarding preview</title>
+<meta name="claude:search" content="Before and after of a student college app's onboarding, for the live app and its CC v2 test version. A phone in the page runs the new onboarding from the first screen, with a switch between the two versions, above sideways rows of screenshots, a list of where each question went, and what students give up. Blue and white, app mock-up style.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a2b);--ink:light-dark(#13233a,#e8f0fa);--soft:light-dark(#4d5f78,#a9bbd1);--line:light-dark(#dbe5f1,#24405f);--field:light-dark(#1b5fa8,#123f70);--field2:light-dark(#1d8a72,#125a4d);--tint:light-dark(#eef5fd,#122a45);--accent:light-dark(#1f6fbf,#7db8f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1120px;margin:0 auto}
+h1{margin:0 0 12px;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h2{margin:0 0 6px;font-size:clamp(22px,3vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:62ch}
+.top{color:#fff;background:linear-gradient(140deg,var(--field) 20%,var(--field2) 130%)}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,396px);gap:clamp(24px,5vw,72px);align-items:center}
+@media(max-width:760px){.top .in{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.18);margin:8px 0 20px}
+.seg button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;color:#fff;font:700 15px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#dceafa);color:#174f8a}
+button:focus-visible,summary:focus-visible,.row:focus-visible{outline:3px solid #ffc861;outline-offset:2px}
+.bars{display:grid;gap:14px;max-width:440px}
+.bars div{display:grid;gap:4px}.bars span{font-size:14px}
+.bars i{display:flex;align-items:center;justify-content:flex-end;height:34px;border-radius:10px;padding:0 12px;font:800 16px "Plus Jakarta Sans",system-ui,sans-serif;background:rgba(255,255,255,.24)}
+.bars i.new{background:linear-gradient(180deg,#fff,#d6e8fb);color:#174f8a}
+.phone{position:relative;width:min(100%,396px);margin:0 auto;aspect-ratio:396/806;border-radius:40px;padding:8px;background:linear-gradient(150deg,#2a3b52,#0d1724);box-shadow:0 24px 60px rgba(5,20,40,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.phone img,.phone iframe{display:block;width:100%;height:100%;border:0;border-radius:32px;background:#f5f7fb;object-fit:cover;object-position:top}
+.phone button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:56px;padding:0 26px;border:0;border-radius:18px;color:#fff;font:800 17px "Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 52%),linear-gradient(140deg,#4f9ae6,#1f6fbf);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 28px rgba(8,30,60,.45)}
+.wait{position:absolute;inset:auto 0 18%;text-align:center;color:#174f8a;font-weight:700}
+.small{font-size:14px}.top .small{opacity:.92;margin-top:18px}
+.row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px max(5vw,16px) 20px;margin:0 calc(-1*max(5vw,16px))}
+.row figure{flex:0 0 auto;width:186px;margin:0;scroll-snap-align:center}
+.row img{display:block;width:100%;aspect-ratio:390/800;border-radius:18px;border:1px solid var(--line)}
+.row figcaption{margin-top:8px;font-size:13.5px;line-height:1.4;color:var(--soft)}
+.tint{background:var(--tint)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+dl{margin:14px 0 0}dl div{padding:12px 0;border-top:1px solid var(--line)}dt{font-weight:800}dd{margin:0;color:var(--soft)}
+.view[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <div>
+    <h1>Onboarding, from 20 screens to 5</h1>
+    <p>A new student now taps through three short screens, and everything else is asked later, where the answer changes something. This is a test copy. Nothing in the live app has changed.</p>
+    <div class="seg" role="group" aria-label="Version"><button type="button" data-v="live" aria-pressed="true">Live app</button><button type="button" data-v="v2" aria-pressed="false">CC v2</button></div>
+    <div class="bars" id="bars"></div>
+    <p class="small" id="fair"></p>
+  </div>
+  <div class="phone" id="phone"></div>
+</div></header>
+<main id="views"></main>
+<section class="band tint"><div class="in cols">
+  <div>
+    <h2>Where each question went</h2>
+    <dl id="moved"></dl>
+  </div>
+  <div>
+    <h2>What students give up</h2>
+    <dl id="cost"></dl>
+  </div>
+</div></section>
+<section class="band"><div class="in">
+  <h2>What stays the same</h2>
+  <p>The privacy wording is the same as today's, behind "Why we ask". WhatsApp alerts still start unticked. The home-state check is where it is today: on Home in the live app, and in My profile in both. My profile still holds every answer.</p>
+</div></section>
+<script>
+{
+const D={"live": {"a": {"screens": 5, "acts": 12}, "b": {"screens": 20, "acts": 31}, "short": 11, "after": [{"file": "after-01.webp", "label": "Welcome"}, {"file": "after-03.webp", "label": "Tell us about you"}, {"file": "after-05.webp", "label": "Your state and category"}, {"file": "after-06.webp", "label": "Which exams are you taking?"}, {"file": "after-07.webp", "label": "You're all set, Aarav"}, {"file": "after-09.webp", "label": "Home"}, {"file": "after-10.webp", "label": "Colleges, first visit"}, {"file": "after-11.webp", "label": "Asked later, in place"}, {"file": "after-08.webp", "label": "You're all set, Aarav (with a number)"}], "before": [{"file": "before-01.webp", "label": "Welcome"}, {"file": "before-02.webp", "label": "Example: You answer a few short questions"}, {"file": "before-03.webp", "label": "Example: You see where you can get in"}, {"file": "before-04.webp", "label": "Example: You never miss a date"}, {"file": "before-05.webp", "label": "Example: You get scholarships and a counsellor"}, {"file": "before-06.webp", "label": "First, what should we call you?"}, {"file": "before-07.webp", "label": "Hi Aarav! Where are you in school?"}, {"file": "before-08.webp", "label": "What do you want to study after school?"}, {"file": "before-09.webp", "label": "Which state are you from?"}, {"file": "before-10.webp", "label": "Which category do you belong to?"}, {"file": "before-11.webp", "label": "Which engineering entrance exams are you taking?"}, {"file": "before-12.webp", "label": "Which branch would you like?"}, {"file": "before-13.webp", "label": "What do you want to do after college?"}, {"file": "before-14.webp", "label": "What can your family spend on fees for 4 years?"}, {"file": "before-15.webp", "label": "Where should we send your alerts?"}, {"file": "before-16.webp", "label": "Guide 1 over the app"}, {"file": "before-17.webp", "label": "Guide 2 over the app"}, {"file": "before-18.webp", "label": "Guide 3 over the app"}, {"file": "before-19.webp", "label": "Guide 4 over the app"}, {"file": "before-20.webp", "label": "Guide 5 over the app"}]}, "v2": {"a": {"screens": 5, "acts": 12}, "b": {"screens": 20, "acts": 30}, "short": 12, "after": [{"file": "after-01.webp", "label": "Welcome"}, {"file": "after-03.webp", "label": "Tell us about you"}, {"file": "after-05.webp", "label": "Your state and category"}, {"file": "after-06.webp", "label": "Which exams are you taking?"}, {"file": "after-07.webp", "label": "You're all set, Aarav"}, {"file": "after-09.webp", "label": "Home"}, {"file": "after-10.webp", "label": "Colleges, first visit"}, {"file": "after-11.webp", "label": "Asked later, in place"}, {"file": "after-08.webp", "label": "You're all set, Aarav (with a number)"}], "before": [{"file": "before-01.webp", "label": "Welcome"}, {"file": "before-02.webp", "label": "Example: You answer a few short questions"}, {"file": "before-03.webp", "label": "Example: You see where you can get in"}, {"file": "before-04.webp", "label": "Example: You never miss a date"}, {"file": "before-05.webp", "label": "Example: You get scholarships and a counsellor"}, {"file": "before-06.webp", "label": "First, what should we call you?"}, {"file": "before-07.webp", "label": "Hi Aarav! Where are you in school?"}, {"file": "before-08.webp", "label": "What do you want to study after school?"}, {"file": "before-09.webp", "label": "Which state are you from?"}, {"file": "before-10.webp", "label": "Which category do you belong to?"}, {"file": "before-11.webp", "label": "Which engineering entrance exams are you taking?"}, {"file": "before-12.webp", "label": "Which branch would you like?"}, {"file": "before-13.webp", "label": "What do you want to do after college?"}, {"file": "before-14.webp", "label": "What can your family spend on fees for 4 years?"}, {"file": "before-15.webp", "label": "Here's how we can help, Aarav"}, {"file": "before-16.webp", "label": "How should we keep you on track?"}, {"file": "before-17.webp", "label": "Guide 1 over the app"}, {"file": "before-18.webp", "label": "Guide 2 over the app"}, {"file": "before-19.webp", "label": "Guide 3 over the app"}, {"file": "before-20.webp", "label": "Guide 4 over the app"}]}};
+const $=(i)=>document.getElementById(i),esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>'&#'+c.charCodeAt(0)+';');
+const moved=[
+ ['Class and subject','One screen. Class 12 is no longer ticked in advance, so nobody goes on with the wrong class by mistake.'],
+ ['First name','On that same screen, and optional.'],
+ ['Home state and category','One screen. The state list folds away once a state is picked, and General is no longer ticked in advance.'],
+ ['Exams','The main exam is ticked, and the state exam, like MHT CET for Maharashtra, comes right after it. The rest are under "Show all".'],
+ ['Rank or score','Only when a result is out, for all exams on one screen, and it can be skipped.'],
+ ['Branch, budget and plans after college','At the top of the Colleges list, one at a time. The question opens over the list, and "Not now" rests it for a week.'],
+ ['Mobile number','Optional on the last screen. Later it comes up in the counsellor chat, under Alerts, and on Home after two days.'],
+ ['Four-slide example','A link on the welcome screen.'],
+ ['Guide over the tabs','One line the first time a student opens each tab.']];
+const cost=[
+ ['Fewer mobile numbers, most likely','The live app would not go on without one. A student who skips it gets no WhatsApp alerts and only basic counsellor answers, and their data can\'t move to a new phone. Phone reminders still work.'],
+ ['A less personal first list','Until they pick a branch and budget, chances are for any branch, and colleges aren\'t sorted by what the family can spend.'],
+ ['Choosing which exams send alerts','All picked exams start with reminders on. Each can be turned off under Alerts.'],
+ ['Two lines at the end of CC v2\'s onboarding','The ones about other exams and daily practice are gone. Home still shows both.']];
+const dl=(l)=>l.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+$('moved').innerHTML=dl(moved);$('cost').innerHTML=dl(cost);
+const fig=(v,s)=>`<figure><img loading="lazy" src="${v}/${esc(s.file)}" alt="Screenshot: ${esc(s.label)}"><figcaption>${esc(s.label)}</figcaption></figure>`;
+$('views').innerHTML=['live','v2'].map((v)=>`<section class="band view" id="view-${v}" ${v==='live'?'':'hidden'}><div class="in">
+ <h2>After</h2><p>The first pictures are the whole onboarding. The last ${D[v].after.length-5} show the app right after it.</p><div class="row" tabindex="0" aria-label="After, screen by screen">${D[v].after.map((s)=>fig(v,s)).join('')}</div>
+ <h2>Before</h2><p>What a new student goes through today when they follow the main button.</p><div class="row" tabindex="0" aria-label="Before, screen by screen">${D[v].before.map((s)=>fig(v,s)).join('')}</div></div></section>`).join('');
+let cur='live';
+const bar=(t,n,m,c)=>`<div><span>${t}</span><i class="${c}" style="width:${Math.max(14,n/m*100)}%">${n}</i></div>`;
+function show(v){
+ cur=v;const x=D[v];
+ document.querySelectorAll('.seg button').forEach((b)=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ $('bars').innerHTML=bar('Screens before',x.b.screens,x.b.screens,'')+bar('Screens now',x.a.screens,x.b.screens,'new')+bar('Taps and typed answers before',x.b.acts,x.b.acts,'')+bar('Taps and typed answers now',x.a.acts,x.b.acts,'new');
+ $('fair').textContent=`Counted for a Class 12 engineering student following the main button. Skipping the example and the guide, it was ${x.short} screens.`;
+ ['live','v2'].forEach((k)=>$('view-'+k).hidden=k!==v);
+ $('phone').innerHTML=`<img src="${v}/${esc(x.after[0].file)}" alt="The new welcome screen"><button type="button" id="try">Try it here</button>`;
+ $('try').onclick=()=>{const f=document.createElement('iframe');f.title='The app with the new onboarding';f.src=v+'.html';const w=document.createElement('div');w.className='wait';w.textContent='Opening the app, about 8 MB';f.onload=()=>setTimeout(()=>w.remove(),1500);$('phone').replaceChildren(f,w)};
+}
+document.querySelectorAll('.seg button').forEach((b)=>b.onclick=()=>show(b.dataset.v));
+show('live');
+}
+</script>
+</body>
+</html>
