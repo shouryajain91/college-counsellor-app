@@ -19,6 +19,18 @@ describe('college list', () => {
     expect(html).toContain('Around Delhi');
     expect(html).toContain('km from Delhi');
   });
+  it('shows each no-score group as a sideways row of short cards with See all (26 Dec 2026)', () => {
+    resetUi();
+    setState((s) => ({ ...s, profile: p }));
+    const html = render('foryou');
+    expect(html).toContain('aria-label="Top in Delhi"');
+    expect((html.match(/class="carousel card-row"/g) ?? []).length).toBeGreaterThan(1);
+    expect(html).toContain('row-compact');
+    expect(html).toMatch(/See all \d+/);
+    const page = renderToString(<NavContext.Provider value={nav}><Colleges mode="foryou" cluster="home" /></NavContext.Provider>);
+    expect(page).toContain('Top in Delhi');
+    expect(page).not.toContain('card-row');
+  });
   it('adds colleges within 50 km to a search for Delhi', () => {
     setUi({ explore: { q: 'delhi', kind: 'All', state: '', exam: '', near: true } });
     setState((s) => ({ ...s, profile: p }));

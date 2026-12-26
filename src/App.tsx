@@ -78,7 +78,7 @@ const TOUR: Record<TabName, string> = {
 function render(s: Screen) {
   switch (s.name) {
     case 'home': return NEW_UX ? <HomeStories /> : <Home />;
-    case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} bucket={s.bucket} />;
+    case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} bucket={s.bucket} cluster={s.cluster} />;
     case 'college': return <CollegeDetail id={s.id} from={s.from} />;
     case 'exams': return <Exams />;
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
