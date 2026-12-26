@@ -61,6 +61,17 @@ for (let i = 0; i < 30; i++) {
   if (/send your alerts/i.test(title) && !(await page.locator('.pitch').count())) await type(page.locator('.phone-input input'), '9000000101');
   await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
   await shot(title);
+  // The last screen also takes a number, then goes on without it: nothing of it may be saved.
+  if (/You're all set/i.test(title)) {
+    if (await page.locator('.pitch-wa').count()) await page.locator('.pitch-wa').click();
+    await page.locator('.phone-input input').fill('9000000101');
+    if (await page.locator('.consent input').isChecked()) errors.push('WhatsApp is ticked before the student chose it');
+    await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+    await shot(`${title} (with a number)`, false);
+    const skip = page.locator('.wizard-foot .btn-ghost');
+    if (await skip.count()) { await tap(skip); continue; }
+    await page.locator('.phone-input input').fill('');
+  }
   // CC v2 before: "How should we keep you on track?" has two big choices in place of a button.
   if (!(await cont.count())) { await tap(page.locator('.pitch-app')); continue; }
   await tap(cont);
@@ -69,6 +80,9 @@ await page.waitForSelector('main.screen');
 await page.waitForTimeout(700);
 let guide = 0;
 while (await page.locator('.tour').count()) { guide++; await shot(`Guide ${guide} over the app`); await tap(page.locator('.tour .btn-primary')); await page.waitForTimeout(400); }
+const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('college-counsellor:v1') ?? '{}'));
+if (/easy|after/.test(name) && saved.profile?.phone) errors.push('A number the student skipped was saved');
+if (Object.keys(saved.profile?.scores ?? {}).join() !== 'JEE Main,MHT CET' || saved.profile?.homeState !== 'Maharashtra' || saved.profile?.classLevel !== '12') errors.push(`Answers not saved: ${JSON.stringify(saved.profile)}`);
 const start = { screens: shots.filter((s) => s.count).length, taps, typed };
 await shot('Home', false);
 await page.locator('.tabbar button').filter({ hasText: 'Colleges' }).click();
