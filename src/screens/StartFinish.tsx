@@ -42,8 +42,8 @@ export function schemeHook(p: Profile): { n: number; head: string; sub: string; 
   const more = x.atColleges > 0 ? ` Colleges give ${fmt(x.atColleges)} more of their own.` : '';
   if (!n) return { n: data.scholarships.length, head: 'scholarships to check', sub: `Add your family income and marks, and we show the ones you can get.${more}`, list: [] };
   return {
-    n, head: `scholarship${n === 1 ? '' : 's'} could be yours`, list: examples(x),
-    sub: `${x.yes.length ? `You already qualify for ${x.yes.length === n ? (n === 1 ? 'it' : 'all of them') : x.yes.length}.${x.maybe.length ? ' A few answers settle the rest.' : ''}` : 'A few answers, like your family income, settle which.'}${more}`,
+    n, head: `scholarship${n === 1 ? '' : 's'} could be yours`, list: examples(x, p),
+    sub: `A few answers, like your family income, settle which.${more}`,
   };
 }
 

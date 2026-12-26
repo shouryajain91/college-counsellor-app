@@ -9,8 +9,8 @@ import { readyLines, schemeHook, StartFinish } from '../screens/StartFinish';
 import { examsOf } from '../lib/streams';
 import { NavContext } from '../components/ui';
 import { predictAll } from '../lib/predict';
-import { schemesFor } from '../lib/schemes';
-import { myScholarships } from '../lib/scholarships';
+import { examples, schemesFor, tierFor } from '../lib/schemes';
+import { evalScholarship, myScholarships } from '../lib/scholarships';
 import { Scholarships } from '../screens/Scholarships';
 
 const profile: Profile = {
@@ -107,6 +107,15 @@ describe('CC v2 last onboarding screen', () => {
     if (page.length) expect(hook.n).toBe(page.length); else expect(hook.n).toBe(data.scholarships.length);
     expect(x.atColleges).toBeGreaterThanOrEqual(0);
     for (const e of hook.list) expect(e.amount).not.toMatch(/loan|set by the scheme/i);
+  });
+
+  it('names the amount for the student\'s own course', () => {
+    const lic = data.scholarships.find((x) => x.name.startsWith('LIC Golden Jubilee'));
+    if (!lic) return;
+    expect(tierFor(evalScholarship(lic, profile), profile)?.label).toMatch(/engineering/);
+    const law = { ...profile, stream: 'Law' as const };
+    expect(tierFor(evalScholarship(lic, law), law)?.label).toMatch(/^other/);
+    for (const e of examples(schemesFor(law), law)) expect(e.name).not.toContain('AICTE');
   });
 
   it('opens Scholarships with a way back to Home', () => {

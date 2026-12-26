@@ -4,7 +4,7 @@
 import { examByName } from './data';
 import { dateSure, EVENT_KIND, examDateConf, fmtDate, todayISO } from './format';
 import { daysBetween, PRODUCT_NAME, SOON_DAYS, URGENT_DAYS, whenWords, type HomePlan, type Moment, type Product } from './homePlan';
-import { hasAnyScore, predictAll } from './predict';
+import { hasAnyScore } from './predict';
 import { describeTier } from './scholarships';
 import { schemesFor } from './schemes';
 import { applicationSpread, bestValue, domicileNudge, hiddenGem, homeEdge, scoreLever, type Story } from './stories';

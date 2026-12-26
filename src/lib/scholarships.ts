@@ -20,7 +20,7 @@ const inRange = (v: number, min: number | null, max: number | null) => (min == n
 const lakh = (n: number) => `${(n / 100000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} lakh`;
 
 /** Words that name each stream's courses in a scheme's course condition. */
-const COURSE_WORDS: [Stream, RegExp][] = [
+export const COURSE_WORDS: [Stream, RegExp][] = [
   ['Engineering', /\bB\.?\s?E\b|B\.?\s?Tech|engineering/i],
   ['Medical', /MBBS|\bBDS\b|medical|medicine/i],
   ['Sciences', /\bB\.?\s?Sc\b|\bBS\b|natural and basic sciences/i],
