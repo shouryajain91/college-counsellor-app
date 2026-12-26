@@ -134,7 +134,12 @@ export interface WayIn {
   key: string; label: string; db: string | null; kind: 'exam' | 'marks' | 'nri'; uses: { route: AdmissionRoute; use: string | null }[];
   /** The courses here this way leads to (Shourya, 18 Dec: exams are tied to courses, so DTU's B.Tech is not on UCEED). */
   courses: string[]; ncourses: number; allCourses: boolean;
+  /** An exam that has to come first: JEE Main before JEE Advanced (only its top 2.5 lakh may sit it). */
+  first?: string;
 }
+
+/** Shourya, 26 Dec 2026: at IITs JEE Main only lets a student sit JEE Advanced, so it is a step, not a second way in. */
+export const STEP_ONLY = /qualifier only|only qualifying|qualifying only|just to qualify|must qualify .{0,30} to sit|not used for (ranking|allotment)/i;
 
 const MARKS = /\b(class\s*12|12th|intermediate|2nd PUC|PUC|board|qualifying exam)\b.*\b(marks?|merit|percentage)\b|^\s*(class\s*12|intermediate|board)\b/i;
 
@@ -147,7 +152,7 @@ export function waysIn(routes: AdmissionRoute[]): WayIn[] {
       // Class 12 marks that only set who may apply, or make up part of an exam's rank, are eligibility, not a way in;
       // so is a qualifying-only test beside the route's main exam (the Kannada test under KCET).
       if (marks && /eligib|of (the )?rank|weightage/i.test(x.use ?? '')) continue;
-      if (/qualifying only|only qualifying|just to qualify/i.test(x.use ?? '') && r.exams.some((y) => y.db && y.db !== x.db)) continue;
+      if (STEP_ONLY.test(x.use ?? '') && r.exams.some((y) => y.db && y.db !== x.db)) continue;
       const kind: WayIn['kind'] = nri ? 'nri' : marks ? 'marks' : 'exam';
       const label = kind === 'nri' ? 'NRI quota' : kind === 'marks' ? 'Class 12 marks' : (x.db ?? x.exam);
       const key = kind === 'exam' ? label.toLowerCase() : kind;
@@ -159,6 +164,8 @@ export function waysIn(routes: AdmissionRoute[]): WayIn[] {
       byKey.set(key, w);
     }
   }
+  // JEE Advanced always comes after JEE Main, wherever it is a way in
+  for (const w of byKey.values()) if (w.db === 'JEE Advanced') w.first = 'JEE Main';
   const order = { exam: 0, marks: 1, nri: 2 } as const;
   return [...byKey.values()].sort((a, b) => order[a.kind] - order[b.kind]);
 }

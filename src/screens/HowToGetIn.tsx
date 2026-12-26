@@ -16,7 +16,7 @@ import { getState, useStore } from '../lib/store';
 import { followOn, shortlistToast } from '../lib/follow';
 import { getUi, setUi } from '../lib/ui';
 import { admissionYear, applyDate, examDate, rangeWords, stepsOnCycle, STATUS_WORDS, type CycleDate } from '../lib/cycleDates';
-import { commonElig, coursesDiffer, coursesHere, docsShown, groupCourses, isGeneralRoute, leadsTo, leadsToWords, routeFees, said, sourceLine, routeWords, stepsAfterExam, stepsShown, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
+import { commonElig, coursesDiffer, coursesHere, docsShown, groupCourses, isGeneralRoute, leadsTo, leadsToWords, routeFees, said, sourceLine, routeWords, stepsAfterExam, stepsShown, STEP_ONLY, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
 import type { Category, Cutoff, Unit } from '../lib/types';
 
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
@@ -203,7 +203,12 @@ function WayDetail({ cid, w, apply, total, category, common, today, ask, intent,
         <strong>{w.label}</strong>
         <small className="muted">Through {routes.map(routeWords).join(' or ')}</small>
         {leads && <small className="way-leads"><span className="muted">Leads to:</span> {leads}</small>}
-        {use && <small>{use}</small>}
+        {use && !(w.first && STEP_ONLY.test(use)) && <small>{use}</small>}
+        {w.first && (
+          <small className="way-first">
+            First step: <button className="link" onClick={() => nav.push({ name: 'exam', exam: w.first! })}>{w.first}</button>. Only its top 2.5 lakh may sit {w.label}, and the seat here goes by your {w.label} rank.
+          </small>
+        )}
         {routes.filter((r) => r.own && r.note).map((r) => <small key={r.id}>From the college's admission page: {r.note}</small>)}
       </div>
 
