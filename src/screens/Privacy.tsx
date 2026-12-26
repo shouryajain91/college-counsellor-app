@@ -3,7 +3,7 @@ import { openExternal } from '../lib/sources';
 
 /** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
 export const PRIVACY_URL = 'https://college-finder-eosin.vercel.app/privacy.html';
-export const PRIVACY_UPDATED = '19 December 2026';
+export const PRIVACY_UPDATED = '26 December 2026';
 /** Who runs the app and how to reach them (kept in step with college-finder/privacy.html). */
 export const PRIVACY_CONTACT = 'College Counsellor is run by Test User. Contact: testuser@example.com, or message us on our WhatsApp number.';
 
@@ -24,7 +24,7 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
   {
     title: 'Once you add your mobile number',
     lines: [
-      'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams and ranks, home state, category, gender, class 12 marks, family income, budget and branches, and any scholarship answers you give (government school, hostel, defence or police family, disability, class 12 PCM marks).',
+      'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams and ranks, home state, category, gender, class 12 marks, family income, budget and branches, and any scholarship answers you give (government school, hostel, defence or police family, disability, class 12 PCM marks, ration card).',
       'It also keeps your counsellor chat (the last 200 messages), the exams and colleges you follow, your alerts, and a copy of your saved colleges, lists, choices, test prep settings and practice answers, so you can move to a new phone.',
     ],
   },

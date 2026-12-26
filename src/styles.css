@@ -1306,3 +1306,27 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .aid-level-tag.t-maybe { color: #8a5a00; background: linear-gradient(135deg, #fff4d6, #fde7b0); }
 .aid-level-tag.t-no { color: #6b7a8c; background: #eef2f6; }
 .aid-sheet .btn { margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Scheme details (26 Dec): short forms that spell themselves out, what each level pays, which colleges it covers.
+   Rich colours with gradient and sheen (Shourya's rule, 19 Dec). */
+.term { display: inline; padding: 0 1px; margin: 0; border: 0; background: none; font: inherit; color: var(--blue, #1f6fd1); font-weight: 650;
+  text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.term.on { color: #0f4fa8; }
+.term-box { display: block; margin: 6px 0 2px; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 500; color: #23344a;
+  background: linear-gradient(160deg, #eef6ff, #f8fbff 60%, #eaf3ff); border: 1px solid rgba(55, 138, 221, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+.term-box strong { color: #0f4fa8; }
+.aid-sheet-why { display: block; margin-top: 4px; font-weight: 600; color: #8a5a00; }
+.aid-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; font-size: 13px;
+  background: linear-gradient(180deg, #fff, #f5f8fc); border: 1px solid rgba(55, 138, 221, .12); }
+.aid-facts dt { font-weight: 700; color: #4b5d73; } .aid-facts dd { margin: 0; color: #23344a; }
+.aid-note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 13px; color: #23344a;
+  background: linear-gradient(160deg, #fffaf0, #fff4dc); border: 1px solid rgba(217, 138, 18, .25); }
+.aid-cover { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.aid-cover svg { flex-shrink: 0; margin-top: 2px; }
+.aid-cover.f-yes { color: #0d6b4c; background: linear-gradient(150deg, #e6f9f0, #f2fbf7 55%, #dff5ea); border: 1px solid rgba(29, 158, 117, .35); box-shadow: 0 3px 10px rgba(29, 158, 117, .12), inset 0 1px 0 rgba(255,255,255,.9); }
+.aid-cover.f-ask { color: #7a4e00; background: linear-gradient(150deg, #fff6e0, #fffbf1 55%, #fdecc4); border: 1px solid rgba(217, 138, 18, .3); box-shadow: 0 3px 10px rgba(217, 138, 18, .12), inset 0 1px 0 rgba(255,255,255,.9); }
+.aid-who { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; font-size: 13px; color: #23344a; }
+.aid-who li { padding: 7px 10px; border-radius: 10px; background: linear-gradient(180deg, #fff, #f6f9fd); border: 1px solid rgba(55, 138, 221, .12); }
+.aid-who strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b7a8c; margin-bottom: 2px; }
+.aid-warn { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #9a3412;
+  background: linear-gradient(160deg, #fff1ea, #ffe4d6); border: 1px solid rgba(194, 65, 12, .25); }

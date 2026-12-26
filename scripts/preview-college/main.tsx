@@ -29,12 +29,17 @@ async function boot() {
   live.applyLive(saved.payload as Parameters<typeof live.applyLive>[0]);
   await live.ensureColleges(COLLEGES.map(([id]) => id));
   // #aid: a student who has finished Class 12 with 92%, and the first scholarship card on the page opened.
+  // #aid-dtu and #aid-iitd: a Delhi SC student with 57% and family income of Rs 2 lakh, at DTU with the Delhi scheme opened
+  // (covered, 55% for SC/ST), and at IIT Delhi, where the Delhi scheme no longer shows.
   const aid = location.hash === '#aid';
-  store.setState((s) => ({ ...s, profile: aid ? { ...DEMO, classLevel: 'other', class12Pct: 92 } : DEMO }));
+  const delhi = location.hash === '#aid-dtu' || location.hash === '#aid-iitd';
+  const first = location.hash === '#aid-dtu' ? 138 : location.hash === '#aid-iitd' ? 3 : COLLEGES[0][0];
+  store.setState((s) => ({ ...s, profile: aid ? { ...DEMO, classLevel: 'other', class12Pct: 92 } : delhi ? { ...DEMO, classLevel: 'other', class12Pct: 57, category: 'SC', incomeInr: 200000 } : DEMO }));
   if (aid) setTimeout(() => document.querySelector<HTMLButtonElement>('button.aid-line')?.click(), 2500);
+  if (location.hash === '#aid-dtu') setTimeout(() => [...document.querySelectorAll<HTMLButtonElement>('button.aid-line')].find((b) => /Delhi Merit/.test(b.textContent ?? ''))?.click(), 2500);
 
   function Shell() {
-    const [stack, setStack] = useState<number[]>([COLLEGES[0][0]]);
+    const [stack, setStack] = useState<number[]>([first]);
     const [list, setList] = useState(location.hash === '#list');
     const [toast, setToast] = useState<string | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>();

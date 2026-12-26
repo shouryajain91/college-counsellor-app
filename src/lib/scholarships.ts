@@ -1,6 +1,7 @@
 import { collegeById, cutoffsByCollege, data } from './data';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import type { College, Cond, Profile, Scholarship, Tier } from './types';
+import { FIELD_WORDS } from './schemeWords';
 
 export type Verdict = 'Eligible' | 'Possibly' | 'Not eligible';
 export interface TierResult { tier: Tier; verdict: Verdict; reasons: string[]; unknowns: string[] }
@@ -14,6 +15,18 @@ const FIELD_LABEL: Record<string, string> = {
   rank_order_in_college: 'your merit position at the college', domicile_state: 'home state',
   bpl_card: 'BPL card', need_based: 'family need', sports: 'sports record', board: 'school board',
   class12_pcm_pct: 'Class 12 PCM marks', class10_pct: 'Class 10 marks', defence_ward: 'defence family',
+  nfsa_card: 'NFSA ration card', income_certificate: 'income certificate', cgpa_continuing: 'grade to keep it each year',
+  exam_score_pct: 'entrance exam score', admission_window: 'when you apply', activities: 'achievements', sibling_enrolled: 'sibling at the college',
+  teacher_ward: 'parent on the staff', single_parent: 'single parent', single_girl_child: 'only girl child', orphan: 'lost a parent',
+  exam_category: 'seat category', board_topper: 'board topper', entrance_and_interview: 'college test or interview', exam_taken: 'entrance exam',
+  cbse_icse_gpa: 'CBSE or ICSE grade', alumni: 'previous degree there', quota: 'admission quota', diploma_pct: 'diploma marks',
+  class_rank_top_pct: 'place in class', class_rank_top_n: 'place on the merit list', school_type: 'school you studied at', school: 'school you studied at',
+  merit_rank_in_dept: 'rank in department', religion: 'religion', graduation_pct: 'degree marks', graduation_cgpa: 'degree grade',
+  local_area: 'local student', city_domicile: 'city domicile certificate', no_arrears: 'no pending exams', attendance_pct: 'attendance',
+  children_limit: 'children per family', age: 'age', disability: 'disability certificate', employee_ward: 'parent at the company',
+  parent_loss: 'loss of an earning parent', academic_competition: 'competition result', school_topper: 'school topper',
+  diploma_topper: 'diploma topper', school_recommendation: 'school letter', community_recommendation: 'community letter',
+  mitsucet_rank: 'MITSUCET rank', ecet_rank: 'ECET rank', rank_note: 'entrance rank', rank_order_in_branch_pct: 'rank in branch', ksrei_ward: 'parent on the staff',
 };
 
 const inRange = (v: number, min: number | null, max: number | null) => (min == null || v >= min) && (max == null || v <= max);
@@ -93,10 +106,25 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
     case 'class12_pct':
     case 'class12_board_percentile':
     case 'class12_percentile':
-    case 'prev_exam_pct':
+    case 'prev_exam_pct': {
+      // A scheme can ask less of some categories (Delhi's 60%, 55% for SC/ST students).
+      const relax = ctx?.scheme?.cover?.relax?.find((r) => r.field === field && r.category.split(',').map((x) => x.trim().toUpperCase()).includes(p.category));
+      const need = relax ? relax.min : min;
+      const what = relax ? `${need}%+ in Class 12 for ${p.category} students` : `${min}%+ in Class 12`;
       // A Class 11 student's saved marks are their Class 10 marks, so a Class 12 rule can't be settled yet.
-      if (p.class12Pct == null || p.classLevel === '11') return { ok: null, why: label };
-      return { ok: inRange(p.class12Pct, min, max), why: `${min}%+ in Class 12` };
+      if (p.class12Pct == null || p.classLevel === '11') return { ok: null, why: min != null ? what : label };
+      return { ok: inRange(p.class12Pct, need, max), why: what };
+    }
+    case 'nfsa_card':
+    case 'bpl_card': {
+      const why = field === 'nfsa_card' ? 'an NFSA ration card' : 'a BPL card';
+      const has = p.rationCard;
+      if (has == null) return { ok: null, why };
+      if (has === 'both' || has === (field === 'nfsa_card' ? 'nfsa' : 'bpl')) return { ok: true, why };
+      // Many states issue the NFSA card in place of a BPL card, so an NFSA card holder may still count for a BPL rule.
+      if (field === 'bpl_card' && has === 'nfsa') return { ok: null, why };
+      return { ok: false, why };
+    }
     case 'disability_pct':
       if (p.disabilityPct == null) return { ok: false, why: `disability ${min}%+` };
       return { ok: inRange(p.disabilityPct, min, max), why: `disability ${min}%+` };
@@ -141,8 +169,11 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       if (!said.length || !p.stream) return { ok: null, why };
       return { ok: said.includes(streamOf(p)), why };
     }
-    default:
-      return { ok: null, why: text && text !== 'yes' ? `${label}: ${text}` : label };
+    default: {
+      // The rule's own words, with its plain name when the words are too short to say what it is about ("AP Board").
+      if (!text || text === 'yes') return { ok: null, why: FIELD_WORDS[field] ?? label };
+      return { ok: null, why: text.split(/\s+/).length < 4 ? `${text} (${label})` : text };
+    }
   }
 }
 
@@ -158,6 +189,26 @@ export function evalTier(tier: Tier, p: Profile, ctx?: CondCtx): TierResult {
   }
   const verdict: Verdict = failed ? 'Not eligible' : unknowns.length || tier.type === 'unknown' ? 'Possibly' : 'Eligible';
   return { tier, verdict, reasons, unknowns };
+}
+
+/** Whether a government or trust scheme covers this college, by its official rules (lib/types Coverage):
+ *  yes, no, or ask (the rules name a kind of college, and we don't know whether this one is it). Null when the data
+ *  holds no coverage for the scheme, or it is a college's own scheme. */
+export type CoverFit = 'yes' | 'no' | 'ask';
+export function coverageAt(s: Scholarship, c: College): CoverFit | null {
+  const v = s.cover;
+  if (!v || s.level === 'college') return null;
+  if (v.scope === 'closed') return 'no';
+  if (v.no.includes(c.id)) return 'no';
+  if (v.yes.includes(c.id)) return 'yes';
+  // A state scheme that pays for study elsewhere: outside the state only the colleges its rules name are sure.
+  if (s.level === 'state' && s.state && c.state !== s.state) {
+    if (!v.outside) return 'no';
+    return v.scope === 'any' ? 'yes' : v.scope === 'list' && !v.ask.includes(c.id) ? 'no' : 'ask';
+  }
+  if (v.scope === 'any') return 'yes';
+  if (v.scope === 'list') return v.ask.includes(c.id) ? 'ask' : 'no';
+  return 'ask';
 }
 
 const rankVerdict = (v: Verdict) => (v === 'Eligible' ? 0 : v === 'Possibly' ? 1 : 2);
@@ -179,6 +230,8 @@ export function evalScholarship(s: Scholarship, p: Profile, college?: College): 
 /** Whether a scheme fits the student's stream: it needs no exam from another stream, and a college's own
  *  scheme is at a college that admits through this stream. */
 export function fitsStream(x: Scholarship, p: Profile | null): boolean {
+  // A scheme that gives no new awards (the minority merit-cum-means scheme, closed since 2022-23) isn't offered at all.
+  if (x.cover?.scope === 'closed') return false;
   const stream = streamOf(p);
   const exams = examsOf(stream);
   const examOk = x.tiers.length === 0 || x.tiers.some((t) => t.conds.every((c) => !c[1] || exams.includes(c[1])));

@@ -21,6 +21,19 @@ const LEVEL_IC = { central: <Landmark size={18} />, state: <BadgeIndianRupee siz
 
 const collegeOf = (x: Scholarship) => (x.level === 'college' && x.college_ids?.length ? collegeById.get(x.college_ids[0])?.name ?? null : null);
 
+/** Which colleges a scheme covers and its official notice, labelled when the page isn't official. */
+function SchemeLinks({ s }: { s: Scholarship }) {
+  const url = s.cover?.url ?? s.url;
+  const official = s.cover?.url ? s.cover.urlOfficial !== false : true;
+  if (!url && !s.cover) return null;
+  return (
+    <>
+      {s.cover && <small className="muted sch-cover">Which colleges: {s.cover.who}{s.cover.notWho ? ` Not covered: ${s.cover.notWho}` : ''}</small>}
+      {url && <button className="link small" onClick={(e) => { e.stopPropagation(); openExternal(url); }}>{official ? `Open the official notice (${hostOf(url)})` : `Open ${hostOf(url)} (not the official notice)`}</button>}
+    </>
+  );
+}
+
 export function Scholarships({ from }: { from?: 'chat' } = {}) {
   const nav = useNav();
   const s = useStore((x) => x);
@@ -99,9 +112,9 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
                 </div>
                 <div className="sch-foot">
                   <Badge tone={TONE[r.verdict]}>{r.verdict === 'Eligible' ? <><CircleCheck size={12} /> You qualify</> : 'Check a detail'}</Badge>
-                  {r.best && r.best.unknowns.length > 0 && <small className="muted">Needs your {r.best.unknowns.join(', ')}</small>}
+                  {r.best && r.best.unknowns.length > 0 && <small className="muted">To check: {r.best.unknowns.join("; ")}</small>}
                 </div>
-                {open === r.s.id && r.s.url && <button className="link small" onClick={(e) => { e.stopPropagation(); openExternal(r.s.url!); }}>Open the scheme's own page ({hostOf(r.s.url)})</button>}
+                {open === r.s.id && <SchemeLinks s={r.s} />}
                 {open === r.s.id && r.tiers.map((t, i) => (
                   <div className="tier" key={i}>
                     <div className="college-top"><span>{t.tier.label}</span><Badge tone={TONE[t.verdict]}>{t.verdict}</Badge></div>
@@ -130,7 +143,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
                   </div>
                   <Badge>{x.state ?? (x.name.endsWith('(company/trust)') ? 'Company or trust' : LEVEL[x.level])}</Badge>
                 </div>
-                {open === x.id && x.url && <button className="link small" onClick={(e) => { e.stopPropagation(); openExternal(x.url!); }}>Open the scheme's own page ({hostOf(x.url)})</button>}
+                {open === x.id && <SchemeLinks s={x} />}
                 {open === x.id && x.tiers.map((t, i) => (
                   <div className="tier" key={i}>
                     <span>{t.label}: {describeTier(t)}</span>

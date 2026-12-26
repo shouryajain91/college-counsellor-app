@@ -3,7 +3,7 @@
 // schemes for a college in that state, checks each against the profile (lib/scholarships.ts), works out what each one
 // saves over the course, and counts at most one college scheme and one government scheme toward the cost, since
 // government fee schemes don't stack with each other and colleges rarely let their own awards stack.
-import { checkCond, ctxFor, evalScholarship, fitsStream } from './scholarships';
+import { checkCond, coverageAt, ctxFor, evalScholarship, fitsStream } from './scholarships';
 import type { College, Profile, Scholarship, Tier } from './types';
 import { data } from './data';
 
@@ -88,6 +88,9 @@ function oddsOf(s: Scholarship, t: Tier, p: Profile, c?: College): { odds: Odds;
     else if (field === 'admission_route') hard ??= `admission through ${text ?? 'a set route'}`;
     else hard ??= r.why;
   }
+  // The rules cover only some kinds of college and don't settle this one, so the saving can't be taken as available here,
+  // whatever the student's own answers.
+  if (c && coverageAt(s, c) === 'ask') return { odds: 'Check', why: 'whether this college is covered' };
   if (hard) return { odds: 'Check', why: hard };
   // The AICTE tuition waiver comes only with a TFW seat taken in counselling, which the student has to apply and qualify for.
   if (/\bTFW\b/.test(s.name)) return { odds: 'Check', why: 'a TFW seat in counselling' };
@@ -106,8 +109,11 @@ export function schemesAt(c: College, p: Profile, all: Scholarship[] = data.scho
   return all.filter((s) => {
     if (s.level === 'college') return !!s.college_ids?.includes(c.id);
     if (!fitsStream(s, p)) return false;
-    // State schemes pay for study in that state, for students from it.
-    if (s.level === 'state') return s.state === p.homeState && c.state === s.state;
+    // A scheme whose official rules leave this college out (Delhi's scheme at IIT Delhi, an AICTE scheme at an IIT) isn't
+    // shown here at all; one whose rules only name a kind of college stays, marked to check (oddsOf).
+    if (coverageAt(s, c) === 'no') return false;
+    // State schemes pay for students from that state: at its colleges, or elsewhere where the rules say so.
+    if (s.level === 'state') return s.state === p.homeState && (c.state === s.state || !!s.cover?.outside);
     return true;
   });
 }
@@ -153,7 +159,7 @@ export function rupees(n: number): string {
 /** The profile question that answers each scheme rule (ids of the questions under "For scholarships"). */
 export const QUESTION_FOR_FIELD: Record<string, string> = {
   income_inr: 'income', class12_pct: 'marks', class12_board_percentile: 'marks', class12_percentile: 'marks', prev_exam_pct: 'marks',
-  first_graduate: 'first', govt_school: 'govt', hosteller: 'hostel', defence_ward: 'defence', class12_pcm_pct: 'pcm', gender: 'gender',
+  first_graduate: 'first', govt_school: 'govt', nfsa_card: 'ration', bpl_card: 'ration', hosteller: 'hostel', defence_ward: 'defence', class12_pcm_pct: 'pcm', gender: 'gender',
 };
 
 /** The profile questions that would settle a Check line, so the app can ask for just those. */

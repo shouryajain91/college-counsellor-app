@@ -7,14 +7,15 @@ import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses } from './data';
 import { headlinePattern, routeInStream, setListedStreams, streamOf } from './streams';
-import type { CalEvent, Category, College, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
+import type { CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
-const CACHE_KEY = 'cc-live-v5';
+// v6 (26 Dec): a copy saved before build 91 had no scheme links, and a copy before this build no college coverage.
+const CACHE_KEY = 'cc-live-v6';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
@@ -288,6 +289,39 @@ export function toScholarship(r: ScholarshipRow): Scholarship | null {
   return s;
 }
 
+interface CoverageRow {
+  scheme_id: number; scope: string; who: string | null; not_who: string | null; study: string | null; apply: string | null; note: string | null;
+  outside: boolean | null; yes_ids: number[] | null; no_ids: number[] | null; ask_ids: number[] | null;
+  url: string | null; url_official: boolean | null; list_url: string | null; relax: unknown; checked_on: string | null;
+}
+const ids = (x: unknown): number[] => (Array.isArray(x) ? x.filter((n): n is number => typeof n === 'number') : []);
+export function toCoverage(r: CoverageRow): Coverage | null {
+  if (!['any', 'kind', 'list', 'closed'].includes(r.scope) || !r.who) return null;
+  const c: Coverage = { scope: r.scope as Coverage['scope'], who: r.who, yes: ids(r.yes_ids), no: ids(r.no_ids), ask: ids(r.ask_ids) };
+  if (r.not_who) c.notWho = r.not_who;
+  if (r.study) c.study = r.study;
+  if (r.apply) c.apply = r.apply;
+  if (r.note) c.note = r.note;
+  if (r.outside) c.outside = true;
+  if (isUrl(r.url)) { c.url = r.url.trim(); c.urlOfficial = r.url_official !== false; }
+  if (isUrl(r.list_url)) c.listUrl = r.list_url.trim();
+  if (Array.isArray(r.relax)) c.relax = r.relax.filter((x): x is { field: string; category: string; min: number } => !!x && typeof x.field === 'string' && typeof x.category === 'string' && typeof x.min === 'number');
+  if (r.checked_on) c.checkedOn = r.checked_on;
+  return c;
+}
+
+/** Which colleges each government scheme covers. A separate, optional read: if the server has no such table yet, the
+ *  schemes show as before. */
+async function addCoverage(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
+  try {
+    const rows = await getAll<CoverageRow>(f, 'scholarship_coverage?select=scheme_id,scope,who,not_who,study,apply,note,outside,yes_ids,no_ids,ask_ids,url,url_official,list_url,relax,checked_on&order=scheme_id', signal);
+    const byId = new Map(rows.map((r) => [r.scheme_id, toCoverage(r)]));
+    for (const s of scholarships) { const c = byId.get(s.id); if (c) s.cover = c; }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
+}
+
 interface EventRow { id: number; kind: string; date: string; conf: string | null; label: string | null; exams: string[] | null; source?: string | null }
 export function toEvent(r: EventRow): CalEvent | null {
   if (!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.kind) return null;
@@ -311,6 +345,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   }
   const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers,url&order=id', signal))
     .map(toScholarship).filter((s): s is Scholarship => s != null);
+  await addCoverage(f, scholarships, signal);
 
   const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))
     .map(toEvent).filter((e): e is CalEvent => e != null);

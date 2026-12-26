@@ -6,6 +6,7 @@ export const COLLEGES: [number, string][] = [
   [2331, 'KIIT, Bhubaneswar'],
   [2260, 'MIT Manipal'],
   [138, 'Delhi Technological University'],
+  [3, 'IIT Delhi'],
   [142, 'IIIT-Delhi'],
   [2272, 'Plaksha University'],
   [51, 'NIT Warangal'],

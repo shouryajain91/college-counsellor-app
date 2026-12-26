@@ -83,6 +83,17 @@ export const EXTRA_QUESTIONS: Question[] = [
     summary: (p) => (p.disabilityPct == null ? 'Not added' : p.disabilityPct === 0 ? 'No' : `${p.disabilityPct}% or more`),
   },
   {
+    id: 'ration', title: () => 'Does your family have a ration card for low-income families?',
+    why: () => 'Some schemes, like Delhi\'s merit-cum-means scholarship, pay the full tuition for families with a National Food Security Act (NFSA) ration card, marked Priority Household or Antyodaya, or a Below Poverty Line (BPL) card. Once you add your mobile number, this answer is saved with your profile on our server.',
+    optional: true, valid: () => true,
+    render: (p, set) => (
+      <div className="choices">{([['nfsa', 'NFSA card (Priority Household or Antyodaya)'], ['bpl', 'BPL card'], ['both', 'Both'], ['none', 'Neither']] as const).map(([v, l]) => (
+        <button key={v} className={`choice ${p.rationCard === v ? 'on' : ''}`} onClick={() => set({ ...p, rationCard: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>
+      ))}</div>
+    ),
+    summary: (p) => (p.rationCard ? ({ nfsa: 'NFSA card', bpl: 'BPL card', both: 'NFSA and BPL cards', none: 'Neither' } as const)[p.rationCard] : 'Not added'),
+  },
+  {
     id: 'pcm', title: () => 'What is your average in Physics, Chemistry and Maths in Class 12?',
     why: () => 'Some engineering colleges give their merit scholarships on PCM marks rather than the overall percentage.',
     optional: true, valid: () => true,

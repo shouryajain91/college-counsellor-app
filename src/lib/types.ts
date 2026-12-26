@@ -49,6 +49,23 @@ export interface Scholarship {
   id: number; name: string; level: 'central' | 'state' | 'college'; state?: string; college_ids?: number[]; tiers: Tier[];
   /** The scheme's own page (the college's or the government's), when the data has one. */
   url?: string;
+  /** Which colleges a government or trust scheme covers, from its official rules (scholarship_coverage). */
+  cover?: Coverage;
+}
+/** Which colleges a government or trust scheme covers. scope any: every recognised college (in the state, for a state
+ *  scheme); kind: only some kinds of college, so a college not listed is to ask; list: only the listed colleges;
+ *  closed: no new awards. yes/no/ask list colleges the rules settle by name. */
+export interface Coverage {
+  scope: 'any' | 'kind' | 'list' | 'closed';
+  who: string; notWho?: string; study?: string; apply?: string; note?: string;
+  /** A state scheme that also pays for study outside the state. */
+  outside?: boolean;
+  yes: number[]; no: number[]; ask: number[];
+  /** The official notice or page, and whether it is official. Takes the place of the scheme's own url. */
+  url?: string; urlOfficial?: boolean; listUrl?: string;
+  /** Lower marks for some categories, e.g. 55% instead of 60% for SC/ST. */
+  relax?: { field: string; category: string; min: number }[];
+  checkedOn?: string;
 }
 export interface Dataset {
   snapshot: string; source: string; colleges: College[]; routes: Route[]; cutoffs: Cutoff[];
@@ -143,6 +160,8 @@ export interface Profile {
   defenceWard?: boolean;
   /** Class 12 average in Physics, Chemistry and Maths, which some engineering scholarships use instead of the overall %. */
   class12PcmPct?: number;
+  /** The family's ration card, for schemes that ask for a National Food Security Act (NFSA) card or a BPL card. */
+  rationCard?: 'nfsa' | 'bpl' | 'both' | 'none';
   /** Colleges the student applied to or plans to, newest change first (lib/progress.ts). */
   applications?: Application[];
   /** Exams the student said they are not taking, so the app stops asking and adding them. */
