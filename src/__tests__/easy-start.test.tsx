@@ -1,4 +1,4 @@
-// The short start (26 Dec 2026): three screens of taps and an optional number, with the rest asked later in place.
+// The short start (26 Dec 2026): three screens of taps and the mobile number, with the rest asked later in place.
 import { afterEach, describe, expect, test } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { createElement, type ReactElement } from 'react';
@@ -94,11 +94,14 @@ describe('the finish', () => {
   const finish = (p: Profile) => html(<StartFinish p={p} set={() => {}} head={null} onFinish={() => {}} />);
   const p = withStream({ ...emptyProfile(), homeState: 'Delhi' }, 'Engineering');
 
-  test('the number is optional, and a half-typed one stops the button and says why', () => {
-    expect(finish(p)).toContain('See my colleges');
-    expect(finish(p)).not.toContain('phone-input');
-    expect(finish({ ...p, phone: '98765' })).toMatch(/<button[^>]*disabled[^>]*>5 more digits/);
-    expect(finish({ ...p, phone: '98765' })).toContain('>Skip<');
+  test('the number is needed to go on, and the button says what is missing', () => {
+    expect(finish(p)).toContain('Your mobile number');
+    expect(finish(p)).not.toContain('optional');
+    expect(finish(p)).not.toContain('>Skip<');
+    expect(finish(p)).toMatch(/es-need[^>]*>Enter your number/);
+    expect(finish({ ...p, phone: '98765' })).toMatch(/es-need[^>]*>5 more digits/);
+    expect(finish({ ...p, phone: '9876543210' })).not.toContain('es-need');
+    expect(finish({ ...p, phone: '9876543210' })).toContain('See my colleges');
   });
 
   test('the next date is a form, admit card, exam or result, never a notice', () => {
@@ -107,16 +110,18 @@ describe('the finish', () => {
     expect(examTimeline('JEE Main').length).toBeGreaterThan(0);
   });
 
-  test('one WhatsApp choice that says what comes, with no second consent', () => {
-    expect(finish(p)).toContain('Get alerts on WhatsApp');
-    expect(finish(p)).toContain('Reply STOP any time');
-    const out = finish({ ...p, phone: '9876543210' });
-    expect(out).not.toContain('type="checkbox"');
-    expect(out).toContain('Reply STOP any time');
-    expect(out).toContain('Turn on alerts');
+  test('one WhatsApp choice that says what comes, off until the student turns it on, with no second consent', () => {
+    for (const x of [p, { ...p, phone: '9876543210' }]) {
+      const out = finish(x);
+      expect(out.match(/role="switch"/g)).toHaveLength(1);
+      expect(out).toContain('aria-checked="false"');
+      expect(out).toContain('Reply STOP any time');
+      expect(out).not.toContain('type="checkbox"');
+    }
+    expect(finish({ ...p, whatsapp: true })).toContain('aria-checked="true"');
   });
 
-  test('saving the number is the opt-in, with its time; nothing is recorded without a full number', () => {
+  test('asked later, saving the number is the opt-in, with its time; nothing is recorded without a full number', () => {
     const yes = waOptIn({ ...p, phone: '+91 98765 43210' });
     expect(yes).toMatchObject({ phone: '9876543210', whatsapp: true });
     expect(Date.parse(yes.whatsappAt!)).toBeGreaterThan(0);

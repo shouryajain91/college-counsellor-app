@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { Check, Search } from 'lucide-react';
 import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
@@ -423,13 +423,13 @@ export function NameIfBlank({ p, set }: { p: Profile; set: (p: Profile) => void 
 export { validPhone };
 
 /** Ten digits and no more. +91, 0091 or a 0 in front, pasted or filled in by the phone, is dropped (lib/phone.ts). */
-export function PhoneInput({ value, onChange, focus, label = 'Mobile number' }: { value: string; onChange: (v: string) => void; focus?: boolean; label?: string }) {
+export function PhoneInput({ value, onChange, box }: { value: string; onChange: (v: string) => void; box?: RefObject<HTMLInputElement> }) {
   const extra = useRef('');
   const shown = phoneDigits(value);
   return (
     <>
       <div className="phone-input"><span>+91</span>
-        <input className="big-input" inputMode="numeric" autoComplete="tel-national" aria-label={label} autoFocus={focus} value={shown} placeholder="10-digit mobile number"
+        <input className="big-input" type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="Mobile number" ref={box} value={shown} placeholder="10-digit mobile number"
           onChange={(e) => { const next = typePhone(shown, extra.current, e.target.value); extra.current = next.extra; onChange(next.value); }} />
       </div>
       {badStart(shown) && <p className="err">Indian mobile numbers start with 6, 7, 8 or 9.</p>}

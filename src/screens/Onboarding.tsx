@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Wall
 import { Progress } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
 import { routeInStream, streamOf } from '../lib/streams';
-import { missing, restAsk, resumeStart, startSteps, type Asked } from '../lib/start';
+import { missing, resumeStart, startSteps, type Asked } from '../lib/start';
 import { getState, setState, useStore } from '../lib/store';
 import { getUi, setUi } from '../lib/ui';
 import type { Profile } from '../lib/types';
@@ -16,7 +16,7 @@ import { emptyProfile } from './questions';
 /** Tabs that explain themselves in one line on the student's first visit (App.tsx), in place of a guide over Home. */
 export const TIP_TABS = ['colleges', 'exams', 'scholarships', 'prep'];
 
-/** The start: a welcome, three screens of taps (lib/start.ts), then an optional number. */
+/** The start: a welcome, three screens of taps (lib/start.ts), then the mobile number. */
 export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: () => void; onRestored?: () => void }) {
   // Carry on from the same screen if the app was closed part-way.
   const [saved] = useState(() => resumeStart(getUi().onboarding));
@@ -45,8 +45,6 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
       const follows = Object.keys(draft.scores);
       setUi({ onboarding: undefined, tips: TIP_TABS });
       setState((s) => ({ ...s, profile: { ...draft, name: draft.name.trim() }, follows: { ...s.follows, exams: [...new Set([...s.follows.exams, ...follows])] } }));
-      // They just chose to go on without a number, so Home leaves it for a couple of days.
-      if (!draft.phone) restAsk('home', 2);
       onDone();
     }, 900);
     return () => clearTimeout(t);
@@ -92,7 +90,7 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
             <button className="link" onClick={() => setDemo(true)}>See an example</button>
             <button className="link" onClick={() => setRestore(true)}>I've used this app before</button>
           </div>
-          <p className="fine">Three quick screens, mostly taps. Everything is free for {trialDays} days.</p>
+          <p className="fine">A few taps and your mobile number. Everything is free for {trialDays} days.</p>
         </div>
       </div>
     );

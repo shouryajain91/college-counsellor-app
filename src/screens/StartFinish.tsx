@@ -1,21 +1,18 @@
-// The last screen of the start: the student's next date, and one choice, alerts on WhatsApp, which asks for the number
-// right there. Nothing here is needed to go on.
-import { useState } from 'react';
-import { ArrowRight, BellRing, ShieldCheck } from 'lucide-react';
-import { WaAsk } from '../components/WaAsk';
+// The last screen of the start: the student's next date, their mobile number, and one choice, alerts on WhatsApp.
+import { useRef } from 'react';
+import { ArrowRight, BellRing } from 'lucide-react';
+import { NumberAsk } from '../components/NumberAsk';
 import { fmtDate, sureTag } from '../lib/format';
-import { phoneNeed } from '../lib/phone';
+import { phoneDigits, phoneNeed } from '../lib/phone';
 import { firstName, nextDate } from '../lib/start';
 import type { Profile } from '../lib/types';
-import { waOptIn } from './questions';
 
 export interface FinishProps { p: Profile; set: (p: Profile) => void; head: React.ReactNode; onFinish: (p: Profile) => void }
 
 export function StartFinish({ p, set, head, onFinish }: FinishProps) {
   const next = nextDate(p);
-  const [wa, setWa] = useState(() => !!p.phone);
-  const need = wa ? phoneNeed(p.phone) : null;
-  const without = () => onFinish({ ...p, phone: undefined, whatsapp: undefined, whatsappAt: undefined });
+  const box = useRef<HTMLInputElement>(null);
+  const need = phoneNeed(p.phone);
   return (
     <div className="wizard">
       {head}
@@ -28,13 +25,12 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
           </div>
         )}
         <p className="q-hint">This phone will remind you the day before and on the day.</p>
-        <WaAsk p={p} set={set} open={wa} onOpen={() => setWa(true)} />
-        <p className="es-private"><ShieldCheck size={16} aria-hidden /><span>Without a number, your details stay on this phone.</span></p>
+        <NumberAsk p={p} set={set} box={box} get="For answers from the counsellor, and to get your colleges back on a new phone." />
       </div>
       <div className="wizard-foot">
-        {wa && <button className="btn btn-ghost" onClick={without}>Skip</button>}
-        <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} disabled={!!need} onClick={() => (wa ? onFinish(waOptIn(p)) : without())}>
-          {need ?? <>{wa ? 'Turn on alerts' : 'See my colleges'} <ArrowRight size={18} /></>}
+        {/* Not switched off while the number is short: it says what is missing, and a tap goes to the box. */}
+        <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} onClick={() => (need ? box.current?.focus() : onFinish({ ...p, phone: phoneDigits(p.phone) }))}>
+          {need ?? <>See my colleges <ArrowRight size={18} /></>}
         </button>
       </div>
     </div>
