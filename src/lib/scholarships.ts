@@ -40,7 +40,11 @@ const PLACE_ALIAS: Record<string, string[]> = {
 };
 const norm = (x: string) => x.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
 /** A campus rule that is just a place (Noida, "Jaipur campus"), not a named campus within a city. */
-const plainPlace = (t: string) => { const w = norm(t).replace(/\bcampus(es)?\b/g, '').trim(); return w && w.split(' ').length <= 3 ? w : null; };
+const plainPlace = (t: string) => {
+  if (/,/.test(t)) return null; // "Central Campus, Bengaluru" names a campus within a city
+  const w = norm(t.replace(/\bcampus(es)?\b/gi, ''));
+  return w && w.split(' ').length <= 2 ? w : null;
+};
 function placesOf(c: College): string[] {
   const out = new Set<string>();
   for (const x of [c.city, c.name]) {
