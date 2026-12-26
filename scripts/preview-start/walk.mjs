@@ -129,6 +129,25 @@ if (/easy|after/.test(name)) {
   });
   if (yes.kept.phone !== '9000000101' || yes.kept.whatsapp !== true || !yes.kept.whatsappAt) errors.push(`The WhatsApp yes was not recorded: ${JSON.stringify(yes.kept)}`);
   await yes.c.close();
+  // CC v2: the scholarships tile, tapped before the number is in, leads to the number, then opens Scholarships, with Home behind it.
+  const sch = await again(async (q) => {
+    if (!(await q.locator('.sch-hook').count())) { await q.locator('.phone-input input').fill('9000000101'); await q.locator('.wizard-foot .btn-primary').click(); return; }
+    q.told = await q.locator('.sch-hook-n strong').innerText();
+    await q.locator('.sch-hook').click(); await q.waitForTimeout(200);
+    if (!(await q.locator('.phone-input input').evaluate((e) => e === document.activeElement))) errors.push('The scholarships tile does not lead to the number');
+    await q.locator('.phone-input input').fill('9000000101');
+    await q.locator('.wizard-foot .btn-primary').click();
+  });
+  if (sch.kept.whatsapp) errors.push('WhatsApp was turned on without the student choosing it');
+  if (sch.q.told) {
+    const text = (await sch.q.locator('.hero-stat').innerText()).replace(/\s+/g, ' ');
+    const [yes1, more] = [Number(/for you (\d+)/i.exec(text)?.[1]), Number(/and (\d+) more/i.exec(text)?.[1])];
+    if (yes1 + more !== Number(sch.q.told)) errors.push(`The tile says ${sch.q.told}, Scholarships says "${text}"`);
+    await sch.q.screenshot({ path: path.join(out, `${name}-scholarships.png`) });
+    await sch.q.locator('button[aria-label="Back"]').click(); await sch.q.waitForTimeout(500);
+    if (!(await sch.q.locator('.tabbar button.on').filter({ hasText: 'Home' }).count())) errors.push('Back from Scholarships does not land on Home');
+  }
+  await sch.c.close();
 }
 writeFileSync(path.join(out, `${name}.json`), JSON.stringify({ name, ...start, shots, errors }, null, 1));
 console.log(name, JSON.stringify(start), errors.length ? `ERRORS ${errors.join(' | ')}` : 'no errors');
