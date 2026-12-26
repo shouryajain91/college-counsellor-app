@@ -88,7 +88,9 @@ await shot('Home', false);
 await page.locator('.tabbar button').filter({ hasText: 'Colleges' }).click();
 await shot('Colleges, first visit', false);
 if (await page.locator('.es-later').count()) {
-  if (await page.locator('.tab-tip').count()) await page.locator('.tab-tip button').click();
+  await page.locator('.tab-tip button').click();
+  await page.waitForTimeout(300);
+  if (await page.locator('.tab-tip').count()) errors.push('"Got it" does not close the tip');
   await page.locator('.es-later .btn-primary').click();
   await shot('Asked later, in place', false);
 }

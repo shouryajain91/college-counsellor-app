@@ -435,7 +435,11 @@ async function runPersona(browser, base, p, dates, swept, result) {
     await closeSheets();
     await tap(page.locator('.tabbar button', { hasText: 'Colleges' }), 'Colleges tab');
     await step('Colleges', { top: true });
-    if (await page.locator('.tab-tip').count()) await tap(page.locator('.tab-tip button'), 'Got it (tab tip)');
+    if (await page.locator('.tab-tip').count()) {
+      await page.locator('.tab-tip button').click();
+      await settle(200);
+      if (await page.locator('.tab-tip').count()) find('severe', 'tab tip', '"Got it" does not close the tip');
+    } else find('moderate', 'tab tip', 'No tip on the first visit to Colleges');
     await answerLater(page, p, { step, tap });
     const card = page.locator('main.screen .card.match, main.screen .row-card');
     const cards = await card.count();
