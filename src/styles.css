@@ -1223,7 +1223,8 @@ p { margin: 0; }
 .es-features { gap: 0; background: linear-gradient(180deg, #ffffff 0%, #f6faff 100%); border: 1px solid #e3ecf6; border-radius: 20px; box-shadow: inset 0 1px 0 #fff, var(--shadow-sm); overflow: hidden; }
 .es-features li { background: none; box-shadow: none; border-radius: 0; animation: none; }
 .es-features li + li { border-top: 1px solid #edf2f8; }
-.welcome .btn-primary, .wizard .btn-primary, .es-later .btn-primary {
+.welcome .btn-primary, .wizard .btn-primary, .es-later .btn-primary, .sheet-foot .btn-primary,
+.welcome .btn-primary:hover:not(:disabled), .wizard .btn-primary:hover:not(:disabled), .es-later .btn-primary:hover:not(:disabled), .sheet-foot .btn-primary:hover:not(:disabled) {
   background: linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 52%), linear-gradient(140deg, #4f9ae6 0%, #2d7dcc 55%, #1f6fbf 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 16px rgba(31, 111, 191, .28);
 }
