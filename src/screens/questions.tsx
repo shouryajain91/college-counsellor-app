@@ -211,11 +211,13 @@ export const CATS: { value: Category; label: string; sub: string }[] = [
   { value: 'SC', label: 'SC', sub: 'Scheduled Caste' },
   { value: 'ST', label: 'ST', sub: 'Scheduled Tribe' },
 ];
+/** Class 12 and finished class 12 are one choice (Shourya, 26 Dec: "is same for us"), saved as '12'. A profile saved as
+ *  'other' before that shows as this choice too, and keeps its value until the student picks again. */
 export const CLASSES = [
   { value: '11', label: 'Class 11', sub: 'Plenty of time to plan' },
-  { value: '12', label: 'Class 12', sub: 'Exams this year' },
-  { value: 'other', label: 'Finished Class 12', sub: 'Choosing a college now' },
+  { value: '12', label: 'Class 12 or finished', sub: 'Exams or college this year' },
 ] as const;
+export const classChoice = (v: Profile['classLevel']): '11' | '12' => (v === '11' ? '11' : '12');
 
 /** The profile after a tap on a stream, or on "Not sure yet" (which shows engineering until they pick). */
 export const pickStream = (p: Profile, v: string): Profile =>
@@ -235,8 +237,8 @@ export const CORE_QUESTIONS: Question[] = [
     title: (p) => `Hi ${first(p) || 'there'}! Where are you in school?`,
     why: () => 'This decides which exam dates and deadlines matter to you right now, so your alerts stay useful.',
     valid: () => true,
-    render: (p, set) => <Choice options={CLASSES.map((c) => ({ ...c }))} value={p.classLevel} onChange={(v) => set({ ...p, classLevel: v as Profile['classLevel'] })} />,
-    summary: (p) => CLASSES.find((c) => c.value === p.classLevel)?.label ?? '',
+    render: (p, set) => <Choice options={CLASSES.map((c) => ({ ...c }))} value={classChoice(p.classLevel)} onChange={(v) => set({ ...p, classLevel: v as Profile['classLevel'] })} />,
+    summary: (p) => CLASSES.find((c) => c.value === classChoice(p.classLevel))?.label ?? '',
   },
   {
     id: 'stream',
