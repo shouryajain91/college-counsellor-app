@@ -1272,3 +1272,5 @@ p { margin: 0; }
 }
 .tab-tip span { flex: 1; }
 .tab-tip .btn { flex-shrink: 0; color: #17528f; background: linear-gradient(180deg, #ffffff 0%, #e4effb 100%); }
+.way-first { display: block; }
+.way-first .link { padding: 0; font-weight: 600; }
