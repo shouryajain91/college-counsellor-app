@@ -30,7 +30,7 @@ export function readyLines(p: Profile, today = todayISO()): { key: string; Icon:
   const strong = hasAnyScore(p) ? matches(p).filter((x) => x.chance === 'Safe').length : 0;
   const next = nextDate(p, today);
   return [
-    { key: 'col', Icon: GraduationCap, text: strong ? `${fmt(strong)} colleges where your chances are strong` : `${fmt(inStream.length)} ${streamInfo(stream).label.toLowerCase()} colleges${home ? `, ${fmt(home)} in ${p.homeState}` : ' to explore'}` },
+    { key: 'col', Icon: GraduationCap, text: strong ? `${fmt(strong)} colleges where your chances are strong` : home ? `${fmt(inStream.length)} colleges, ${fmt(home)} in ${p.homeState}` : `${fmt(inStream.length)} ${streamInfo(stream).label.toLowerCase()} colleges to explore` },
     { key: 'date', Icon: CalendarClock, text: next ? `Next: ${next.title}${namesADate(next.title) ? '' : `, ${fmtDate(next.date)}`}${sureTag(next.conf)}` : 'Reminders for every form, exam and result' },
   ];
 }
@@ -39,11 +39,11 @@ export function readyLines(p: Profile, today = todayISO()): { key: string; Icon:
 export function schemeHook(p: Profile): { n: number; head: string; sub: string; list: { amount: string; name: string }[] } {
   const x = schemesFor(p);
   const n = x.yes.length + x.maybe.length;
-  const more = x.atColleges > 0 ? ` Colleges give ${fmt(x.atColleges)} more of their own.` : '';
+  const more = x.atColleges > 0 ? ` Colleges give ${fmt(x.atColleges)} more.` : '';
   if (!n) return { n: data.scholarships.length, head: 'scholarships to check', sub: `Add your family income and marks, and we show the ones you can get.${more}`, list: [] };
   return {
     n, head: `scholarship${n === 1 ? '' : 's'} could be yours`, list: examples(x, p),
-    sub: `A few answers, like your family income, settle which.${more}`,
+    sub: `A few answers settle which.${more}`,
   };
 }
 

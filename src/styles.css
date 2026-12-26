@@ -1553,3 +1553,4 @@ p { margin: 0; }
 .pitch-list.calm .pitch-row { align-items: center; padding: 9px 12px; }
 .pitch-list.calm .pitch-row .pitch-icon { width: 28px; height: 28px; border-radius: 9px; }
 .pitch-list.calm .pitch-row .pitch-text strong { font-size: 13.5px; font-weight: 650; }
+.wizard.pitch .wizard-body { gap: 12px; }
