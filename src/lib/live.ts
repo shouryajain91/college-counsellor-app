@@ -10,6 +10,7 @@ import { headlinePattern, routeInStream, setListedStreams, streamOf } from './st
 import type { CalEvent, Category, College, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
+import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
@@ -240,6 +241,19 @@ async function addFees(f: Fetch, colleges: College[], signal?: AbortSignal) {
 }
 
 interface ExamRow { name: string; apply: unknown; exam_date: string | null; result_date: string | null; conf: string | null; note: string | null; pool: number | null; source?: string | null; streams?: unknown }
+const CONFS = new Set(['exact', 'tentative', 'estimated']);
+/** exams.date_confs, checked: unknown words are dropped so the exam's own conf is used for that date. */
+export function toDateConfs(v: unknown): Exam['dateConfs'] | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const o = v as Record<string, unknown>;
+  const ok = (x: unknown) => (typeof x === 'string' && CONFS.has(x) ? x : undefined);
+  const out: NonNullable<Exam['dateConfs']> = {};
+  if (Array.isArray(o.apply)) out.apply = o.apply.map((p) => (Array.isArray(p) ? [ok(p[0]) ?? '', ok(p[1]) ?? ''] as [string, string] : ['', ''] as [string, string]));
+  if (ok(o.exam)) out.exam = ok(o.exam);
+  if (ok(o.result)) out.result = ok(o.result);
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function toExam(r: ExamRow): Exam {
   const apply = Array.isArray(r.apply)
     ? (r.apply as unknown[]).filter((x): x is [string, string] => Array.isArray(x) && x.length >= 2).map((x) => [String(x[0]), String(x[1])] as [string, string])
@@ -284,6 +298,14 @@ export function toEvent(r: EventRow): CalEvent | null {
 /** Reads everything the app needs for this student from college-finder. */
 export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signal?: AbortSignal): Promise<LivePayload> {
   const exams = (await getAll<ExamRow>(f, 'exams?select=name,apply,exam_date,result_date,conf,note,pool,streams&order=name', signal)).map(toExam);
+  // Each date's own conf, read on its own so a server without the column (before db 034) changes nothing.
+  try {
+    const confs = await getAll<{ name: string; date_confs: unknown }>(f, 'exams?select=name,date_confs&order=name', signal);
+    const byName = new Map(confs.map((r) => [r.name, toDateConfs(r.date_confs)]));
+    for (const e of exams) { const c = byName.get(e.name); if (c) e.dateConfs = c; }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
   const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers&order=id', signal))
     .map(toScholarship).filter((s): s is Scholarship => s != null);
 
@@ -831,3 +853,64 @@ export async function loadApplyWindows(collegeId: number, opts: { f?: Fetch; now
     return cached?.list ?? [];
   }
 }
+
+// ---- what an exam opens up (exam page: how many colleges take it, examples, how hard) --------------------------
+
+const OVERVIEW_KEY = 'cc-exam-overview-v1';
+/** Set once the server says it has no exam_overview yet, so the app stops asking until next start. */
+let overviewMissing = false;
+
+/** Checks a server answer has the shape the app reads, and drops anything else. */
+export function parseOverview(raw: unknown): ExamOverview | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.n !== 'number' || !Number.isFinite(r.n) || r.n < 0) return null;
+  const o: ExamOverview = { n: Math.round(r.n) };
+  if (Array.isArray(r.top)) {
+    o.top = r.top.filter((x): x is OverviewCollege => !!x && typeof x === 'object' && Number.isInteger((x as OverviewCollege).id) && typeof (x as OverviewCollege).name === 'string')
+      .map((x) => ({ id: x.id, name: x.name, city: typeof x.city === 'string' ? x.city : '', state: typeof x.state === 'string' ? x.state : '', ...(x.k ? { k: 1 } : {}) }));
+  }
+  if (Array.isArray(r.also)) o.also = r.also.filter((x): x is { e: string; n: number } => !!x && typeof x.e === 'string' && typeof x.n === 'number');
+  const h = r.hard as ExamOverview['hard'] | undefined;
+  if (h && typeof h.median === 'number' && typeof h.colleges === 'number' && typeof h.year === 'number') o.hard = { route: String(h.route ?? ''), year: h.year, colleges: h.colleges, median: h.median, ...(h.home ? { home: 1 } : {}) };
+  return o;
+}
+
+/** Postgres array literal for a GET call: {"JoSAA (NIT/IIIT/GFTI)","Maharashtra CAP (AI, JEE Main)"}. */
+const pgArray = (vals: string[]) => `{${vals.map((v) => `"${v.replace(/["\\]/g, '')}"`).join(',')}}`;
+
+/** The exam's overview through a read-only function that returns counts, names and ranks only, no links. */
+export async function fetchExamOverview(exam: string, f: Fetch = fetch, signal?: AbortSignal): Promise<ExamOverview | null> {
+  return parseOverview(await getJson<unknown>(f, `rpc/exam_overview?ex=${q(exam)}&rts=${q(pgArray(routesOfExam(exam)))}`, signal));
+}
+
+/**
+ * Fresh numbers for the exam page: a copy saved in the last day, else read live. Until the server has the function
+ * (or when offline) the page keeps the bundled copy. Never throws; true when something new was applied.
+ */
+export async function loadExamOverview(exam: string, opts: { f?: Fetch; now?: Date } = {}): Promise<boolean> {
+  const now = opts.now ?? new Date();
+  let all: Record<string, { at: string; o: ExamOverview }> = {};
+  try { all = JSON.parse(localStorage.getItem(OVERVIEW_KEY) ?? '{}'); } catch { /* none saved */ }
+  const cached = all[exam];
+  if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) { setLiveOverview(exam, cached.o); return true; }
+  if (overviewMissing) { if (cached) setLiveOverview(exam, cached.o); return !!cached; }
+  try {
+    const o = await fetchExamOverview(exam, opts.f ?? fetch);
+    if (!o) return false;
+    setLiveOverview(exam, o);
+    try {
+      all[exam] = { at: now.toISOString(), o };
+      const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
+      for (const k of keys.slice(40)) delete all[k];
+      localStorage.setItem(OVERVIEW_KEY, JSON.stringify(all));
+    } catch { /* storage full: it still shows this time */ }
+    return true;
+  } catch (e) {
+    if (/ 404$/.test(String((e as Error)?.message))) overviewMissing = true;
+    if (cached) setLiveOverview(exam, cached.o);
+    return !!cached;
+  }
+}
+/** Tests only. */
+export const resetOverviewMissing = () => { overviewMissing = false; };

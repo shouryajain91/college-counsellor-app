@@ -11,7 +11,7 @@ import { runStory } from '../lib/storyActions';
 import { StoryRow, StoryViewer } from '../components/Stories';
 import { collegeById } from '../lib/data';
 import { followOff, followOn, toggleShortlist } from '../lib/follow';
-import { fmtDate, todayISO } from '../lib/format';
+import { fmtDate, sureTag, todayISO } from '../lib/format';
 import { dataSourceLine, loadApplyWindows, useLiveStatus, type ApplyWindow } from '../lib/live';
 import { collegesToWatch, daysBetween, homePlan, PRODUCT_NAME, STAGE_WORDS, URGENT_DAYS, whenWords, type HomePlan, type Moment, type Product } from '../lib/homePlan';
 import { topStories } from '../lib/productStories';
@@ -260,7 +260,7 @@ function CardBody({ product, s, plan, prepOn, dailyToday, onScore }: { product: 
       {scored && list.length > 0 ? (
         <div className="ux-counts">
           {(['Safe', 'Good', 'Reach'] as const).map((c) => (
-            <button key={c} className={`ux-count ${c === 'Safe' ? 'safe' : c === 'Good' ? 'good' : 'reach'}`} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>
+            <button key={c} className={`ux-count ${c === 'Safe' ? 'safe' : c === 'Good' ? 'good' : 'reach'}`} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', bucket: c })}>
               <strong>{list.filter((x) => x.chance === c).length}</strong><span>{c === 'Safe' ? 'Strong' : c === 'Good' ? 'Good' : 'Stretch'}</span>
             </button>
           ))}
@@ -299,7 +299,7 @@ function DateRow({ m, today, s, onHide }: { m: Moment; today: string; s: AppStat
     <div className={`ux-date${d <= URGENT_DAYS ? ' hot' : ''}`}>
       <button className="ux-date-main" onClick={open}>
         <span className="ux-date-when"><strong>{d <= 0 ? 'Today' : d}</strong>{d > 0 && <small>{d === 1 ? 'day' : 'days'}</small>}</span>
-        <span className="ux-date-text"><strong>{m.title}</strong><small>{fmtDate(m.date)}{m.conf !== 'exact' || m.tentative ? ' · expected' : ''}{m.why ? ` · ${m.why}` : ''}</small></span>
+        <span className="ux-date-text"><strong>{m.title}</strong><small>{fmtDate(m.date)}{m.tentative ? ' · expected' : sureTag(m.conf)}{m.why ? ` · ${m.why}` : ''}</small></span>
       </button>
       {m.mine
         ? <button className="ux-mini" onClick={remove}>Remove</button>

@@ -1,13 +1,13 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
-import { ArrowLeft, Check, CircleAlert, ExternalLink, Gift, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { ArrowLeft, Check, CircleAlert, ExternalLink, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
 import { hostOf } from '../lib/sources';
 import type { Chance } from '../lib/types';
 import { CHANCE_LABEL, type Reason } from '../lib/why';
 
 export type Screen =
-  | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat' } | { name: 'college'; id: number; from?: 'chat' | 'alerts' }
+  | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance } | { name: 'college'; id: number; from?: 'chat' | 'alerts' }
   | { name: 'exams' } | { name: 'exam'; exam: string; from?: 'chat' | 'alerts' } | { name: 'scholarships'; from?: 'chat' } | { name: 'alerts' }
-  | { name: 'chat'; prompt?: string; from?: 'alerts' } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'privacy' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
+  | { name: 'chat'; prompt?: string; from?: 'alerts'; college?: { id: number; name: string } } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'privacy' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
   | { name: 'similar'; id: number; route?: string; key?: string } | { name: 'compare' } | { name: 'choices' }
   | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepExams' } | { name: 'prepPapers' } | { name: 'prepImport' }
   | { name: 'prepPractice'; mode: 'daily' | 'chapter' | 'mistakes'; subject?: string; chapter?: string; cls?: '11' | '12' } | { name: 'prepMock' } | { name: 'prepChapters' } | { name: 'domicile' };
@@ -110,12 +110,16 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 /** Why a question is asked, and what the student gets for answering it. */
+/** One short grey line under a question: what the answer gets the student, with the reason one tap away
+ *  (tester, 21 Dec: two boxes under every question took longer to read than the question). */
 export function WhyGet({ why, get }: { why: string; get?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!get) return <p className="q-hint">{why}</p>;
   return (
-    <div className="why-get">
-      <p className="why"><Info size={16} /><span><b>Why we ask</b>{why}</span></p>
-      {get && <p className="get"><Gift size={16} /><span><b>What you get</b>{get}</span></p>}
-    </div>
+    <p className="q-hint">
+      {get}{' '}
+      {open ? <span className="q-why">{why}</span> : <button type="button" className="link q-why-btn" onClick={() => setOpen(true)}>Why we ask</button>}
+    </p>
   );
 }
 

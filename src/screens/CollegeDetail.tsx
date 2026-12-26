@@ -3,12 +3,13 @@
 // closings, one exam at a time; Admissions has every way in with its dates, cutoff, steps, documents and fees.
 // Everything the page showed before stays: it has only moved into a tab.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Award, Bell, BellRing, Briefcase, Check, ChevronRight, Columns3, Gauge, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
+import { Award, Bell, BellRing, Briefcase, Check, ChevronRight, Columns3, Gauge, GraduationCap, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonList, Section, Sheet, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName, ROUTE_EXAM } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
 import { fmtNum, placeOf } from '../lib/format';
 import { feeAmount, feeSourceLine, feeWords, fmtYears, isEstimate } from '../lib/fees';
+import { hasNumber } from '../lib/scores';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
@@ -18,14 +19,14 @@ import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from 
 import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships';
 import { getState, useStore } from '../lib/store';
 import type { Unit } from '../lib/types';
-import { routeStream, streamOf } from '../lib/streams';
+import { routeStream, streamOf, wantsHeadline } from '../lib/streams';
 import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
 import { courseWord, fitsWithoutCutoff, whyFits } from '../lib/why';
 import { courseLabel, GROUP_LABEL, groupCourses, inBranch, type EngGroup } from '../lib/courses';
-import { rowView } from '../lib/cutoffs';
+import { preferredCourse, rowView } from '../lib/cutoffs';
 import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranches } from '../lib/similar';
-import { loadAcceptedExams, loadAdmissionRoutes, loadApplyWindows, loadCollegeCourses, loadCollegeFacts, loadOfferedCourses, useLiveStatus, type ApplyWindow, type OfferedCourse } from '../lib/live';
-import { feeText, seatsText, sortOffered } from '../lib/offered';
+import { loadAcceptedExams, loadAdmissionRoutes, loadApplyWindows, loadCollegeCourses, loadCollegeFacts, useLiveStatus, type ApplyWindow } from '../lib/live';
+import { CoursesOffered } from '../components/CoursesOffered';
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
@@ -134,6 +135,11 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const mainKeys = new Set(mains.map((r) => `${r.r}|${r.q}|${r.k}`));
   // The route the student's chance is worked out on leads; else the first one.
   const firstMain = mains.find((r) => r.r === pred?.route) ?? mains[0];
+  // The course the chance is for, named at the top so the student never asks "which course?" (tester, 21 Dec):
+  // their own branch at that route when the college has it, else the stream's usual course, else the one in reach.
+  const predRow = pred ? (cutoffsByCollege.get(id) ?? []).find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota) : undefined;
+  const ownCourse = predRow ? preferredCourse(predRow, p) : null;
+  const chanceCourse = pred ? (pred.someCourse ? pred.anyName : ownCourse ? courseLabel(ownCourse.course.n) : wantsHeadline(p) ? pred.cseName : null) : null;
   const facts = collegeFacts(id, stream);
   const standing = collegeStanding(id, stream, facts, c.kind);
   const nirfBadge = nirfOf(id, stream)?.badge ?? null;
@@ -232,6 +238,10 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             ) : pred ? (
               <Card className="why-card cp-chance">
                 <div className="college-top"><span className="muted small">Admission{pred.expected ? ' (from your expected score)' : ''}</span><ChanceBadge chance={pred.chance} estimated={!!pred.estimated} /></div>
+                <div className="cp-for">
+                  <GraduationCap size={17} />
+                  <span><small>Your chance is for</small><strong>{chanceCourse ?? `A typical ${word} here`}</strong><small>through {!pred.exam || pred.route.includes(pred.exam) ? pred.route : `${pred.exam}, ${pred.route}`}</small></span>
+                </div>
                 <ChanceMeter chance={pred.chance} />
                 <ReasonList reasons={whyFits(p, pred)} />
                 <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {cutoffsByCollege.get(pred.college.id)?.find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota)?.y ?? routeByName.get(pred.route)?.year} {pred.estimated ? 'cutoffs, estimated for this college' : 'cutoffs'}.</small>
@@ -244,7 +254,16 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
               <NoCutoffFit c={c} p={p} exams={exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG']} guideMode={guide ? modeShort(guide) : null}
                 onHow={() => setTab(guide ? 'cutoffs' : 'admissions')} onScore={() => setScoreOpen(true)} />
             ) : (
-              <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
+              exams.some((e) => hasNumber(p.scores?.[e])) ? (
+                // The score is in, but none of this college's published cutoffs is for the student's stream, category,
+                // quota or branch. Saying "add a score" again only sent them round in a loop (tester, 21 Dec).
+                <Card>
+                  <span>We have your {exams.filter((e) => hasNumber(p.scores?.[e])).join(', ')} score, but {short}'s published cutoffs are for other seats (another category, state quota or course), so we can't work out your chance here.</span>
+                  <button className="link small cp-link" onClick={() => toCutoffs(predExam)}>See the cutoffs it has <ChevronRight size={14} /></button>
+                </Card>
+              ) : (
+                <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
+              )
             )}
           </Section>
 
@@ -273,7 +292,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             </Section>
           )}
 
-          <CoursesOffered id={id} />
+          <CoursesOffered id={id} profile={p} />
 
           {(exams.length > 0 || examChips.own.length > 0 || examChips.nri.length > 0) && (
             <Section title="Exams that lead here">
@@ -351,7 +370,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
 
         <div className="cp-bottom">
           <button className={`btn btn-soft ${comparing ? 'is-on' : ''}`} onClick={compare}><Columns3 size={17} /> {comparing ? 'In compare' : 'Compare'}</button>
-          <button className="btn btn-primary" onClick={() => nav.tab({ name: 'chat', prompt: `Is ${fullName(c)} a good choice for me?` })}><MessageCircle size={17} /> Ask about {short.length > 18 ? 'this college' : short}</button>
+          <button className="btn btn-primary" onClick={() => nav.push({ name: 'chat', college: { id, name: fullName(c) } })}><MessageCircle size={17} /> Ask about {short.length > 18 ? 'this college' : short}</button>
         </div>
       </div>
       <ScoreSheet open={scoreOpen} only={exams} onClose={() => setScoreOpen(false)} />
@@ -678,7 +697,7 @@ function feeRows(c: College): [string, string][] {
   if (c.fee4yLakh == null || !c.feeConf) return [];
   const est = isEstimate(c);
   const amount = `${est ? 'About ' : ''}${feeWords(c.fee4yLakh)}${c.feeYears ? ` over ${fmtYears(c.feeYears)} years` : ''}`;
-  return [[est ? 'Total fees (estimate)' : 'Total fees', amount], ['How sure', feeSourceLine(c)!]];
+  return [[est ? 'Total fees (estimate)' : 'Total fees', amount], ['Where the fee comes from', feeSourceLine(c)!]];
 }
 
 /** Every fee line we have for the college: the total with how sure it is, tuition, hostel and food, what fees cover. */
@@ -686,17 +705,28 @@ function feeLines(c: College, facts: CollegeFacts | null): [string, string][] {
   const rows: [string, string][] = [];
   if (c.feeConf) rows.push(...feeRows(c));
   else if (facts?.fee != null) {
-    const src = facts.feeSource === 'official' ? 'from the college' : facts.feeSource === 'listed' ? 'as listed online' : null;
-    rows.push(['Total fees', `${fmtNum(facts.fee)} lakh${facts.feeYears ? ` over ${facts.feeYears} years` : ''}${src ? `, ${src}` : ''}`]);
+    const src = facts.feeSource === 'official' ? 'from the college' : null;
+    rows.push(['Total fees', `${feeWords(facts.fee)}${facts.feeYears ? ` over ${fmtYears(facts.feeYears)} years` : ''}${src ? `, ${src}` : ''}`]);
   }
   if (!facts) return rows;
   if (facts.tuition) rows.push(['Tuition', `${rupees(facts.tuition)} a year`]);
-  if (facts.hostel || facts.mess) rows.push(['Hostel and food', [facts.hostel && `Hostel ${rupees(facts.hostel)} a year`, facts.mess && `mess ${rupees(facts.mess)} a year`].filter(Boolean).join(', ')]);
-  if (facts.feeCovers) rows.push(['Fees cover', covers(facts.feeCovers) + (facts.feeYear ? ` (${facts.feeYear})` : '')]);
+  if (facts.hostel || facts.mess) rows.push(['Hostel and food', [facts.hostel && `Hostel ${rupees(facts.hostel)} a year`, facts.mess && `food ${rupees(facts.mess)} a year`].filter(Boolean).join(', ')]);
+  if (facts.feeCovers) rows.push(['What the fee includes', covers(facts.feeCovers) + (facts.feeYear ? ` These are ${facts.feeYear} fees.` : '')]);
   return rows;
 }
 
-const covers = (s: string) => s.replace(/\s*\((?:as reported|official|Careers360[^)]*)\)/gi, '').replace(/\(official\)/gi, '').replace(/\+/g, ', ');
+/** "tuition+fees+hostel" as a plain sentence: what the total includes and what is extra (tester, 21 Dec: "Fees cover
+ *  tuition, fees" said nothing). "fees" is the college's other charges: exam, library, labs and the like. */
+function covers(s: string): string {
+  const t = s.toLowerCase();
+  if (/brochure total/.test(t)) return 'Tuition, other college fees and hostel, as in the brochure. It includes deposits you get back later.';
+  const has = (re: RegExp) => re.test(t);
+  const parts = [has(/tuition/) && 'tuition', has(/\bfees\b|academic/) && 'other college fees (exam, library, labs)', has(/hostel/) && 'hostel', has(/mess|food/) && 'food'].filter((x): x is string => !!x);
+  if (!parts.length) return s;
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  const extra = [!has(/hostel/) && 'hostel', !has(/mess|food/) && 'food'].filter(Boolean).join(' and ');
+  return `${list[0].toUpperCase()}${list.slice(1)}.${extra ? ` ${extra[0].toUpperCase()}${extra.slice(1)} ${extra.includes(' and ') ? 'are' : 'is'} extra.` : ''}`;
+}
 
 /** Programmes, seats, course length, rating, what fees cover, placements as reported and what stands out. */
 function AboutCollege({ facts, stream }: { facts: CollegeFacts | null; stream: ReturnType<typeof streamOf> }) {
@@ -705,7 +735,7 @@ function AboutCollege({ facts, stream }: { facts: CollegeFacts | null; stream: R
   if (facts.progs.length) rows.push([facts.progs.length > 1 ? 'Programmes' : 'Programme', facts.progs.join(', ')]);
   if (facts.yrs) rows.push(['Course length', `${facts.yrs} years`]);
   if (facts.intake) {
-    const src = facts.intakeSource === 'official' ? (stream === 'Medical' ? ", from NMC's list" : ', official figure') : facts.intakeSource === 'listed' ? ', as listed online' : '';
+    const src = facts.intakeSource === 'official' ? (stream === 'Medical' ? ", from NMC's list" : ', official figure') : '';
     rows.push(['Seats a year', fmtNum(facts.intake) + src]);
   }
   if (facts.rating) rows.push(['Student rating', facts.rating]);
@@ -728,41 +758,6 @@ function AboutCollege({ facts, stream }: { facts: CollegeFacts | null; stream: R
       <Card className="facts-card">
         {rows.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}
       </Card>
-    </Section>
-  );
-}
-
-/** Every course the college runs, with seats and fees where they have been found. */
-function CoursesOffered({ id }: { id: number }) {
-  const [list, setList] = useState<OfferedCourse[] | null>(null);
-  const [all, setAll] = useState(false);
-  useEffect(() => {
-    let live = true;
-    setList(null);
-    setAll(false);
-    void loadOfferedCourses(id).then((l) => { if (live) setList(sortOffered(l)); });
-    return () => { live = false; };
-  }, [id]);
-  if (!list?.length) return null;
-  const shown = all ? list : list.slice(0, 6);
-  return (
-    <Section title={`Courses offered (${list.length})`}>
-      <Card className="facts-card">
-        {shown.map((c, i) => {
-          const seats = seatsText(c);
-          const fee = feeText(c);
-          return (
-            <div key={i} className="fact-row">
-              <span>{c.n}{c.y ? <small className="muted"> · {c.y} years</small> : null}</span>
-              <small className="muted">{[seats, fee].filter(Boolean).join(' · ') || 'Seats and fees not listed yet'}</small>
-            </div>
-          );
-        })}
-        {list.length > 6 && (
-          <button className="btn btn-soft btn-block" onClick={() => setAll(!all)}>{all ? 'Show fewer courses' : `Show all ${list.length} courses`}</button>
-        )}
-      </Card>
-      <p className="fine">Official figures come from the college, its regulator or its counselling body. Figures listed online come from course listing sites, so check them with the college.</p>
     </Section>
   );
 }

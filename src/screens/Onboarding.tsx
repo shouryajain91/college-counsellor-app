@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Sparkles, Wallet } from 'lucide-react';
 import { Progress, WhyGet } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
@@ -27,6 +27,8 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
     if (taps.current.n >= 7) { taps.current = { n: 0, at: 0 }; onAdmin(); }
   };
   useEffect(() => { if (!finding) setUi({ onboarding: step >= 0 ? { step, draft } : undefined }); }, [step, draft]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Every question starts at the top, so the question itself is never scrolled out of view (tester, 21 Dec).
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [step]);
   const trialDays = useStore((x) => x.settings.trialDays);
   const allQs = useQuestions(draft, { onboarding: true });
   // CC v2: the number step moves to the end of the pitch (OnboardingPitch), and only on the WhatsApp path.
@@ -105,7 +107,8 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
         <Progress value={(step + 1) / (qs.length + (NEW_UX ? PITCH_STEPS : 0))} />
         <span className="step-count">{step + 1}/{qs.length + (NEW_UX ? PITCH_STEPS : 0)}</span>
       </div>
-      <div className="wizard-body" key={q.id}>
+      <div className="wizard-body" key={q.id}
+        onFocus={(e) => { const t = e.target; if (t instanceof HTMLInputElement && t.type !== 'checkbox') setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300); }}>
         <h1 className="q-title">{q.title(draft)}</h1>
         <WhyGet why={q.why(draft)} get={whatYouGet(q, draft)} />
         <div className="q-input">{q.render(draft, setDraft)}</div>

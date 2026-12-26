@@ -33,7 +33,7 @@ describe('onboarding asks for a mobile number and WhatsApp consent', () => {
     const p = withStream(base(), 'Design');
     const html = plain(renderToString(createElement(() => ALERTS_QUESTION.render(p, () => {}))));
     for (const e of Object.keys(p.scores)) expect(html).toContain(e);
-    expect(html).toContain('send me exam and college alerts on WhatsApp');
+    expect(html).toContain('Also send them on WhatsApp');
     expect(html).not.toMatch(/type="checkbox"[^>]*checked/);
   });
 

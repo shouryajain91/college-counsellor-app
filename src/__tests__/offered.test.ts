@@ -13,7 +13,7 @@ describe('course list text', () => {
     const t = feeText({ ...base, f: 150000, ft: 6, fy: '2025', fc: 'listed' });
     expect(t).toContain('a year');
     expect(t).toContain('for 4 years');
-    expect(t).toContain('listed online');
+    expect(t).not.toContain('listed online');
     expect(feeText({ ...base, f: 150000 })).toBeNull();
   });
   it('puts courses with figures first', () => {

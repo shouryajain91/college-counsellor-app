@@ -2,7 +2,7 @@
 // same order. A product with a date in the next 14 days tells that date; otherwise it tells the strongest fact the
 // app has for that product. Nothing is made up: each story shows only what the data behind it says.
 import { examByName } from './data';
-import { EVENT_KIND, fmtDate, todayISO } from './format';
+import { dateSure, EVENT_KIND, examDateConf, fmtDate, todayISO } from './format';
 import { daysBetween, PRODUCT_NAME, SOON_DAYS, URGENT_DAYS, whenWords, type HomePlan, type Moment, type Product } from './homePlan';
 import { hasAnyScore, predictAll } from './predict';
 import { describeTier, evalAll, myScholarships } from './scholarships';
@@ -25,7 +25,7 @@ export function momentStory(m: Moment, product: Product, today = todayISO()): St
         : 'Knowing the date lets you plan the steps around it.';
   return {
     id: `m:${m.key}:${m.date}`, label: PRODUCT_NAME[product], mark: d === 0 ? 'Now' : `${d}d`, tone: urgent ? 'red' : 'amber',
-    tag: m.tentative || m.conf !== 'exact' ? 'Expected date' : 'Official date',
+    tag: m.tentative ? 'Expected date' : { confirmed: 'Official date', tentative: 'Tentative date', expected: 'Expected date' }[dateSure(m.conf)],
     title: `${m.title} ${whenWords(m.date, today)}.`,
     body: `${EVENT_KIND[m.kind] ?? 'Date'}: ${fmtDate(m.date)}.${m.tentative ? ' Worked out from last year, so check the college\'s own site.' : ''}`,
     why: why.trim(),
@@ -40,9 +40,10 @@ function prepStory(s: AppState, plan: HomePlan, prepToday: number | null, today:
   if (lever) return { ...lever, label: PRODUCT_NAME.prep };
   if (!plan.mainDay || plan.mainDay < today) return null;
   const d = daysBetween(plan.mainDay, today);
-  const est = examByName.get(plan.main)?.conf !== 'exact';
+  const e = examByName.get(plan.main);
+  const sure = e ? dateSure(examDateConf(e, 'exam')) : 'expected';
   return {
-    id: `prep:${plan.main}:${d}`, label: PRODUCT_NAME.prep, mark: `${d}d`, tone: d <= 45 ? 'red' : 'blue', tag: est ? 'Expected date' : 'Official date',
+    id: `prep:${plan.main}:${d}`, label: PRODUCT_NAME.prep, mark: `${d}d`, tone: d <= 45 ? 'red' : 'blue', tag: { confirmed: 'Official date', tentative: 'Tentative date', expected: 'Expected date' }[sure],
     title: `${fmt(d)} days to ${plan.main}. Ten questions a day from today is ${fmt(d * 10)} questions before it.`,
     body: prepToday == null ? undefined : prepToday >= 10 ? 'You have done today\'s ten.' : prepToday ? `You have done ${prepToday} of today's ten.` : 'You haven\'t started today\'s ten yet.',
     why: 'Students who practise a little every day go into the exam having seen most question types. Others taking the same exam are practising today.',

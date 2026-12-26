@@ -58,6 +58,6 @@ describe('the colleges list', () => {
     const { Colleges } = await import('../screens/Colleges');
     setState((x) => ({ ...x, profile: p }));
     const html = renderToString(<NavContext.Provider value={nav}><Colleges mode="explore" /></NavContext.Provider>).replace(/<!-- -->/g, '');
-    expect(html).toMatch(/No cutoff · Picks by its own test, [A-Z]/);
+    expect(html).toMatch(/Admission: Picks by its own test, [A-Z]/);
   });
 });

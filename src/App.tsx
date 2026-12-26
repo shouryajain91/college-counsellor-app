@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { BookOpenCheck, GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
 import { NavContext, type Nav, type Screen } from './components/ui';
@@ -78,13 +78,13 @@ const TOUR: Record<TabName, string> = {
 function render(s: Screen) {
   switch (s.name) {
     case 'home': return NEW_UX ? <HomeStories /> : <Home />;
-    case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} />;
+    case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} bucket={s.bucket} />;
     case 'college': return <CollegeDetail id={s.id} from={s.from} />;
     case 'exams': return <Exams />;
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
     case 'scholarships': return <Scholarships from={s.from} />;
     case 'alerts': return <Alerts />;
-    case 'chat': return <Chat prompt={s.prompt} from={s.from} />;
+    case 'chat': return <Chat prompt={s.prompt} from={s.from} college={s.college} />;
     case 'profile': return <Profile why={s.why} />;
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return staffOnly(Admin);
@@ -131,15 +131,41 @@ export default function App() {
     window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2400);
   }, []);
 
+  // Where each screen in the stack was scrolled to. A new screen opens at the top; going back returns the student to
+  // the spot they left (tester, 21 Dec: an exam opened at the bottom of the next page, because the scroll carried over).
+  // Kept in sessionStorage too, so a screen restored after Android reloads the app (the stack is saved) still opens
+  // where the student left it.
+  const scrolls = useRef<number[]>((() => { try { const v = JSON.parse(sessionStorage.getItem('cc-scrolls') ?? '[]'); return Array.isArray(v) ? v.map(Number) : []; } catch { return []; } })());
+  const keepScrolls = () => { try { sessionStorage.setItem('cc-scrolls', JSON.stringify(scrolls.current)); } catch { /* private mode */ } };
+  const scrollTo = useRef<'top' | 'restore' | null>(null);
   const nav: Nav = useMemo(() => ({
-    push: (s) => { keyRef.current++; setStack((st) => [...st, s]); },
+    push: (s) => { scrolls.current[stackRef.current.length - 1] = window.scrollY; keepScrolls(); scrollTo.current = 'top'; keyRef.current++; setStack((st) => [...st, s]); },
     back: () => {
       if (adminFromWelcome && stackRef.current.length <= 1) { setAdminFromWelcome(false); return; }
+      scrollTo.current = 'restore';
       setStack((st) => (st.length > 1 ? st.slice(0, -1) : st));
     },
-    tab: (s) => { keyRef.current++; setStack([s]); },
+    tab: (s) => { scrolls.current = []; keepScrolls(); scrollTo.current = 'top'; keyRef.current++; setStack([s]); },
     toast: showToast,
   }), [showToast, adminFromWelcome]);
+  useLayoutEffect(() => {
+    const how = scrollTo.current;
+    scrollTo.current = null;
+    if (how === 'top') window.scrollTo(0, 0);
+    else if (how === 'restore') {
+      const y = scrolls.current[stack.length - 1] ?? 0;
+      scrolls.current.length = stack.length;
+      keepScrolls();
+      // The screen is drawn again from scratch and may still be laying out its data, so keep trying for about a
+      // second until the page is tall enough to reach the old spot (persona test, 22 Dec: Back landed at the top).
+      let tries = 0;
+      const go = () => {
+        window.scrollTo(0, y);
+        if (Math.abs(window.scrollY - y) > 4 && tries++ < 60) requestAnimationFrame(go);
+      };
+      go();
+    }
+  }, [stack]);
 
   // Android back button: go back a screen, or leave the app from the first screen.
   useEffect(() => {
@@ -160,7 +186,7 @@ export default function App() {
     const open = (url?: string) => {
       if (!url || !linkCtx.current.hasProfile) return;
       const screens = screensForLink(url, linkCtx.current.prep);
-      if (screens) { keyRef.current++; setStack(screens); }
+      if (screens) { scrolls.current = []; scrollTo.current = 'top'; keyRef.current++; setStack(screens); }
     };
     void CapApp.getLaunchUrl().then((r) => open(r?.url)).catch(() => {});
     const sub = CapApp.addListener('appUrlOpen', (e) => open(e.url));

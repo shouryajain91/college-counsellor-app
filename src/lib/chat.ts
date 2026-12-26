@@ -1,5 +1,5 @@
 import { ALL_STATES, EXAM_INPUTS } from './data';
-import { fmtDate, fmtNum, todayISO } from './format';
+import { dateSure, fmtDate, fmtNum, todayISO } from './format';
 import { examTimeline } from './notify';
 import { predictAll, type Prediction } from './predict';
 import { NOUN, noMatchReason, streamTop } from './pool';
@@ -137,7 +137,7 @@ export function examAdvice(stream: Stream, profile: Profile | null): BotReply {
   const today = todayISO();
   const line = (e: string) => {
     const next = examTimeline(e).find((i) => i.date >= today);
-    return next ? `• ${next.title}: ${fmtDate(next.date)}${next.conf !== 'exact' ? ' (expected)' : ''}` : `• ${e}: no upcoming dates in my data yet`;
+    return next ? `• ${next.title}: ${fmtDate(next.date)}${next.conf !== 'exact' ? ` (${dateSure(next.conf)})` : ''}` : `• ${e}: no upcoming dates in my data yet`;
   };
   const main = info.main.join(', ').replace(/, ([^,]*)$/, ' and $1');
   return {
@@ -184,7 +184,7 @@ export function reply(text: string, profile: Profile | null, ctx: { shown?: numb
     const exam = p.exam ?? info.main[0];
     const items = examTimeline(exam).filter((i) => i.date >= todayISO()).slice(0, 5);
     if (!items.length) return { text: `I don't have upcoming dates for ${exam} yet.` };
-    const lines = items.map((i) => `• ${fmtDate(i.date)}: ${i.title}${i.conf !== 'exact' ? ' (expected)' : ''}`).join('\n');
+    const lines = items.map((i) => `• ${fmtDate(i.date)}: ${i.title}${i.conf !== 'exact' ? ` (${dateSure(i.conf)})` : ''}`).join('\n');
     return { text: `Next dates for ${exam}:\n${lines}`, chips: [`Alert me for ${exam}`] };
   }
 

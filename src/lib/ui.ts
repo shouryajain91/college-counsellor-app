@@ -54,8 +54,18 @@ export function setUi(patch: Partial<UiState>) {
   }
 }
 
+/** Where each sideways row of college cards was scrolled to, and how far a "See all" list was opened, while the app is
+ *  open: coming back from a college page finds the row and the list where the student left them. Kept in memory only,
+ *  since a fresh start opens every row at its first card. */
+const rows = new Map<string, number>();
+export const getRowScroll = (key: string) => rows.get(`x:${key}`) ?? 0;
+export const setRowScroll = (key: string, x: number) => { rows.set(`x:${key}`, x); };
+export const getListShown = (key: string, initial: number) => rows.get(`n:${key}`) ?? initial;
+export const setListShown = (key: string, n: number) => { rows.set(`n:${key}`, n); };
+
 export function resetUi() {
   ui = {};
+  rows.clear();
   try {
     if (typeof localStorage !== 'undefined') localStorage.removeItem(KEY);
   } catch {
