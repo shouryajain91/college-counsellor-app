@@ -47,6 +47,8 @@ export type Cond = [string, string | null, number | null, number | null, string 
 export interface Tier { label: string; type: string; value: number | null; period: string; cap?: number; conds: Cond[]; applies?: string[] }
 export interface Scholarship {
   id: number; name: string; level: 'central' | 'state' | 'college'; state?: string; college_ids?: number[]; tiers: Tier[];
+  /** The scheme's own page (the college's or the government's), when the data has one. */
+  url?: string;
 }
 export interface Dataset {
   snapshot: string; source: string; colleges: College[]; routes: Route[]; cutoffs: Cutoff[];

@@ -1553,3 +1553,26 @@ p { margin: 0; }
 .pitch-list.calm .pitch-row .pitch-icon { width: 28px; height: 28px; border-radius: 9px; }
 .pitch-list.calm .pitch-row .pitch-text strong { font-size: 13.5px; font-weight: 650; }
 .wizard.pitch .wizard-body { gap: 12px; }
+/* Scholarship cards open their details (26 Dec): a tappable card, and the details sheet, rich with gradient and sheen. */
+button.aid-line { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(31, 111, 191, .08), inset 0 1px 0 rgba(255, 255, 255, .9); }
+button.aid-line:active { transform: scale(.99); background: linear-gradient(180deg, #f2f8ff, #e8f2fc); }
+.aid-line-main { flex: 1; min-width: 0; display: block; }
+.aid-line-go { flex-shrink: 0; color: var(--brand); }
+.aid-sheet-top { display: flex; align-items: center; gap: 8px; }
+.aid-sheet-sum { margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; font-weight: 650; color: var(--green-dark);
+  background: linear-gradient(150deg, #e9f8f1 0%, #eef5fd 60%, #f6f0ff 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+.aid-sheet-h { font-size: 14px; margin: 14px 0 6px; }
+.aid-needs { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.aid-needs li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 7px 10px; border-radius: 10px; background: linear-gradient(180deg, #fff, #f6f9fd); border: 1px solid rgba(55, 138, 221, .12); }
+.aid-needs li svg { flex-shrink: 0; margin-top: 2px; }
+.aid-needs li.ok svg { color: var(--green); } .aid-needs li.no svg { color: #c2410c; } .aid-needs li.ask svg { color: #d98a12; }
+.aid-level { padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; border: 1px solid rgba(55, 138, 221, .14); background: linear-gradient(180deg, #fff, #f7fafe); }
+.aid-level.on { border-color: rgba(29, 158, 117, .45); background: linear-gradient(150deg, #eafaf3, #f1f8ff); box-shadow: 0 4px 12px rgba(29, 158, 117, .14); }
+.aid-level small { display: block; color: #4b5d73; margin-top: 2px; }
+.aid-level-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.aid-level-tag { flex-shrink: 0; font-size: 11px; font-weight: 750; padding: 2px 8px; border-radius: 999px; }
+.aid-level-tag.t-mine { color: #fff; background: linear-gradient(135deg, #2cc391, #138a63); }
+.aid-level-tag.t-maybe { color: #8a5a00; background: linear-gradient(135deg, #fff4d6, #fde7b0); }
+.aid-level-tag.t-no { color: #6b7a8c; background: #eef2f6; }
+.aid-sheet .btn { margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

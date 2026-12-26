@@ -1,6 +1,6 @@
-import { cutoffsByCollege, data } from './data';
+import { collegeById, cutoffsByCollege, data } from './data';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
-import type { Cond, Profile, Scholarship, Tier } from './types';
+import type { College, Cond, Profile, Scholarship, Tier } from './types';
 
 export type Verdict = 'Eligible' | 'Possibly' | 'Not eligible';
 export interface TierResult { tier: Tier; verdict: Verdict; reasons: string[]; unknowns: string[] }
@@ -29,8 +29,52 @@ export const COURSE_WORDS: [Stream, RegExp][] = [
   ['Commerce', /\bB\.?\s?Com\b|\bBBA\b|commerce/i],
 ];
 
+/** The college and scheme a condition is read at, so rules about the college itself (which campus) can be settled. */
+export interface CondCtx { college?: College; scheme?: Scholarship }
+
+/** Other names a place goes by, so a campus rule written as "Noida" matches a college listed in Gautam Budh Nagar. */
+const PLACE_ALIAS: Record<string, string[]> = {
+  'gautam budh nagar': ['noida', 'greater noida'], 'gautam buddha nagar': ['noida', 'greater noida'], noida: ['gautam budh nagar'],
+  bengaluru: ['bangalore'], bangalore: ['bengaluru'], gurugram: ['gurgaon'], gurgaon: ['gurugram'], mumbai: ['bombay'],
+  chennai: ['madras'], kolkata: ['calcutta'], 'navi mumbai': ['mumbai'], mohali: ['sas nagar'],
+};
+const norm = (x: string) => x.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** A campus rule that is just a place (Noida, "Jaipur campus"), not a named campus within a city. */
+const plainPlace = (t: string) => {
+  if (/,/.test(t)) return null; // "Central Campus, Bengaluru" names a campus within a city
+  const w = norm(t.replace(/\bcampus(es)?\b/gi, ''));
+  return w && w.split(' ').length <= 2 ? w : null;
+};
+function placesOf(c: College): string[] {
+  const out = new Set<string>();
+  for (const x of [c.city, c.name]) {
+    const n = norm(x ?? '');
+    if (!n) continue;
+    out.add(n);
+    for (const [k, v] of Object.entries(PLACE_ALIAS)) if (n.includes(k)) v.forEach((a) => out.add(a));
+  }
+  return [...out];
+}
+const atPlace = (place: string, c: College) => placesOf(c).some((x) => ` ${x} `.includes(` ${place} `));
+const OTHER_CAMPUSES = /^(all )?other campus(es)?$/i;
+
+/** Whether a campus rule fits this college: true or false when the rule is a plain place, null when it names a campus
+ *  within a city (the student picks it) or the college isn't known. Rules about the student's own school say null too. */
+export function campusFit(text: string, ctx: CondCtx | undefined): boolean | null {
+  const c = ctx?.college;
+  if (!c || /studied|school|student of|group institution/i.test(text)) return null;
+  if (OTHER_CAMPUSES.test(norm(text))) {
+    const named = (ctx?.scheme?.tiers ?? []).flatMap((t) => t.conds).filter((x) => x[0] === 'campus' && x[4] && !OTHER_CAMPUSES.test(norm(x[4]))).map((x) => plainPlace(x[4]!));
+    if (named.some((x) => x && atPlace(x, c))) return false;
+    return named.length > 0 && named.every((x) => x != null) ? true : null;
+  }
+  const place = plainPlace(text);
+  if (!place) return null;
+  return atPlace(place, c);
+}
+
 /** Checks one condition: true, false, or null when the profile can't tell. */
-export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: string } {
+export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean | null; why: string } {
   const [field, exam, min, max, text] = cond;
   const label = FIELD_LABEL[field] ?? field.replace(/_/g, ' ');
   switch (field) {
@@ -50,7 +94,8 @@ export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: st
     case 'class12_board_percentile':
     case 'class12_percentile':
     case 'prev_exam_pct':
-      if (p.class12Pct == null) return { ok: null, why: label };
+      // A Class 11 student's saved marks are their Class 10 marks, so a Class 12 rule can't be settled yet.
+      if (p.class12Pct == null || p.classLevel === '11') return { ok: null, why: label };
       return { ok: inRange(p.class12Pct, min, max), why: `${min}%+ in Class 12` };
     case 'disability_pct':
       if (p.disabilityPct == null) return { ok: false, why: `disability ${min}%+` };
@@ -70,11 +115,18 @@ export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: st
     case 'govt_school':
       return p.govtSchool == null ? { ok: null, why: label } : { ok: p.govtSchool, why: text ?? label };
     case 'class12_pcm_pct':
-      if (p.class12PcmPct == null) return { ok: null, why: label };
+      if (p.class12PcmPct == null || p.classLevel === '11') return { ok: null, why: label };
       return { ok: inRange(p.class12PcmPct, min, max), why: `${min}%+ in Class 12 PCM` };
-    case 'class10_pct':
-      if (p.class10Pct == null) return { ok: null, why: label };
-      return { ok: inRange(p.class10Pct, min, max), why: `${min}%+ in Class 10` };
+    case 'class10_pct': {
+      const v = p.class10Pct ?? (p.classLevel === '11' ? p.class12Pct : undefined);
+      if (v == null) return { ok: null, why: label };
+      return { ok: inRange(v, min, max), why: `${min}%+ in Class 10` };
+    }
+    case 'campus': {
+      const fit = campusFit(text ?? '', ctx);
+      const where = text && OTHER_CAMPUSES.test(norm(text)) ? 'at its other campuses' : `at ${text ?? 'one campus'}`;
+      return { ok: fit, why: /studied|school|group institution/i.test(text ?? '') ? (text ?? label).replace(/^S/, 's') : where };
+    }
     case 'defence_ward': {
       // A plain "yes" (any defence or police family) settles it; a narrower rule (ward of a martyr, gallantry award) stays to check.
       const why = text && text !== 'yes' ? `for a ${text}` : 'for defence families';
@@ -94,12 +146,12 @@ export function checkCond(cond: Cond, p: Profile): { ok: boolean | null; why: st
   }
 }
 
-export function evalTier(tier: Tier, p: Profile): TierResult {
+export function evalTier(tier: Tier, p: Profile, ctx?: CondCtx): TierResult {
   const reasons: string[] = [];
   const unknowns: string[] = [];
   let failed = false;
   for (const c of tier.conds) {
-    const r = checkCond(c, p);
+    const r = checkCond(c, p, ctx);
     if (r.ok === false) { failed = true; reasons.push(r.why); }
     else if (r.ok === null) unknowns.push(r.why);
     else reasons.push(r.why);
@@ -110,12 +162,16 @@ export function evalTier(tier: Tier, p: Profile): TierResult {
 
 const rankVerdict = (v: Verdict) => (v === 'Eligible' ? 0 : v === 'Possibly' ? 1 : 2);
 
-export function evalScholarship(s: Scholarship, p: Profile): SchResult {
+/** Where a scheme is read: the college given, or for a college's own scheme, that college. */
+export const ctxFor = (s: Scholarship, college?: College): CondCtx => ({ scheme: s, college: college ?? (s.level === 'college' && s.college_ids?.length ? collegeById.get(s.college_ids[0]) : undefined) });
+
+export function evalScholarship(s: Scholarship, p: Profile, college?: College): SchResult {
   if (s.level === 'state' && s.state && s.state !== p.homeState) {
     const tiers = s.tiers.map((t) => ({ tier: t, verdict: 'Not eligible' as Verdict, reasons: [`only for ${s.state} students`], unknowns: [] }));
     return { s, verdict: 'Not eligible', best: tiers[0] ?? null, tiers };
   }
-  const tiers = s.tiers.map((t) => evalTier(t, p));
+  const ctx = ctxFor(s, college);
+  const tiers = s.tiers.map((t) => evalTier(t, p, ctx));
   const best = [...tiers].sort((a, b) => rankVerdict(a.verdict) - rankVerdict(b.verdict) || (b.tier.value ?? 0) - (a.tier.value ?? 0))[0] ?? null;
   return { s, verdict: best?.verdict ?? 'Not eligible', best, tiers };
 }

@@ -12,6 +12,7 @@ import { extraQuestionsFor } from './Profile';
 import { costAfterAid, QUESTION_FOR_FIELD, rupees } from '../lib/aid';
 import { checkCond } from '../lib/scholarships';
 import { shortName } from '../lib/names';
+import { hostOf, openExternal } from '../lib/sources';
 import type { Question } from './questions';
 
 const TONE: Record<Verdict, 'green' | 'amber' | 'gray'> = { Eligible: 'green', Possibly: 'amber', 'Not eligible': 'gray' };
@@ -100,6 +101,7 @@ export function Scholarships({ from }: { from?: 'chat' | 'home' } = {}) {
                   <Badge tone={TONE[r.verdict]}>{r.verdict === 'Eligible' ? <><CircleCheck size={12} /> You qualify</> : 'Check a detail'}</Badge>
                   {r.best && r.best.unknowns.length > 0 && <small className="muted">Needs your {r.best.unknowns.join(', ')}</small>}
                 </div>
+                {open === r.s.id && r.s.url && <button className="link small" onClick={(e) => { e.stopPropagation(); openExternal(r.s.url!); }}>Open the scheme's own page ({hostOf(r.s.url)})</button>}
                 {open === r.s.id && r.tiers.map((t, i) => (
                   <div className="tier" key={i}>
                     <div className="college-top"><span>{t.tier.label}</span><Badge tone={TONE[t.verdict]}>{t.verdict}</Badge></div>
@@ -128,6 +130,7 @@ export function Scholarships({ from }: { from?: 'chat' | 'home' } = {}) {
                   </div>
                   <Badge>{x.state ?? (x.name.endsWith('(company/trust)') ? 'Company or trust' : LEVEL[x.level])}</Badge>
                 </div>
+                {open === x.id && x.url && <button className="link small" onClick={(e) => { e.stopPropagation(); openExternal(x.url!); }}>Open the scheme's own page ({hostOf(x.url)})</button>}
                 {open === x.id && x.tiers.map((t, i) => (
                   <div className="tier" key={i}>
                     <span>{t.label}: {describeTier(t)}</span>

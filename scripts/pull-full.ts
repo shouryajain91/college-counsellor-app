@@ -45,7 +45,7 @@ function unitOf(u: string): Unit | null {
 const exams = (await getAll<Parameters<typeof toExam>[0]>('exams?select=name,apply,exam_date,result_date,conf,note,pool,source&order=name')).map(toExam);
 const events = (await getAll<Parameters<typeof toEvent>[0]>('calendar_events?select=id,kind,date,conf,label,exams,source&order=date,id'))
   .map(toEvent).filter((e): e is CalEvent => e != null);
-const scholarships = (await getAll<Parameters<typeof toScholarship>[0]>('scholarships?select=id,name,level,state,college_id,tiers&order=id'))
+const scholarships = (await getAll<Parameters<typeof toScholarship>[0]>('scholarships?select=id,name,level,state,college_id,tiers,url&order=id'))
   .map(toScholarship).filter((s): s is Scholarship => s != null);
 const colleges = (await getAll<Parameters<typeof toCollege>[0]>(
   'colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&order=id',
