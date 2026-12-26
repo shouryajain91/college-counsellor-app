@@ -92,7 +92,7 @@ describe('CC v2 last onboarding screen', () => {
   it('puts scholarships on a highlighted tile first, with colleges and the next date quiet below', () => {
     const lines = readyLines(profile, '2026-12-21');
     expect(lines.map((x) => x.key)).toEqual(['col', 'date']);
-    for (const x of lines) { expect(x.text.length).toBeGreaterThan(10); expect(x.sub.length).toBeGreaterThan(10); }
+    for (const x of lines) expect(x.text.length).toBeGreaterThan(10);
     const html = show({ ...profile, phone: undefined });
     expect(html).toContain('sch-hook');
     expect(html.indexOf('sch-hook')).toBeLessThan(html.indexOf('pitch-row'));

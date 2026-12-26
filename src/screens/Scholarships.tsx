@@ -59,8 +59,8 @@ export function Scholarships({ from }: { from?: 'chat' | 'home' } = {}) {
             <div className="hero-stat static">
               <div>
                 <small>Scholarships for you</small>
-                <strong>{eligible}</strong>
-                <span>you qualify for, and {mine.length - eligible} more need a detail checked</span>
+                <strong>{eligible || mine.length}</strong>
+                <span>{eligible ? `you qualify for, and ${mine.length - eligible} more need a detail checked` : 'you may qualify for. The answers below settle which.'}</span>
               </div>
               <Wallet size={26} />
             </div>

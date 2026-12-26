@@ -1479,7 +1479,7 @@ p { margin: 0; }
   background: linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 52%), linear-gradient(140deg, #4f9ae6 0%, #2d7dcc 55%, #1f6fbf 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 16px rgba(31, 111, 191, .28);
 }
-.wizard .btn-primary.es-need { opacity: 1; color: #5a6b82; background: linear-gradient(180deg, #f3f6fa 0%, #e2e9f2 100%); box-shadow: inset 0 1px 0 #fff; }
+.wizard .btn-primary.es-need, .wizard .btn-primary.es-need:hover:not(:disabled) { opacity: 1; color: #5a6b82; background: linear-gradient(180deg, #f3f6fa 0%, #e2e9f2 100%); box-shadow: inset 0 1px 0 #fff; }
 .es-links { display: flex; justify-content: center; gap: 22px; }
 .es-links .link { min-height: 44px; font-size: 14.5px; }
 .es-block { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
@@ -1537,11 +1537,11 @@ p { margin: 0; }
 .phone-input + .err { color: var(--red); font-size: 13px; margin: 6px 0 0; }
 
 /* The scholarships tile at the end of the start in CC v2: the one rich surface on a calm screen */
-.sch-hook { position: relative; overflow: hidden; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 0; border-radius: 24px; text-align: left; font: inherit; color: #fff; cursor: pointer;
+.sch-hook { position: relative; overflow: hidden; width: 100%; display: flex; flex-direction: column; gap: 9px; padding: 14px 16px; border: 0; border-radius: 24px; text-align: left; font: inherit; color: #fff; cursor: pointer;
   background: radial-gradient(120% 90% at 100% 0%, rgba(255, 214, 120, .38) 0%, rgba(255, 214, 120, 0) 55%), linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, 0) 40%), linear-gradient(145deg, #1b9a72 0%, #0f6a50 52%, #0a4a44 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 14px 30px rgba(11, 81, 57, .32); }
-.sch-hook-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #ffe6a8; }
 .sch-hook-n { display: flex; align-items: baseline; gap: 9px; font-size: 18px; font-weight: 750; line-height: 1.2; }
+.sch-hook-n svg { align-self: center; margin-left: auto; flex-shrink: 0; color: #ffe08f; }
 .sch-hook-n strong { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: #ffe08f; }
 .sch-hook-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sch-hook-list > span { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 15px; color: #4a3300; background: linear-gradient(170deg, #fff6d9 0%, #ffdf8e 60%, #f7c65a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 10px rgba(5, 45, 35, .22); }
@@ -1550,3 +1550,6 @@ p { margin: 0; }
 .sch-hook-list small { font-size: 12px; line-height: 1.3; color: #5d4410; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sch-hook-sub { font-size: 13px; line-height: 1.4; color: #e4f6ee; }
 .sch-hook-go { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 750; }
+.pitch-list.calm .pitch-row { align-items: center; padding: 9px 12px; }
+.pitch-list.calm .pitch-row .pitch-icon { width: 28px; height: 28px; border-radius: 9px; }
+.pitch-list.calm .pitch-row .pitch-text strong { font-size: 13.5px; font-weight: 650; }

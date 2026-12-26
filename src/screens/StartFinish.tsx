@@ -10,6 +10,7 @@ import { cutoffsByCollege, data } from '../lib/data';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
 import { phoneDigits, phoneNeed } from '../lib/phone';
 import { hasAnyScore } from '../lib/predict';
+import { namesADate } from '../lib/productStories';
 import { examples, schemesFor } from '../lib/schemes';
 import { firstName, nextDate } from '../lib/start';
 import { routeInStream, streamInfo, streamOf } from '../lib/streams';
@@ -22,16 +23,15 @@ export const DISCLAIMER = 'This information is for guidance only. Please check t
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
 
 /** Colleges and dates, one quiet line each, from the student's own answers. */
-export function readyLines(p: Profile, today = todayISO()): { key: string; Icon: typeof Wallet; text: string; sub: string }[] {
+export function readyLines(p: Profile, today = todayISO()): { key: string; Icon: typeof Wallet; text: string }[] {
   const stream = streamOf(p);
   const inStream = data.colleges.filter((c) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream)));
   const home = inStream.filter((c) => c.state === p.homeState).length;
   const strong = hasAnyScore(p) ? matches(p).filter((x) => x.chance === 'Safe').length : 0;
   const next = nextDate(p, today);
   return [
-    { key: 'col', Icon: GraduationCap, text: strong ? `${fmt(strong)} colleges where your chances are strong` : `${fmt(inStream.length)} ${streamInfo(stream).label.toLowerCase()} colleges to explore`,
-      sub: home ? `${fmt(home)} in ${p.homeState}, where home-state seats often close at easier ranks` : 'With fees, placements and every exam that leads there' },
-    { key: 'date', Icon: CalendarClock, text: next ? next.title : 'Reminders for every form, exam and result', sub: next ? `Your next date: ${fmtDate(next.date)}${sureTag(next.conf)}. This phone will remind you` : 'On this phone, the day before and on the day' },
+    { key: 'col', Icon: GraduationCap, text: strong ? `${fmt(strong)} colleges where your chances are strong` : `${fmt(inStream.length)} ${streamInfo(stream).label.toLowerCase()} colleges${home ? `, ${fmt(home)} in ${p.homeState}` : ' to explore'}` },
+    { key: 'date', Icon: CalendarClock, text: next ? `Next: ${next.title}${namesADate(next.title) ? '' : `, ${fmtDate(next.date)}`}${sureTag(next.conf)}` : 'Reminders for every form, exam and result' },
   ];
 }
 
@@ -60,9 +60,9 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
       {head}
       <div className="wizard-body" key="finish">
         <h1 className="q-title">You're all set{firstName(p) ? `, ${firstName(p)}` : ''}</h1>
+<<<<<<< HEAD
         <button type="button" className="sch-hook" onClick={() => go('scholarships')}>
-          <span className="sch-hook-tag"><Wallet size={15} aria-hidden /> Money for your course</span>
-          <span className="sch-hook-n"><strong>{fmt(sch.n)}</strong> {sch.head}</span>
+          <span className="sch-hook-n"><strong>{fmt(sch.n)}</strong> {sch.head} <Wallet size={24} aria-hidden /></span>
           {sch.list.length > 0 && (
             <span className="sch-hook-list">
               {sch.list.map((x) => <span key={x.name}><strong>{x.amount}</strong><small>{x.name}</small></span>)}
@@ -75,12 +75,22 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
           {lines.map((x) => (
             <div key={x.key} className="pitch-row">
               <span className="pitch-icon"><x.Icon size={17} /></span>
-              <span className="pitch-text"><strong>{x.text}</strong><small>{x.sub}</small></span>
+              <span className="pitch-text"><strong>{x.text}</strong></span>
             </div>
           ))}
         </div>
-        <NumberAsk p={p} set={set} box={box} get={at === 'scholarships' ? 'Add your number and your scholarships open.' : 'For answers from the counsellor, and to get your list back on a new phone.'} />
+        <NumberAsk p={p} set={set} box={box} get={at === 'scholarships' ? 'Add your number and your scholarships open.' : 'So the counsellor can answer you.'} />
         <p className="pitch-disclaimer"><ShieldAlert size={16} /><span>{DISCLAIMER}</span></p>
+=======
+        {next && (
+          <div className="es-next">
+            <span className="es-next-ic"><BellRing size={20} aria-hidden /></span>
+            <span><small>Your next date</small><strong>{next.title}</strong><small>{fmtDate(next.date)}{sureTag(next.conf)}</small></span>
+          </div>
+        )}
+        <p className="q-hint">This phone will remind you the day before and on the day.</p>
+        <NumberAsk p={p} set={set} box={box} get="So the counsellor can answer you." />
+>>>>>>> easy-start
       </div>
       <div className="wizard-foot">
         <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} onClick={() => go(at)}>

@@ -385,7 +385,7 @@ export const WHATSAPP_QUESTION: Question = {
 };
 
 /** What the student gets on WhatsApp, said on the choice itself, so choosing it once is the opt-in. */
-export const WA_GET = 'A message before form deadlines, exam days and counselling rounds, and when results come out, for your exams and colleges. Reply STOP any time to stop.';
+export const WA_GET = 'Messages about your form, exam, counselling and result dates. Reply STOP any time to stop.';
 
 /** Records the one WhatsApp choice. A yes given earlier keeps its own time. */
 export const waOptIn = (p: Profile): Profile => (validPhone(p.phone)
