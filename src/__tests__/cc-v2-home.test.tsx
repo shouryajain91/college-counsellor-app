@@ -4,7 +4,7 @@ import { setState, getState } from '../lib/store';
 import type { Profile } from '../lib/types';
 import { data } from '../lib/data';
 import { BASE_ORDER, daysBetween, examsToSuggest, homePlan, mainExam, stageFor } from '../lib/homePlan';
-import { topStories } from '../lib/productStories';
+import { namesADate, topStories } from '../lib/productStories';
 import { pitchPairs, OnboardingPitch } from '../screens/OnboardingPitch';
 import { examsOf } from '../lib/streams';
 
@@ -71,6 +71,14 @@ describe('CC v2 home order', () => {
     expect(top.length).toBeLessThanOrEqual(3);
     top.forEach((x, i) => expect(x.product).toBe(plan.order.filter((p) => top.some((t) => t.product === p))[i]));
     expect(new Set(top.map((x) => x.story.id)).size).toBe(top.length);
+  });
+});
+
+describe('CC v2 date titles', () => {
+  it('spots labels that already name a date', () => {
+    expect(namesADate('JEE Main session 1 withdrawal window opens December 28')).toBe(true);
+    expect(namesADate('City slip out on 30 Dec')).toBe(true);
+    expect(namesADate('JEE Main applications close (window 2)')).toBe(false);
   });
 });
 

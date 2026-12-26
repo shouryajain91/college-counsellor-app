@@ -1,5 +1,6 @@
 // The short story summaries at the top of college and exam pages in the new-look test app (lib/newUx.ts).
 // Each card is one fact the page already has, said in a line, with the tab or section that has the detail.
+import { namesADate } from './productStories';
 import { data, EXAM_INPUTS, examByName } from './data';
 import { feeAmount, FEE_CONF_LABEL } from './fees';
 import { EVENT_KIND, fmtDate, todayISO } from './format';
@@ -77,7 +78,7 @@ export function examStories(exam: string, today = todayISO()): Story[] {
     out.push({
       id: `e:${exam}:next:${next.key}`, label: d <= 0 ? 'Today' : `In ${d} days`, mark: `${Math.max(d, 0)}d`, tone: d <= 14 ? 'red' : 'amber',
       tag: next.conf === 'exact' ? 'Official date' : 'Expected date',
-      title: `Next: ${next.title}${d <= 0 ? ' today' : d === 1 ? ' tomorrow' : ` in ${d} days`}.`,
+      title: `Next: ${next.title}${namesADate(next.title) ? '' : d <= 0 ? ' today' : d === 1 ? ' tomorrow' : ` in ${d} days`}.`,
       body: `${EVENT_KIND[next.kind] ?? 'Date'} on ${fmtDate(next.date)}.${next.conf === 'exact' ? '' : ' Worked out from last year, so it may move.'}`,
       action: { label: 'Remind me before each date', do: { kind: 'follow', exam } },
     });

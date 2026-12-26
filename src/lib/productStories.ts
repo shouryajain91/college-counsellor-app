@@ -12,6 +12,8 @@ import type { AppState } from './types';
 import { matches } from './why';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
+/** A label that already names its own date ("city slip releasing on December 30") gets no "today" or "in 4 days". */
+export const namesADate = (label: string) => /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d|\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(label);
 
 /** A date as a story: what closes or happens, when, and why it matters. */
 export function momentStory(m: Moment, product: Product, today = todayISO()): Story {
@@ -26,7 +28,7 @@ export function momentStory(m: Moment, product: Product, today = todayISO()): St
   return {
     id: `m:${m.key}:${m.date}`, label: PRODUCT_NAME[product], mark: d === 0 ? 'Now' : `${d}d`, tone: urgent ? 'red' : 'amber',
     tag: m.tentative ? 'Expected date' : { confirmed: 'Official date', tentative: 'Tentative date', expected: 'Expected date' }[dateSure(m.conf)],
-    title: `${m.title} ${whenWords(m.date, today)}.`,
+    title: namesADate(m.title) ? `${m.title}.` : `${m.title} ${whenWords(m.date, today)}.`,
     body: `${EVENT_KIND[m.kind] ?? 'Date'}: ${fmtDate(m.date)}.${m.tentative ? ' Worked out from last year, so check the college\'s own site.' : ''}`,
     why: why.trim(),
     action: m.exam ? { label: `Open ${m.exam} dates`, do: { kind: 'push', screen: { name: 'exam', exam: m.exam } } }
