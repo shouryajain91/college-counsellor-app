@@ -18,12 +18,12 @@ jobs:
       - name: After
         run: |
           npm run build && (npx vite preview --port 4174 --strictPort &) && sleep 4
-          node scripts/shots/foryou.mjs http://127.0.0.1:4174 /tmp/shots/after
+          node scripts/shots/foryou.mjs http://localhost:4174 /tmp/shots/after
       - name: Before
         run: |
           cp scripts/shots/foryou.mjs /tmp/foryou.mjs
           git checkout -q 48e8235 && npm ci && npm run build && (npx vite preview --port 4175 --strictPort &) && sleep 4
-          cp /tmp/foryou.mjs scripts/foryou-shots.mjs && node scripts/foryou-shots.mjs http://127.0.0.1:4175 /tmp/shots/before
+          cp /tmp/foryou.mjs scripts/foryou-shots.mjs && node scripts/foryou-shots.mjs http://localhost:4175 /tmp/shots/before
       - name: Save
         run: |
           git config user.name "shots-bot" && git config user.email "shots-bot@users.noreply.github.com"
