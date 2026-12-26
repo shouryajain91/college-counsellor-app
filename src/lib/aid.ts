@@ -3,7 +3,7 @@
 // schemes for a college in that state, checks each against the profile (lib/scholarships.ts), works out what each one
 // saves over the course, and counts at most one college scheme and one government scheme toward the cost, since
 // government fee schemes don't stack with each other and colleges rarely let their own awards stack.
-import { checkCond, evalScholarship, fitsStream } from './scholarships';
+import { checkCond, ctxFor, evalScholarship, fitsStream } from './scholarships';
 import type { College, Profile, Scholarship, Tier } from './types';
 import { data } from './data';
 
@@ -37,6 +37,7 @@ const PICKS_AMONG = /company\/trust|Pragati|Saksham|Swanath|Central Sector|CSSS|
 const ABOUT_COLLEGE = new Set(['institution_type', 'year_of_study', 'campus', 'course']);
 
 const ODDS_RANK: Record<Odds, number> = { Sure: 0, Likely: 1, Check: 2 };
+const CLASS12_MARKS = new Set(['class12_pct', 'class12_board_percentile', 'class12_percentile', 'class12_pcm_pct', 'prev_exam_pct']);
 const FEE_TYPES = new Set(['pct_of_fee', 'fee_becomes_inr', 'fixed_inr']);
 const countable = (l: AidLine) => l.odds !== 'Check' && !l.upTo && l.save != null && l.save > 0 && FEE_TYPES.has(l.tier.type);
 /** A tuition waiver the student likely gets that stays out of the figure only because the college's tuition isn't known. */
@@ -71,15 +72,18 @@ export function saving(t: Tier, c: College): { save: number | null; upTo: boolea
 }
 
 /** How sure the student can be of one tier, with the reason when it isn't Sure, said as the rest of a sentence. */
-function oddsOf(s: Scholarship, t: Tier, p: Profile): { odds: Odds; why: string | null } | null {
+function oddsOf(s: Scholarship, t: Tier, p: Profile, c?: College): { odds: Odds; why: string | null } | null {
   let hard: string | null = null;
   let soft: string | null = null;
+  const ctx = ctxFor(s, c);
   for (const cond of t.conds) {
-    const r = checkCond(cond, p);
+    const r = checkCond(cond, p, ctx);
     if (r.ok === false) return null;
     if (r.ok !== null) continue;
     const [field, exam, , , text] = cond;
-    if (ABOUT_COLLEGE.has(field)) soft ??= text ? `if the college counts as ${text}` : 'if the college qualifies';
+    if (field === 'campus' && /studied|school|group institution/i.test(text ?? '')) hard ??= r.why;
+    else if (field === 'campus') soft ??= `if you study ${r.why}`;
+    else if (ABOUT_COLLEGE.has(field)) soft ??= text ? `if the college counts as ${text}` : 'if the college qualifies';
     else if ((field === 'rank' || field === 'percentile') && exam) hard ??= `your ${exam} ${field}`;
     else if (field === 'admission_route') hard ??= `admission through ${text ?? 'a set route'}`;
     else hard ??= r.why;
@@ -91,6 +95,8 @@ function oddsOf(s: Scholarship, t: Tier, p: Profile): { odds: Odds; why: string 
   if (soft) return { odds: 'Likely', why: soft };
   const estimate = t.conds.find((c) => c[1] && (c[0] === 'rank' || c[0] === 'percentile') && p.scores[c[1]]?.status === 'upcoming');
   if (estimate) return { odds: 'Likely', why: `if your ${estimate[1]} result matches your estimate` };
+  // A student still in Class 12 entered the marks they expect, so a marks rule is likely, not sure.
+  if (p.classLevel === '12' && t.conds.some((c) => CLASS12_MARKS.has(c[0]))) return { odds: 'Likely', why: 'if your Class 12 result matches the marks you entered' };
   if (PICKS_AMONG.test(s.name)) return { odds: 'Likely', why: 'it picks among the students who apply' };
   return { odds: 'Sure', why: null };
 }
@@ -111,11 +117,11 @@ export function costAfterAid(c: College, p: Profile, all: Scholarship[] = data.s
   const fee = c.fee4yLakh != null ? Math.round(c.fee4yLakh * 100000) : null;
   const lines: AidLine[] = [];
   for (const s of schemesAt(c, p, all)) {
-    if (evalScholarship(s, p).verdict === 'Not eligible') continue;
+    if (evalScholarship(s, p, c).verdict === 'Not eligible') continue;
     // The student's best tier of this scheme: surest first, then the biggest saving.
     let best: AidLine | null = null;
     for (const t of s.tiers) {
-      const o = oddsOf(s, t, p);
+      const o = oddsOf(s, t, p, c);
       if (!o) continue;
       const sv = saving(t, c);
       const line: AidLine = { s, tier: t, odds: o.odds, why: o.why, save: sv.save, upTo: sv.upTo, govt: s.level !== 'college', counted: false };
