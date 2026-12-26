@@ -71,7 +71,7 @@ function SchemeSheet({ l, c, p, onClose }: { l: AidLine; c: College; p: Profile;
               <div key={i} className={`aid-level${t === mine ? ' on' : ''}`}>
                 <div className="aid-level-top"><strong>{t.label || `Level ${i + 1}`}</strong>
                   <span className={`aid-level-tag ${t === mine ? 't-mine' : r.verdict === 'Not eligible' ? 't-no' : 't-maybe'}`}>{t === mine ? 'Your level' : r.verdict === 'Not eligible' ? 'Not for you' : 'You may qualify'}</span></div>
-                <small>{describeTier(t)}{sv.save ? ` · ${sv.upTo ? 'up to ' : 'about '}${rupees(sv.save)} here` : ''}</small>
+                <small>{describeTier(t)}{sv.save && r.verdict !== 'Not eligible' ? ` · ${sv.upTo ? 'up to ' : 'about '}${rupees(sv.save)} here` : ''}</small>
               </div>
             ))}
           </>
