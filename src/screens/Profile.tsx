@@ -5,7 +5,7 @@ import { Section, TopBar, useNav } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
-import { resetState, setState, useStore } from '../lib/store';
+import { resetState, useStore } from '../lib/store';
 import { adminOn, STAFF } from '../lib/staff';
 import { APP_BUILD } from '../lib/updates';
 import type { Profile as P } from '../lib/types';
