@@ -27,6 +27,11 @@ describe('aggregateCutoffs', () => {
     expect(out).toEqual([{ c: 9001, r: 'JoSAA (NIT/IIIT/GFTI)', k: 'OPEN', q: 'O', a: 30000, m: 13000, s: 6000 }]);
   });
 
+  it('shows a typical rank as a whole number when two branches average to a half (26 Dec 2026)', () => {
+    const out = aggregateCutoffs([row({ program: 'Mechanical Engineering', closing: 1288933 }), row({ program: 'Electronics and Communication Engineering', closing: 1394378 })]);
+    expect(out[0].m).toBe(1341656);
+  });
+
   it('treats a smaller closing as easier for percentiles and folds quota suffixes into the category', () => {
     const out = aggregateCutoffs([
       row({ route: 'Maharashtra CAP', unit: 'pct', quota: 'H', category: 'OBC|H', program: 'Computer Engineering', closing: 98.5 }),
