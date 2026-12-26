@@ -3,6 +3,7 @@
 // question at a time, on the screen where the answer changes something (components/SharpenCard.tsx).
 import { HOME_EXAM } from './chat';
 import { todayISO } from './format';
+import { examTimeline } from './notify';
 import { examInput, resultOut } from './scores';
 import { setState } from './store';
 import { examsOf, streamInfo, streamOf, type Stream } from './streams';
@@ -61,6 +62,13 @@ export function firstExams(p: Profile): string[] {
   const info = streamInfo(streamOf(p));
   const known = info.groups[0][1].some((e) => !info.main.includes(e)) ? info.groups[0][1] : info.groups[1]?.[1] ?? [];
   return [...new Set([...info.main, ...stateExams(p), ...known, ...Object.keys(p.scores)])];
+}
+
+const BIG_DATES = new Set(['apply_open', 'apply_close', 'admit_card', 'exam', 'result']);
+/** The next date worth showing a new student: a form, admit card, exam or result of an exam they picked. Notices such as
+ *  a last day to withdraw stay under Exams, since a new student may not have applied at all. */
+export function nextDate(p: Profile, today = todayISO()) {
+  return Object.keys(p.scores).flatMap((e) => examTimeline(e)).filter((i) => i.date >= today && BIG_DATES.has(i.kind)).sort((a, b) => a.date.localeCompare(b.date))[0];
 }
 
 // ---- asked later ---------------------------------------------------------------------------------------------

@@ -4,7 +4,8 @@ import { renderToString } from 'react-dom/server';
 import { createElement, type ReactElement } from 'react';
 import { NavContext, type Nav } from '../components/ui';
 import { SharpenCard } from '../components/SharpenCard';
-import { firstExams, hello, laterAsk, missing, restAsk, resumeStart, scoresDue, startSteps, stateExams } from '../lib/start';
+import { examTimeline } from '../lib/notify';
+import { firstExams, hello, nextDate, laterAsk, missing, restAsk, resumeStart, scoresDue, startSteps, stateExams } from '../lib/start';
 import { getState, resetState, setState } from '../lib/store';
 import { examsOf, STREAMS, withStream } from '../lib/streams';
 import { getUi, resetUi, setUi } from '../lib/ui';
@@ -88,6 +89,12 @@ describe('the finish', () => {
     expect(finish(p)).toContain('Explore the app');
     expect(finish(p)).not.toContain('10-digit mobile number');
     expect(finish({ ...p, phone: '98765' })).toMatch(/<button[^>]*disabled[^>]*>Save my number/);
+  });
+
+  test('the next date is a form, admit card, exam or result, never a notice', () => {
+    const d = nextDate(p, '2026-12-26');
+    if (d) { expect(['apply_open', 'apply_close', 'admit_card', 'exam', 'result']).toContain(d.kind); expect(d.date >= '2026-12-26').toBe(true); }
+    expect(examTimeline('JEE Main').length).toBeGreaterThan(0);
   });
 
   test('WhatsApp comes up only with a number, and starts unticked', () => {
