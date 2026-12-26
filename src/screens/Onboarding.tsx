@@ -16,7 +16,8 @@ import { emptyProfile } from './questions';
 /** Tabs that explain themselves in one line on the student's first visit (App.tsx), in place of a guide over Home. */
 export const TIP_TABS = ['colleges', 'exams', 'scholarships', 'prep'];
 
-      onDone(opens);
+/** The start: a welcome, three screens of taps (lib/start.ts), then the mobile number. */
+export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: (at?: StartAt) => void; onRestored?: () => void }) {
   // Carry on from the same screen if the app was closed part-way.
   const [saved] = useState(() => resumeStart(getUi().onboarding));
   const [step, setStep] = useState(saved?.step ?? -1);
