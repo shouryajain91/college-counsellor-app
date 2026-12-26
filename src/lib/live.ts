@@ -271,7 +271,7 @@ export function toExam(r: ExamRow): Exam {
 
 interface CondRow { field?: string; exam?: string | null; min?: number | null; max?: number | null; text?: string | null }
 interface TierRow { label?: string; type?: string; value?: number | null; period?: string; cap?: number | null; conds?: CondRow[]; applies?: unknown }
-interface ScholarshipRow { id: number; name: string; level: string; state: string | null; college_id: number | null; tiers: TierRow[] | null }
+interface ScholarshipRow { id: number; name: string; level: string; state: string | null; college_id: number | null; tiers: TierRow[] | null; url?: string | null }
 export function toScholarship(r: ScholarshipRow): Scholarship | null {
   if (r.level !== 'central' && r.level !== 'state' && r.level !== 'college') return null;
   const tiers: Tier[] = (r.tiers ?? []).map((t) => {
@@ -284,6 +284,7 @@ export function toScholarship(r: ScholarshipRow): Scholarship | null {
   const s: Scholarship = { id: r.id, name: r.name, level: r.level, tiers };
   if (r.state) s.state = r.state;
   if (r.college_id != null) s.college_ids = [r.college_id];
+  if (isUrl(r.url)) s.url = r.url.trim();
   return s;
 }
 
@@ -308,7 +309,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   } catch (err) {
     if (signal?.aborted) throw err;
   }
-  const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers&order=id', signal))
+  const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers,url&order=id', signal))
     .map(toScholarship).filter((s): s is Scholarship => s != null);
 
   const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))

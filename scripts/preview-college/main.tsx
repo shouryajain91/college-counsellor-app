@@ -28,7 +28,10 @@ async function boot() {
   const { predictCollege } = await import('../../src/lib/predict');
   live.applyLive(saved.payload as Parameters<typeof live.applyLive>[0]);
   await live.ensureColleges(COLLEGES.map(([id]) => id));
-  store.setState((s) => ({ ...s, profile: DEMO }));
+  // #aid: a student who has finished Class 12 with 92%, and the first scholarship card on the page opened.
+  const aid = location.hash === '#aid';
+  store.setState((s) => ({ ...s, profile: aid ? { ...DEMO, classLevel: 'other', class12Pct: 92 } : DEMO }));
+  if (aid) setTimeout(() => document.querySelector<HTMLButtonElement>('button.aid-line')?.click(), 2500);
 
   function Shell() {
     const [stack, setStack] = useState<number[]>([COLLEGES[0][0]]);

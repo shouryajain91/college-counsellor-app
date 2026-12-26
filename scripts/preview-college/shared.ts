@@ -2,6 +2,7 @@
 import type { Profile } from '../../src/lib/types';
 
 export const COLLEGES: [number, string][] = [
+  [2311, 'Amity University, Noida'],
   [2331, 'KIIT, Bhubaneswar'],
   [2260, 'MIT Manipal'],
   [138, 'Delhi Technological University'],

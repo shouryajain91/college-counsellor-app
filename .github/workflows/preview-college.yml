@@ -4,7 +4,7 @@ name: Preview college page (branch only)
 # preview-college-page branch (never main). Builds no APK and publishes no app update.
 on:
   push:
-    branches: [redesign, usp-highlights, scholarship-predictor, no-cutoff-fit]
+    branches: [redesign, usp-highlights, scholarship-predictor, no-cutoff-fit, sch-details]
   workflow_dispatch:
 
 permissions:
@@ -36,11 +36,13 @@ jobs:
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --dump-dom file:///tmp/p.html > /tmp/college-page-dom.html
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --window-size=412,2600 --screenshot=/tmp/college-cards-shot.png 'file:///tmp/p.html#list'
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --dump-dom 'file:///tmp/p.html#list' > /tmp/college-cards-dom.html
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=9000 --window-size=412,1400 --screenshot=/tmp/aid-sheet-shot.png 'file:///tmp/p.html#aid' || true
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=9000 --dump-dom 'file:///tmp/p.html#aid' > /tmp/aid-sheet-dom.html || true
           ls -la /tmp/college-page-shot.png /tmp/college-page-dom.html
           grep -c 'cp-tabs' /tmp/college-page-dom.html
       - name: Save the page on the preview-college-page branch
         run: |
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
-          git checkout --orphan preview-college-page && git rm -rfq . && git clean -fdq && cp /tmp/college-page-preview.html /tmp/college-page-shot.png /tmp/college-page-dom.html /tmp/college-cards-shot.png /tmp/college-cards-dom.html .
-          git add college-page-preview.html college-page-shot.png college-page-dom.html college-cards-shot.png college-cards-dom.html && git commit -qm "Preview page from ${GITHUB_SHA::7}"
+          git checkout --orphan preview-college-page && git rm -rfq . && git clean -fdq && cp /tmp/college-page-preview.html /tmp/college-page-shot.png /tmp/college-page-dom.html /tmp/college-cards-shot.png /tmp/college-cards-dom.html /tmp/aid-sheet-shot.png /tmp/aid-sheet-dom.html .
+          git add college-page-preview.html college-page-shot.png college-page-dom.html college-cards-shot.png college-cards-dom.html aid-sheet-shot.png aid-sheet-dom.html && git commit -qm "Preview page from ${GITHUB_SHA::7}"
           git push -f origin preview-college-page
