@@ -143,11 +143,7 @@ if (/easy|after/.test(name)) {
   if (sch.kept.whatsapp) errors.push('WhatsApp was turned on without the student choosing it');
   if (sch.q.told) {
     const text = (await sch.q.locator('.hero-stat').innerText()).replace(/\s+/g, ' ');
-<<<<<<< HEAD
-    const [yes1, more] = [Number(/for you (\d+)/i.exec(text)?.[1]), Number(/and (\d+) more/i.exec(text)?.[1])];
-=======
     const [yes1, more] = [Number(/for you (\d+)/i.exec(text)?.[1]), Number(/and (\d+) more/i.exec(text)?.[1] ?? 0)];
->>>>>>> easy-start
     if (yes1 + more !== Number(sch.q.told)) errors.push(`The tile says ${sch.q.told}, Scholarships says "${text}"`);
     await sch.q.screenshot({ path: path.join(out, `${name}-scholarships.png`) });
     await sch.q.locator('button[aria-label="Back"]').click(); await sch.q.waitForTimeout(500);

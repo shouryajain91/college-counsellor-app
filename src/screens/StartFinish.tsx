@@ -60,7 +60,6 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
       {head}
       <div className="wizard-body" key="finish">
         <h1 className="q-title">You're all set{firstName(p) ? `, ${firstName(p)}` : ''}</h1>
-<<<<<<< HEAD
         <button type="button" className="sch-hook" onClick={() => go('scholarships')}>
           <span className="sch-hook-n"><strong>{fmt(sch.n)}</strong> {sch.head} <Wallet size={24} aria-hidden /></span>
           {sch.list.length > 0 && (
@@ -81,16 +80,6 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
         </div>
         <NumberAsk p={p} set={set} box={box} get={at === 'scholarships' ? 'Add your number and your scholarships open.' : 'So the counsellor can answer you.'} />
         <p className="pitch-disclaimer"><ShieldAlert size={16} /><span>{DISCLAIMER}</span></p>
-=======
-        {next && (
-          <div className="es-next">
-            <span className="es-next-ic"><BellRing size={20} aria-hidden /></span>
-            <span><small>Your next date</small><strong>{next.title}</strong><small>{fmtDate(next.date)}{sureTag(next.conf)}</small></span>
-          </div>
-        )}
-        <p className="q-hint">This phone will remind you the day before and on the day.</p>
-        <NumberAsk p={p} set={set} box={box} get="So the counsellor can answer you." />
->>>>>>> easy-start
       </div>
       <div className="wizard-foot">
         <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} onClick={() => go(at)}>
