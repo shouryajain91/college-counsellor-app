@@ -71,6 +71,8 @@ for (let i = 0; i < 30; i++) {
     if (box !== '9000000101') errors.push(`A pasted +91 number became "${box}"`);
     if (await page.locator('.wizard input[type="checkbox"]').count()) errors.push('A second consent is asked');
     await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+    const wa = await page.locator('.es-wa-card').boundingBox(), foot = await page.locator('.wizard-foot').boundingBox();
+    if (wa.y + wa.height > foot.y) errors.push(`The WhatsApp choice is ${Math.round(wa.y + wa.height - foot.y)}px under the button`);
     await shot(`${title} (with a number)`, false);
   }
   // CC v2 before: "How should we keep you on track?" has two big choices in place of a button.
@@ -141,7 +143,7 @@ if (/easy|after/.test(name)) {
   if (sch.kept.whatsapp) errors.push('WhatsApp was turned on without the student choosing it');
   if (sch.q.told) {
     const text = (await sch.q.locator('.hero-stat').innerText()).replace(/\s+/g, ' ');
-    const [yes1, more] = [Number(/for you (\d+)/i.exec(text)?.[1]), Number(/and (\d+) more/i.exec(text)?.[1])];
+    const [yes1, more] = [Number(/for you (\d+)/i.exec(text)?.[1]), Number(/and (\d+) more/i.exec(text)?.[1] ?? 0)];
     if (yes1 + more !== Number(sch.q.told)) errors.push(`The tile says ${sch.q.told}, Scholarships says "${text}"`);
     await sch.q.screenshot({ path: path.join(out, `${name}-scholarships.png`) });
     await sch.q.locator('button[aria-label="Back"]').click(); await sch.q.waitForTimeout(500);

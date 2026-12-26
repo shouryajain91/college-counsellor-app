@@ -25,7 +25,7 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
           </div>
         )}
         <p className="q-hint">This phone will remind you the day before and on the day.</p>
-        <NumberAsk p={p} set={set} box={box} get="For answers from the counsellor, and to get your colleges back on a new phone." />
+        <NumberAsk p={p} set={set} box={box} get="So the counsellor can answer you." />
       </div>
       <div className="wizard-foot">
         {/* Not switched off while the number is short: it says what is missing, and a tap goes to the box. */}
