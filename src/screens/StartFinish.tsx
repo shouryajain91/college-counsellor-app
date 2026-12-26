@@ -1,17 +1,21 @@
-// The last screen of the start: the student's next date, and an optional mobile number. Nothing here is needed to go on.
+// The last screen of the start: the student's next date, and one choice, alerts on WhatsApp, which asks for the number
+// right there. Nothing here is needed to go on.
+import { useState } from 'react';
 import { ArrowRight, BellRing, ShieldCheck } from 'lucide-react';
-import { WhyGet } from '../components/ui';
+import { WaAsk } from '../components/WaAsk';
 import { fmtDate, sureTag } from '../lib/format';
+import { phoneNeed } from '../lib/phone';
 import { firstName, nextDate } from '../lib/start';
 import type { Profile } from '../lib/types';
-import { NameIfBlank, PHONE_QUESTION, PhoneInput, validPhone, WhatsAppConsent } from './questions';
+import { waOptIn } from './questions';
 
 export interface FinishProps { p: Profile; set: (p: Profile) => void; head: React.ReactNode; onFinish: (p: Profile) => void }
 
 export function StartFinish({ p, set, head, onFinish }: FinishProps) {
   const next = nextDate(p);
-  const typed = (p.phone ?? '').replace(/\D/g, '').length > 0;
-  const ok = validPhone(p.phone);
+  const [wa, setWa] = useState(() => !!p.phone);
+  const need = wa ? phoneNeed(p.phone) : null;
+  const without = () => onFinish({ ...p, phone: undefined, whatsapp: undefined, whatsappAt: undefined });
   return (
     <div className="wizard">
       {head}
@@ -24,18 +28,13 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
           </div>
         )}
         <p className="q-hint">This phone will remind you the day before and on the day.</p>
-        <div className="es-block">
-          <h2 className="es-label">Your mobile number <small>optional</small></h2>
-          <WhyGet get="For answers from the counsellor, and alerts on WhatsApp if you want them. You can add it any time." why={PHONE_QUESTION.why(p)} />
-          <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />
-          {ok && <NameIfBlank p={p} set={set} />}
-          {ok && <WhatsAppConsent p={p} set={set} />}
-        </div>
+        <WaAsk p={p} set={set} open={wa} onOpen={() => setWa(true)} />
         <p className="es-private"><ShieldCheck size={16} aria-hidden /><span>Without a number, your details stay on this phone.</span></p>
       </div>
       <div className="wizard-foot">
-        <button className="btn btn-primary btn-lg grow" disabled={typed && !ok} onClick={() => onFinish(ok ? p : { ...p, phone: undefined, whatsapp: undefined, whatsappAt: undefined })}>
-          See my colleges <ArrowRight size={18} />
+        {wa && <button className="btn btn-ghost" onClick={without}>Skip</button>}
+        <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} disabled={!!need} onClick={() => (wa ? onFinish(waOptIn(p)) : without())}>
+          {need ?? <>{wa ? 'Turn on alerts' : 'See my colleges'} <ArrowRight size={18} /></>}
         </button>
       </div>
     </div>

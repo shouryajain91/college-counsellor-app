@@ -108,7 +108,7 @@ export function Alerts() {
           </>
         )}
       </div>
-      <EditSheet q={addPhone ? ALERTS_QUESTION : null} onClose={() => setAddPhone(false)} onSaved={() => nav.toast('Saved your number')} />
+      <EditSheet q={addPhone ? ALERTS_QUESTION : null} onClose={() => setAddPhone(false)} onSaved={() => nav.toast('WhatsApp alerts are on')} />
     </>
   );
 }

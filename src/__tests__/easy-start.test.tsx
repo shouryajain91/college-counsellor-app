@@ -14,7 +14,8 @@ import { Home } from '../screens/Home';
 import { Onboarding } from '../screens/Onboarding';
 import { StartFinish } from '../screens/StartFinish';
 import { ExamsStep, PlaceStep, YouStep } from '../screens/StartSteps';
-import { ALERTS_QUESTION, emptyProfile, questionsFor, validPhone } from '../screens/questions';
+import { ALERTS_QUESTION, emptyProfile, PHONE_QUESTION, questionsFor, validPhone, waOptIn } from '../screens/questions';
+import { phoneDigits, phoneNeed, typePhone } from '../lib/phone';
 
 const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
 const html = (el: ReactElement) => renderToString(createElement(NavContext.Provider, { value: nav }, el)).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
@@ -81,14 +82,23 @@ describe('exams start short, with the state exam in view', () => {
   });
 });
 
+describe('the first screen', () => {
+  test('the name comes first, then class and subject', () => {
+    const out = html(<YouStep {...step(emptyProfile())} />);
+    expect(out.indexOf('First name')).toBeGreaterThan(0);
+    expect(out.indexOf('First name')).toBeLessThan(out.indexOf('What class are you in?'));
+  });
+});
+
 describe('the finish', () => {
   const finish = (p: Profile) => html(<StartFinish p={p} set={() => {}} head={null} onFinish={() => {}} />);
   const p = withStream({ ...emptyProfile(), homeState: 'Delhi' }, 'Engineering');
 
-  test('the number is optional, and a half-typed one stops the button', () => {
-    expect(finish(p)).toContain('Your mobile number <small>optional</small>');
-    expect(finish(p)).not.toMatch(/<button[^>]*disabled[^>]*>See my colleges/);
-    expect(finish({ ...p, phone: '98765' })).toMatch(/<button[^>]*disabled[^>]*>See my colleges/);
+  test('the number is optional, and a half-typed one stops the button and says why', () => {
+    expect(finish(p)).toContain('See my colleges');
+    expect(finish(p)).not.toContain('phone-input');
+    expect(finish({ ...p, phone: '98765' })).toMatch(/<button[^>]*disabled[^>]*>5 more digits/);
+    expect(finish({ ...p, phone: '98765' })).toContain('>Skip<');
   });
 
   test('the next date is a form, admit card, exam or result, never a notice', () => {
@@ -97,19 +107,52 @@ describe('the finish', () => {
     expect(examTimeline('JEE Main').length).toBeGreaterThan(0);
   });
 
-  test('WhatsApp comes up only with a number, and starts unticked', () => {
-    expect(finish(p)).not.toContain('type="checkbox"');
+  test('one WhatsApp choice that says what comes, with no second consent', () => {
+    expect(finish(p)).toContain('Get alerts on WhatsApp');
+    expect(finish(p)).toContain('Reply STOP any time');
     const out = finish({ ...p, phone: '9876543210' });
-    expect(out).toContain('Also send them on WhatsApp');
-    expect(out).not.toMatch(/type="checkbox"[^>]*checked/);
-    expect(out).toContain('Your first name');
-    expect(finish({ ...p, name: 'Asha', phone: '9876543210' })).not.toContain('Your first name');
+    expect(out).not.toContain('type="checkbox"');
+    expect(out).toContain('Reply STOP any time');
+    expect(out).toContain('Turn on alerts');
+  });
+
+  test('saving the number is the opt-in, with its time; nothing is recorded without a full number', () => {
+    const yes = waOptIn({ ...p, phone: '+91 98765 43210' });
+    expect(yes).toMatchObject({ phone: '9876543210', whatsapp: true });
+    expect(Date.parse(yes.whatsappAt!)).toBeGreaterThan(0);
+    expect(waOptIn({ ...yes, whatsappAt: '2026-12-01T00:00:00.000Z' }).whatsappAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(waOptIn({ ...p, phone: '98765' }).whatsapp).toBeUndefined();
+    expect(ALERTS_QUESTION.onSave).toBe(waOptIn);
+    expect(PHONE_QUESTION.onSave).toBeUndefined();
+    expect(html(<>{ALERTS_QUESTION.render({ ...p, phone: '9876543210' }, () => {})}</>)).not.toContain('type="checkbox"');
   });
 
   test('the number question used later needs a valid number', () => {
     expect(ALERTS_QUESTION.valid(p)).toBe(false);
     expect(ALERTS_QUESTION.valid({ ...p, phone: '+91 98765 43210' })).toBe(true);
     expect(validPhone('12345 67890')).toBe(false);
+  });
+});
+
+describe('a mobile number is ten digits', () => {
+  test('a country code or a 0 in front is dropped, and nothing past ten digits is kept', () => {
+    for (const x of ['9876543210', '+91 98765 43210', '+91-98765-43210', '919876543210', '0091 9876543210', '09876543210', '+91 09876543210', '98765432109']) expect(phoneDigits(x), x).toBe('9876543210');
+    expect(phoneDigits('9198765432')).toBe('9198765432');
+    expect(phoneDigits('+91 9198765432')).toBe('9198765432');
+    expect(phoneDigits('+91 98765')).toBe('98765');
+    expect(phoneDigits('abc')).toBe('');
+  });
+
+  test('typing 91 and then the number ends on the number; one digit too many changes nothing', () => {
+    const type = (keys: string) => [...keys].reduce((s, k) => typePhone(s.value, s.extra, s.value + k), { value: '', extra: '' });
+    expect(type('919876543210').value).toBe('9876543210');
+    expect(type('09876543210').value).toBe('9876543210');
+    expect(type('91987654325').value).toBe('9198765432');
+    expect(type('98765432101234').value).toBe('9876543210');
+  });
+
+  test('the button says what is missing', () => {
+    expect([undefined, '98765', '987654321', '12345', '9876543210'].map(phoneNeed)).toEqual(['Enter your number', '5 more digits', '1 more digit', 'Check the number', null]);
   });
 });
 

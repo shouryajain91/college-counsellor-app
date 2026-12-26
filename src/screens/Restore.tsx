@@ -6,6 +6,7 @@ import { ArrowLeft, KeyRound, Smartphone } from 'lucide-react';
 import { Card, Field, Section } from '../components/ui';
 import { getSyncMeta, makeRestoreCode, restoreAccount, sendWhatsappCode, showCode, whatsappCodesOn, accountOf, type RestoreResult } from '../lib/sync';
 import { useStore } from '../lib/store';
+import { PhoneInput, validPhone } from './questions';
 
 const WHY: Record<Exclude<RestoreResult, 'ok'>, string> = {
   badphone: 'Enter the 10-digit mobile number you used on your old phone.',
@@ -48,7 +49,7 @@ export function Restore({ onBack, onDone }: { onBack: () => void; onDone: () => 
       <div className="wizard-body">
         <h1 className="q-title">Get your saved data back</h1>
         <p className="muted">Use the mobile number you gave on your old phone and the restore code shown in My profile there.</p>
-        <Field label="Mobile number"><input inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" /></Field>
+        <Field label="Mobile number"><PhoneInput value={phone} onChange={setPhone} /></Field>
         <Field label={kind === 'code' ? 'Restore code (8 letters and numbers)' : 'WhatsApp code (6 digits)'}>
           <input value={code} autoCapitalize="characters" autoComplete="one-time-code" inputMode={kind === 'code' ? 'text' : 'numeric'} onChange={(e) => setCode(e.target.value)} placeholder={kind === 'code' ? 'ABCD 2345' : '123456'} />
         </Field>
@@ -58,7 +59,7 @@ export function Restore({ onBack, onDone }: { onBack: () => void; onDone: () => 
         {!wa && <p className="fine">Lost the code? Your old phone still shows it in My profile, under "Move to a new phone".</p>}
       </div>
       <div className="wizard-foot">
-        <button className="btn btn-primary btn-lg grow" disabled={busy || !phone.trim() || !code.trim()} onClick={() => void go()}>{busy ? 'Checking' : 'Get my data back'}</button>
+        <button className="btn btn-primary btn-lg grow" disabled={busy || !validPhone(phone) || !code.trim()} onClick={() => void go()}>{busy ? 'Checking' : 'Get my data back'}</button>
       </div>
     </div>
   );

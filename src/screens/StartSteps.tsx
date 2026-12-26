@@ -20,13 +20,18 @@ function Pick({ on, label, sub, wide, onClick }: { on: boolean; label: string; s
   );
 }
 
-/** Class and stream, with the first name on top for those who want to give it. */
+/** First name on top (Shourya, 26 Dec), for those who want to give it, then class and stream. */
 export function YouStep({ p, set, asked, tap }: StepProps) {
   const stream = p.streamUnsure ? UNSURE : p.stream;
   return (
     <>
       <h1 className="q-title">Tell us about you</h1>
       <WhyGet get="So you see only the exams, dates and colleges that fit you." why={`Your class decides which dates matter now, and your subject decides your exams and colleges. Your name: ${why('name', p).replace(/^Just so/, 'just so')}`} />
+      <label className="es-block">
+        <span className="es-label">First name <small>optional</small></span>
+        <input className="es-input" value={p.name} onChange={(e) => set({ ...p, name: e.target.value })} placeholder="What should we call you?" autoComplete="given-name" enterKeyHint="done"
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+      </label>
       <div className="es-block">
         <h2 className="es-label">What class are you in?</h2>
         <div className="es-three" role="group" aria-label="Class">
@@ -40,10 +45,6 @@ export function YouStep({ p, set, asked, tap }: StepProps) {
           <Pick wide on={stream === UNSURE} label="Not sure yet" sub="Start with engineering, and the counsellor helps you pick" onClick={() => set(pickStream(p, UNSURE))} />
         </div>
       </div>
-      <label className="es-block">
-        <span className="es-label">First name <small>optional</small></span>
-        <input className="es-input" value={p.name} onChange={(e) => set({ ...p, name: e.target.value })} placeholder="What should we call you?" autoComplete="given-name" />
-      </label>
     </>
   );
 }

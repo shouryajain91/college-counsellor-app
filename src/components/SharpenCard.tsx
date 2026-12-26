@@ -16,7 +16,7 @@ const HEAD: Record<LaterAsk, (p: Profile) => { title: string; sub: string; go: s
   branch: (p) => ({ title: streamOf(p) === 'Engineering' ? 'Have a branch in mind?' : 'Have a course in mind?', sub: `See your chances for ${streamInfo(streamOf(p)).headline.short === 'CSE' ? 'that branch' : 'that course'}, not just any seat.`, go: 'Pick' }),
   budget: () => ({ title: 'Have a budget for fees?', sub: 'Colleges you can afford come first in this list.', go: 'Add' }),
   goals: () => ({ title: 'What after college?', sub: 'A job, an MBA or research: we put colleges strong in it first.', go: 'Pick' }),
-  phone: () => ({ title: 'Want alerts on WhatsApp?', sub: 'Add your number for alerts and answers from the counsellor.', go: 'Add number' }),
+  phone: () => ({ title: 'Want alerts on WhatsApp?', sub: 'A message before each form, exam and result date. Reply STOP any time.', go: 'Turn on' }),
 };
 
 export function SharpenCard({ place }: { place: 'colleges' | 'home' }) {
@@ -38,7 +38,7 @@ export function SharpenCard({ place }: { place: 'colleges' | 'home' }) {
           </span>
         </div>
       )}
-      <EditSheet q={open} onClose={() => setOpen(null)} onSaved={() => nav.toast(open?.id === 'alerts' ? 'Saved your number' : 'Saved. Your college list is updated')} />
+      <EditSheet q={open} onClose={() => setOpen(null)} onSaved={() => nav.toast(open?.id === 'alerts' ? 'WhatsApp alerts are on' : 'Saved. Your college list is updated')} />
     </>
   );
 }
