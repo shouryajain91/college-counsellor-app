@@ -82,7 +82,7 @@ jobs:
         run: |
           npm ci
           npm run data
-          npm test
+          NEW_UX= npm test
           npx vite-node scripts/pull-full.ts || echo "Full data pull failed; bundling the sample"
           TEST_APP=1 npm run build
           ! grep -ohiE "shourya[a-z0-9]*" dist/assets/* | grep -viE "^shouryajain91$"
