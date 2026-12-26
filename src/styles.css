@@ -1218,3 +1218,11 @@ p { margin: 0; }
 .cp-for > span { display: flex; flex-direction: column; min-width: 0; }
 .cp-for small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
 .cp-for strong { font-size: 14.5px; line-height: 1.3; color: var(--text); }
+
+/* 26 Dec 2026: no-score groups on For you swipe like the chance groups */
+.row-compact { gap: 5px; padding: 12px 14px; height: 100%; background: linear-gradient(160deg, #ffffff 0%, #f7fafe 70%, #eef4fc 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), var(--shadow-sm); }
+.row-compact .full-name { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.row-compact .match-stats { gap: 5px; margin-top: auto; }
+.row-compact .stat { font-size: 11.5px; padding: 3px 8px; }
+.row-compact .entry-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; }
+.cluster.bucket { margin: 18px 0 6px; }

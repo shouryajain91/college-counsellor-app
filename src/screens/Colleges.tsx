@@ -27,10 +27,11 @@ import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 export { NOUN, noMatchReason, streamPool };
 
-type CollegesProps = { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance };
+type CollegesProps = { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string };
 
 export function Colleges(props: CollegesProps) {
   // "See all" on a group of matches opens that group as its own screen, so Back returns to the groups.
+  if (props.cluster) return <ClusterPage clusterKey={props.cluster} />;
   return props.bucket ? <BucketPage chance={props.bucket} /> : <CollegeTabs {...props} />;
 }
 
@@ -63,14 +64,14 @@ function whoLine(p: Profile) {
 }
 
 /** One college in a list: short name, where it is, the numbers that matter for the student's stream, and how it admits. */
-function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction | null; showChance: boolean; km?: number; from?: string }) {
+function CollegeRow({ c, p, showChance, km, from, compact }: { c: College; p: Prediction | null; showChance: boolean; km?: number; from?: string; compact?: boolean }) {
   const nav = useNav();
   const profile = useStore((x) => x.profile)!;
   const stream = streamOf(profile);
   const entry = entryLine(c, profile);
   const place = km != null && from ? `${c.city || c.state} · ${km} km from ${from}` : placeOf(c);
   return (
-    <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
+    <button className={`card card-btn row-card${compact ? ' row-compact' : ''}`} onClick={() => nav.push({ name: 'college', id: c.id })}>
       <div className="college-top">
         <strong>{shortName(c)}</strong>
         {showChance && p && <ChanceBadge chance={p.chance} estimated={!!p.estimated} />}
@@ -93,27 +94,63 @@ function CollegeRow({ c, p, showChance, km, from }: { c: College; p: Prediction 
 function Clusters({ onExplore }: { onExplore: () => void }) {
   const p = useStore((x) => x.profile)!;
   const list = useMemo(() => clusters(p), [p]);
-  const [open, setOpen] = useState<Record<string, number>>({});
+  const nav = useNav();
   const stream = streamOf(p);
   if (!list.length) return <StreamTop stream={stream} onExplore={onExplore} />;
   return (
     <>
       {list.map((g) => {
-        const n = open[g.key] ?? 3;
+        const cards = g.colleges.slice(0, ROW_MAX);
+        const rest = g.colleges.length - cards.length;
+        const seeAll = () => nav.push({ name: 'colleges', mode: 'foryou', cluster: g.key });
         return (
-          <section key={g.key} className="cluster">
-            <div className="cluster-head">
-              <h3>{g.title} <span className="muted small">{g.colleges.length}</span></h3>
-              {g.note && <small className="muted">{g.note}</small>}
+          <section key={g.key} className="cluster bucket">
+            <div className="bucket-head">
+              <div className="bucket-title">
+                <h2>{g.title} <span className="bucket-count">{g.colleges.length}</span></h2>
+                {g.note && <small>{g.note}</small>}
+              </div>
+              {g.colleges.length > 1 && <button className="link small" onClick={seeAll} aria-label={`See all ${g.colleges.length} colleges: ${g.title}`}>See all</button>}
             </div>
-            {g.colleges.slice(0, n).map((c) => <CollegeRow key={c.id} c={c} p={null} showChance={false} km={g.km?.get(c.id)} from={g.km ? p.homeState : undefined} />)}
-            {g.colleges.length > n && (
-              <button className="link small" onClick={() => setOpen({ ...open, [g.key]: n + 10 })}>Show {Math.min(10, g.colleges.length - n)} more</button>
-            )}
+            <CardRow id={`foryou:cluster:${g.key}`} label={g.title}>
+              {cards.map((c) => <RowSlide key={c.id}><CollegeRow compact c={c} p={null} showChance={false} km={g.km?.get(c.id)} from={g.km ? p.homeState : undefined} /></RowSlide>)}
+              {rest > 0 && (
+                <RowSlide>
+                  <button className="card card-btn more-slide see-all-slide" onClick={seeAll}><strong>See all {g.colleges.length}</strong><small>{rest} more in this group</small></button>
+                </RowSlide>
+              )}
+            </CardRow>
           </section>
         );
       })}
       <button className="btn btn-soft btn-block" onClick={onExplore}>Explore all {NOUN[stream] ?? ''} colleges</button>
+    </>
+  );
+}
+
+/** Every college in one no-score group, as full cards: what "See all" on that group opens. */
+function ClusterPage({ clusterKey }: { clusterKey: string }) {
+  const p = useStore((x) => x.profile)!;
+  const nav = useNav();
+  const g = useMemo(() => clusters(p).find((x) => x.key === clusterKey), [p, clusterKey]);
+  const key = `cluster:${clusterKey}`;
+  const [shown, setShownState] = useState(() => getListShown(key, 12));
+  const setShown = (n: number) => { setShownState(n); setListShown(key, n); };
+  const items = g?.colleges ?? [];
+  return (
+    <>
+      <TopBar title={g?.title ?? 'Colleges'} back sub={`${items.length} ${items.length === 1 ? 'college' : 'colleges'}`} />
+      <div className="page">
+        {g?.note && <p className="bucket-means">{g.note}</p>}
+        {items.length === 0 && (
+          <Empty>
+            No colleges are in this group now.
+            <br /><button className="btn btn-soft mt" onClick={nav.back}>Back to all groups</button>
+          </Empty>
+        )}
+        {items.slice(0, shown).map((c) => <CollegeRow key={c.id} c={c} p={null} showChance={false} km={g?.km?.get(c.id)} from={g?.km ? p.homeState : undefined} />)}
+        {items.length > shown && <button className="btn btn-soft btn-block" onClick={() => setShown(shown + 12)}>Show more ({items.length - shown} left)</button>}
+      </div>
     </>
   );
 }
