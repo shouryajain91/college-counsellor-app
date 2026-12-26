@@ -260,7 +260,7 @@ function CardBody({ product, s, plan, prepOn, dailyToday, onScore }: { product: 
       {scored && list.length > 0 ? (
         <div className="ux-counts">
           {(['Safe', 'Good', 'Reach'] as const).map((c) => (
-            <button key={c} className={`ux-count ${c === 'Safe' ? 'safe' : c === 'Good' ? 'good' : 'reach'}`} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', bucket: c })}>
+            <button key={c} className={`ux-count ${c === 'Safe' ? 'safe' : c === 'Good' ? 'good' : 'reach'}`} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>
               <strong>{list.filter((x) => x.chance === c).length}</strong><span>{c === 'Safe' ? 'Strong' : c === 'Good' ? 'Good' : 'Stretch'}</span>
             </button>
           ))}
