@@ -61,17 +61,17 @@ for (let i = 0; i < 30; i++) {
   if (/send your alerts/i.test(title) && !(await page.locator('.pitch').count())) await type(page.locator('.phone-input input'), '9000000101');
   await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
   await shot(title);
-  // The last screen also takes a number, then goes on without it: nothing of it may be saved.
+  // The last screen needs the number, and takes one WhatsApp choice.
   if (/You're all set/i.test(title)) {
-    await page.locator('button.es-wa-card').click();
-    await page.locator('.phone-input input').fill('+91 90000 00101');
+    await cont.click();
+    if (!(await page.locator('.wizard .phone-input').count())) errors.push('The start ended without a number');
+    if (!(await page.locator('.phone-input input').evaluate((e) => e === document.activeElement))) errors.push('The button does not lead to the number');
+    await type(page.locator('.phone-input input'), '+91 90000 00101');
     const box = await page.locator('.phone-input input').inputValue();
     if (box !== '9000000101') errors.push(`A pasted +91 number became "${box}"`);
     if (await page.locator('.wizard input[type="checkbox"]').count()) errors.push('A second consent is asked');
     await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
     await shot(`${title} (with a number)`, false);
-    const skip = page.locator('.wizard-foot .btn-ghost');
-    await tap(skip); continue;
   }
   // CC v2 before: "How should we keep you on track?" has two big choices in place of a button.
   if (!(await cont.count())) { await tap(page.locator('.pitch-app')); continue; }
@@ -82,7 +82,7 @@ await page.waitForTimeout(700);
 let guide = 0;
 while (await page.locator('.tour').count()) { guide++; await shot(`Guide ${guide} over the app`); await tap(page.locator('.tour .btn-primary')); await page.waitForTimeout(400); }
 const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('college-counsellor:v1') ?? '{}'));
-if (/easy|after/.test(name) && saved.profile?.phone) errors.push('A number the student skipped was saved');
+if (/easy|after/.test(name) && (saved.profile?.phone !== '9000000101' || saved.profile?.whatsapp)) errors.push(`Number or WhatsApp saved wrong: ${saved.profile?.phone} ${saved.profile?.whatsapp}`);
 if (Object.keys(saved.profile?.scores ?? {}).join() !== 'JEE Main,MHT CET' || saved.profile?.homeState !== 'Maharashtra' || saved.profile?.classLevel !== '12') errors.push(`Answers not saved: ${JSON.stringify(saved.profile)}`);
 const start = { screens: shots.filter((s) => s.count).length, taps, typed };
 await shot('Home', false);
@@ -115,19 +115,39 @@ const again = async (end) => {
 };
 if (/easy|after/.test(name)) {
   const yes = await again(async (q) => {
-    await q.locator('button.es-wa-card').click();
+    await q.locator('.es-wa-card').click();
     const box = q.locator('.phone-input input');
     await box.pressSequentially('919000000101');
     if (await box.inputValue() !== '9000000101') errors.push(`Typing 91 and the number gave "${await box.inputValue()}"`);
     await box.press('5');
     if (await box.inputValue() !== '9000000101') errors.push('An eleventh digit was kept');
     await box.fill('90000');
-    if (await q.locator('.wizard-foot .btn-primary').isEnabled()) errors.push('A half-typed number can be saved');
+    await q.locator('.wizard-foot .btn-primary').click(); await q.waitForTimeout(300);
+    if (!(await box.count())) errors.push('A half-typed number was saved');
     await box.fill('09000000101');
     await q.locator('.wizard-foot .btn-primary').click();
   });
   if (yes.kept.phone !== '9000000101' || yes.kept.whatsapp !== true || !yes.kept.whatsappAt) errors.push(`The WhatsApp yes was not recorded: ${JSON.stringify(yes.kept)}`);
   await yes.c.close();
+  // CC v2: the scholarships tile, tapped before the number is in, leads to the number, then opens Scholarships, with Home behind it.
+  const sch = await again(async (q) => {
+    if (!(await q.locator('.sch-hook').count())) { await q.locator('.phone-input input').fill('9000000101'); await q.locator('.wizard-foot .btn-primary').click(); return; }
+    q.told = await q.locator('.sch-hook-n strong').innerText();
+    await q.locator('.sch-hook').click(); await q.waitForTimeout(200);
+    if (!(await q.locator('.phone-input input').evaluate((e) => e === document.activeElement))) errors.push('The scholarships tile does not lead to the number');
+    await q.locator('.phone-input input').fill('9000000101');
+    await q.locator('.wizard-foot .btn-primary').click();
+  });
+  if (sch.kept.whatsapp) errors.push('WhatsApp was turned on without the student choosing it');
+  if (sch.q.told) {
+    const text = (await sch.q.locator('.hero-stat').innerText()).replace(/\s+/g, ' ');
+    const [yes1, more] = [Number(/for you (\d+)/i.exec(text)?.[1]), Number(/and (\d+) more/i.exec(text)?.[1])];
+    if (yes1 + more !== Number(sch.q.told)) errors.push(`The tile says ${sch.q.told}, Scholarships says "${text}"`);
+    await sch.q.screenshot({ path: path.join(out, `${name}-scholarships.png`) });
+    await sch.q.locator('button[aria-label="Back"]').click(); await sch.q.waitForTimeout(500);
+    if (!(await sch.q.locator('.tabbar button.on').filter({ hasText: 'Home' }).count())) errors.push('Back from Scholarships does not land on Home');
+  }
+  await sch.c.close();
 }
 writeFileSync(path.join(out, `${name}.json`), JSON.stringify({ name, ...start, shots, errors }, null, 1));
 console.log(name, JSON.stringify(start), errors.length ? `ERRORS ${errors.join(' | ')}` : 'no errors');

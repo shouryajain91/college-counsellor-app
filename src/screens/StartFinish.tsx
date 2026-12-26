@@ -1,21 +1,20 @@
 // The last screen of the start in CC v2: the student's scholarships on one highlighted tile (Shourya, 26 Dec: "that is an
-// hook for student to use app"), colleges and the next date in two quiet lines, then one choice, alerts on WhatsApp
-// (which asks for the number right there), or exploring the app, with the disclaimer. It joins the "how we can help",
+// hook for student to use app"), colleges and the next date in two quiet lines, then the mobile number, which is
+// needed to go on, and one choice, alerts on WhatsApp, with the disclaimer. It joins the "how we can help",
 // "how should we keep you on track" and number screens (Shourya's sketch, 21 Dec; "what you get" felt too forceful,
 // 26 Dec). Every figure is worked out from the student's own answers; nothing is made up.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowRight, CalendarClock, GraduationCap, ShieldAlert, Wallet } from 'lucide-react';
-import { WaAsk } from '../components/WaAsk';
+import { NumberAsk } from '../components/NumberAsk';
 import { cutoffsByCollege, data } from '../lib/data';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
-import { phoneNeed } from '../lib/phone';
+import { phoneDigits, phoneNeed } from '../lib/phone';
 import { hasAnyScore } from '../lib/predict';
 import { examples, schemesFor } from '../lib/schemes';
 import { firstName, nextDate } from '../lib/start';
 import { routeInStream, streamInfo, streamOf } from '../lib/streams';
 import type { Profile } from '../lib/types';
 import { matches } from '../lib/why';
-import { waOptIn } from './questions';
 
 export type StartAt = 'home' | 'scholarships';
 export interface FinishProps { p: Profile; set: (p: Profile) => void; head: React.ReactNode; onFinish: (p: Profile, at?: StartAt) => void }
@@ -51,15 +50,17 @@ export function schemeHook(p: Profile): { n: number; head: string; sub: string; 
 export function StartFinish({ p, set, head, onFinish }: FinishProps) {
   const lines = useMemo(() => readyLines(p), [p.scores, p.homeState, p.category, p.stream]); // eslint-disable-line react-hooks/exhaustive-deps
   const sch = useMemo(() => schemeHook(p), [p.scores, p.homeState, p.category, p.stream]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [wa, setWa] = useState(() => !!p.phone);
-  const need = wa ? phoneNeed(p.phone) : null;
-  const without = (at?: StartAt) => onFinish({ ...p, phone: undefined, whatsapp: undefined, whatsappAt: undefined }, at);
+  const box = useRef<HTMLInputElement>(null);
+  // Tapping the tile before the number is in keeps where the student wants to go, and takes them to the number first.
+  const [at, setAt] = useState<StartAt>('home');
+  const need = phoneNeed(p.phone);
+  const go = (to: StartAt) => { setAt(to); if (need) box.current?.focus(); else onFinish({ ...p, phone: phoneDigits(p.phone) }, to); };
   return (
     <div className="wizard pitch">
       {head}
       <div className="wizard-body" key="finish">
         <h1 className="q-title">You're all set{firstName(p) ? `, ${firstName(p)}` : ''}</h1>
-        <button type="button" className="sch-hook" onClick={() => without('scholarships')}>
+        <button type="button" className="sch-hook" onClick={() => go('scholarships')}>
           <span className="sch-hook-tag"><Wallet size={15} aria-hidden /> Money for your course</span>
           <span className="sch-hook-n"><strong>{fmt(sch.n)}</strong> {sch.head}</span>
           {sch.list.length > 0 && (
@@ -78,13 +79,12 @@ export function StartFinish({ p, set, head, onFinish }: FinishProps) {
             </div>
           ))}
         </div>
-        <WaAsk p={p} set={set} open={wa} onOpen={() => setWa(true)} />
+        <NumberAsk p={p} set={set} box={box} get={at === 'scholarships' ? 'Add your number and your scholarships open.' : 'For answers from the counsellor, and to get your list back on a new phone.'} />
         <p className="pitch-disclaimer"><ShieldAlert size={16} /><span>{DISCLAIMER}</span></p>
       </div>
       <div className="wizard-foot">
-        {wa && <button className="btn btn-ghost" onClick={() => without()}>Skip</button>}
-        <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} disabled={!!need} onClick={() => (wa ? onFinish(waOptIn(p)) : without())}>
-          {need ?? <>{wa ? 'Turn on alerts' : 'Explore the app'} <ArrowRight size={18} /></>}
+        <button className={`btn btn-primary btn-lg grow${need ? ' es-need' : ''}`} onClick={() => go(at)}>
+          {need ?? <>{at === 'scholarships' ? 'See my scholarships' : 'Explore the app'} <ArrowRight size={18} /></>}
         </button>
       </div>
     </div>

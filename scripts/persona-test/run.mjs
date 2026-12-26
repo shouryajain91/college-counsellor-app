@@ -581,11 +581,12 @@ async function onboard(page, p, { step, tap, keyboard }) {
         if (v != null) await card.locator('.big-number input').first().fill(String(v));
       }
     } else if (/You're all set/i.test(title)) {
-      await tap(page.locator('button.es-wa-card'), 'Get alerts on WhatsApp');
       const box = page.locator('.phone-input input');
       await keyboard(box, 'mobile number');
       await box.fill(`+91 ${p.phone}`);
       if (await box.inputValue() !== p.phone) find('severe', 'number', `A pasted +91 number became "${await box.inputValue()}"`);
+      if (await page.locator('.es-wa-card').getAttribute('aria-checked') !== 'false') find('severe', 'consent', 'WhatsApp alerts are on before the student chose them');
+      await tap(page.locator('.es-wa-card'), 'Get alerts on WhatsApp');
       if (await page.locator('.wizard input[type="checkbox"]').count()) find('moderate', 'consent', 'A second consent is asked after the WhatsApp choice');
       await step('Onboarding: WhatsApp alerts chosen, number filled in', { wait: 200 });
     } else find('moderate', 'onboarding', `A screen the test doesn't know: "${title}"`);

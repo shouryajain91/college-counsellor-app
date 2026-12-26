@@ -7,6 +7,11 @@ import { BASE_ORDER, daysBetween, examsToSuggest, homePlan, mainExam, stageFor }
 import { namesADate, topStories } from '../lib/productStories';
 import { readyLines, schemeHook, StartFinish } from '../screens/StartFinish';
 import { examsOf } from '../lib/streams';
+import { NavContext } from '../components/ui';
+import { predictAll } from '../lib/predict';
+import { schemesFor } from '../lib/schemes';
+import { myScholarships } from '../lib/scholarships';
+import { Scholarships } from '../screens/Scholarships';
 
 const profile: Profile = {
   name: 'Aarav', stream: 'Engineering', classLevel: '12', homeState: 'Uttar Pradesh', category: 'OPEN', gender: 'male',
@@ -110,18 +115,16 @@ describe('CC v2 last onboarding screen', () => {
     expect(page).toContain('aria-label="Back"');
   });
 
-  it('offers WhatsApp or exploring on that same screen, with the disclaimer', () => {
+  it('needs the number, offers WhatsApp once, and carries the disclaimer', () => {
     const html = show({ ...profile, phone: undefined });
     expect(html).toContain('Get alerts on WhatsApp');
-    expect(html).toContain('Explore the app');
+    expect(html).toContain('Enter your number');
+    expect(html).not.toContain('Skip');
     expect(html).toContain('guidance only');
-    expect(html).not.toContain('type="checkbox"');
-  });
-
-  it('asks for no second consent once there is a number', () => {
-    const html = show({ ...profile, phone: '9876543210', whatsapp: undefined });
-    expect(html).toContain('Reply STOP any time');
-    expect(html).not.toContain('type="checkbox"');
-    expect(html).toContain('Turn on alerts');
+    const full = show({ ...profile, phone: '9876543210', whatsapp: undefined });
+    expect(full).toContain('Explore the app');
+    expect(full).toContain('aria-checked="false"');
+    expect(full).toContain('Reply STOP any time');
+    expect(full).not.toContain('type="checkbox"');
   });
 });
