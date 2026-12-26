@@ -1,0 +1,18 @@
+{
+ "noscore": {
+  "rows": 7,
+  "stacked": 0,
+  "swipe": {
+   "before": 0,
+   "after": 316
+  }
+ },
+ "score": {
+  "rows": 3,
+  "stacked": 0,
+  "swipe": {
+   "before": 0,
+   "after": 0
+  }
+ }
+}
