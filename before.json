@@ -1,0 +1,141 @@
+{
+ "name": "before",
+ "screens": 20,
+ "taps": 28,
+ "typed": 3,
+ "shots": [
+  {
+   "file": "before-01.png",
+   "label": "Welcome",
+   "count": true,
+   "screens_tall": 1.1
+  },
+  {
+   "file": "before-02.png",
+   "label": "Example: You answer a few short questions",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-03.png",
+   "label": "Example: You see where you can get in",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-04.png",
+   "label": "Example: You never miss a date",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-05.png",
+   "label": "Example: You get scholarships and a counsellor",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-06.png",
+   "label": "First, what should we call you?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-07.png",
+   "label": "Hi Aarav! Where are you in school?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-08.png",
+   "label": "What do you want to study after school?",
+   "count": true,
+   "screens_tall": 1.1
+  },
+  {
+   "file": "before-09.png",
+   "label": "Which state are you from?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-10.png",
+   "label": "Which category do you belong to?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-11.png",
+   "label": "Which engineering entrance exams are you taking?",
+   "count": true,
+   "screens_tall": 2.8
+  },
+  {
+   "file": "before-12.png",
+   "label": "Which branch would you like?",
+   "count": true,
+   "screens_tall": 1.1
+  },
+  {
+   "file": "before-13.png",
+   "label": "What do you want to do after college?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-14.png",
+   "label": "What can your family spend on fees for 4 years?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-15.png",
+   "label": "Where should we send your alerts?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-16.png",
+   "label": "Guide 1 over the app",
+   "count": true,
+   "screens_tall": 2.5
+  },
+  {
+   "file": "before-17.png",
+   "label": "Guide 2 over the app",
+   "count": true,
+   "screens_tall": 2.6
+  },
+  {
+   "file": "before-18.png",
+   "label": "Guide 3 over the app",
+   "count": true,
+   "screens_tall": 22.2
+  },
+  {
+   "file": "before-19.png",
+   "label": "Guide 4 over the app",
+   "count": true,
+   "screens_tall": 2.8
+  },
+  {
+   "file": "before-20.png",
+   "label": "Guide 5 over the app",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "before-21.png",
+   "label": "Home",
+   "count": false,
+   "screens_tall": 2.5
+  },
+  {
+   "file": "before-22.png",
+   "label": "Colleges, first visit",
+   "count": false,
+   "screens_tall": 2.6
+  }
+ ],
+ "errors": []
+}

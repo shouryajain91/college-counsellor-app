@@ -1,0 +1,75 @@
+{
+ "name": "after",
+ "screens": 5,
+ "taps": 10,
+ "typed": 3,
+ "shots": [
+  {
+   "file": "after-01.png",
+   "label": "Welcome",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-02.png",
+   "label": "Tell us about you (as it opens)",
+   "count": false,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-03.png",
+   "label": "Tell us about you",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-04.png",
+   "label": "Your state and category (as it opens)",
+   "count": false,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-05.png",
+   "label": "Your state and category",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-06.png",
+   "label": "Which exams are you taking?",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-07.png",
+   "label": "You're all set, Aarav",
+   "count": true,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-08.png",
+   "label": "You're all set, Aarav (with a number)",
+   "count": false,
+   "screens_tall": 1
+  },
+  {
+   "file": "after-09.png",
+   "label": "Home",
+   "count": false,
+   "screens_tall": 2.5
+  },
+  {
+   "file": "after-10.png",
+   "label": "Colleges, first visit",
+   "count": false,
+   "screens_tall": 2.8
+  },
+  {
+   "file": "after-11.png",
+   "label": "Asked later, in place",
+   "count": false,
+   "screens_tall": 2.8
+  }
+ ],
+ "errors": []
+}
