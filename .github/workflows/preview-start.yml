@@ -1,0 +1,109 @@
+name: Short start preview (easy-start branches only)
+
+# Builds a try-it page of the short start and of the start it replaces, walks both in headless Chrome at a phone size,
+# and saves the page and pictures on a preview branch. With [apk] in the commit message it also makes a test Android app
+# with its own app id, which installs beside the live app and never replaces it. android-apk.yml builds only main, so
+# students never get any of this.
+on:
+  push:
+    branches: [easy-start, easy-start-v2]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NEW_UX: ${{ github.ref_name == 'easy-start-v2' && '1' || '' }}
+      BASE: ${{ github.ref_name == 'easy-start-v2' && 'cc-v2' || 'main' }}
+      OUT: preview-${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name == 'easy-start-v2' && 'cc-v2' || 'main' }}
+          path: before
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install, with headless Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          (cd before && npm ci)
+      - name: Bundle the full data
+        run: |
+          npm run data
+          npx vite-node scripts/pull-full.ts && npm run data || echo "Full data pull failed; bundling the sample"
+          cp src/data/dataset.json /tmp/dataset.json
+          (cd before && npm run data && cp /tmp/dataset.json src/data/dataset.json && mkdir -p scripts/preview-start && cp ../scripts/preview-start/* scripts/preview-start/)
+      - name: Build both pages
+        run: |
+          mkdir -p /tmp/out
+          npx vite build --config scripts/preview-start/vite.config.ts && node scripts/preview-start/inline.mjs > /tmp/out/after.html
+          (cd before && npx vite build --config scripts/preview-start/vite.config.ts && node scripts/preview-start/inline.mjs > /tmp/before.html)
+          ls -la /tmp/out /tmp/before.html
+          ! grep -ohiE "shourya[a-z0-9]*" /tmp/out/after.html | grep -viE "^shouryajain91$"
+      - name: Walk both
+        run: |
+          node scripts/preview-start/walk.mjs /tmp/before.html /tmp/out before
+          node scripts/preview-start/walk.mjs /tmp/out/after.html /tmp/out after
+      - name: Save the pages and pictures
+        if: always()
+        run: |
+          rm -rf /tmp/save && git init -q /tmp/save && cp /tmp/out/* /tmp/save/ && cd /tmp/save
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Short start preview from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/${OUT}"
+
+  apk:
+    if: contains(github.event.head_commit.message, '[apk]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEW_UX: ${{ github.ref_name == 'easy-start-v2' && '1' || '' }}
+      APP: ${{ github.ref_name == 'easy-start-v2' && 'CC v2 Easy Start' || 'CC Easy Start' }}
+      ID: ${{ github.ref_name == 'easy-start-v2' && 'in.collegecounsellor.app.v2easy' || 'in.collegecounsellor.app.easy' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install, test and build the web app
+        run: |
+          npm ci
+          npm run data
+          npm test
+          npx vite-node scripts/pull-full.ts || echo "Full data pull failed; bundling the sample"
+          TEST_APP=1 npm run build
+          ! grep -ohiE "shourya[a-z0-9]*" dist/assets/* | grep -viE "^shouryajain91$"
+      - name: Make it its own app
+        run: |
+          sed -i "s/applicationId \"in.collegecounsellor.app\"/applicationId \"${ID}\"/" android/app/build.gradle
+          sed -i "s#<string name=\"app_name\">College Counsellor</string>#<string name=\"app_name\">${APP}</string>#; s#<string name=\"title_activity_main\">College Counsellor</string>#<string name=\"title_activity_main\">${APP}</string>#" android/app/src/main/res/values/strings.xml
+          grep -n 'applicationId' android/app/build.gradle
+          npx cap sync android
+      - name: Build the debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Attach it to a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}-test
+        run: |
+          FILE="$(echo "$APP" | tr ' ' '-').apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$FILE"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" "$FILE" --prerelease --latest=false --target "${GITHUB_SHA}" --title "${APP} (test, not for students)" \
+            --notes "Test build ${GITHUB_RUN_NUMBER} from branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app. It does not update the live app and takes no updates from it."

@@ -112,7 +112,7 @@ function readPage() {
   const wizard = document.querySelector('.wizard') ? { title: txt(document.querySelector('.q-title')), step: txt(document.querySelector('.step-count')), body: txt(document.querySelector('.wizard-body .q-hint')) } : null;
   const main = document.querySelector('main.screen');
   return {
-    stack, top: stack[stack.length - 1] ?? null, tour: ui.tour, scrollY: Math.round(window.scrollY), innerWidth, innerHeight,
+    stack, top: stack[stack.length - 1] ?? null, scrollY: Math.round(window.scrollY), innerWidth, innerHeight,
     scrollWidth: document.scrollingElement.scrollWidth, bad, owner, ownerAt, matchCards, rowCards, tlRows, examRows, heroBadges, h1, wizard,
     hasMain: !!main, dialog: !!document.querySelector('[role="dialog"]'), toast: txt(document.querySelector('.toast')),
   };
@@ -414,7 +414,7 @@ async function runPersona(browser, base, p, dates, swept, result) {
 
     // ---- onboarding
     if (p.demo) {
-      await tap(page.getByRole('button', { name: /See how it works/ }), 'See how it works');
+      await tap(page.getByRole('button', { name: 'See an example' }), 'See an example');
       for (let i = 0; i < 8 && (await page.locator('.wizard-foot .btn-primary', { hasText: /Next|Start my profile/ }).count()); i++) {
         const btn = page.locator('.wizard-foot .btn-primary');
         const label = (await btn.innerText()).trim();
@@ -423,17 +423,11 @@ async function runPersona(browser, base, p, dates, swept, result) {
         if (/Start my profile/.test(label)) break;
       }
     } else {
-      await tap(page.getByRole('button', { name: 'Skip and start' }), 'Skip and start');
+      await tap(page.getByRole('button', { name: /Get started/ }), 'Get started');
     }
     await onboard(page, p, { step, tap, keyboard });
     await page.waitForSelector('main.screen', { timeout: 15000 }).catch(() => find('severe', 'onboarding', 'Home did not open after "See my colleges"'));
     await settle(800);
-    if (await page.locator('.tour').count()) {
-      await step('Home with the first-time guide');
-      await page.locator('.tour button', { hasText: 'Skip' }).first().click().catch(() => {});
-    }
-
-    // ---- Home
     await step('Home', { top: true });
     await sweep('home');
 
@@ -441,6 +435,8 @@ async function runPersona(browser, base, p, dates, swept, result) {
     await closeSheets();
     await tap(page.locator('.tabbar button', { hasText: 'Colleges' }), 'Colleges tab');
     await step('Colleges', { top: true });
+    if (await page.locator('.tab-tip').count()) await tap(page.locator('.tab-tip button'), 'Got it (tab tip)');
+    await answerLater(page, p, { step, tap });
     const card = page.locator('main.screen .card.match, main.screen .row-card');
     const cards = await card.count();
     if (!cards) find('moderate', 'no colleges', `Colleges shows no college for ${p.about}`);
@@ -540,93 +536,80 @@ async function runPersona(browser, base, p, dates, swept, result) {
   }
 }
 
-/** Fills onboarding with the persona's answers, one question at a time, by the question's title. */
+/** Fills the short start with the persona's answers, one screen at a time, by the screen's title. */
 async function onboard(page, p, { step, tap, keyboard }) {
-  for (let guard = 0; guard < 24; guard++) {
+  for (let guard = 0; guard < 8; guard++) {
     if (!(await page.locator('.wizard .q-title').count())) return;
     const title = (await page.locator('.wizard .q-title').innerText()).trim();
     const cont = page.locator('.wizard-foot .btn-primary');
-    const skip = page.locator('.wizard-foot .btn-ghost', { hasText: 'Skip' });
     await step(`Onboarding: ${title}`, { top: true });
-    let m;
-    if (/what should we call you/i.test(title)) {
-      const box = page.locator('.wizard-body input.big-input');
-      if (await cont.isEnabled()) find('moderate', 'onboarding', 'Continue is enabled before a name is typed');
+    if (/Tell us about you/i.test(title)) {
+      if (await cont.isEnabled()) find('moderate', 'onboarding', 'Continue is on before a class and stream are picked');
+      await pickTile(page, p.cls === 'Finished Class 12' ? 'Finished 12' : p.cls);
+      await pickTile(page, p.stream);
+      const box = page.locator('.wizard-body input.es-input');
       await keyboard(box, 'name');
       await box.fill(p.name);
-    } else if (/Where are you in school/i.test(title)) {
-      await choose(page, p.cls);
-    } else if (/What do you want to study/i.test(title)) {
-      await choose(page, p.stream);
-    } else if (/Which state are you from/i.test(title)) {
+    } else if (/Your state and category/i.test(title)) {
       const box = page.locator('.state-picker input');
       await keyboard(box, 'state search');
       await box.fill(p.state);
       await page.locator('.state-list button.state', { hasText: new RegExp(`^${esc(p.state)}$`) }).first().click();
-    } else if (/Which category/i.test(title)) {
-      await choose(page, p.category);
-    } else if (/entrance exams are you taking/i.test(title)) {
+      await page.waitForTimeout(150);
+      if (await cont.isEnabled()) find('moderate', 'onboarding', 'Continue is on before a category is picked');
+      await pickTile(page, p.category);
+    } else if (/Which exams are you taking/i.test(title)) {
       if (p.exams) {
-        const chips = await chipStates(page);
-        for (const c of chips) {
-          const want = p.exams.includes(c.label);
-          if (want !== c.on) await page.locator(PICKS).nth(c.i).click();
+        const all = page.locator('.wizard-body button', { hasText: /^Show all/ });
+        if ((await all.count())) {
+          const first = await chipStates(page);
+          if (p.exams.some((e) => !first.some((c) => c.label === e))) await tap(all, 'Show all exams');
         }
+        const chips = await chipStates(page);
+        for (const c of chips) if (p.exams.includes(c.label) !== c.on) await page.locator(PICKS).nth(c.i).click();
         for (const e of p.exams) if (!chips.some((c) => c.label === e)) find('moderate', 'onboarding', `${e} is not offered on the exams step for ${p.stream}`);
         await page.waitForTimeout(150);
       }
-      const on = (await chipStates(page)).filter((c) => c.on).map((c) => c.label);
-      if (!on.length) find('severe', 'onboarding', 'No exam is ticked, so the student cannot go on');
-    } else if ((m = title.match(/What do you expect in (.+)\?|How did (.+) go\?/i))) {
-      const exam = m[1] ?? m[2];
-      const v = p.scores?.[exam];
-      if (v != null) {
-        const box = page.locator('.wizard-body .big-number input');
-        await keyboard(box, `${exam} score`);
-        await box.fill(String(v));
-      } else if (await skip.count()) {
-        await tap(skip, `Skip (${exam} score)`);
-        continue;
+      if (!(await chipStates(page)).some((c) => c.on)) find('severe', 'onboarding', 'No exam is ticked, so the student cannot go on');
+    } else if (/Do you have a result yet/i.test(title)) {
+      for (const card of await page.locator('.es-score').all()) {
+        const v = p.scores?.[(await card.locator('.es-label').innerText()).trim()];
+        if (v != null) await card.locator('.big-number input').first().fill(String(v));
       }
-    } else if (/Which branch|Which area of/i.test(title)) {
-      for (const b of p.branches ?? []) {
-        const chips = await chipStates(page);
-        const c = chips.find((x) => x.label === b);
-        if (!c) { find('minor', 'onboarding', `"${b}" is not offered on "${title}"`); continue; }
-        if (!c.on) await page.locator(PICKS).nth(c.i).click();
-      }
-      if (!(p.branches ?? []).length && (await skip.count())) { await tap(skip, 'Skip (branch)'); continue; }
-    } else if (/What do you want to do after college/i.test(title)) {
-      if (await skip.count()) { await tap(skip, 'Skip (goals)'); continue; }
-    } else if (/What can your family spend/i.test(title)) {
-      if (p.budget) await choose(page, p.budget);
-      else if (await skip.count()) { await tap(skip, 'Skip (budget)'); continue; }
-    } else if (/Where should we send your alerts/i.test(title)) {
+    } else if (/You're all set/i.test(title)) {
       const box = page.locator('.phone-input input');
       await keyboard(box, 'mobile number');
       await box.fill(p.phone);
       const wa = page.locator('.consent input[type="checkbox"]');
       if (await wa.count()) {
         if (await wa.isChecked()) { find('severe', 'consent', 'WhatsApp alerts are ticked before the student chose them'); await wa.uncheck(); }
-      } else find('moderate', 'consent', 'The alerts step has no WhatsApp choice');
-      await step('Onboarding: alerts filled in, WhatsApp unticked', { wait: 200 });
-    } else {
-      find('moderate', 'onboarding', `A question the test doesn't know: "${title}"`);
-    }
-    if (!(await cont.isEnabled())) {
-      find('severe', 'onboarding blocked', `"${title}": Continue stays off after the student answered`);
-      if (await skip.count()) { await tap(skip, 'Skip'); continue; }
-      return;
-    }
-    const label = (await cont.innerText()).trim();
-    await tap(cont, `${label} on "${title}"`);
+      } else find('moderate', 'consent', 'The last screen has no WhatsApp choice once a number is typed');
+      await step('Onboarding: number filled in, WhatsApp unticked', { wait: 200 });
+    } else find('moderate', 'onboarding', `A screen the test doesn't know: "${title}"`);
+    if (!(await cont.isEnabled())) { find('severe', 'onboarding blocked', `"${title}": the button stays off after the student answered`); return; }
+    await tap(cont, `${(await cont.innerText()).trim()} on "${title}"`);
   }
-  find('severe', 'onboarding', 'Onboarding did not end after 24 questions');
+  find('severe', 'onboarding', 'Onboarding did not end after 8 screens');
 }
 
-async function choose(page, label) {
-  const btn = page.locator('.wizard-body button.choice').filter({ has: page.locator('strong', { hasText: new RegExp(`^${esc(label)}$`) }) });
-  if (!(await btn.count())) { find('moderate', 'onboarding', `No "${label}" choice on this question`); return; }
+/** Answers the branch question that now comes up on Colleges, in its sheet, when the persona has one in mind. */
+async function answerLater(page, p, { step, tap }) {
+  const card = page.locator('.es-later');
+  if (!p.branches?.length) return;
+  if (!(await card.count())) { find('moderate', 'asked later', 'Colleges does not ask for a branch'); return; }
+  await tap(card.locator('.btn-primary'), 'Pick a branch');
+  await step('Colleges: the branch question in a sheet', { wait: 200 });
+  for (const b of p.branches) {
+    const chip = page.locator('.sheet button.chip', { hasText: b }).first();
+    if (await chip.count()) await chip.click(); else find('minor', 'asked later', `"${b}" is not offered`);
+  }
+  await tap(page.locator('.sheet-foot .btn-primary'), 'Save the branch');
+  await step('Colleges after the branch is saved', { wait: 300 });
+}
+
+async function pickTile(page, label) {
+  const btn = page.locator('.wizard-body button.es-pick').filter({ has: page.locator('strong', { hasText: new RegExp(`^${esc(label)}$`) }) });
+  if (!(await btn.count())) { find('moderate', 'onboarding', `No "${label}" on this screen`); return; }
   await btn.first().click();
   if ((await btn.first().getAttribute('aria-pressed')) !== 'true') find('moderate', 'onboarding', `Tapping "${label}" didn't select it`);
 }

@@ -5,7 +5,7 @@ import { NavContext, Sheet, Chip, type Nav } from '../components/ui';
 import { setState } from '../lib/store';
 import { Paywall } from '../screens/Paywall';
 import { ScoreSheet } from '../screens/ScoreSheet';
-import { EditSheet } from '../screens/Profile';
+import { EditSheet } from '../components/EditSheet';
 import { CORE_QUESTIONS } from '../screens/questions';
 import { typingPieces, typingStep } from '../lib/typing';
 import type { ReactElement } from 'react';

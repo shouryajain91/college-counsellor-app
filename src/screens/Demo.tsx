@@ -56,11 +56,11 @@ export function Demo({ onDone }: { onDone: () => void }) {
         {slide === 'you' && (
           <>
             <h1 className="q-title">You answer a few short questions</h1>
-            <p className="muted">About 2 minutes. Each question says why we ask it and what you get from it. Here's Aarav as an example.</p>
+            <p className="muted">Three quick screens, mostly taps. Here's Aarav as an example.</p>
             <div className="demo-card">
               <div className="demo-head"><span className="demo-ic"><UserRound size={18} /></span><strong>Aarav</strong></div>
               <div className="chips static">
-                {['Class 12', 'Engineering', 'Delhi', 'General', `JEE Main rank ${fmtNum(DEMO_RANK)}`, 'Computer Science', 'Up to ₹10 lakh'].map((t) => <span key={t} className="chip chip-on">{t}</span>)}
+                {['Class 12', 'Engineering', 'Delhi', 'General', 'JEE Main'].map((t) => <span key={t} className="chip chip-on">{t}</span>)}
               </div>
             </div>
           </>
@@ -68,7 +68,7 @@ export function Demo({ onDone }: { onDone: () => void }) {
         {slide === 'colleges' && (
           <>
             <h1 className="q-title">You see where you can get in</h1>
-            <p className="muted">Every college is checked against last year's closing ranks. For Aarav's rank of {fmtNum(DEMO_RANK)}:</p>
+            <p className="muted">Every college is checked against last year's closing ranks. Once Aarav adds a JEE Main rank of {fmtNum(DEMO_RANK)}:</p>
             <div className="demo-card">
               <div className="demo-head"><span className="demo-ic"><Search size={18} /></span><strong>Aarav's colleges</strong></div>
               {cols.length ? cols.map((c) => (

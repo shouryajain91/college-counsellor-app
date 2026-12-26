@@ -28,7 +28,7 @@ async function boot() {
   const ui = await import('../../src/lib/ui');
   const hash = location.hash;
   const saved = hash.startsWith('#saved'), college = hash.startsWith('#college');
-  ui.setUi({ tour: 'done', stack: saved ? [{ name: 'home' }, { name: 'shortlist' }] : college ? [{ name: 'home' }, { name: 'college', id: 2269 }] : [{ name: 'home' }] });
+  ui.setUi({ stack: saved ? [{ name: 'home' }, { name: 'shortlist' }] : college ? [{ name: 'home' }, { name: 'college', id: 2269 }] : [{ name: 'home' }] });
   const { default: App } = await import('../../src/App');
   createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
   const tap = (sel: string, text: string) => (Array.from(document.querySelectorAll(sel)).find((b) => b.textContent === text) as HTMLButtonElement | undefined)?.click();

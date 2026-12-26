@@ -25,7 +25,7 @@ const html = (el: ReactElement) =>
 
 describe('every screen renders', () => {
   it('shows onboarding before a profile exists', () => {
-    expect(html(<Onboarding onAdmin={() => {}} onDone={() => {}} />)).toContain('See how it works');
+    expect(html(<Onboarding onAdmin={() => {}} onDone={() => {}} />)).toContain('Get started');
   });
 
   it('renders the student screens with a profile', () => {

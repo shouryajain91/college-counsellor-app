@@ -7,7 +7,8 @@ import { EVENT_KIND, fmtShort, relDays, sureTag } from '../lib/format';
 import { followedTimeline, isNative, plannedReminders } from '../lib/notify';
 import { planStatus } from '../lib/plan';
 import { setState, useStore } from '../lib/store';
-import { validPhone } from './questions';
+import { ALERTS_QUESTION, validPhone } from './questions';
+import { EditSheet } from '../components/EditSheet';
 import { openExternal } from '../lib/sources';
 import { shortName } from '../lib/names';
 import { markInboxRead, screenFor, screenLabel, viaTags } from '../lib/inbox';
@@ -21,6 +22,8 @@ export function Alerts() {
   const nav = useNav();
   const s = useStore((x) => x);
   const st = planStatus(s);
+  // The number is asked for in a sheet over this screen; its WhatsApp box turns the alerts on.
+  const [addPhone, setAddPhone] = useState(false);
   const items = followedTimeline(s);
   const reminders = plannedReminders(items).length;
   // Unread messages open the inbox; otherwise the tab last open, so Back from a screen a message opened returns here.
@@ -73,7 +76,7 @@ export function Alerts() {
               <label className="toggle">
                 <span>WhatsApp alerts{s.profile?.phone && validPhone(s.profile.phone) ? ` to +91 ${s.profile.phone.replace(/\D/g, '').slice(-10)}` : ''}</span>
                 <input type="checkbox" checked={!!s.profile?.whatsapp} onChange={(e) => {
-                  if (e.target.checked && !validPhone(s.profile?.phone)) { nav.push({ name: 'profile', why: 'Add your mobile number to get WhatsApp alerts. You come back here once it is saved.' }); return; }
+                  if (e.target.checked && !validPhone(s.profile?.phone)) { setAddPhone(true); return; }
                   setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, whatsapp: e.target.checked, whatsappAt: e.target.checked ? new Date().toISOString() : undefined } : x.profile }));
                 }} />
               </label>
@@ -105,6 +108,7 @@ export function Alerts() {
           </>
         )}
       </div>
+      <EditSheet q={addPhone ? ALERTS_QUESTION : null} onClose={() => setAddPhone(false)} onSaved={() => nav.toast('Saved your number')} />
     </>
   );
 }

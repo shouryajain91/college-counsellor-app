@@ -1,7 +1,7 @@
 import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { MapPinned } from 'lucide-react';
 import { checkAll } from '../lib/domicileCheck';
-import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Columns3, Compass, Crown, Gauge, Heart, ListOrdered, MessageCircle, Sparkles, Wallet } from 'lucide-react';
+import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Columns3, Compass, Crown, Gauge, Heart, ListOrdered, MessageCircle, Sparkles, UserRound, Wallet } from 'lucide-react';
 import { NOUN, streamPool } from './Colleges';
 import { MatchCard } from '../components/MatchCard';
 import { CardRow, RowSlide } from '../components/CardRow';
@@ -27,6 +27,8 @@ import { shortName } from '../lib/names';
 import { homeTasks, type HomeTask } from '../lib/hometasks';
 import type { ReactNode } from 'react';
 import { ProgressCheck } from '../components/ProgressCheck';
+import { SharpenCard } from '../components/SharpenCard';
+import { hello } from '../lib/start';
 
 export function Home() {
   const nav = useNav();
@@ -68,10 +70,10 @@ export function Home() {
 
   return (
     <>
-      <TopBar title={`Hi ${p.name.split(' ')[0]}`} sub="Let's find your college" right={
+      <TopBar title={hello(p)} sub="Let's find your college" right={
         <>
           <button className="icon-btn" aria-label="Alerts" onClick={() => nav.push({ name: 'alerts' })}><Bell size={22} />{unread > 0 && <span className="dot">{unread}</span>}</button>
-          <button className="avatar sm" aria-label="My profile" onClick={() => nav.push({ name: 'profile' })}>{p.name.slice(0, 1).toUpperCase()}</button>
+          <button className="avatar sm" aria-label="My profile" onClick={() => nav.push({ name: 'profile' })}>{p.name.slice(0, 1).toUpperCase() || <UserRound size={18} />}</button>
         </>
       } />
       <div className="page">
@@ -104,6 +106,7 @@ export function Home() {
         )}
 
         <ProgressCheck />
+        <SharpenCard place="home" />
 
         <Section title="What do you want to do?">
           <div className="tasks">

@@ -9,7 +9,9 @@ import { dayLine, fromServer, mergeChat } from '../lib/chatHistory';
 import { openWhatsApp } from '../lib/share';
 import { App as CapApp } from '@capacitor/app';
 import { ensureColleges } from '../lib/live';
-import { validPhone } from './questions';
+import { PHONE_QUESTION, validPhone } from './questions';
+import { EditSheet } from '../components/EditSheet';
+import { hello } from '../lib/start';
 import { uid } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { predictCollege } from '../lib/predict';
@@ -78,6 +80,8 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
   // The whole chat with us from the server (WhatsApp and website too, once the number is checked), read when the chat
   // opens and when the app comes back to the front (after sending the WhatsApp check, for one). Kept for offline.
   const [linking, setLinking] = useState(false);
+  // The number is asked for in a sheet over the chat, so the student never leaves it.
+  const [addPhone, setAddPhone] = useState(false);
   const loadHistory = useRef(async () => {
     const now = getState();
     const a = typeof now.ai === 'object' ? now.ai : now.account ?? null;
@@ -161,7 +165,7 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
     let a: AiAccount | null = typeof now.ai === 'object' ? now.ai : now.account ?? null;
     for (let attempt = 0; attempt < 2; attempt++) {
       if (!a) {
-        const r = await aiRegister(now.profile?.name ?? '', now.profile?.phone ?? '');
+        const r = await aiRegister(now.profile?.name.trim() || 'Student', now.profile?.phone ?? '');
         if (typeof r === 'string') return { kind: 'fail', why: r };
         a = r;
         const acctNew = r;
@@ -196,7 +200,7 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
           <div className="chat-fallback" role="status">
             <Info size={16} />
             <span>{FALLBACK_TEXT[why]}</span>
-            {why === 'nophone' && <button className="btn btn-soft btn-sm" onClick={() => nav.push({ name: 'profile', why: 'Add your mobile number so the counsellor can answer you. You come back to the chat once it is saved.' })}>Add number</button>}
+            {why === 'nophone' && <button className="btn btn-soft btn-sm" onClick={() => setAddPhone(true)}>Add number</button>}
           </div>
         )}
         {offerCheck && (
@@ -218,7 +222,7 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
         {shown.length === 0 && (
           <div className="chat-intro">
             <div className="hero-badge"><GraduationCap size={28} /></div>
-            <h2>Hi {s.profile?.name.split(' ')[0]}, I'm your counsellor</h2>
+            <h2>{hello(s.profile)}, I'm your counsellor</h2>
             <p className="muted">Tell me your exam, rank and what you want, and I'll suggest colleges. I can also find scholarships and exam dates.</p>
           </div>
         )}
@@ -279,6 +283,7 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
         <button className="send" aria-label="Send" disabled={!allowed || busy || !text.trim()}><SendHorizontal size={20} /></button>
       </form>
       {st.tier === 'free' && allowed && <p className="composer-note">{st.chatsLeft} free {st.chatsLeft === 1 ? 'question' : 'questions'} left today</p>}
+      <EditSheet q={addPhone ? PHONE_QUESTION : null} onClose={() => setAddPhone(false)} onSaved={() => nav.toast('Saved. The counsellor can answer you now')} />
     </>
   );
 }

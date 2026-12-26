@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Columns3, Crown, Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { MatchCard } from '../components/MatchCard';
 import { CardRow, RowSlide } from '../components/CardRow';
+import { SharpenCard } from '../components/SharpenCard';
 import { OtherBranchNote } from '../components/OtherBranch';
 import { HomeStateAsk } from '../components/HomeStateAsk';
 import { examHomeState, shouldAskState } from '../lib/homeStates';
@@ -287,6 +288,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
             <br /><button className="link mt" onClick={() => setScoreFor([])}>Have an expected score? Add it</button>
           </div>
         )}
+        {out.length === 0 && <SharpenCard place="colleges" />}
         <Clusters onExplore={onExplore} />
         {sheet}
       </>
@@ -306,6 +308,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       </button>
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
       {askState && <HomeStateAsk state={askState.state} via={askState.exam} exam />}
+      {!askState && <SharpenCard place="colleges" />}
       {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}
       {all.length === 0 && (
         <>

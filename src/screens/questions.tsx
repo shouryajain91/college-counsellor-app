@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { Chip } from '../components/ui';
 import { ALL_STATES, examByName } from '../lib/data';
@@ -26,7 +26,7 @@ export interface Question {
   summary: (p: Profile) => string;
 }
 
-const UNSURE = 'unsure';
+export const UNSURE = 'unsure';
 const first = (p: Profile) => p.name.trim().split(' ')[0];
 const n = (x: number) => x.toLocaleString('en-IN');
 
@@ -43,7 +43,7 @@ export function Choice<T extends string | number>({ options, value, onChange }: 
   );
 }
 
-function StatePicker({ value, onChange }: { value: string; onChange: (s: string) => void }) {
+export function StatePicker({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   const [q, setQ] = useState('');
   const list = ALL_STATES.filter((s) => s.toLowerCase().includes(q.trim().toLowerCase()));
   return (
@@ -67,9 +67,14 @@ export function examSub(exam: string, stream: Stream, main: boolean): string | u
  * The exam step as tidy two-column tiles under small headings (tester, 21 Dec: "UI can be better", pointing at a clean
  * teaching app): a highlighted card with what is picked, then each tile with the exam's name and one grey line.
  */
-function ExamPicker({ p, set }: { p: Profile; set: (p: Profile) => void }) {
+export function ExamPicker({ p, set, first }: { p: Profile; set: (p: Profile) => void; first?: string[] }) {
+  // Onboarding starts with a few exams (`first`), with the rest one tap away; the profile shows them all.
+  const [all, setAll] = useState(!first);
   const info = streamInfo(streamOf(p));
   const picked = Object.keys(p.scores);
+  const total = new Set(info.groups.flatMap(([, list]) => list)).size;
+  const [start] = useState(first);
+  const groups: [string, string[]][] = all || !start ? info.groups : [['', start]];
   const toggle = (exam: string) => {
     const scores = { ...p.scores };
     if (exam in scores) delete scores[exam]; else scores[exam] = { status: defaultStatus(exam) };
@@ -81,9 +86,9 @@ function ExamPicker({ p, set }: { p: Profile; set: (p: Profile) => void }) {
         <small>{picked.length ? `${picked.length} picked` : 'None picked yet'}</small>
         <strong>{picked.length ? picked.join(', ') : 'Tap the exams you are taking'}</strong>
       </div>
-      {info.groups.map(([g, list]) => (
+      {groups.map(([g, list]) => (
         <div key={g} className="ep-group">
-          <h3 className="group-label">{g}</h3>
+          {g && <h3 className="group-label">{g}</h3>}
           <div className="ep-grid">
             {list.map((exam) => {
               const on = exam in p.scores;
@@ -100,6 +105,7 @@ function ExamPicker({ p, set }: { p: Profile; set: (p: Profile) => void }) {
           </div>
         </div>
       ))}
+      {!all && start && total > start.length && <button type="button" className="btn btn-soft btn-block" onClick={() => setAll(true)}>Show all {total} {streamOf(p).toLowerCase()} exams</button>}
     </div>
   );
 }
@@ -194,7 +200,7 @@ const BUDGETS = [
   { value: 25, label: '₹15 to 25 lakh', sub: 'Most private colleges fit' },
   { value: 0, label: 'No fixed budget' },
 ];
-const CATS: { value: Category; label: string; sub: string }[] = [
+export const CATS: { value: Category; label: string; sub: string }[] = [
   { value: 'OPEN', label: 'General', sub: 'No reservation' },
   { value: 'EWS', label: 'EWS', sub: 'General with family income under ₹8 lakh' },
   { value: 'OBC', label: 'OBC (non-creamy layer)', sub: 'Needs an OBC-NCL certificate' },
@@ -207,6 +213,10 @@ export const CLASSES = [
   { value: 'other', label: 'Finished Class 12', sub: 'Choosing a college now' },
 ] as const;
 
+/** The profile after a tap on a stream, or on "Not sure yet" (which shows engineering until they pick). */
+export const pickStream = (p: Profile, v: string): Profile =>
+  (v === UNSURE ? { ...withStream(p, 'Engineering'), streamUnsure: true } : { ...withStream(p, v as Stream), streamUnsure: undefined });
+
 export const CORE_QUESTIONS: Question[] = [
   {
     id: 'name',
@@ -214,7 +224,7 @@ export const CORE_QUESTIONS: Question[] = [
     why: () => 'Just so your counsellor can talk to you properly. It stays on this phone until you add your mobile number. Then it is saved with your account on our server.',
     valid: (p) => p.name.trim().length > 1,
     render: (p, set) => <input className="big-input" autoFocus value={p.name} onChange={(e) => set({ ...p, name: e.target.value })} placeholder="Your first name" autoComplete="given-name" />,
-    summary: (p) => p.name,
+    summary: (p) => p.name.trim() || 'Not added',
   },
   {
     id: 'class',
@@ -236,7 +246,7 @@ export const CORE_QUESTIONS: Question[] = [
     render: (p, set) => (
       <Choice<string> options={[...STREAMS.map((x) => ({ value: x.id as string, label: x.label, sub: x.sub })), { value: UNSURE, label: 'Not sure yet', sub: 'The counsellor asks what you enjoy and suggests a stream' }]}
         value={p.streamUnsure ? UNSURE : p.stream}
-        onChange={(v) => set(v === UNSURE ? { ...withStream(p, 'Engineering'), streamUnsure: true } : { ...withStream(p, v as Stream), streamUnsure: undefined })} />
+        onChange={(v) => set(pickStream(p, v))} />
     ),
     summary: (p) => (p.streamUnsure ? 'Not sure yet (showing engineering)' : streamOf(p)),
   },
@@ -351,15 +361,12 @@ export const TAIL_QUESTIONS: Question[] = [
   },
 ];
 
-/** Picked exams, in picker order, for the alerts step. */
-const pickedExams = (p: Profile) => Object.keys(p.scores);
-
 export const PHONE_QUESTION: Question = {
   id: 'phone',
   title: () => 'Your mobile number',
   why: () => "It lets you use the online counsellor, the same one as on WhatsApp and the website, and get WhatsApp alerts if you turn them on. It's saved on College Finder's server for these only.",
   valid: (p) => validPhone(p.phone),
-  render: (p, set) => <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />,
+  render: (p, set) => <><PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} /><NameIfBlank p={p} set={set} /></>,
   summary: (p) => (validPhone(p.phone) ? `+91 ${digits(p.phone)}` : 'Not added'),
 };
 
@@ -373,35 +380,38 @@ export const WHATSAPP_QUESTION: Question = {
   summary: (p) => (p.whatsapp ? 'On' : 'Off'),
 };
 
-/** Onboarding's last step: mobile number, which exams to get alerts for (all ticked), and WhatsApp consent (not ticked). */
+/** The number with the WhatsApp choice (not ticked), asked where reminders come up: Home and Alerts. */
 export const ALERTS_QUESTION: Question = {
   id: 'alerts',
   title: () => 'Where should we send your alerts?',
-  why: () => "Your number lets you use the online counsellor and get reminders before application deadlines, exam days and results. Your picked exams are on; tap any you don't want alerts for.",
+  why: PHONE_QUESTION.why,
   valid: (p) => validPhone(p.phone),
-  render: (p, set) => {
-    const off = p.alertsOff ?? [];
-    return (
-      <div className="alerts-step">
-        <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />
-        <h3 className="group-label">Alerts for</h3>
-        <div className="chips">
-          {pickedExams(p).map((e) => {
-            const active = !off.includes(e);
-            return <Chip key={e} label={e} active={active} onClick={() => set({ ...p, alertsOff: active ? [...off, e] : off.filter((x) => x !== e) })} />;
-          })}
-        </div>
-        <WhatsAppConsent p={p} set={set} />
-      </div>
-    );
-  },
+  render: (p, set) => (
+    <div className="alerts-step">
+      <PhoneInput value={p.phone ?? ''} onChange={(v) => set({ ...p, phone: v })} />
+      <NameIfBlank p={p} set={set} />
+      <WhatsAppConsent p={p} set={set} />
+    </div>
+  ),
   summary: () => '',
 };
+
+/** Asks for the name beside the number, only when the student left it out at the start: the counsellor uses it. */
+export function NameIfBlank({ p, set }: { p: Profile; set: (p: Profile) => void }) {
+  const [ask] = useState(() => !p.name.trim());
+  if (!ask) return null;
+  return (
+    <label className="field">
+      <span className="field-label">Your first name <small className="muted">optional</small></span>
+      <input value={p.name} onChange={(e) => set({ ...p, name: e.target.value })} autoComplete="given-name" placeholder="So the counsellor can use it" />
+    </label>
+  );
+}
 
 const digits = (x: string | undefined) => String(x ?? '').replace(/\D/g, '').replace(/^(91|0)(?=[6-9]\d{9}$)/, '');
 export const validPhone = (x: string | undefined) => /^[6-9]\d{9}$/.test(digits(x));
 
-function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const bad = value.replace(/\D/g, '').length >= 10 && !validPhone(value);
   return (
     <>
@@ -414,7 +424,7 @@ function PhoneInput({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
-function WhatsAppConsent({ p, set }: { p: Profile; set: (p: Profile) => void }) {
+export function WhatsAppConsent({ p, set }: { p: Profile; set: (p: Profile) => void }) {
   return (
     <label className="consent">
       <input type="checkbox" checked={!!p.whatsapp}
@@ -424,18 +434,11 @@ function WhatsAppConsent({ p, set }: { p: Profile; set: (p: Profile) => void }) 
   );
 }
 
-/**
- * The questions for this student, with one score question for each picked exam that has cutoffs to compare with.
- * In onboarding we don't ask for a score until that exam's results are out; the profile still lets students add one.
- */
-export function questionsFor(p: Profile, opts: { onboarding?: boolean } = {}): Question[] {
-  const exams = Object.keys(p.scores).filter((e) => examInput(e) && (!opts.onboarding || resultOut(e, p.scores[e])));
-  return [...CORE_QUESTIONS, ...exams.map(scoreQuestion), ...TAIL_QUESTIONS, ...(opts.onboarding ? [ALERTS_QUESTION] : [])];
-}
-
-export function useQuestions(p: Profile, opts: { onboarding?: boolean } = {}) {
-  const key = `${streamOf(p)}#${Object.entries(p.scores).map(([e, s]) => `${e}:${s.status ?? ''}`).join('|')}#${!!opts.onboarding}`;
-  return useMemo(() => questionsFor(p, opts), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+/** The questions on My profile for this student, with one score question for each picked exam that has cutoffs to
+ *  compare with. Onboarding asks far fewer (lib/start.ts, screens/StartSteps.tsx). */
+export function questionsFor(p: Profile): Question[] {
+  const exams = Object.keys(p.scores).filter((e) => examInput(e));
+  return [...CORE_QUESTIONS, ...exams.map(scoreQuestion), ...TAIL_QUESTIONS];
 }
 
 /** Branches grouped under headings (Computers: CSE, AI, Data Science, IT...), with a link to pick a whole group. */

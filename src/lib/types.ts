@@ -99,6 +99,7 @@ export interface DomicileAnswers {
 }
 
 export interface Profile {
+  /** First name; '' when the student left it out. */
   name: string;
   /** Broad stream: Engineering, Medical, Design, Law, Sciences or Commerce. Older profiles have none and count as Engineering. */
   stream?: 'Engineering' | 'Medical' | 'Design' | 'Law' | 'Sciences' | 'Commerce';
@@ -110,8 +111,6 @@ export interface Profile {
   /** The student ticked the WhatsApp consent box; the time they did. Unticking clears both. */
   whatsapp?: boolean;
   whatsappAt?: string;
-  /** Onboarding only: picked exams the student unticked for alerts. Every other picked exam becomes a follow when onboarding ends. */
-  alertsOff?: string[];
   /** Where the student is: class 11, class 12, or finished class 12 ('other'). Older profiles saved 'dropper', read as 'other'. */
   classLevel: '11' | '12' | 'other';
   homeState: string;

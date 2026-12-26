@@ -9,45 +9,12 @@ import { ensureMainExams, withStream } from '../lib/streams';
 import type { AppState, Profile } from '../lib/types';
 import { Alerts } from '../screens/Alerts';
 import { Profile as ProfileScreen } from '../screens/Profile';
-import { ALERTS_QUESTION, CORE_QUESTIONS, emptyProfile, questionsFor, validPhone } from '../screens/questions';
+import { CORE_QUESTIONS, emptyProfile } from '../screens/questions';
 
 const plain = (html: string) => html.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
 const base = (): Profile => ({ ...emptyProfile(), name: 'Asha', homeState: 'Delhi' });
 const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
 const screen = (el: ReactElement) => plain(renderToString(createElement(NavContext.Provider, { value: nav }, el)));
-
-describe('onboarding asks for a mobile number and WhatsApp consent', () => {
-  test('the alerts step is last in onboarding only, and needs a valid number', () => {
-    const p = withStream(base(), 'Engineering');
-    const ids = questionsFor(p, { onboarding: true }).map((q) => q.id);
-    expect(ids[ids.length - 1]).toBe('alerts');
-    expect(questionsFor(p).map((q) => q.id)).not.toContain('alerts');
-    expect(ALERTS_QUESTION.valid(p)).toBe(false);
-    expect(ALERTS_QUESTION.valid({ ...p, phone: '98765 43210' })).toBe(true);
-    expect(ALERTS_QUESTION.valid({ ...p, phone: '+91 98765 43210' })).toBe(true);
-    expect(validPhone('12345 67890')).toBe(false);
-    expect(validPhone('98765')).toBe(false);
-  });
-
-  test('picked exams are on for alerts and WhatsApp consent starts unticked', () => {
-    const p = withStream(base(), 'Design');
-    const html = plain(renderToString(createElement(() => ALERTS_QUESTION.render(p, () => {}))));
-    for (const e of Object.keys(p.scores)) expect(html).toContain(e);
-    expect(html).toContain('Also send them on WhatsApp');
-    expect(html).not.toMatch(/type="checkbox"[^>]*checked/);
-  });
-
-  test('unticking an exam in the alerts step keeps it picked but not followed', () => {
-    let p = withStream(base(), 'Engineering');
-    p = { ...p, scores: { ...p.scores, BITSAT: { status: 'upcoming' } }, phone: '9876543210' };
-    const set = (np: Profile) => { p = np; };
-    // Untick JEE Main the way the chip does.
-    set({ ...p, alertsOff: ['JEE Main'] });
-    const follows = Object.keys(p.scores).filter((e) => !(p.alertsOff ?? []).includes(e));
-    expect(follows).toEqual(['BITSAT']);
-    expect(Object.keys(p.scores)).toContain('JEE Main');
-  });
-});
 
 describe('default exams can be removed', () => {
   test('the main exam can be unpicked and is not added back on load', () => {

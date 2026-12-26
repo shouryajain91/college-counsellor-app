@@ -73,7 +73,7 @@ export async function syncAlerts(s: AppState): Promise<SyncResult> {
   let acct = s.account && s.account.phone === phone ? s.account : ai;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!acct) {
-      const r = await post('/api/student', { action: 'register', name: p.name.trim(), phone });
+      const r = await post('/api/student', { action: 'register', name: p.name.trim() || 'Student', phone });
       if (r.status === 0) return { ok: false, why: 'offline' };
       if (r.status !== 200 || !r.json?.id || !r.json?.token) return { ok: false, why: 'server' };
       acct = { id: String(r.json.id), token: String(r.json.token), phone };

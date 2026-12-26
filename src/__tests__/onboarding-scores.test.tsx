@@ -6,6 +6,7 @@ import { Home } from '../screens/Home';
 import { setState } from '../lib/store';
 import { emptyProfile, questionsFor } from '../screens/questions';
 import { STREAMS, withStream } from '../lib/streams';
+import { scoresDue } from '../lib/start';
 import { awaitingScore, nextResult, resultOut } from '../lib/scores';
 
 const plain = (html: string) => html.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
@@ -15,16 +16,14 @@ describe('onboarding does not ask for a score before results are out', () => {
   test('a result still to come gets no score question in onboarding, but stays in the profile', () => {
     const p = withStream(base(), 'Design');
     p.scores = { UCEED: { status: 'upcoming' }, NIFT: { status: 'taken' } };
-    const onb = questionsFor(p, { onboarding: true }).map((q) => q.id);
-    expect(onb).not.toContain('score:UCEED');
-    expect(onb).toContain('score:NIFT');
+    expect(scoresDue(p)).toEqual(['NIFT']);
     expect(questionsFor(p).map((q) => q.id)).toContain('score:UCEED');
   });
 
   test('the exams question says no score is needed yet', () => {
     const p = withStream(base(), 'Engineering');
     p.scores = { 'JEE Main': { status: 'upcoming' } };
-    const q = questionsFor(p, { onboarding: true }).find((x) => x.id === 'exams')!;
+    const q = questionsFor(p).find((x) => x.id === 'exams')!;
     expect(q.why(p)).toMatch(/don't need a score now/);
   });
 
