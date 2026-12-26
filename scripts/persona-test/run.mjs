@@ -123,7 +123,8 @@ function signature() {
   let ui = {};
   try { ui = JSON.parse(localStorage.getItem('college-counsellor:ui:v1') || '{}'); } catch { /* none */ }
   const main = document.querySelector('main.screen') ?? document.querySelector('.app');
-  const t = (main?.innerText ?? '') + '|' + [...document.querySelectorAll('[role="dialog"], .toast, .sheet')].map((e) => e.innerText).join('|');
+  const t = (main?.innerText ?? '') + '|' + [...document.querySelectorAll('[role="dialog"], .toast, .sheet')].map((e) => e.innerText).join('|')
+    + '|' + [...document.querySelectorAll('[role="switch"]')].map((e) => e.getAttribute('aria-checked')).join();
   let h = 0;
   for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
   return {
@@ -587,6 +588,7 @@ async function onboard(page, p, { step, tap, keyboard }) {
       if (await box.inputValue() !== p.phone) find('severe', 'number', `A pasted +91 number became "${await box.inputValue()}"`);
       if (await page.locator('.es-wa-card').getAttribute('aria-checked') !== 'false') find('severe', 'consent', 'WhatsApp alerts are on before the student chose them');
       await tap(page.locator('.es-wa-card'), 'Get alerts on WhatsApp');
+      if (await page.locator('.es-wa-card').getAttribute('aria-checked') !== 'true') find('severe', 'consent', 'Tapping "Get alerts on WhatsApp" does not turn it on');
       if (await page.locator('.wizard input[type="checkbox"]').count()) find('moderate', 'consent', 'A second consent is asked after the WhatsApp choice');
       await step('Onboarding: WhatsApp alerts chosen, number filled in', { wait: 200 });
     } else find('moderate', 'onboarding', `A screen the test doesn't know: "${title}"`);
