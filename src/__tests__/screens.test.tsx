@@ -45,7 +45,7 @@ describe('every screen renders', () => {
       [<CollegeDetail id={iit.id} />, 'Why it fits you'],
       [<Exams />, 'JEE Main'],
       [<ExamDetail exam="JEE Main" />, 'Dates'],
-      [<Scholarships />, 'Any college'],
+      [<Scholarships />, 'Anywhere'],
       [<Alerts />, 'Following'],
       [<Chat />, 'Hello'],
       [<Profile />, 'For your college matches'],

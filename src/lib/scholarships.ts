@@ -137,6 +137,26 @@ const orList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -
 const categoryWords = (t: string) => (/[(]/.test(t) ? t : orList(t.split(/[,/]/).map((x) => x.trim()).filter(Boolean).map((x) => (/^(open|oc|general)$/i.test(x) ? 'General' : x))));
 const statesWords = (t: string) => { const xs = [...new Set(t.split(',').map((x) => stateName(x.trim())).filter(Boolean))]; return xs.length > 4 ? `${xs.length} states, such as ${xs.slice(0, 2).join(' and ')}` : orList(xs); };
 
+/** How a student gets the seat, and the kind of college a scheme pays at, without the counselling bodies' own short forms. */
+export function routePlain(t: string): string {
+  if (/^not management/i.test(t)) return 'a counselling seat, not a management, NRI or spot-round one';
+  if (/^(merit-based|admitted on merit)/i.test(t)) return 'a merit seat, not a management-quota one';
+  if (/^MH CAP\b/.test(t)) return `a seat through CAP, Maharashtra's own admission rounds${/deemed/.test(t) ? ', and not at a deemed or private university' : ''}`;
+  if (/^KEA govt/i.test(t)) return "a government-quota seat through KEA, Karnataka's counselling";
+  if (/^TNEA 7\.5/i.test(t)) return "a seat in the 7.5% quota of TNEA, Tamil Nadu's counselling";
+  if (/^TNEA/i.test(t)) return "a seat through TNEA, Tamil Nadu's counselling";
+  if (/^SNQ/i.test(t)) return 'an SNQ seat, one of the few extra fee-waiver seats in each course';
+  if (/^KSFECMA/i.test(t)) return 'one of the government or low-income seats at a private engineering college';
+  if (/^KCECMA/i.test(t)) return 'one of the government seats at a private engineering college';
+  return t;
+}
+export function collegeKind(t: string): string {
+  if (/^Quality HEI/i.test(t)) return "one on the government's yearly quality list";
+  if (/^on the /i.test(t)) return `one ${t}`;
+  if (/^govt, aided, unaided/i.test(t)) return 'a government, aided or private college, not a deemed or private university';
+  return t;
+}
+
 /** Checks one condition: true, false, or null when the profile can't tell. */
 export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean | null; why: string; /** Met on entry, and has to be kept up each year. */ keep?: boolean;
   /** Worked out from another number the student gave (a rank from a percentile), so near rather than certain. */ est?: boolean;
@@ -146,7 +166,7 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
   switch (field) {
     case 'gender':
       // 'other' is what a profile holds until the student answers, and what "Prefer not to say" saves: neither is a no.
-      return { ok: p.gender === 'other' ? null : p.gender === text, why: `for ${text} students` };
+      return { ok: p.gender === 'other' ? null : p.gender === text, why: text === 'female' ? 'for girls' : text === 'male' ? 'for boys' : `for ${text} students` };
     case 'category': {
       let ok = categoryFit(text ?? '', p.category);
       if (typeof ok === 'string') {
@@ -181,8 +201,12 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       const fit = ctx?.scheme && ctx.college ? coverageAt(ctx.scheme, ctx.college) : null;
       if (fit === 'yes') return { ok: true, why: 'this college is covered' };
       if (fit === 'no') return { ok: false, why: 'this college is not covered' };
-      return { ok: null, why: text && text !== 'yes' ? `${text} (${label})` : label };
+      return { ok: null, why: text && text !== 'yes' ? `the kind of college (${collegeKind(text)})` : label };
     }
+    case 'admission_route':
+      return { ok: null, why: text ? routePlain(text) : label };
+    case 'children_limit':
+      return { ok: null, why: text ?? FIELD_WORDS[field] };
     case 'nfsa_card':
     case 'bpl_card': {
       const why = field === 'nfsa_card' ? 'an NFSA ration card' : 'a BPL card';
@@ -416,12 +440,22 @@ export function describeTier(t: Tier): string {
   switch (t.type) {
     case 'fixed_inr': return `₹${(v ?? 0).toLocaleString('en-IN')}${PER[t.period] ?? ' a year'}`;
     case 'inr_per_month': return `₹${(v ?? 0).toLocaleString('en-IN')} a month`;
-    case 'pct_of_fee': return `${v}% of fees${t.period === 'first_year' ? ' (first year)' : t.period === 'one_time' ? ' (one time)' : t.period === 'semester' ? ' (each semester)' : ''}${t.cap ? `, up to ₹${t.cap.toLocaleString('en-IN')}` : ''}`;
+    case 'pct_of_fee': return `${v}% of fees${t.period === 'first_year' ? ' (first year)' : t.period === 'one_time' ? ' (one time)' : t.period === 'semester' ? ' (each semester)' : ''}${t.cap ? `, up to ₹${t.cap.toLocaleString('en-IN')}${t.period === 'year' ? ' a year' : ''}` : ''}`;
     case 'loan_interest_pct': return v === 100 ? 'Full interest support on education loan' : `${v}% interest support on education loan`;
     case 'fee_becomes_inr': return v === 0 ? 'Fee becomes zero' : `Fee becomes ₹${(v ?? 0).toLocaleString('en-IN')}${t.period === 'semester' ? ' a semester' : t.period === 'first_year' ? ' in first year' : ' a year'}`;
     case 'in_kind': return /credit guarantee|loan/i.test(t.label) ? 'Loan guarantee support' : 'Given as help, not money';
     default: return 'Amount set by the scheme';
   }
+}
+
+/** A level's name as a student would read it: the data also names levels in short forms ("female", "income <= 4.5 lakh"). */
+export function levelName(t: Tier): string {
+  const w = t.label.trim();
+  if (/^(male|boys)$/i.test(w)) return 'Boys';
+  if (/^(female|girls)$/i.test(w)) return 'Girls';
+  const x = w.replace(/<=\s*([\d.]+)\s*L(akh)?\b/gi, 'up to ₹$1 lakh').replace(/<=\s*/g, 'up to ').replace(/>=\s*/g, 'from ').replace(/<\s*/g, 'below ')
+    .replace(/^any income: 75% credit guarantee up to 7\.5 lakh$/i, 'Any income: the government stands guarantee for 75% of a loan up to ₹7.5 lakh');
+  return x.charAt(0).toUpperCase() + x.slice(1);
 }
 
 /** Given by a company or a trust, not a government. */

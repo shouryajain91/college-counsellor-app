@@ -3,7 +3,7 @@
 // schemes for a college in that state, checks each against the profile (lib/scholarships.ts), works out what each one
 // saves over the course, and counts at most one college scheme and one government scheme toward the cost, since
 // government fee schemes don't stack with each other and colleges rarely let their own awards stack.
-import { categoryFit, checkCond, coverageAt, ctxFor, evalScholarship, fitsStream, payments, spanYears } from './scholarships';
+import { categoryFit, checkCond, collegeKind, coverageAt, ctxFor, evalScholarship, fitsStream, payments, routePlain, spanYears } from './scholarships';
 import type { College, Cond, Profile, Scholarship, Tier } from './types';
 import { data, stateName } from './data';
 import { incomeFits, isBcListWord, isMinorityWord } from './personalRules';
@@ -93,7 +93,7 @@ const THEIR_CHOICE = new Set(['selection', 'need_based']);
  *  said with the condition, though the saving stays out of the cost figure until the seat is known. */
 const USUAL_ROUTE = /^(not management|merit-based; not management|admitted on merit, not management|TNEA counselling$|MH CAP\b|KEA govt quota$|a nationally recognised entrance exam$)/i;
 const routeWords = (t: string) => (/^not management/i.test(t) ? 'if you join through counselling, not a management, NRI or spot-round seat'
-  : /^(merit-based|admitted on merit)/i.test(t) ? 'if you get in on merit, not on a management-quota seat' : `if you get your seat through ${t}`);
+  : /^(merit-based|admitted on merit)/i.test(t) ? 'if you get in on merit, not on a management-quota seat' : `if you get ${routePlain(t)}`);
 /** Limits nearly every student leaving school is inside. */
 const USUALLY_MET = new Set(['gap', 'age', 'children_limit']);
 const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
@@ -127,12 +127,12 @@ export function oddsOf(s: Scholarship, t: Tier, p: Profile, c?: College, ask = f
     if (field === 'campus' && !/studied|school|group institution/i.test(text ?? '')) { soft ??= `if you study ${r.why}`; continue; }
     if (field === 'admission_route' && USUAL_ROUTE.test(text ?? '')) { route ??= routeWords(text!); continue; }
     if (USUALLY_MET.has(field)) { soft ??= field === 'gap' ? `if there are ${text}` : field === 'children_limit' ? 'if your family is inside its limit on how many children claim it' : `if you are inside the age limit${text ? ` (${text})` : ''}`; continue; }
-    if (ABOUT_COLLEGE.has(field) && field !== 'campus') { soft ??= text ? `if the college counts as ${text}` : 'if the college qualifies'; continue; }
+    if (ABOUT_COLLEGE.has(field) && field !== 'campus') { soft ??= text ? `if the college counts as ${collegeKind(text)}` : 'if the college qualifies'; continue; }
     const why = field === 'campus' || field === 'year_of_study' ? r.why
       // A course the student's stream doesn't settle (B.Pharm, or only some branches) is theirs to say.
       : field === 'course' ? `whether your course is ${text ?? 'one it covers'}`
       : (field === 'rank' || field === 'percentile') && exam ? (ask && !p.scores[exam] ? `${r.why}, if you take ${exam}` : ask ? `your ${exam} ${field} (it needs ${r.why.replace(`${exam} `, '')})` : `your ${exam} ${field}`)
-      : field === 'admission_route' ? `admission through ${text ?? 'a set route'}`
+      : field === 'admission_route' ? r.why
       : r.why;
     hard ??= why;
     const q = questionFor(cond, p);

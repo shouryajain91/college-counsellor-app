@@ -85,7 +85,7 @@ export function nextQuestions(rows: Row[], p: Profile): Next[] {
     // A government scheme counts at every college, so settling one is worth more than settling one college's own.
     n.set(q, { n: x.n + 1, w: x.w + (r.govt ? 3 : 1) });
   }
-  return [...n.entries()].map(([id, x]) => ({ id, n: x.n, w: x.w * (PERSONAL.has(id) ? 0.4 : 1) }))
+  return [...n.entries()].map(([id, x]) => ({ id, n: x.n, w: x.w * (PERSONAL.has(id) ? 0.4 : id === 'incomeExact' ? 1.5 : 1) }))
     .sort((a, b) => b.w - a.w || a.id.localeCompare(b.id)).map(({ id, n: k }) => ({ id, n: k }));
 }
 
@@ -114,15 +114,25 @@ export function checkAt(c: College, p: Profile): Row[] {
   return schemesAt(c, p).map((s) => checkScheme(s, p, c)).filter((r): r is Row => !!r).sort(byUse);
 }
 
-/** Where a government or trust scheme can be used, in a few words, and at how many of the student's own colleges. */
+/** Why a scheme is not for this student, as a sentence: "Only for ST students. Needs family income up to 2.5 lakh." */
+export function whyNot(no: string[]): string {
+  return no.map((w) => (/^for /.test(w) ? `Only ${w}` : /^income /.test(w) ? `Needs family ${w}` : / domicile$/.test(w) ? `Only for students from ${w.replace(/ domicile$/, '')}`
+    : /^this college /.test(w) ? 'This college is not covered' : /^whether /.test(w) ? `It depends on ${w}` : /^disability (\d+)%\+$/.test(w) ? `Needs a disability of ${w.replace(/\D/g, '')}% or more`
+      : /^first graduate/.test(w) ? 'Only for the first in a family to go to college' : `Needs ${/^[A-Z][a-z]/.test(w) && !/^(JEE|NEET|Class)/.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w}`)).join('. ');
+}
+
+/** Where a government or trust scheme can be used, in a few words, and whether that takes in the student's own colleges. */
 export function whereWords(s: Scholarship, own: College[]): string | null {
   const v = s.cover;
   if (!v) return null;
   const base = v.scope === 'any' ? (s.level === 'state' && !v.outside ? `Any recognised college in ${s.state}` : 'Any recognised college')
     : v.scope === 'list' ? `${v.yes.length.toLocaleString('en-IN')} listed colleges` : 'Some kinds of college';
   const fits = own.map((c) => coverageAt(s, c));
-  const yes = fits.filter((f) => f === 'yes').length;
-  return own.length ? `${base} · ${yes} of your ${own.length}` : base;
+  const yes = fits.filter((f) => f === 'yes').length, n = own.length;
+  if (!n) return base;
+  const yours = yes === n ? (n === 1 ? 'your college too' : `all ${n} of your colleges`) : yes ? `${yes} of your ${n} colleges`
+    : fits.every((f) => f === 'no') ? (n === 1 ? 'not your college' : 'none of your colleges') : `ask your college${n === 1 ? '' : 's'}`;
+  return `${base} · ${yours}`;
 }
 
 /** The colleges the check reads for a student: the ones on their own list, and the ones their scores reach. */

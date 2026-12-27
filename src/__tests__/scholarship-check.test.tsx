@@ -41,7 +41,7 @@ describe('sorting', () => {
   it('treats the usual way in as likely, without counting it', () => {
     const c = { id: 7, name: 'Test College', city: 'Pune', state: 'Maharashtra', tier: '', nirf: null, nirfBand: null, salaryLpa: null, placementPct: null, fee4yLakh: 8, ownership: null, kind: 'Other', feeYears: 4 } as College;
     const s = scheme(9, [cond('admission_route', { text: 'MH CAP' })], { level: 'state', state: 'Maharashtra' });
-    expect(checkScheme(s, student())!.why).toBe('if you get your seat through MH CAP');
+    expect(checkScheme(s, student())!.why).toBe("if you get a seat through CAP, Maharashtra's own admission rounds");
     const v = costAfterAid(c, student(), [s]);
     expect(v.lines[0].odds).toBe('Likely');
     expect(v.lines[0].counted).toBe(false);
@@ -149,7 +149,7 @@ describe('the screen', () => {
     const html = renderToString(<Scholarships />);
     expect(html).toContain('you can go for');
     expect(html).toContain('What is your family');
-    expect(html).toContain('Any college');
+    expect(html).toContain('Anywhere');
     expect(html).not.toContain('Shourya');
   });
 });

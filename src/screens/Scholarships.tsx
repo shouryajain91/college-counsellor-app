@@ -9,7 +9,7 @@ import { QuickAsk } from '../components/QuickAsk';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { collegeById, data } from '../lib/data';
 import { costAfterAid, rupees } from '../lib/aid';
-import { checkAt, checkScheme, OPEN_TO_YOU, ownColleges, reachColleges, runCheck, whereWords, type CollegeRows, type Group, type Row } from '../lib/check';
+import { checkAt, checkScheme, OPEN_TO_YOU, ownColleges, reachColleges, runCheck, whereWords, whyNot, type CollegeRows, type Group, type Row } from '../lib/check';
 import { matchesCollege, shortName } from '../lib/names';
 import { placeOf } from '../lib/format';
 import { canUse } from '../lib/plan';
@@ -24,7 +24,7 @@ const GROUPS: { g: Group; title: string; sub: string }[] = [
   { g: 'likely', title: 'Likely yours', sub: 'You fit so far. One thing still has to come true.' },
   { g: 'apply', title: 'You can apply', sub: 'You fit, but only some of those who apply are picked.' },
   { g: 'ask', title: 'Waiting for an answer', sub: 'Tap one to see what it needs from you.' },
-  { g: 'open', title: 'Check one thing yourself', sub: "The app can't tell this. Ask the college or the scheme." },
+  { g: 'open', title: 'Check one thing yourself', sub: "The app can't settle this one. Open it to see what to check." },
 ];
 const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'To check', no: 'Not for you' };
 const nameOf = (s: Scholarship) => s.name.replace(/ \(company\/trust\)$/, '');
@@ -38,11 +38,12 @@ function amount(t: Tier): string {
   return `${t.value === 100 ? `All your ${what}` : `${t.value}% of ${what}`}${PER[t.period] ?? ''}${t.cap ? `, up to ${rupees(t.cap)}${t.period === 'year' ? ' a year' : ''}` : ''}`;
 }
 /** Why it sits where it does, in one line. */
-function reason(r: Row): string {
+function reason(r: Row, p: Profile): string {
   if (r.group === 'sure') return r.asks.length ? 'More answers could get you a bigger award here' : 'You meet every rule the app can check';
-  if (r.group === 'no') return `It's ${r.no!.join('; ')}`;
+  if (r.group === 'no') return whyNot(r.no!);
   if (r.group === 'ask') { const a = askById.get(r.asks[0]); return `Needs: ${a ? SHORT[a.id] ?? a.title({} as Profile) : `your ${r.asks[0].slice(6)} score`}${r.asks.length > 1 ? ` and ${r.asks.length - 1} more answer${r.asks.length > 2 ? 's' : ''}` : ''}`; }
   const w = r.why ?? '';
+  if (r.group === 'open' && p.classLevel === '11' && /% ?\+ in Class 12/.test(w)) return `Once you have your Class 12 marks: it needs ${w.replace(/%\+ in Class 12/, '% or more')}`;
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
 /** What each question is about, for "Needs: ...". */
@@ -52,14 +53,14 @@ const SHORT: Record<string, string> = {
   sports: 'your sports level', board: 'your Class 12 board', fits: 'your family situation', community: 'your community', bclist: 'your state list',
 };
 
-function SchemeCard({ r, where, onOpen }: { r: Row; where?: string | null; onOpen: () => void }) {
+function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: string | null; onOpen: () => void }) {
   return (
     <button type="button" className={`sc-card g-${r.group}`} onClick={onOpen}>
       <span className={`sch-ic l-${kindOf(r.s)}`}>{ICON[kindOf(r.s)]}</span>
       <span className="sc-card-main">
         <strong className="sc-name">{nameOf(r.s)}</strong>
-        <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
-        <small className="sc-reason">{reason(r)}</small>
+        <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
+        <small className="sc-reason">{reason(r, p)}</small>
         {where && <small className="sc-where"><Building2 size={12} /> {where}</small>}
       </span>
       <ChevronRight size={18} className="sc-go" />
@@ -68,7 +69,7 @@ function SchemeCard({ r, where, onOpen }: { r: Row; where?: string | null; onOpe
 }
 
 const FIRST = 4;
-function GroupList({ rows, where, onOpen }: { rows: Row[]; where?: (r: Row) => string | null; onOpen: (r: Row) => void }) {
+function GroupList({ rows, p, where, onOpen }: { rows: Row[]; p: Profile; where?: (r: Row) => string | null; onOpen: (r: Row) => void }) {
   const [all, setAll] = useState<Partial<Record<Group, boolean>>>({});
   const [noOpen, setNoOpen] = useState(false);
   const no = rows.filter((r) => r.group === 'no');
@@ -81,7 +82,7 @@ function GroupList({ rows, where, onOpen }: { rows: Row[]; where?: (r: Row) => s
         return (
           <section key={g} className="sc-group" id={`sc-${g}`}>
             <div className="sc-group-head"><span className={`sc-dot g-${g}`} /><div><h2>{title} <em>{list.length}</em></h2><small>{sub}</small></div></div>
-            {shown.map((r) => <SchemeCard key={`${r.s.id}-${r.c?.id ?? 0}`} r={r} where={where?.(r)} onOpen={() => onOpen(r)} />)}
+            {shown.map((r) => <SchemeCard key={`${r.s.id}-${r.c?.id ?? 0}`} r={r} p={p} where={where?.(r)} onOpen={() => onOpen(r)} />)}
             {list.length > shown.length && <button type="button" className="btn btn-soft btn-block" onClick={() => setAll({ ...all, [g]: true })}>Show all {list.length}</button>}
           </section>
         );
@@ -89,9 +90,9 @@ function GroupList({ rows, where, onOpen }: { rows: Row[]; where?: (r: Row) => s
       {no.length > 0 && (
         <section className="sc-group">
           <button type="button" className="sc-no-head" aria-expanded={noOpen} onClick={() => setNoOpen(!noOpen)}>
-            <span>Not for you <em>{no.length}</em><small>See which rule leaves you out</small></span><ChevronDown size={18} className={`caret ${noOpen ? 'up' : ''}`} />
+            <span>Not for you <em>{no.length}</em><small>See which rule leaves you out</small></span><ChevronDown size={18} className={`sc-caret ${noOpen ? 'up' : ''}`} />
           </button>
-          {noOpen && no.map((r) => <SchemeCard key={`${r.s.id}-${r.c?.id ?? 0}`} r={r} onOpen={() => onOpen(r)} />)}
+          {noOpen && no.map((r) => <SchemeCard key={`${r.s.id}-${r.c?.id ?? 0}`} r={r} p={p} onOpen={() => onOpen(r)} />)}
         </section>
       )}
     </>
@@ -100,8 +101,10 @@ function GroupList({ rows, where, onOpen }: { rows: Row[]; where?: (r: Row) => s
 
 type Tab = 'any' | 'mine' | 'find';
 /** Where the student was, kept while the app is open: the screen is drawn again when fresh data arrives. */
-const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean } = { tab: 'any', q: '', kind: 'all', hidden: false };
-export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; };
+const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean; /** Answered in this sitting. */ done: number } = { tab: 'any', q: '', kind: 'all', hidden: false, done: 0 };
+/** After this many answers in one sitting the questions fold away, so they never feel like a form. */
+const ENOUGH = 5;
+export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; kept.done = 0; };
 
 export function Scholarships({ from }: { from?: 'chat' } = {}) {
   const nav = useNav();
@@ -110,7 +113,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
   const [tab, setTabState] = useState<Tab>(kept.tab);
   const setTab = (t: Tab) => { kept.tab = t; setTabState(t); };
   const [hidden, setHiddenState] = useState(kept.hidden);
-  const setHidden = (v: boolean) => { kept.hidden = v; setHiddenState(v); };
+  const setHidden = (v: boolean) => { kept.hidden = v; kept.done = 0; setHiddenState(v); };
   const [scheme, setScheme] = useState<{ id: number; c?: number } | null>(null);
   const [college, setCollege] = useState<number | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
@@ -169,17 +172,17 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
           <small>{p.name ? `${p.name.split(' ')[0]}, you can go for` : 'You can go for'}</small>
           <div className="sc-hero-n"><strong>{v.openCount}</strong><span>scholarship{v.openCount === 1 ? '' : 's'}</span></div>
           <div className="sc-hero-row">
-            {(['sure', 'likely', 'apply'] as const).map((g) => (
-              <button key={g} type="button" disabled={!count(g)} onClick={() => go(g)}><strong>{count(g)}</strong><span>{{ sure: 'meet every rule', likely: 'likely', apply: 'can apply' }[g]}</span></button>
+            {(['sure', 'likely', 'apply'] as const).filter(count).map((g) => (
+              <button key={g} type="button" onClick={() => go(g)}><strong>{count(g)}</strong><span>{{ sure: 'meet every rule', likely: 'likely', apply: 'can apply' }[g]}</span></button>
             ))}
           </div>
           <p role="status" className={news ? 'sc-news' : ''}>{news ?? (count('ask') ? `${count('ask')} more ${count('ask') === 1 ? 'waits' : 'wait'} for an answer from you.` : 'Every answer that matters is in.')}</p>
         </div>
 
-        {next && !hidden && <QuickAsk key={next.id} next={next} p={p} left={v.next.length} onDone={save} onSkip={() => skip(next.id)} onHide={() => setHidden(true)} onScore={(e) => setScore(scoreQuestion(e))} />}
-        {next && hidden && <button type="button" className="sc-more-ask" onClick={() => setHidden(false)}><CircleHelp size={18} /><span><strong>{v.next.length} quick question{v.next.length === 1 ? '' : 's'} left</strong><small>Each one settles more scholarships</small></span><ChevronRight size={18} /></button>}
+        {next && !hidden && <QuickAsk key={next.id} next={next} p={p} left={v.next.length} onDone={(x) => { save(x); if (++kept.done >= ENOUGH) setHidden(true); }} onSkip={() => skip(next.id)} onHide={() => setHidden(true)} onScore={(e) => setScore(scoreQuestion(e))} />}
+        {next && hidden && <button type="button" className="sc-more-ask" onClick={() => setHidden(false)}><CircleHelp size={18} /><span><strong>{v.next.length} quick question{v.next.length === 1 ? '' : 's'} left</strong><small>If you like: each one settles more scholarships</small></span><ChevronRight size={18} /></button>}
 
-        <button type="button" className="sc-used" aria-expanded={used} onClick={() => setUsed(!used)}><ListChecks size={16} /><span>Checked with your answers</span><ChevronDown size={16} className={`caret ${used ? 'up' : ''}`} /></button>
+        <button type="button" className="sc-used" aria-expanded={used} onClick={() => setUsed(!used)}><ListChecks size={16} /><span>Checked with your answers</span><ChevronDown size={16} className={`sc-caret ${used ? 'up' : ''}`} /></button>
         {used && (
           <div className="sc-used-list">
             <p className="muted small">From your profile: {p.homeState || 'no home state yet'}, {p.category === 'OPEN' ? 'General' : p.category}, {p.stream ?? 'Engineering'}, Class {p.classLevel === '11' ? 11 : 12}. <button type="button" className="link small" onClick={() => nav.push({ name: 'profile', why: 'Change your state, category or stream here. You come back to your scholarships once it is saved.' })}>Change</button></p>
@@ -191,15 +194,15 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
         )}
 
         <div className="seg sc-seg" ref={listRef}>
-          <button className={tab === 'any' ? 'on' : ''} onClick={() => setTab('any')}>Any college <em>{v.anywhere.filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
-          <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>Your colleges <em>{v.colleges.flatMap((x) => x.rows).filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
-          <button className={tab === 'find' ? 'on' : ''} onClick={() => setTab('find')}>Find one</button>
+          <button className={tab === 'any' ? 'on' : ''} onClick={() => setTab('any')}>Anywhere <em>{v.anywhere.filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
+          <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My colleges <em>{v.colleges.flatMap((x) => x.rows).filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
+          <button className={tab === 'find' ? 'on' : ''} onClick={() => setTab('find')}>Search</button>
         </div>
 
         {tab === 'any' && (
           <>
             <p className="sc-lead">Government and trust scholarships. They go with you to any college they cover.</p>
-            <GroupList rows={v.anywhere} where={(r) => whereWords(r.s, own)} onOpen={(r) => setScheme({ id: r.s.id })} />
+            <GroupList rows={v.anywhere} p={p} where={(r) => whereWords(r.s, own)} onOpen={(r) => setScheme({ id: r.s.id })} />
           </>
         )}
 
@@ -276,7 +279,7 @@ function CollegeSheet({ c, p, onClose, onScheme, onPage }: { c: College; p: Prof
   return (
     <Sheet open onClose={onClose} title={shortName(c)} footer={<button className="btn btn-primary btn-block" onClick={onClose}>Back to scholarships</button>}>
       <p className="sc-lead">{open ? `You can go for ${open} scholarship${open === 1 ? '' : 's'} here.` : 'Nothing here is open to you for sure yet.'}{theirs.length ? '' : " We haven't found a scholarship of the college's own."}</p>
-      <GroupList rows={rows} onOpen={(r) => onScheme(r.s.id)} />
+      <GroupList rows={rows} p={p} onOpen={(r) => onScheme(r.s.id)} />
       <button type="button" className="link" onClick={onPage}>Open the college page <ChevronRight size={14} /></button>
     </Sheet>
   );

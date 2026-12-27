@@ -28,7 +28,8 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   await shot('1-start');
   await shot('1-start-full', true);
   const seen = new Set();
-  for (let i = 0; i < 25 && await page.locator('.sc-ask').count(); i++) {
+  for (let i = 0; i < 25 && await page.locator('.sc-ask, .sc-more-ask').count(); i++) {
+    if (await page.locator('.sc-more-ask').count()) { row.folded = (row.folded ?? 0) + 1; if (row.folded === 1) await shot('3-folded'); await page.locator('.sc-more-ask').click(); }
     const ask = page.locator('.sc-ask');
     const title = (await ask.locator('h2').innerText()).trim(), n = (await ask.locator('.sc-ask-n').innerText()).trim();
     if (seen.has(title)) { errors.push(`${key}: asked twice: ${title}`); break; }
@@ -48,7 +49,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   await page.evaluate(() => scrollTo(0, 0));
   await shot('4-done');
   await shot('4-done-full', true);
-  // The groups on "Any college" add up to the number on its tab.
+  // The groups on "Anywhere" add up to the number on its tab.
   const tabN = Number(await page.locator('.sc-seg button').nth(0).locator('em').innerText());
   let sum = 0;
   for (const g of ['sure', 'likely', 'apply']) if (await page.locator(`#sc-${g} h2 em`).count()) sum += Number(await page.locator(`#sc-${g} h2 em`).innerText());

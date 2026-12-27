@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { Check, CircleHelp, ExternalLink, Info, Repeat, X } from 'lucide-react';
 import { paysFee, questionFor, rupees, saving, type AidLine, type Odds } from '../lib/aid';
-import { checkCond, coverageAt, ctxFor, describeTier, evalTier } from '../lib/scholarships';
+import { whyNot } from '../lib/check';
+import { checkCond, coverageAt, ctxFor, describeTier, evalTier, levelName } from '../lib/scholarships';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
@@ -80,7 +81,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           <span className={`aid-odds o-${no ? 'no' : l.odds.toLowerCase()}`}>{no ? 'Not for you' : ODDS_WORD[l.odds]}</span>
           <small className="muted">{levelWord(l.s)}{l.s.state ? `, ${l.s.state}` : ''}</small>
         </div>
-        <p className="aid-sheet-sum">{no ? <>{amount}.<span className="aid-sheet-why"> It doesn't fit you: <Plain text={no.join('; ')} />.</span></>
+        <p className="aid-sheet-sum">{no ? <>{amount}.<span className="aid-sheet-why"> Not for you: <Plain text={whyNot(no)} />.</span></>
           : l.odds === 'Apply' && l.why ? <>{amount}.<span className="aid-sheet-why"> You can apply: <Plain text={l.why} />.</span></> : l.odds === 'Check' && l.why ? <>{amount}.<span className="aid-sheet-why"> To check first: <Plain text={l.why} />.</span></> : `${amount}${l.why ? `, ${l.why}` : ''}.`}</p>
 
         <h3 className="aid-sheet-h">Amount and levels</h3>
@@ -97,7 +98,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           const bits = [coversWhat(t), PERIOD_WORD[t.period], t.cap ? `up to ${rupees(t.cap)} a ${t.period === 'one_time' ? 'time' : 'year'}` : null].filter(Boolean);
           return (
             <div key={i} className={`aid-level${isMine ? ' on' : ''}`}>
-              <div className="aid-level-top"><strong><Plain text={t.label || (levels.length > 1 ? `Level ${i + 1}` : 'The award')} /></strong>
+              <div className="aid-level-top"><strong><Plain text={levelName(t) || (levels.length > 1 ? `Level ${i + 1}` : 'The award')} /></strong>
                 <span className={`aid-level-tag ${cls}`}>{tag}</span></div>
               <small>{describeTier(t)}{sv.save && r.verdict !== 'Not eligible' ? ` · ${sv.upTo ? 'up to ' : 'about '}${rupees(sv.save)} here over the course` : ''}</small>
               {bits.length > 0 && <small className="muted">{bits.join(' · ')}</small>}
@@ -105,7 +106,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           );
         })}
 
-        <h3 className="aid-sheet-h">{mine.label && levels.length > 1 ? `Who can get "${mine.label}"` : 'Who can get it'}</h3>
+        <h3 className="aid-sheet-h">{levels.length > 1 ? (no ? 'Rules for the closest level' : 'Rules for your level') : 'Who can get it'}</h3>
         <ul className="aid-needs">
           {asks.length === 0 && <li className="ok"><Check size={14} strokeWidth={3} /><span>No conditions are listed for this level.</span></li>}
           {asks.map(({ cond, r }, i) => {
