@@ -91,12 +91,13 @@ describe('UPTAC for a student from another state', () => {
 
 describe('Home and the Scholarships page agree', () => {
   it("a college's own scheme counts only when that college is on the student's list or within reach", async () => {
-    const { evalAll, myScholarships } = await import('../lib/scholarships');
+    const { runCheck } = await import('../lib/check');
     const p = delhi();
-    const college = evalAll(p).find((r) => r.verdict === 'Eligible' && r.s.level === 'college' && r.s.college_ids?.length);
-    if (!college) return;
-    const none = { shortlist: [], follows: { colleges: [] } };
-    expect(myScholarships(p, none, []).some((r) => r.s.id === college.s.id)).toBe(false);
-    expect(myScholarships(p, { shortlist: [college.s.college_ids![0]], follows: { colleges: [] } }, []).some((r) => r.s.id === college.s.id)).toBe(true);
+    const own = data.scholarships.filter((x) => x.level === 'college' && x.college_ids?.length).map((x) => x.college_ids![0]);
+    const id = own.find((c) => runCheck(p, [c], []).colleges.length);
+    if (id == null) return;
+    expect(runCheck(p, [], []).colleges).toHaveLength(0);
+    expect(runCheck(p, [id], []).colleges.map((x) => [x.c.id, x.mine])).toEqual([[id, true]]);
+    expect(runCheck(p, [], [id]).colleges.map((x) => [x.c.id, x.mine])).toEqual([[id, false]]);
   });
 });

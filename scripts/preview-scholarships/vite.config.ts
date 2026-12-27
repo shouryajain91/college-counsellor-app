@@ -9,7 +9,7 @@ export default defineConfig({
   define: { __APP_BUILD__: '"0"', __TEST_APP__: 'true', __NEW_UX__: "false" },
   plugins: [react()],
   build: {
-    outDir: 'dist', emptyOutDir: true, assetsInlineLimit: 100_000_000, cssCodeSplit: false, chunkSizeWarningLimit: 100_000, modulePreload: false,
+    target: 'es2022', outDir: 'dist', emptyOutDir: true, assetsInlineLimit: 100_000_000, cssCodeSplit: false, chunkSizeWarningLimit: 100_000, modulePreload: false,
     rollupOptions: { output: { inlineDynamicImports: true } },
   },
 });
