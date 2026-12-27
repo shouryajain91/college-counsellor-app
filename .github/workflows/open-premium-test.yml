@@ -1,0 +1,28 @@
+name: Open premium test (branch open-premium-test only)
+on:
+  push:
+    branches: [open-premium-test]
+permissions:
+  contents: write
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+      - run: node scripts/open-premium-test/run.mjs
+      - name: Save the pictures
+        if: always()
+        run: |
+          rm -rf /tmp/save && git init -q /tmp/save && cp /tmp/out/* /tmp/save/ && cd /tmp/save
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Open premium walk from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/preview-open-premium"
