@@ -142,7 +142,7 @@ export function whereWords(s: Scholarship, own: College[]): string | null {
   const v = s.cover;
   if (!v) return null;
   const base = v.scope === 'any' ? (s.level === 'state' && !v.outside ? `Any recognised college in ${s.state}` : 'Any recognised college')
-    : v.scope === 'list' ? `${v.yes.length.toLocaleString('en-IN')} listed colleges` : 'Some kinds of college';
+    : v.scope === 'list' && v.yes.length ? `${v.yes.length.toLocaleString('en-IN')} listed colleges` : 'Some kinds of college';
   const fits = own.map((c) => coverageAt(s, c));
   const yes = fits.filter((f) => f === 'yes').length, n = own.length;
   if (!n) return base;
