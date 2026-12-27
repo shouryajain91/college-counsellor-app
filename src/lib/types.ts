@@ -179,9 +179,10 @@ export interface PhoneOnly {
   community?: 'muslim' | 'christian' | 'sikh' | 'buddhist' | 'jain' | 'parsi' | 'none';
   /** What fits the student ([] = none of these). single: one parent died, or raised by one parent; relative: a brother,
    *  sister or parent studied, studies or works at a college they want; teacher: a parent teaches at a school or college;
-   *  worker: a parent is a registered labourer, a beedi, mine, cinema or sanitation worker, or a small farmer;
+   *  worker: a parent is a registered labourer, factory or shop worker, driver, artisan, fisherman or small farmer, or a
+   *  beedi, mine, cinema or sanitation worker; freedom: a parent or grandparent was a freedom fighter;
    *  talent: an NCC certificate, or a state or national award outside sport. */
-  fits?: ('orphan' | 'single' | 'onlygirl' | 'worker' | 'teacher' | 'relative' | 'talent')[];
+  fits?: ('orphan' | 'single' | 'onlygirl' | 'worker' | 'teacher' | 'relative' | 'talent' | 'freedom')[];
   /** The part of a state's backward-class list the student is on, where the state's schemes differ by it. */
   bcList?: string;
   /** The highest level played in a sport: 0 none, 1 district, 2 state, 3 national, 4 international. */

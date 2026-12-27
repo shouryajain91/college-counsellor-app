@@ -25,6 +25,11 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   await page.waitForSelector('.sc-hero', { timeout: 60000 });
   await page.evaluate(() => document.fonts?.ready);
   row.start = await hero();
+  // How long a tap takes to redraw the whole check, on this machine slowed six times to stand in for a cheap phone.
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  row.tapMs = await page.evaluate(async () => { const b = document.querySelectorAll('.sc-seg button'); const t = performance.now(); b[1].click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); b[0].click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); return Math.round((performance.now() - t) / 2); });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await shot('1-start');
   await shot('1-start-full', true);
   const seen = new Set();
@@ -68,6 +73,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     await page.locator('.sc-card, .aid-list-row').first().click();
     await shot('7-college');
     row.college = (await page.locator('.sheet').innerText()).slice(0, 900);
+    row.collegeCards = await page.locator('.sheet .sc-card').count();
     if (await page.locator('.sheet .sc-card').count()) {
       await page.locator('.sheet .sc-card').first().click();
       await page.waitForTimeout(200);
@@ -83,9 +89,23 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   row.find = (await page.locator('.sc-page').innerText()).slice(-900);
   await page.locator('.sc-seg button').nth(0).click();
   if (await page.locator('.sc-no-head').count()) { await page.locator('.sc-no-head').click(); await page.locator('.sc-no-head').scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 420)); await shot('9-not-for-you'); }
+  if (await page.locator('#sc-later').count()) { row.later = await page.locator('#sc-later').innerText(); await page.locator('#sc-later').scrollIntoViewIfNeeded(); await shot('9-closed'); }
+  row.last = await page.locator('.sc-last').allInnerTexts();
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator('.sc-used').click();
   await shot('10-used');
+  // The college page, where the same scholarships come off the cost, and back to the same list.
+  await page.locator('.sc-seg button').nth(1).click();
+  if (await page.locator('.aid-list-row').count()) {
+    await page.locator('.aid-list-row').first().click();
+    await page.locator('.sheet .link').filter({ hasText: 'Open the college page' }).click();
+    await page.waitForTimeout(600);
+    if (await page.locator('.aid-cost').count()) {
+      await page.locator('.aid-cost').scrollIntoViewIfNeeded();
+      row.page = await page.locator('.aid-cost').innerText();
+      await shot('11-college-page');
+    } else errors.push(`${key}: no cost card on the college page`);
+  }
   await ctx.close();
 }
 writeFileSync(path.join(out, 'walk.json'), JSON.stringify({ log, errors }, null, 1));

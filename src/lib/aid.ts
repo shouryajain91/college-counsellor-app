@@ -6,7 +6,7 @@
 import { categoryFit, checkCond, collegeKind, coverageAt, ctxFor, evalScholarship, fitsStream, payments, routePlain, spanYears } from './scholarships';
 import type { College, Cond, Profile, Scholarship, Tier } from './types';
 import { data, stateName } from './data';
-import { incomeFits, isBcListWord, isMinorityWord } from './personalRules';
+import { incomeFits, isBcListWord, isForceWork, isMinorityWord, usuallyMet } from './personalRules';
 import { examInput, hasNumber } from './scores';
 
 /** Sure: every rule is met on what the student told us. Likely: the rules we can check are met, but the score is still an
@@ -44,7 +44,7 @@ const PICKS_AMONG = /company\/trust|\b(Pragati|Saksham|Swanath|Central Sector(?!
 const SET_NUMBER = /(?<!at least )\b(\d[\d,]*|one|two|three|four|five|six|eight|ten) (B\.?\w+ |first-year |outstanding )?(students?|awards?|seats?|sportsperson)\b|\(next \d+\)/i;
 const setNumber = (t: Tier) => SET_NUMBER.test(t.label) || t.conds.some((c) => c[0] !== 'cgpa_continuing' && SET_NUMBER.test(c[4] ?? ''));
 /** Rules about the college or the admission itself, which the student can't answer but the college usually settles. */
-const ABOUT_COLLEGE = new Set(['institution_type', 'campus']);
+const ABOUT_COLLEGE = new Set(['institution_type', 'college_type', 'campus']);
 
 const ODDS_RANK: Record<Odds, number> = { Sure: 0, Likely: 1, Apply: 2, Check: 3 };
 const CLASS12_MARKS = new Set(['class12_pct', 'class12_pcm_pct', 'prev_exam_pct']);
@@ -91,18 +91,19 @@ export function saving(t: Tier, c: College): { save: number | null; upTo: boolea
 const THEIR_CHOICE = new Set(['selection', 'need_based']);
 /** How most students get their seat: state or central counselling, or on merit. A scheme that asks only for that is likely,
  *  said with the condition, though the saving stays out of the cost figure until the seat is known. */
-const USUAL_ROUTE = /^(not management|merit-based; not management|admitted on merit, not management|TNEA counselling$|MH CAP\b|KEA govt quota$|a nationally recognised entrance exam$)/i;
+const ROUTE = /merit|\bCAP\b|convener|counselling|\bKEAM\b|\bKEA\b|\bCENTAC\b|entrance exam|^not (a )?management|not (for )?a management|regular admission|recognised institution/i;
+/** Seats kept for a few (a quota for government-school students, extra waiver seats), or a way in most don't take. */
+const SPECIAL_ROUTE = /\d ?% quota|\d% of|\bSNQ\b|supernumerary|fisherm|\bICAR\b|fee waiver scheme|KSFECMA|KCECMA|lateral entry$|NATA|direct admission|through JEE/i;
+const USUAL_ROUTE = { test: (t: string) => ROUTE.test(t) && !SPECIAL_ROUTE.test(t) };
 const routeWords = (t: string) => (/^not management/i.test(t) ? 'if you join through counselling, not a management, NRI or spot-round seat'
-  : /^(merit-based|admitted on merit)/i.test(t) ? 'if you get in on merit, not on a management-quota seat' : `if you get ${routePlain(t)}`);
-/** Limits nearly every student leaving school is inside. */
-const USUALLY_MET = new Set(['gap', 'age', 'children_limit']);
+  : /^(merit-based|admitted on merit)/i.test(t) ? 'if you get in on merit, not on a management-quota seat' : ((w) => (/^(an?|one|the) /i.test(w) ? `if you get ${w}` : `if this is how you get your seat: ${w}`))(routePlain(t)));
 const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 
 export interface OddsView {
   odds: Odds; why: string | null;
   /** The app's questions that would settle it, and the rules no answer in the app can. */
   asks: string[]; open: string[];
-  /** It hangs on how the student gets the seat. */
+  /** It hangs on how the student gets the seat, or on a rule only they can confirm. */
   seat?: boolean;
 }
 
@@ -115,6 +116,8 @@ export function oddsOf(s: Scholarship, t: Tier, p: Profile, c?: College, ask = f
   let keep: string | null = null;
   let choice: string | null = null;
   let route: string | null = null;
+  /** Rests on a rule only the student or the college can confirm, so its money stays out of the cost. */
+  let loose = false;
   const ctx = { ...ctxFor(s, c), tier: t, ask };
   for (const cond of t.conds) {
     const r = checkCond(cond, p, ctx);
@@ -125,9 +128,11 @@ export function oddsOf(s: Scholarship, t: Tier, p: Profile, c?: College, ask = f
     const [field, exam, , , text] = cond;
     if (THEIR_CHOICE.has(field)) { choice ??= field === 'selection' ? text ?? 'it picks among the students who apply' : 'they look at what your family can afford'; continue; }
     if (field === 'campus' && !/studied|school|group institution/i.test(text ?? '')) { soft ??= `if you study ${r.why}`; continue; }
-    if (field === 'admission_route' && USUAL_ROUTE.test(text ?? '')) { route ??= routeWords(text!); continue; }
-    if (USUALLY_MET.has(field)) { soft ??= field === 'gap' ? `if there are ${text}` : field === 'children_limit' ? 'if your family is inside its limit on how many children claim it' : `if you are inside the age limit${text ? ` (${text})` : ''}`; continue; }
-    if (ABOUT_COLLEGE.has(field) && field !== 'campus') { soft ??= text ? `if the college counts as ${collegeKind(text)}` : 'if the college qualifies'; continue; }
+    if ((field === 'admission_route' && USUAL_ROUTE.test(text ?? '')) || (field === 'quota' && /^not (a )?management/i.test(text ?? ''))) { route ??= routeWords(text!); continue; }
+    if (field === 'after_degree') { soft ??= 'if you pass your degree, because it is paid only then'; loose = true; continue; }
+    const usual = usuallyMet(field, text);
+    if (usual) { soft ??= usual; if (field !== 'gap' && field !== 'age' && field !== 'children_limit') loose = true; continue; }
+    if (ABOUT_COLLEGE.has(field) && field !== 'campus') { if (field === 'college_type') loose = true; soft ??= text ? `if the college counts as ${collegeKind(text)}` : 'if the college qualifies'; continue; }
     const why = field === 'campus' || field === 'year_of_study' ? r.why
       // A course the student's stream doesn't settle (B.Pharm, or only some branches) is theirs to say.
       : field === 'course' ? `whether your course is ${text ?? 'one it covers'}`
@@ -150,7 +155,7 @@ export function oddsOf(s: Scholarship, t: Tier, p: Profile, c?: College, ask = f
   if (setNumber(t)) return say('Apply', 'it goes to a set number of students');
   if (t.type === 'unknown') { open.push('how much it pays, which the scheme sets'); return say('Check', 'the amount is set by the scheme'); }
   if (route) return { ...say('Likely', route), seat: true };
-  if (soft) return say('Likely', soft);
+  if (soft) return { ...say('Likely', soft), ...(loose ? { seat: true } : {}) };
   const estimate = t.conds.find((x) => x[1] && (x[0] === 'rank' || x[0] === 'percentile') && p.scores[x[1]]?.status === 'upcoming');
   if (estimate) return say('Likely', `if your ${estimate[1]} result matches your estimate`);
   // A student still in Class 12 entered the marks they expect, so a marks rule is likely, not sure.
@@ -222,7 +227,7 @@ export const QUESTION_FOR_FIELD: Record<string, string> = {
   first_graduate: 'first', govt_school: 'govt', nfsa_card: 'ration', bpl_card: 'ration', hosteller: 'hostel', defence_ward: 'defence', class12_pcm_pct: 'pcm', gender: 'gender',
   disability_pct: 'disability', disability: 'disability', religion: 'community', minority: 'community', sports: 'sports', board: 'board',
   orphan: 'fits', single_parent: 'fits', single_girl_child: 'fits', sibling_enrolled: 'fits', teacher_ward: 'fits', employee_ward: 'fits', ksrei_ward: 'fits', alumni_ward: 'fits',
-  activities: 'fits', academic_competition: 'fits', ncc: 'fits', parent_work: 'fits', labour_card: 'fits',
+  activities: 'fits', academic_competition: 'fits', ncc: 'fits', parent_work: 'fits', labour_card: 'fits', farmer_family: 'fits', disability_type: 'disability',
 };
 
 /** The question in the app that would settle a rule for this student, or null when they have already answered it, or when
@@ -239,7 +244,8 @@ export function questionFor(cond: Cond, p: Profile): string | null {
     if (ask.split(' or ').some(isMinorityWord)) return p.local?.community ? null : 'community';
     return isBcListWord(ask, p.homeState) && !p.local?.bcList ? 'bclist' : null;
   }
-  const q = QUESTION_FOR_FIELD[field];
+  if (usuallyMet(field, text)) return null;
+  const q = field === 'parent_work' && isForceWork(text ?? '') ? 'defence' : QUESTION_FOR_FIELD[field];
   if (!q || answered(q, p)) return q === 'income' && p.incomeInr != null && !p.local?.incomeExact && incomeFits(p, cond[2], cond[3]) === null ? 'incomeExact' : null;
   // Class 12 marks aren't there yet in Class 11, where the marks question asks for Class 10.
   if (p.classLevel === '11' && (q === 'pcm' || q === 'marks')) return null;

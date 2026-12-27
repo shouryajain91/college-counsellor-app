@@ -15,8 +15,13 @@ jobs:
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Twice: on the live data, and on a trial set of scholarships when one is waiting on the branch preview-scholarship-data.
+    strategy:
+      fail-fast: false
+      matrix:
+        data: [live, trial]
     env:
-      OUT: preview-${{ github.ref_name }}
+      OUT: preview-${{ github.ref_name }}${{ matrix.data == 'trial' && '-trial' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +37,10 @@ jobs:
           mkdir -p /tmp/out
           npm run data
           npx vite-node scripts/pull-full.ts && npm run data
+          if [ "${{ matrix.data }}" = trial ]; then
+            git fetch -q --depth 1 origin preview-scholarship-data && git show FETCH_HEAD:scholarships.json.gz | gunzip > /tmp/trial.json
+            node -e 'const fs=require("fs"),f="src/data/dataset.json",d=JSON.parse(fs.readFileSync(f));d.scholarships=JSON.parse(fs.readFileSync("/tmp/trial.json"));fs.writeFileSync(f,JSON.stringify(d));console.log(d.scholarships.length,"scholarships")'
+          fi
           gzip -c src/data/dataset.json > /tmp/out/dataset.json.gz
       - name: Build the page and walk it
         run: |

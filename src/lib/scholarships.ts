@@ -2,7 +2,7 @@ import { collegeById, cutoffsByCollege, data, stateName } from './data';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import type { College, Cond, Profile, Scholarship, Tier } from './types';
 import { FIELD_WORDS } from './schemeWords';
-import { bcListFits, boardFits, communityFits, familyFits, incomeFits, isBcListWord, isMinorityWord, NOTE_FIELDS, outsideStates, relativeFits, sportsFits, talentFits, workerFits } from './personalRules';
+import { bcListFits, boardFits, communityFits, familyFits, incomeFits, isBcListWord, isMinorityWord, areaFits, isNote, NOTE_FIELDS, outsideStates, relativeFits, sportsFits, stateListFits, talentFits, workerFits } from './personalRules';
 import { jeeMainPercentile, rankFor } from './scores';
 
 export type Verdict = 'Eligible' | 'Possibly' | 'Not eligible';
@@ -139,7 +139,11 @@ const statesWords = (t: string) => { const xs = [...new Set(t.split(',').map((x)
 
 /** How a student gets the seat, and the kind of college a scheme pays at, without the counselling bodies' own short forms. */
 export function routePlain(t: string): string {
-  if (/^not management/i.test(t)) return 'a counselling seat, not a management, NRI or spot-round one';
+  if (/^CAP seat/.test(t)) return `a seat through CAP, Maharashtra's own admission rounds, not a management one${/deemed/.test(t) ? ' or one at a deemed or private university' : ''}`;
+  if (/^seat won on merit/i.test(t)) return 'a merit seat, not a management-quota one';
+  if (/^convener seat/i.test(t)) return 'a convener seat, not a management or spot-round one';
+  if (/^government-quota seat given by KEA/i.test(t)) return "a government-quota seat through KEA, Karnataka's counselling";
+  if (/^not management|not for a management-quota seat$/i.test(t)) return 'a counselling seat, not a management, NRI or spot-round one';
   if (/^(merit-based|admitted on merit)/i.test(t)) return 'a merit seat, not a management-quota one';
   if (/^MH CAP\b/.test(t)) return `a seat through CAP, Maharashtra's own admission rounds${/deemed/.test(t) ? ', and not at a deemed or private university' : ''}`;
   if (/^KEA govt/i.test(t)) return "a government-quota seat through KEA, Karnataka's counselling";
@@ -153,6 +157,7 @@ export function routePlain(t: string): string {
 export function collegeKind(t: string): string {
   if (/^Quality HEI/i.test(t)) return "one on the government's yearly quality list";
   if (/^on the /i.test(t)) return `one ${t}`;
+  if (/^a college on the government's yearly list/i.test(t)) return "one on the government's yearly quality list";
   if (/^govt, aided, unaided/i.test(t)) return 'a government, aided or private college, not a deemed or private university';
   return t;
 }
@@ -163,6 +168,7 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
   /** Something to know, not a rule the student can fail. */ note?: boolean } {
   const [field, exam, min, max, text] = cond;
   const label = FIELD_LABEL[field] ?? field.replace(/_/g, ' ');
+  if (text && isNote(field, text)) return { ok: true, note: true, why: field === 'year_of_study' && /202\d/.test(text) ? `this year's round is for: ${text}` : text };
   switch (field) {
     case 'gender':
       // 'other' is what a profile holds until the student answers, and what "Prefer not to say" saves: neither is a no.
@@ -204,6 +210,8 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       return { ok: null, why: text && text !== 'yes' ? `the kind of college (${collegeKind(text)})` : label };
     }
     case 'admission_route':
+      // Every student here is headed for a first course after school.
+      if (/^first (course|degree)\b/i.test(text ?? '')) return { ok: true, why: text! };
       return { ok: null, why: text ? routePlain(text) : label };
     case 'children_limit':
       return { ok: null, why: text ?? FIELD_WORDS[field] };
@@ -255,6 +263,7 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       // The app is for students about to join, so a first-year rule is met and a later-year one can't be yet.
       if (laterYear(cond)) return { ok: null, why: `it starts after first year${text ? ` (${text.charAt(0).toLowerCase()}${text.slice(1)})` : ''}` };
       if (min != null ? min <= 1 : /^(first year|1st (year|to))/i.test(text ?? '') && !/gap|passed in/i.test(text!)) return { ok: true, why: 'for students starting first year' };
+      if (/first (or|and) second|any year|regular|just passed|(passed|after) Class 12|Class 12 passed|newly admitted|new applicants|in the first year|first year of/i.test(text ?? '') && !/no gap|results/i.test(text!)) return { ok: true, why: text! };
       return { ok: null, why: text ?? label };
     }
     case 'cgpa_continuing':
@@ -278,6 +287,7 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       const why = `for ${text}`;
       // Every student here is headed for a first degree: a rule for any of those is met, one for a later degree or a diploma isn't.
       if (/^(any |all )?(undergraduate (programmes?|courses?|degrees?)|first degree)\b/i.test(text ?? '')) return { ok: true, why };
+      if (/^an? (full-time )?(recognised )?course (of|with)|^an? full-time (recognised )?course/i.test(text ?? '')) return { ok: true, why };
       if (/technical|professional/i.test(text ?? '') && !said.length && ['Engineering', 'Medical', 'Law', 'Design'].includes(streamOf(p)) && !/not count|other degrees/i.test(text!)) return { ok: true, why };
       if (/^(M\.?\s?Tech|MBA|MCA|M\.?\s?Sc|diploma)$/i.test((text ?? '').trim())) return { ok: false, why };
       if (!said.length || !p.stream) return { ok: null, why };
@@ -287,7 +297,13 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
     case 'minority':
       return { ok: communityFits(text ?? 'minority', p), why: `for ${text ?? 'minority'} students`.replace(/students students$/, 'students') };
     case 'community':
-      return { ok: isBcListWord(text ?? '', p.homeState) ? bcListFits(text!, p) : null, why: text ?? label };
+      return { ok: isBcListWord(text ?? '', p.homeState) ? bcListFits(text!, p) : stateListFits(text ?? '', p), why: text ?? label };
+    case 'local_area':
+      return { ok: areaFits(text ?? '', p, ctx?.scheme?.state), why: text ?? label };
+    case 'school':
+      return { ok: /^a college or university recognised/i.test(text ?? '') ? true : null, why: text ?? label };
+    case 'school_state':
+      return { ok: /government school/i.test(text ?? '') && p.govtSchool === false ? false : null, why: text ?? label };
     case 'sports':
       return { ok: sportsFits(text ?? '', p), why: text && text !== 'yes' ? `sports: ${text}` : 'a sports record' };
     case 'activities':
@@ -306,10 +322,13 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       return { ok: relativeFits(text ?? '', p), why: text && text !== 'yes' ? text : FIELD_WORDS[field] ?? label };
     case 'parent_work':
     case 'labour_card':
+    case 'farmer_family':
       return { ok: workerFits(text ?? '', p), why: text ?? label };
     case 'transgender':
+    case 'gender_identity':
       return { ok: p.gender === 'other' ? null : false, why: 'for transgender students' };
     case 'disability':
+    case 'disability_type':
       return { ok: p.disabilityPct === 0 ? false : null, why: text && text !== 'yes' ? text : 'a disability certificate' };
     case 'board':
       return { ok: boardFits(text ?? '', p), why: `${text ?? label}${(text ?? '').split(/\s+/).length >= 4 || /cbse|icse/i.test(text ?? '') ? '' : ' (school board)'}` };
@@ -456,6 +475,23 @@ export function levelName(t: Tier): string {
   const x = w.replace(/<=\s*([\d.]+)\s*L(akh)?\b/gi, 'up to ₹$1 lakh').replace(/<=\s*/g, 'up to ').replace(/>=\s*/g, 'from ').replace(/<\s*/g, 'below ')
     .replace(/^any income: 75% credit guarantee up to 7\.5 lakh$/i, 'Any income: the government stands guarantee for 75% of a loan up to ₹7.5 lakh');
   return x.charAt(0).toUpperCase() + x.slice(1);
+}
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+/** What a scheme's own words say about this year's round: closed for 2026-27, or its last date. A round's year runs to the
+ *  end of May, so "closed for 2026-27" stops counting once colleges admit for the next one. */
+export function roundOf(s: Scholarship, now: Date = new Date()): { closed?: string; last?: Date } {
+  // A date only a news report or a listing site gives is said in the scheme's own text, never acted on.
+  const t = `${s.cover?.apply ?? ''}. ${s.cover?.note ?? ''}`.split(/(?<=[.;])\s+/).filter((x) => !/listing site|news report/i.test(x)).join(' ');
+  const over = (from: number) => now >= new Date(from + 1, 5, 1);
+  const c = /\bclosed for (20\d\d)(-\d\d)?/i.exec(t) ?? /\b(20\d\d)(-\d\d) (?:round|applications) closed on/i.exec(t);
+  if (c && !over(+c[1])) return { closed: c[2] ? `${c[1]}${c[2]}` : `${c[1]}-${String(+c[1] + 1).slice(2)}` };
+  const d = /\b(?:last date|closes on|open until|open up to|by) (?:is )?(\d{1,2}) ([A-Z][a-z]+) (20\d\d)/i.exec(t) ?? /(\d{1,2}) ([A-Z][a-z]+) (20\d\d) as (?:the|its) last date/.exec(t);
+  const m = d ? MONTHS.indexOf(d[2].toLowerCase()) : -1;
+  if (!d || m < 0) return {};
+  const last = new Date(+d[3], m, +d[1], 23, 59);
+  const from = m >= 5 ? +d[3] : +d[3] - 1;
+  return last >= now ? { last } : over(from) ? {} : { closed: `${from}-${String(from + 1).slice(2)}` };
 }
 
 /** Given by a company or a trust, not a government. */

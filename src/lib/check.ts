@@ -5,20 +5,23 @@
 import { answered, oddsOf, saving, schemesAt, type AidLine, type OddsView } from './aid';
 import { collegeById, data, stateName } from './data';
 import { predictAll } from './predict';
-import { checkCond, coverageAt, ctxFor, dayScholarLevel, fitsStream, worth } from './scholarships';
+import { checkCond, coverageAt, ctxFor, dayScholarLevel, fitsStream, roundOf, worth } from './scholarships';
 import type { AppState, College, Profile, Scholarship, Tier } from './types';
 
 /** sure: meets every rule. likely: one thing still has to come true. apply: meets the rules, but they pick among those who
- *  apply. ask: an answer the student hasn't given decides it. open: something the app can't know. no: a rule rules it out. */
-export type Group = 'sure' | 'likely' | 'apply' | 'ask' | 'open' | 'no';
+ *  apply. ask: an answer the student hasn't given decides it. open: something the app can't know. later: the student fits, but this
+ *  year's round has closed. no: a rule rules it out. */
+export type Group = 'sure' | 'likely' | 'apply' | 'ask' | 'open' | 'later' | 'no';
 export interface Row extends AidLine {
   group: Group; c?: College;
   /** Questions in the app that would settle it, and rules none of them can. */
   asks: string[]; open: string[];
   /** Why it is ruled out, in the rule's own words. */
   no?: string[];
+  /** This year's round has closed ("2026-27"), or the last date it is open to. */
+  closed?: string; last?: Date;
 }
-const ORDER: Record<Group, number> = { sure: 0, likely: 1, apply: 2, ask: 3, open: 4, no: 5 };
+const ORDER: Record<Group, number> = { sure: 0, likely: 1, apply: 2, ask: 3, open: 4, later: 5, no: 6 };
 export const OPEN_TO_YOU: Group[] = ['sure', 'likely', 'apply'];
 
 const groupOf = (o: OddsView): Group => (o.odds === 'Sure' ? 'sure' : o.odds === 'Likely' ? 'likely' : o.odds === 'Apply' ? 'apply' : o.asks.length ? 'ask' : 'open');
@@ -56,7 +59,10 @@ export function checkScheme(s: Scholarship, p: Profile, c?: College): Row | null
     return { s, tier: closest.t, odds: 'Check', why: null, save: null, upTo: false, govt: s.level !== 'college', counted: false, group: 'no', asks: [], open: [], no: closest.no, ...(at ? { c: at } : {}) };
   }
   // A better level may still hang on an answer, even where a smaller one is already settled.
+  const round = roundOf(s);
   if (OPEN_TO_YOU.includes(best.group)) best.asks = [...new Set(waiting.filter((x) => x.worth > worth(best!.tier, at)).flatMap((x) => x.asks))];
+  if (round.last) best.last = round.last;
+  if (round.closed) { best.closed = round.closed; if (OPEN_TO_YOU.includes(best.group)) { best.group = 'later'; best.asks = []; } }
   return best;
 }
 
@@ -93,6 +99,16 @@ export function nextQuestions(rows: Row[], p: Profile): Next[] {
 export function runCheck(p: Profile, own: number[], reach: number[], all: Scholarship[] = data.scholarships): Check {
   const anywhere = all.filter((s) => s.level !== 'college' && fitsStream(s, p) && (s.level !== 'state' || stateName(s.state ?? '') === stateName(p.homeState)))
     .map((s) => checkScheme(s, p)).filter((r): r is Row => !!r).sort(byUse);
+  // A scheme only for a named list of colleges is no use yet to a student none of whose colleges is on it.
+  const near = [...own, ...reach];
+  if (near.length) for (const r of anywhere) {
+    const v = r.s.cover;
+    if (!OPEN_TO_YOU.includes(r.group) || v?.scope !== 'list' || near.some((id) => v.yes.includes(id) || v.ask?.includes(id))) continue;
+    const n = v.yes.length + (v.ask?.length ?? 0);
+    r.group = 'open'; r.odds = 'Check'; r.asks = [];
+    r.why = `whether you join a college on its list: it has ${n.toLocaleString('en-IN')}, and none is on your list or in your reach yet`;
+  }
+  anywhere.sort(byUse);
   const byCollege = new Map<number, Scholarship[]>();
   for (const s of all) if (s.level === 'college') for (const id of s.college_ids ?? []) byCollege.set(id, [...(byCollege.get(id) ?? []), s]);
   const mine = new Set(own);

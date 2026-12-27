@@ -119,7 +119,65 @@ export function outsideStates(text: string, p: Profile): boolean | null {
 }
 
 /** Things to know or do, not rules a student can fail: said beside the scheme, never a reason to hold it back. */
-export const NOTE_FIELDS = new Set(['other_aid', 'admission_window', 'exam_phase']);
+export const NOTE_FIELDS = new Set(['other_aid', 'admission_window', 'exam_phase', 'loan', 'board_terms', 'attendance', 'disability_card', 'caste_certificate', 'fee_need']);
+
+/** The same for rules whose words, not their field, say they are only something to know: how long it is paid, what keeps
+ *  it going, when to claim it. */
+export function isNote(field: string, text: string): boolean {
+  switch (field) {
+    case 'branch': return /come first/i.test(text);
+    case 'marks': return /every year|each year|to continue|renewal|join the next class|university exam|latest semester|last year's exam/i.test(text);
+    case 'attempt': return /^paid once|^after a second|one sitting|improvement exam|not for betterment/i.test(text);
+    case 'quota': return /^not for orphan/i.test(text);
+    case 'community': return /^you need an? /i.test(text);
+    case 'admission_route': return /^claim within/i.test(text);
+    // "Class 12 passed in 2025-26" describes this year's round; the next one moves on by a year.
+    case 'year_of_study': return /^not twice|^paid after/i.test(text) || (/202\d/.test(text) && /passed|first year/i.test(text));
+    default: return false;
+  }
+}
+
+/** Limits nearly every student leaving school is inside, said as an "if", or null when a rule isn't one of those. */
+export function usuallyMet(field: string, text: string | null): string | null {
+  const t = text ?? '';
+  switch (field) {
+    case 'gap': return `if there are ${t}`;
+    case 'children_limit': return 'if your family is inside its limit on how many children claim it';
+    case 'family_limit': case 'family': case 'family_assets': return `if your family is inside its limit${t ? ` (${t})` : ''}`;
+    case 'age': return `if you are inside the age limit${t ? ` (${t})` : ''}`;
+    case 'marital': return `if you are ${t || 'not married'}`;
+    case 'year_of_study': return /no gap/i.test(t) ? 'if you join college straight after Class 12, with no gap year' : null;
+    case 'attempt': case 'prev_attempt': case 'marks': case 'other': case 'branch_rule': case 'local_course': return t ? `if this is true for you: ${t}` : null;
+    case 'parent_work': return /^(parents? not|no government|not an? |one of the first)/i.test(t) ? `if this is true for your family: ${t}` : null;
+    case 'local_area': return /^college is/i.test(t) ? `if your ${t}` : /^studying in/i.test(t) ? `if you study${t.slice(8)}` : /^the university is/i.test(t) ? `if ${t}` : null;
+    default: return null;
+  }
+}
+
+/** A rule about where the student is from, settled only where it names a state (the profile holds the home state) or a
+ *  place whose state is known. Never settles where someone's college or school is. */
+export function areaFits(text: string, p: Profile, schemeState?: string | null): boolean | null {
+  if (/^(college is|studying|the university)/i.test(text)) return null;
+  const home = stateName(p.homeState);
+  const m = /^(?:permanent resident of|domicile of|student of|belongs to|native of)\s+(.+?)(?:\s*\(PRTC\))?$/i.exec(text) ?? /^(.+?) domicile$/i.exec(text);
+  if (m) {
+    if (/^the islands$/i.test(m[1])) return schemeState ? stateName(schemeState) === home : null;
+    if (/^[A-Z][A-Za-z&]*( (and )?[A-Z][A-Za-z&]*)*$/.test(m[1])) return stateName(m[1]) === home;
+  }
+  const named: [RegExp, string[]][] = [[/\bLudhiana\b/, ['Punjab']], [/\bMathura\b/, ['Uttar Pradesh']], [/^from any district of Rajasthan/, ['Rajasthan', 'Madhya Pradesh']]];
+  const at = named.find(([re]) => re.test(text));
+  return at && !at[1].includes(home) ? false : null;
+}
+
+/** State lists written out in words ("Kerala's OEC list", "Extremely Backward Class of Bihar", "a Kerala forward community"). */
+export function stateListFits(text: string, p: Profile): boolean | null {
+  const general = p.category === 'OPEN' || p.category === 'EWS';
+  if (/forward/i.test(text)) return general;
+  if (/scheduled tribe/i.test(text)) return p.category === 'ST';
+  return general && /\bOEC\b|\bEBC\b|\bMBC\b|extremely backward|most backward|\bOBC list|dhangar|tea tribes/i.test(text) ? false : null;
+}
+/** A parent's work that the defence question covers rather than the family one. */
+export const isForceWork = (t: string) => /\bRPF\b|havildar/i.test(t);
 
 /** Rules about relatives at the college, or a parent who teaches: a plain no when the student said neither fits. */
 export function relativeFits(text: string, p: Profile): boolean | null {
@@ -140,6 +198,9 @@ export function talentFits(text: string, p: Profile): boolean | null {
 /** Rules about a parent's work: registered labourers, beedi, mine and cinema workers, sanitation workers, small farmers. */
 export function workerFits(text: string, p: Profile): boolean | null {
   const f = p.local?.fits;
-  if (!f || !/worker|labour|farmer|sanitation/i.test(text) || /^not\b/i.test(text)) return null;
+  if (isForceWork(text)) return p.defenceWard === false ? false : null;
+  if (!f || /^(parents? )?not?\b/i.test(text)) return null;
+  if (/freedom fighter/i.test(text)) return f.includes('freedom') ? null : false;
+  if (!/worker|labour|farmer|sanitation|driver|drives|mechanic|weaver|artisan|fisherm|establishment|factory/i.test(text)) return null;
   return f.includes('worker') ? null : false;
 }

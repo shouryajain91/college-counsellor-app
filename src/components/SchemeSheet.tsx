@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Check, CircleHelp, ExternalLink, Info, Repeat, X } from 'lucide-react';
 import { paysFee, questionFor, rupees, saving, type AidLine, type Odds } from '../lib/aid';
 import { whyNot } from '../lib/check';
-import { checkCond, coverageAt, ctxFor, describeTier, evalTier, levelName } from '../lib/scholarships';
+import { checkCond, coverageAt, ctxFor, describeTier, evalTier, levelName, roundOf } from '../lib/scholarships';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
@@ -66,6 +66,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
   const levels = l.s.tiers.map((t) => ({ t, r: evalTier(t, p, ctx), sv: c ? saving(t, c) : { save: null, upTo: false } }));
   const mine = l.tier;
   const cover = l.s.cover;
+  const round = roundOf(l.s);
   const fit = c ? coverageAt(l.s, c) : null;
   const url = cover?.url ?? l.s.url;
   const official = cover?.url ? cover.urlOfficial !== false : null;
@@ -78,11 +79,14 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
       footer={<button className="btn btn-primary btn-block" onClick={onClose}>{back}</button>}>
       <div className="aid-sheet">
         <div className="aid-sheet-top">
-          <span className={`aid-odds o-${no ? 'no' : l.odds.toLowerCase()}`}>{no ? 'Not for you' : ODDS_WORD[l.odds]}</span>
+          <span className={`aid-odds o-${no || round.closed ? 'no' : l.odds.toLowerCase()}`}>{no ? 'Not for you' : round.closed ? 'Closed this year' : ODDS_WORD[l.odds]}</span>
           <small className="muted">{levelWord(l.s)}{l.s.state ? `, ${l.s.state}` : ''}</small>
         </div>
         <p className="aid-sheet-sum">{no ? <>{amount}.<span className="aid-sheet-why"> Not for you: <Plain text={whyNot(no)} />.</span></>
           : l.odds === 'Apply' && l.why ? <>{amount}.<span className="aid-sheet-why"> You can apply: <Plain text={l.why} />.</span></> : l.odds === 'Check' && l.why ? <>{amount}.<span className="aid-sheet-why"> To check first: <Plain text={l.why} />.</span></> : `${amount}${l.why ? `, ${l.why}` : ''}.`}</p>
+
+        {!no && round.closed && <p className="aid-note">Applications for {round.closed} are closed. Look again when the next round opens.</p>}
+        {!no && round.last && <p className="aid-note">Last date this year: {round.last.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
 
         <h3 className="aid-sheet-h">Amount and levels</h3>
         {(cover?.study || cover?.apply) && (
@@ -149,7 +153,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
         )}
 
         {!c || no || onAnswer ? null : l.counted ? <p className="aid-fine">{l.replaced ? 'This is counted in your cost with the sure ones. If the bigger likely one comes through, that takes its place.' : 'This is counted in your cost here.'}</p>
-          : <p className="aid-fine">It isn't counted in your cost above: {l.odds === 'Check' ? 'a detail still needs checking' : l.odds === 'Apply' ? 'it goes to a set number of the students who apply, so it could still be a no' : l.seat ? 'it depends on how you get your seat' : !paysFee(l.tier) ? 'it pays for hostel, mess or travel, not the course fee' : l.upTo ? "we don't have this college's tuition on its own yet" : 'schemes like this usually can\'t be added to the one counted'}.</p>}
+          : <p className="aid-fine">It isn't counted in your cost above: {l.odds === 'Check' ? 'a detail still needs checking' : l.odds === 'Apply' ? 'it goes to a set number of the students who apply, so it could still be a no' : l.seat ? 'it depends on how you get your seat, or on a rule only you can confirm' : !paysFee(l.tier) ? 'it pays for hostel, mess or travel, not the course fee' : l.upTo ? "we don't have this college's tuition on its own yet" : 'schemes like this usually can\'t be added to the one counted'}.</p>}
         {url && (
           <>
             <h3 className="aid-sheet-h">Official notice</h3>

@@ -7,7 +7,7 @@ import { checkScheme, nextQuestions, runCheck } from '../lib/check';
 import { forServer } from '../lib/ai';
 import { applyDoc, localSections } from '../lib/sync';
 import { bcListFits, boardFits, communityFits, familyFits, incomeFits, outsideStates, sportsFits } from '../lib/personalRules';
-import { checkCond } from '../lib/scholarships';
+import { checkCond, roundOf } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
 import { ASKS } from '../screens/scholarAsk';
 import { Scholarships } from '../screens/Scholarships';
@@ -99,6 +99,56 @@ describe('no wrong "no"', () => {
     const o = oddsOf(s, s.tiers[0], student({ classLevel: 'other' }))!;
     expect(o.odds).toBe('Likely');
     expect(o.why).toMatch(/JEE Main rank/);
+  });
+});
+
+describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
+  const of = (c: Cond[], over: Partial<Scholarship> = {}, p = student()) => checkScheme(scheme(40, c, over), p)!;
+  it('reads a merit or counselling seat as likely, and a small quota as something to check', () => {
+    expect(of([cond('admission_route', { text: 'seat won on merit, not management or a similar quota' })]).group).toBe('likely');
+    expect(of([cond('admission_route', { text: "CAP seat (Maharashtra's centralised admission rounds); not management or institute-level seats" })]).group).toBe('likely');
+    expect(of([cond('admission_route', { text: 'ask the college what share of its fee the state pays; not for a management-quota seat' })]).group).toBe('likely');
+    expect(of([cond('admission_route', { text: 'TNEA 7.5% quota' })]).group).toBe('open');
+    expect(of([cond('admission_route', { text: 'SNQ seat given by KEA through KCET' })]).group).toBe('open');
+  });
+  it('does not hold a scheme back over what most students meet, or what is only good to know', () => {
+    for (const c of [cond('attendance', { text: '75% attendance' }), cond('year_of_study', { text: 'first or second year' }), cond('year_of_study', { text: 'first year, Class 12 passed in 2025-26' }), cond('marks', { text: '75% marks every year to continue' })]) expect(of([c]).group, c[4]!).toBe('sure');
+    for (const c of [cond('family_limit', { text: 'at most two children per family' }), cond('marital', { text: 'not married' }), cond('local_area', { text: 'college is in Pune district' }), cond('year_of_study', { text: 'first year, with no gap after Class 12' })]) expect(of([c]).group, c[4]!).toBe('likely');
+    expect(of([cond('year_of_study', { text: 'Second year onwards' })]).group).toBe('open');
+    expect(of([cond('after_degree', { text: 'paid only after you pass your degree' })]).seat).toBe(true);
+  });
+  it('settles where the student is from only when the rule names a state', () => {
+    expect(of([cond('local_area', { text: 'Permanent resident of Assam' })], {}, student({ homeState: 'Assam' })).group).toBe('sure');
+    expect(of([cond('local_area', { text: 'belongs to Punjab' })]).group).toBe('no');
+    expect(of([cond('local_area', { text: 'lives in Ludhiana district' })]).group).toBe('no');
+    expect(of([cond('local_area', { text: 'lives in Ludhiana district' })], {}, student({ homeState: 'Punjab' })).group).toBe('open');
+    expect(of([cond('local_area', { text: 'Class 12 passed in Jamshedpur or Pune' })]).group).toBe('open');
+  });
+  it("reads a parent's work against the right question", () => {
+    const driver = cond('parent_work', { text: 'daughter or ward of a truck driver with a commercial licence' });
+    expect(of([driver]).asks).toEqual(['fits']);
+    expect(of([driver], {}, student({ local: { fits: [] } })).group).toBe('no');
+    expect(of([cond('parent_work', { text: 'child of an RPF or RPSF member below gazetted rank' })]).asks).toEqual(['defence']);
+    expect(of([cond('parent_work', { text: 'parents not in government jobs (Grade IV allowed)' })], {}, student({ local: { fits: [] } })).group).toBe('likely');
+    expect(of([cond('parent_work', { text: 'grandchild of a freedom fighter' })], {}, student({ local: { fits: ['freedom'] } })).group).toBe('open');
+    expect(of([cond('disability_type', { text: 'only for blind students' })], {}, student({ disabilityPct: 0 })).group).toBe('no');
+  });
+  const cover = (apply: string) => ({ cover: { scope: 'any' as const, who: '', yes: [], no: [], apply } });
+  const now = new Date(2026, 11, 27);
+  it('knows a round that has closed from one still open', () => {
+    const at = (t: string, d = now) => roundOf(scheme(41, [], cover(t)), d);
+    expect(at('On the portal. Closed for 2026-27 on 15 December 2026.').closed).toBe('2026-27');
+    expect(at('On the portal. Closed for 2026-27 on 15 December 2026.', new Date(2027, 6, 1)).closed).toBeUndefined();
+    expect(at('On the portal. Last date 31 December 2026.').last?.getDate()).toBe(31);
+    expect(at('On the portal. Last date 31 December 2026.', new Date(2027, 0, 2)).closed).toBe('2026-27');
+    expect(at('Portal. A news report gave 21 October 2026 as the last date.')).toEqual({});
+    expect(at('Portal. The 2025-26 round closed on 28 November 2025; 2026-27 dates were not found.')).toEqual({});
+  });
+  it('sets a closed one apart, and does not count it', () => {
+    const y = new Date().getMonth() >= 5 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+    const s = scheme(42, [], cover(`On the portal. Closed for ${y}-${String(y + 1).slice(2)} on 1 June ${y}.`));
+    expect(checkScheme(s, student())!.group).toBe('later');
+    expect(runCheck(student(), [], [], [s]).openCount).toBe(0);
   });
 });
 

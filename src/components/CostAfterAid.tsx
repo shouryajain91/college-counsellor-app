@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ChevronRight, Wallet } from 'lucide-react';
 import { costAfterAid, missingFields, rupees, tuitionUnknown, type AidLine } from '../lib/aid';
-import { describeTier } from '../lib/scholarships';
+import { describeTier, roundOf } from '../lib/scholarships';
 import type { College, Profile } from '../lib/types';
 import { ODDS_WORD, SchemeSheet } from './SchemeSheet';
 import { useNav } from './ui';
@@ -30,7 +30,9 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
   const v = costAfterAid(c, p);
   if (!v.lines.length) return null;
   const counted = v.lines.filter((l) => l.counted);
-  const extra = v.lines.filter((l) => !l.counted);
+  // What the student can go for now, then what still needs checking; a round that has closed is left to the Scholarships page.
+  const extra = v.lines.filter((l) => !l.counted && !roundOf(l.s).closed);
+  const more = extra.slice(4), firmMore = more.filter((l) => l.odds !== 'Check').length;
   const asks = missingFields(v.lines, p).size;
   const drop = v.fee != null && v.afterLikely != null && v.afterLikely < v.fee;
   return (
@@ -52,9 +54,9 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
       {counted.map((l) => <Line key={l.s.id} l={l} onOpen={() => setOpen(l)} />)}
       {extra.length > 0 && (
         <>
-          <p className="aid-also">Also open to you{counted.length ? ', but they usually can\'t be added to the ones above' : ''}:</p>
+          <p className="aid-also">{extra[0].odds === 'Check' ? 'To check' : 'Also open to you'}{counted.length ? ', but they usually can\'t be added to the ones above' : ''}:</p>
           {extra.slice(0, 4).map((l) => <Line key={l.s.id} l={l} onOpen={() => setOpen(l)} />)}
-          {extra.length > 4 && <small className="muted">and {extra.length - 4} more on the Scholarships page</small>}
+          {more.length > 0 && <small className="muted">{firmMore ? `And ${firmMore} more you can go for` : 'And'}{more.length > firmMore ? `${firmMore ? ', and ' : ' '}${more.length - firmMore} to check` : ''}. The Scholarships page has them all.</small>}
         </>
       )}
       {asks > 0 && (

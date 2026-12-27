@@ -2,7 +2,7 @@
 // what the student can do about each, and asks one question at a time, only while the answer changes something. Nothing
 // here leaves the screen: a question, a scheme and a college's list all open over it and close back to it.
 import { useMemo, useRef, useState } from 'react';
-import { BadgeIndianRupee, Building2, ChevronDown, ChevronRight, CircleHelp, Landmark, ListChecks, School, Search, Wallet } from 'lucide-react';
+import { BadgeIndianRupee, Building2, CalendarClock, ChevronDown, ChevronRight, CircleHelp, Landmark, ListChecks, School, Search, Wallet } from 'lucide-react';
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
 import { QuickAsk } from '../components/QuickAsk';
@@ -25,8 +25,9 @@ const GROUPS: { g: Group; title: string; sub: string }[] = [
   { g: 'apply', title: 'You can apply', sub: 'You fit, but only some of those who apply are picked.' },
   { g: 'ask', title: 'Waiting for an answer', sub: 'Tap one to see what it needs from you.' },
   { g: 'open', title: 'Check one thing yourself', sub: "The app can't settle this one. Open it to see what to check." },
+  { g: 'later', title: 'Closed for this year', sub: 'You fit, but this round is over. Look again when the next one opens.' },
 ];
-const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'To check', no: 'Not for you' };
+const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'To check', later: 'Closed this year', no: 'Not for you' };
 const nameOf = (s: Scholarship) => s.name.replace(/ \(company\/trust\)$/, '');
 const kindOf = (s: Scholarship): 'govt' | 'trust' | 'college' => (s.level === 'college' ? 'college' : isTrust(s) ? 'trust' : 'govt');
 const ICON = { govt: <Landmark size={18} />, trust: <BadgeIndianRupee size={18} />, college: <School size={18} /> };
@@ -41,6 +42,7 @@ function amount(t: Tier): string {
 function reason(r: Row, p: Profile): string {
   if (r.group === 'sure') return r.asks.length ? 'More answers could get you a bigger award here' : 'You meet every rule the app can check';
   if (r.group === 'no') return whyNot(r.no!);
+  if (r.group === 'later') return `This year's applications (${r.closed}) are closed`;
   if (r.group === 'ask') { const a = askById.get(r.asks[0]); return `Needs: ${a ? SHORT[a.id] ?? a.title({} as Profile) : `your ${r.asks[0].slice(6)} score`}${r.asks.length > 1 ? ` and ${r.asks.length - 1} more answer${r.asks.length > 2 ? 's' : ''}` : ''}`; }
   const w = r.why ?? '';
   if (r.group === 'open' && p.classLevel === '11' && /% ?\+ in Class 12/.test(w)) return `Once you have your Class 12 marks: it needs ${w.replace(/%\+ in Class 12/, '% or more')}`;
@@ -61,6 +63,8 @@ function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: strin
         <strong className="sc-name">{nameOf(r.s)}</strong>
         <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
         <small className="sc-reason">{reason(r, p)}</small>
+        {r.last && r.group !== 'no' && <small className="sc-last"><CalendarClock size={12} /> Last date {r.last.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</small>}
+        {r.closed && r.group !== 'later' && r.group !== 'no' && <small className="sc-last"><CalendarClock size={12} /> Closed for {r.closed}</small>}
         {where && <small className="sc-where"><Building2 size={12} /> {where}</small>}
       </span>
       <ChevronRight size={18} className="sc-go" />
@@ -202,7 +206,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
 
         {tab === 'any' && (
           <>
-            <p className="sc-lead">Government and trust scholarships. They go with you to any college they cover.</p>
+            <p className="sc-lead">Government and trust scholarships. You apply for most of them after you join a college they cover.</p>
             <GroupList rows={v.anywhere} p={p} where={(r) => whereWords(r.s, own)} onOpen={(r) => setScheme({ id: r.s.id })} />
           </>
         )}
