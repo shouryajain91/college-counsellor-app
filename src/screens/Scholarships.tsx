@@ -148,7 +148,8 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
     const rows = (k: typeof v) => [...k.anywhere, ...k.colleges.flatMap((x) => x.rows)];
     const up = after.openCount - before.openCount;
     const out = rows(after).filter((r) => r.group === 'no').length - rows(before).filter((r) => r.group === 'no').length;
-    const bits = [up > 0 ? `${up} more you can go for` : up < 0 ? `${-up} fewer you can go for` : null, out > 0 ? `${out} ruled out` : null].filter(Boolean);
+    const settled = rows(before).filter((r) => r.group === 'ask').length - rows(after).filter((r) => r.group === 'ask').length;
+    const bits = [up > 0 ? `${up} more you can go for` : up < 0 ? `${-up} fewer you can go for` : null, out > 0 ? `${out} ruled out` : null, !up && out <= 0 && settled > 0 ? `${settled} settled, nothing new for you` : null].filter(Boolean);
     setNews(bits.length ? `${bits.join(', ')}.` : 'Saved. Nothing changed for you.');
   };
   const skip = (id: string) => { setNews(null); setState((x) => ({ ...x, profile: { ...p, local: { ...p.local, skipped: [...new Set([...(p.local?.skipped ?? []), id])] } } })); };

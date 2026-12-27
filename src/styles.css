@@ -1382,7 +1382,7 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sc-used { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; min-height: 40px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 650; color: #35557c; }
 .sc-caret { flex-shrink: 0; color: var(--brand); transition: transform .2s; } .sc-caret.up { transform: rotate(180deg); }
 .sc-seg button { white-space: nowrap; }
-.sc-used-list .chip-on { color: #1d5a94; border-color: rgba(55, 138, 221, .38); background: linear-gradient(150deg, #fff, #e6f2fe 60%, #d6e9fc); box-shadow: inset 0 1px 0 #fff; }
+.sc-page .chip-on { color: #1d5a94; border-color: rgba(55, 138, 221, .38); background: linear-gradient(150deg, #fff, #e6f2fe 60%, #d6e9fc); box-shadow: inset 0 1px 0 #fff; }
 .sc-used-list { margin-top: -8px; } .sc-used-list p { margin: 0 0 8px; }
 .sc-seg em, .sc-group h2 em, .sc-no-head em { font-style: normal; font-weight: 750; font-size: 12px; padding: 1px 7px; border-radius: 999px; color: #1f5f9f; background: linear-gradient(135deg, #e3f0fd, #d2e6fa); }
 .sc-lead { margin: 0; font-size: 13.5px; color: #4b5d73; }
