@@ -1,0 +1,42 @@
+ok   open-premium: Home sells and limits nothing
+ok   open-fresh: Home sells and limits nothing
+ok   open-ended: Home sells and limits nothing
+ok   open-premium: Colleges, For you sells and limits nothing
+ok   open-fresh: Colleges, For you sells and limits nothing
+ok   open-ended: Colleges, For you sells and limits nothing
+ok   open-premium: Colleges, after 7 searches sells and limits nothing
+ok   open-fresh: Colleges, after 7 searches sells and limits nothing
+ok   open-ended: Colleges, after 7 searches sells and limits nothing
+ok   open-premium: Scholarships sells and limits nothing
+ok   open-fresh: Scholarships sells and limits nothing
+ok   open-ended: Scholarships sells and limits nothing
+ok   open-premium: 5 of 5 chat questions went through
+ok   open-premium: Chat sells and limits nothing
+ok   open-fresh: 5 of 5 chat questions went through
+ok   open-fresh: Chat sells and limits nothing
+ok   open-ended: 5 of 5 chat questions went through
+ok   open-ended: Chat sells and limits nothing
+ok   open-premium: My profile sells and limits nothing
+ok   open-premium: the student's own plan is untouched
+ok   open-premium: no page errors 
+ok   open-fresh: My profile sells and limits nothing
+ok   open-fresh: the student's own plan is untouched
+ok   open-fresh: no page errors 
+ok   open-ended: My profile sells and limits nothing
+ok   open-ended: the student's own plan is untouched
+ok   open-ended: no page errors 
+ok   switch down, trial over, first launch: still open
+ok   switch missing, trial over, first launch: still open
+ok   locked again: the next launch shows the free plan
+ok   locked-ended: Home shows "Free plan"
+ok   locked-ended: Colleges, For you shows "Unlock with Premium"
+ok   locked-ended: Colleges, after 7 searches shows "free searches"
+ok   locked-ended: Scholarships shows "Premium checks"
+ok   locked-ended: 3 of 5 chat questions went through
+ok   locked-ended: Chat shows "free chats"
+ok   locked-ended: My profile shows "Free plan"
+ok   locked again: the limits and Premium offers are back
+ok   locked, then offline: stays locked
+ok   unlocked again: opens on the next launch
+ok   welcome page says everything is free right now
+0 failed
