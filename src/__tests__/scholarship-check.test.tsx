@@ -133,7 +133,7 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
     expect(of([cond('parent_work', { text: 'grandchild of a freedom fighter' })], {}, student({ local: { fits: ['freedom'] } })).group).toBe('open');
     expect(of([cond('disability_type', { text: 'only for blind students' })], {}, student({ disabilityPct: 0 })).group).toBe('no');
   });
-  const cover = (apply: string) => ({ cover: { scope: 'any' as const, who: '', yes: [], no: [], apply } });
+  const cover = (apply: string): Partial<Scholarship> => ({ cover: { scope: 'any' as const, who: '', yes: [], no: [], ask: [], apply } });
   const now = new Date(2026, 11, 27);
   it('knows a round that has closed from one still open', () => {
     const at = (t: string, d = now) => roundOf(scheme(41, [], cover(t)), d);

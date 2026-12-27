@@ -41,7 +41,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     seen.add(title);
     if (i === 1) await shot('2-question');
     if (/any of these fit/.test(title)) { await shot('3-ticks'); await ask.locator('.btn-primary').click(); }
-    else if (await ask.locator('.sc-num').count()) { await ask.locator('input').fill(/Rupees|income/i.test(await ask.innerText()) ? (key === 'arjun' ? '1200000' : key === 'asha' ? '390000' : '180000') : '86'); await ask.locator('button[type=submit]').click(); }
+    else if (await ask.locator('.sc-num').count()) { await ask.locator('input').fill(/Rupees|income/i.test(await ask.innerText()) ? (key === 'arjun' ? '1200000' : key === 'asha' || key === 'meera' ? '390000' : '180000') : '86'); await ask.locator('button[type=submit]').click(); }
     else if (await ask.locator('.sc-opt').count()) {
       const want = /income/.test(title) ? '₹2.5 to 4.5 lakh' : /girl or a boy/.test(title) ? 'Girl' : /government school/.test(title) && key === 'fatima' ? 'Yes' : /hostel/.test(title) ? 'Yes' : null;
       const opt = want ? ask.locator('.sc-opt').filter({ hasText: want }) : ask.locator('.sc-opt').filter({ hasText: /^(No|Neither|None of these|CBSE)$/ });
