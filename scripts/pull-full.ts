@@ -4,7 +4,7 @@
 // scripts/build-data.mjs bundles the sample as before. Run: npx vite-node scripts/pull-full.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { EXAM_INPUTS } from '../src/lib/data';
-import { aggregateCutoffs, applyFees, FEE_SELECT, LIVE_KEY, LIVE_URL, toCollege, toEvent, toExam, toScholarship, type CutoffRow, type FeeRow } from '../src/lib/live';
+import { addCoverage, aggregateCutoffs, applyFees, FEE_SELECT, LIVE_KEY, LIVE_URL, toCollege, toEvent, toExam, toScholarship, type CutoffRow, type FeeRow } from '../src/lib/live';
 import type { CalEvent, Route, Scholarship, Unit } from '../src/lib/types';
 
 const PAGE = 1000;
@@ -47,6 +47,8 @@ const events = (await getAll<Parameters<typeof toEvent>[0]>('calendar_events?sel
   .map(toEvent).filter((e): e is CalEvent => e != null);
 const scholarships = (await getAll<Parameters<typeof toScholarship>[0]>('scholarships?select=id,name,level,state,college_id,tiers,url&order=id'))
   .map(toScholarship).filter((s): s is Scholarship => s != null);
+// Which colleges each government scheme covers, so a first open before live data arrives doesn't show closed schemes.
+await addCoverage(fetch, scholarships);
 const colleges = (await getAll<Parameters<typeof toCollege>[0]>(
   'colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&order=id',
 )).map(toCollege).filter((c) => c.name);

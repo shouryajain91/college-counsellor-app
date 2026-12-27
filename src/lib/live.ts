@@ -312,7 +312,7 @@ export function toCoverage(r: CoverageRow): Coverage | null {
 
 /** Which colleges each government scheme covers. A separate, optional read: if the server has no such table yet, the
  *  schemes show as before. */
-async function addCoverage(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
+export async function addCoverage(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
   try {
     const rows = await getAll<CoverageRow>(f, 'scholarship_coverage?select=scheme_id,scope,who,not_who,study,apply,note,outside,yes_ids,no_ids,ask_ids,url,url_official,list_url,relax,checked_on&order=scheme_id', signal);
     const byId = new Map(rows.map((r) => [r.scheme_id, toCoverage(r)]));
