@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { NavContext, Sheet, Chip, type Nav } from '../components/ui';
+import { setPremiumOpen } from '../lib/openAccess';
 import { setState } from '../lib/store';
 import { Paywall } from '../screens/Paywall';
 import { ScoreSheet } from '../screens/ScoreSheet';
@@ -44,6 +45,7 @@ describe('main buttons stay on screen', () => {
   });
 
   it('the Premium page pins its buttons', () => {
+    setPremiumOpen(false);
     expect(html(<Paywall reason="predictor" />)).toMatch(/class="sticky-cta"><button class="btn btn-primary[^"]*">.*Start Premium/);
   });
 });

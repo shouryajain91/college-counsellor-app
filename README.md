@@ -10,6 +10,7 @@ A student app for choosing colleges in India, with an admin screen. Built with R
 - **Counsellor chat:** type "JEE Main rank 25000, OBC, from Rajasthan, CSE under 15 lakh" and get reach, good and safe colleges. Works offline, no AI service needed.
 - **Profile** used across every feature.
 - **Freemium:** 7-day trial with everything; then 5 searches and 3 chats a day and 3 follows free. Premium ₹199/month or ₹999/year. All of these are editable in Admin.
+- **Open to everyone for now (since 27 Dec 2026):** while `premium_open` in the database's `app_flags` table is true, every premium feature is open to every student and nothing is on sale (`src/lib/openAccess.ts`). Set it to false to bring the plan above back; phones follow the next time the app opens, with no new build.
 - **Admin:** only in a staff copy of the app (`STAFF_BUILD=1 npm run build`). The app students download has no admin screen; staff use the CC Admin app.
 
 ## Not live yet (by design for this version)

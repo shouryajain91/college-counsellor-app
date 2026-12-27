@@ -484,7 +484,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       )}
       {!near && (state || isPlace(q.trim(), pool)) && <p className="note small"><button className="link small" onClick={() => setNear(true)}>Also show colleges within {NEAR_KM} km</button></p>}
 
-      {blocked ? (
+      {blocked && st.tier === 'free' ? (
         <LockCard title="That's today's free searches" body={`The free plan includes ${s.settings.freeSearchesPerDay} searches a day. Premium gives unlimited searches.`} reason="search" />
       ) : (
         <>

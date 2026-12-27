@@ -7,6 +7,7 @@ import { freshState, resetState, setState } from '../lib/store';
 import { withStream } from '../lib/streams';
 import type { Profile } from '../lib/types';
 import { getListShown, getRowScroll, resetUi, setListShown, setRowScroll } from '../lib/ui';
+import { setPremiumOpen } from '../lib/openAccess';
 import { chanceCourse, matches } from '../lib/why';
 import type { Prediction } from '../lib/predict';
 import { Colleges } from '../screens/Colleges';
@@ -24,7 +25,7 @@ const use = (profile: Profile, plan: ReturnType<typeof freshState>['plan'] = pre
 /** Each short card's own markup, up to the next card. */
 const compactCards = (h: string) => h.split('match-compact').slice(1);
 
-afterEach(() => { resetState(); pushed.length = 0; });
+afterEach(() => { setPremiumOpen(true); resetState(); pushed.length = 0; });
 
 describe('the For you groups', () => {
   it('shows a heading per group with its count, what it means and See all, over a sideways row of short cards', () => {
@@ -69,6 +70,7 @@ describe('the For you groups', () => {
   });
 
   it('on the free plan shows three cards in all, and a Premium card in each row', () => {
+    setPremiumOpen(false);
     use(engineer(), free());
     const h = html(<Colleges mode="foryou" />);
     expect(compactCards(h)).toHaveLength(3);

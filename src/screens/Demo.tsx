@@ -4,6 +4,7 @@ import { ChanceBadge } from '../components/ui';
 import { collegeById, data } from '../lib/data';
 import { fmtShort, fmtNum, todayISO } from '../lib/format';
 import { examTimeline } from '../lib/notify';
+import { usePremiumOpen } from '../lib/openAccess';
 import { chanceFor } from '../lib/predict';
 import { hostOf } from '../lib/sources';
 import { useStore } from '../lib/store';
@@ -41,6 +42,7 @@ const SLIDES = ['you', 'colleges', 'dates', 'help'] as const;
 export function Demo({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0);
   const trialDays = useStore((x) => x.settings.trialDays);
+  const open = usePremiumOpen();
   const slide = SLIDES[i];
   const last = i === SLIDES.length - 1;
   const cols = slide === 'colleges' ? demoColleges() : [];
@@ -107,7 +109,7 @@ export function Demo({ onDone }: { onDone: () => void }) {
               <p className="demo-bubble me">Which NITs can I get Computer Science at?</p>
               <p className="demo-bubble">Here are the NITs where Computer Science closed after your rank last year, and the ones that are a stretch.</p>
             </div>
-            <p className="fine">Everything is free for {trialDays} days.</p>
+            <p className="fine">{open ? 'Everything is free right now.' : `Everything is free for ${trialDays} days.`}</p>
           </>
         )}
       </div>

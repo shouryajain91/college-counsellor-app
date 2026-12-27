@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bell, GraduationCap, MessageCircle, Search, Wallet } from 'lucide-react';
 import { Progress } from '../components/ui';
 import { cutoffsByCollege, data } from '../lib/data';
+import { usePremiumOpen } from '../lib/openAccess';
 import { routeInStream, streamOf } from '../lib/streams';
 import { missing, resumeStart, startSteps, type Asked } from '../lib/start';
 import { getState, setState, useStore } from '../lib/store';
@@ -37,6 +38,7 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
   // Every screen starts at the top, so the question itself is never scrolled out of view (tester, 21 Dec).
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [step]);
   const trialDays = useStore((x) => x.settings.trialDays);
+  const open = usePremiumOpen();
 
   useEffect(() => {
     if (!finding) return;
@@ -90,7 +92,7 @@ export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => voi
             <button className="link" onClick={() => setDemo(true)}>See an example</button>
             <button className="link" onClick={() => setRestore(true)}>I've used this app before</button>
           </div>
-          <p className="fine">A few taps and your mobile number. Everything is free for {trialDays} days.</p>
+          <p className="fine">A few taps and your mobile number. {open ? 'Everything is free right now.' : `Everything is free for ${trialDays} days.`}</p>
         </div>
       </div>
     );

@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse, reply } from '../lib/chat';
 import { data } from '../lib/data';
+import { setPremiumOpen } from '../lib/openAccess';
 import { activateDemoPremium, canUse, consume, planStatus } from '../lib/plan';
 import { chanceFor, predictAll, predictCollege, quotaApplies } from '../lib/predict';
 import { checkCond, evalAll } from '../lib/scholarships';
@@ -116,6 +117,9 @@ describe('chat', () => {
 });
 
 describe('freemium plan', () => {
+  // The plan as it works when premium isn't open to everyone (lib/openAccess.ts).
+  beforeEach(() => setPremiumOpen(false));
+  afterEach(() => setPremiumOpen(true));
   const day = 86400000;
   it('starts in the trial with everything open', () => {
     const now = new Date('2026-12-11T10:00:00');

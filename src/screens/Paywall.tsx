@@ -29,6 +29,23 @@ export function Paywall({ reason }: { reason?: string }) {
     nav.back();
   };
 
+  // Everything is open (lib/openAccess.ts): nothing to buy. Only a phone reopened on this page gets here.
+  if (st.tier === 'open') {
+    return (
+      <>
+        <TopBar title="Premium" back />
+        <div className="page paywall">
+          <div className="pw-hero"><Crown size={34} /></div>
+          <h2>Everything is open and free right now</h2>
+          <ul className="ticks">
+            {(Object.keys(FEATURE_COPY) as Feature[]).map((f) => <li key={f}><span><Check size={14} strokeWidth={3} /></span>{FEATURE_COPY[f]}</li>)}
+          </ul>
+          <div className="sticky-cta"><button className="btn btn-primary btn-block btn-lg" onClick={nav.back}>Carry on</button></div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <TopBar title="Premium" back />

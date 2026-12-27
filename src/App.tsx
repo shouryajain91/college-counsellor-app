@@ -7,6 +7,7 @@ import { listenForReminderTaps, showNow, syncReminders } from './lib/notify';
 import { accountOf, fetchAnnouncements, syncNow } from './lib/sync';
 import { fetchServerAlerts, harvestNow } from './lib/inbox';
 import { alertsKey, syncAlerts } from './lib/alerts';
+import { refreshPremiumOpen, usePremiumOpen } from './lib/openAccess';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
 import { screensForLink } from './lib/applink';
@@ -110,6 +111,7 @@ export default function App() {
   const follows = useStore((x) => x.follows);
   const routesKey = useStore((x) => routesKeyFor(x.profile));
   const dataVersion = useLiveStatus().version;
+  usePremiumOpen(); // every screen draws again when the switch changes
   const [stack, setStack] = useState<Screen[]>(() => savedStack() ?? [{ name: 'home' }]);
   const [toast, setToast] = useState<string | null>(null);
   const [adminFromWelcome, setAdminFromWelcome] = useState(false);
@@ -188,6 +190,13 @@ export default function App() {
   useEffect(() => {
     void refreshLive(getState().profile);
   }, [routesKey]);
+
+  // Is everything open to every student, or do the trial and free limits apply? Asked on launch and on coming back.
+  useEffect(() => {
+    void refreshPremiumOpen();
+    const sub = CapApp.addListener('resume', () => { void refreshPremiumOpen(); });
+    return () => { void sub.then((h) => h.remove()); };
+  }, []);
 
   // A tapped date reminder opens the page the date comes from.
   useEffect(() => listenForReminderTaps(), []);

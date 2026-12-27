@@ -186,6 +186,7 @@ export function PlanBanner() {
   const nav = useNav();
   const s = useStore((x) => x);
   const st = planStatus(s);
+  if (st.tier === 'open') return <div className="banner b-premium"><Sparkles size={16} /> Everything in the app is open and free for you right now</div>;
   if (st.tier === 'premium') return <div className="banner b-premium"><Crown size={16} /> Premium is on{s.plan.premiumKind ? ` (${s.plan.premiumKind}, test mode)` : ''}</div>;
   if (st.tier === 'trial') {
     return (

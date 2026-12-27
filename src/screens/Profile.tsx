@@ -187,7 +187,7 @@ export function Profile({ why }: { why?: string } = {}) {
         <MovePhone />
         <Section title="More">
           <div className="plist">
-            {st.tier !== 'premium' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
+            {st.tier !== 'premium' && st.tier !== 'open' && <button className="prow" onClick={() => nav.push({ name: 'paywall' })}><span className="ic-row"><Crown size={18} /> Premium</span><ChevronRight size={18} /></button>}
             <button className="prow" onClick={() => nav.push({ name: 'shortlist' })}><span className="ic-row"><Heart size={18} /> My colleges and exams</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'privacy' })}><span className="ic-row"><ShieldCheck size={18} /> Privacy: where your details go</span><ChevronRight size={18} /></button>

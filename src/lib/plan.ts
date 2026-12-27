@@ -1,7 +1,9 @@
 import { daysBetween, todayISO } from './format';
+import { premiumOpen } from './openAccess';
 import type { AppState } from './types';
 
-export type Tier = 'trial' | 'free' | 'premium';
+/** 'open': everything is open to every student for now (lib/openAccess.ts), whatever their own plan says. */
+export type Tier = 'open' | 'trial' | 'free' | 'premium';
 export type Feature = 'search' | 'chat' | 'predictor' | 'scholarshipPredictor' | 'alerts';
 
 export interface PlanStatus { tier: Tier; trialDaysLeft: number; searchesLeft: number; chatsLeft: number; alertsLeft: number }
@@ -12,7 +14,7 @@ export function planStatus(s: AppState, now = new Date()): PlanStatus {
   const premium = plan.premiumUntil != null && Date.parse(plan.premiumUntil) > now.getTime();
   const used = Math.max(0, daysBetween(plan.installedAt.slice(0, 10), today));
   const trialDaysLeft = Math.max(0, settings.trialDays - used);
-  const tier: Tier = premium ? 'premium' : trialDaysLeft > 0 ? 'trial' : 'free';
+  const tier: Tier = premiumOpen() ? 'open' : premium ? 'premium' : trialDaysLeft > 0 ? 'trial' : 'free';
   const usage = plan.usage.date === today ? plan.usage : { date: today, searches: 0, chats: 0 };
   const unlimited = tier !== 'free';
   const following = s.follows.exams.length + s.follows.colleges.length;
@@ -38,6 +40,8 @@ export function canUse(s: AppState, f: Feature, now = new Date()): boolean {
 }
 
 export function consume(s: AppState, kind: 'searches' | 'chats', now = new Date()): AppState {
+  // Nothing is counted while everything is open, so today's use isn't held against a student the day limits return.
+  if (premiumOpen()) return s;
   const today = todayISO(now);
   const usage = s.plan.usage.date === today ? s.plan.usage : { date: today, searches: 0, chats: 0 };
   return { ...s, plan: { ...s.plan, usage: { ...usage, [kind]: usage[kind] + 1 } } };
