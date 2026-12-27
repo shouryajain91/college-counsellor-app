@@ -1,0 +1,130 @@
+// The scholarship check (Shourya, 27 Dec: "a more user friendly tool for a user to check scholarships that he is
+// eligible for"). It sorts every scheme by what the student can do about it, in the same words and by the same rules as
+// the college page (lib/aid.ts), and works out which single question settles the most of what is left, so the app asks
+// only what changes the answer.
+import { answered, oddsOf, saving, schemesAt, type AidLine, type OddsView } from './aid';
+import { collegeById, data, stateName } from './data';
+import { predictAll } from './predict';
+import { checkCond, coverageAt, ctxFor, dayScholarLevel, fitsStream, worth } from './scholarships';
+import type { AppState, College, Profile, Scholarship, Tier } from './types';
+
+/** sure: meets every rule. likely: one thing still has to come true. apply: meets the rules, but they pick among those who
+ *  apply. ask: an answer the student hasn't given decides it. open: something the app can't know. no: a rule rules it out. */
+export type Group = 'sure' | 'likely' | 'apply' | 'ask' | 'open' | 'no';
+export interface Row extends AidLine {
+  group: Group; c?: College;
+  /** Questions in the app that would settle it, and rules none of them can. */
+  asks: string[]; open: string[];
+  /** Why it is ruled out, in the rule's own words. */
+  no?: string[];
+}
+const ORDER: Record<Group, number> = { sure: 0, likely: 1, apply: 2, ask: 3, open: 4, no: 5 };
+export const OPEN_TO_YOU: Group[] = ['sure', 'likely', 'apply'];
+
+const groupOf = (o: OddsView): Group => (o.odds === 'Sure' ? 'sure' : o.odds === 'Likely' ? 'likely' : o.odds === 'Apply' ? 'apply' : o.asks.length ? 'ask' : 'open');
+
+/** What rules a level out, or [] when nothing does. */
+function against(s: Scholarship, t: Tier, p: Profile, c?: College): string[] {
+  if (s.level === 'state' && s.state && stateName(s.state) !== stateName(p.homeState)) return [`${s.state} domicile`];
+  const ctx = { ...ctxFor(s, c), tier: t, ask: true };
+  const out = t.conds.map((x) => checkCond(x, p, ctx)).filter((r) => r.ok === false).map((r) => r.why);
+  if (p.hosteller && dayScholarLevel(t, s)) out.push('for day scholars');
+  return [...new Set(out)];
+}
+
+/** One scheme for this student: its best level, or why none fits. Read at a college when one is given. */
+export function checkScheme(s: Scholarship, p: Profile, c?: College): Row | null {
+  const at = c ?? (s.level === 'college' && s.college_ids?.length ? collegeById.get(s.college_ids[0]) : undefined);
+  if (!s.tiers.length) return null;
+  let best: Row | null = null;
+  const waiting: { asks: string[]; worth: number }[] = [];
+  let closest: { t: Tier; no: string[] } | null = null;
+  for (const t of s.tiers) {
+    const no = against(s, t, p, at);
+    if (no.length) { if (!closest || no.length < closest.no.length) closest = { t, no }; continue; }
+    // A government scheme is judged on its own rules here; which colleges it covers is said beside it.
+    const o = oddsOf(s, t, p, at, true);
+    if (!o) continue;
+    const sv = at ? saving(t, at) : { save: null, upTo: false };
+    const w = worth(t, at);
+    const row: Row = { s, tier: t, odds: o.odds, why: o.why, save: sv.save, upTo: sv.upTo, govt: s.level !== 'college', counted: false, group: groupOf(o), asks: o.asks, open: o.open, ...(o.seat ? { seat: true } : {}), ...(at ? { c: at } : {}) };
+    if (o.asks.length) waiting.push({ asks: o.asks, worth: w });
+    if (!best || ORDER[row.group] < ORDER[best.group] || (row.group === best.group && w > worth(best.tier, at))) best = row;
+  }
+  if (!best) {
+    if (!closest) return null;
+    return { s, tier: closest.t, odds: 'Check', why: null, save: null, upTo: false, govt: s.level !== 'college', counted: false, group: 'no', asks: [], open: [], no: closest.no, ...(at ? { c: at } : {}) };
+  }
+  // A better level may still hang on an answer, even where a smaller one is already settled.
+  if (OPEN_TO_YOU.includes(best.group)) best.asks = [...new Set(waiting.filter((x) => x.worth > worth(best!.tier, at)).flatMap((x) => x.asks))];
+  return best;
+}
+
+const byUse = (a: Row, b: Row) => ORDER[a.group] - ORDER[b.group] || worth(b.tier, b.c) - worth(a.tier, a.c) || a.s.name.localeCompare(b.s.name);
+
+export interface CollegeRows { c: College; /** On the student's own list, not only within reach. */ mine: boolean; rows: Row[] }
+export interface Next { id: string; /** Schemes the answer helps settle. */ n: number }
+export interface Check {
+  /** Government and trust schemes, which work at any college they cover. */
+  anywhere: Row[];
+  /** Colleges with a scholarship of their own that isn't ruled out. */
+  colleges: CollegeRows[];
+  next: Next[];
+  /** Everything open to the student: government schemes, and the colleges' own on their list or within reach. */
+  openCount: number;
+}
+
+/** Asked after the everyday ones, because they are more personal. */
+const PERSONAL = new Set(['community', 'fits', 'disability', 'bclist']);
+/** Only useful once there is a rough answer to refine. */
+export function nextQuestions(rows: Row[], p: Profile): Next[] {
+  const n = new Map<string, { n: number; w: number }>();
+  for (const r of rows) for (const q of r.asks) {
+    if (answered(q, p) || p.local?.skipped?.includes(q)) continue;
+    const x = n.get(q) ?? { n: 0, w: 0 };
+    // A government scheme counts at every college, so settling one is worth more than settling one college's own.
+    n.set(q, { n: x.n + 1, w: x.w + (r.govt ? 3 : 1) });
+  }
+  return [...n.entries()].map(([id, x]) => ({ id, n: x.n, w: x.w * (PERSONAL.has(id) ? 0.4 : 1) }))
+    .sort((a, b) => b.w - a.w || a.id.localeCompare(b.id)).map(({ id, n: k }) => ({ id, n: k }));
+}
+
+/** The whole check. `own` are the colleges on the student's list, `reach` the ones their scores reach, best first. */
+export function runCheck(p: Profile, own: number[], reach: number[], all: Scholarship[] = data.scholarships): Check {
+  const anywhere = all.filter((s) => s.level !== 'college' && fitsStream(s, p) && (s.level !== 'state' || stateName(s.state ?? '') === stateName(p.homeState)))
+    .map((s) => checkScheme(s, p)).filter((r): r is Row => !!r).sort(byUse);
+  const byCollege = new Map<number, Scholarship[]>();
+  for (const s of all) if (s.level === 'college') for (const id of s.college_ids ?? []) byCollege.set(id, [...(byCollege.get(id) ?? []), s]);
+  const mine = new Set(own);
+  const colleges: CollegeRows[] = [];
+  for (const id of new Set([...own, ...reach])) {
+    const c = collegeById.get(id);
+    const list = byCollege.get(id);
+    if (!c || !list) continue;
+    const rows = list.map((s) => checkScheme(s, p, c)).filter((r): r is Row => !!r).sort(byUse);
+    if (rows.some((r) => r.group !== 'no')) colleges.push({ c, mine: mine.has(id), rows });
+  }
+  colleges.sort((a, b) => Number(b.mine) - Number(a.mine) || byUse(a.rows[0], b.rows[0]));
+  const collegeRows = colleges.flatMap((x) => x.rows);
+  return { anywhere, colleges, next: nextQuestions([...anywhere, ...collegeRows], p), openCount: [...anywhere, ...collegeRows].filter((r) => OPEN_TO_YOU.includes(r.group)).length };
+}
+
+/** Everything that can apply at one college: its own schemes and the government ones that cover it. */
+export function checkAt(c: College, p: Profile): Row[] {
+  return schemesAt(c, p).map((s) => checkScheme(s, p, c)).filter((r): r is Row => !!r).sort(byUse);
+}
+
+/** Where a government or trust scheme can be used, in a few words, and at how many of the student's own colleges. */
+export function whereWords(s: Scholarship, own: College[]): string | null {
+  const v = s.cover;
+  if (!v) return null;
+  const base = v.scope === 'any' ? (s.level === 'state' && !v.outside ? `Any recognised college in ${s.state}` : 'Any recognised college')
+    : v.scope === 'list' ? `${v.yes.length.toLocaleString('en-IN')} listed colleges` : 'Some kinds of college';
+  const fits = own.map((c) => coverageAt(s, c));
+  const yes = fits.filter((f) => f === 'yes').length;
+  return own.length ? `${base} · ${yes} of your ${own.length}` : base;
+}
+
+/** The colleges the check reads for a student: the ones on their own list, and the ones their scores reach. */
+export const ownColleges = (s: Pick<AppState, 'shortlist' | 'follows'>, p: Profile): number[] => [...new Set([...s.shortlist, ...s.follows.colleges, ...(p.applications ?? []).map((a) => a.c)])];
+export const reachColleges = (p: Profile): number[] => predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id);

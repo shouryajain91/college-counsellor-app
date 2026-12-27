@@ -2,6 +2,8 @@ import { collegeById, cutoffsByCollege, data, stateName } from './data';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import type { College, Cond, Profile, Scholarship, Tier } from './types';
 import { FIELD_WORDS } from './schemeWords';
+import { bcListFits, boardFits, communityFits, familyFits, incomeFits, isBcListWord, isMinorityWord, NOTE_FIELDS, outsideStates, relativeFits, sportsFits, talentFits, workerFits } from './personalRules';
+import { jeeMainPercentile, rankFor } from './scores';
 
 export type Verdict = 'Eligible' | 'Possibly' | 'Not eligible';
 export interface TierResult { tier: Tier; verdict: Verdict; reasons: string[]; unknowns: string[] }
@@ -43,7 +45,7 @@ const COURSE_WORDS: [Stream, RegExp][] = [
 ];
 
 /** The college and scheme a condition is read at, so rules about the college itself (which campus) can be settled. */
-export interface CondCtx { college?: College; scheme?: Scholarship; /** The level the condition belongs to. */ tier?: Tier }
+export interface CondCtx { /** The scholarship check (lib/check.ts): a rule nobody has asked the student about stays open instead of being taken as a no. */ ask?: boolean; college?: College; scheme?: Scholarship; /** The level the condition belongs to. */ tier?: Tier }
 
 /** Rules the student meets (or not) before joining. A level that has one of these is decided at admission, so a grade
  *  rule beside it is only what keeps the award going. */
@@ -130,22 +132,36 @@ export function campusFit(text: string, ctx: CondCtx | undefined): boolean | nul
   return atPlace(place, c);
 }
 
+/** "SC,ST" as "SC or ST", and the first two of a long list of states with how many more there are. */
+const orList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`);
+const categoryWords = (t: string) => (/[(]/.test(t) ? t : orList(t.split(/[,/]/).map((x) => x.trim()).filter(Boolean).map((x) => (/^(open|oc|general)$/i.test(x) ? 'General' : x))));
+const statesWords = (t: string) => { const xs = [...new Set(t.split(',').map((x) => stateName(x.trim())).filter(Boolean))]; return xs.length > 4 ? `${xs.length} states, such as ${xs.slice(0, 2).join(' and ')}` : orList(xs); };
+
 /** Checks one condition: true, false, or null when the profile can't tell. */
-export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean | null; why: string; /** Met on entry, and has to be kept up each year. */ keep?: boolean } {
+export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean | null; why: string; /** Met on entry, and has to be kept up each year. */ keep?: boolean;
+  /** Worked out from another number the student gave (a rank from a percentile), so near rather than certain. */ est?: boolean;
+  /** Something to know, not a rule the student can fail. */ note?: boolean } {
   const [field, exam, min, max, text] = cond;
   const label = FIELD_LABEL[field] ?? field.replace(/_/g, ' ');
   switch (field) {
     case 'gender':
-      return { ok: p.gender === text, why: `for ${text} students` };
+      // 'other' is what a profile holds until the student answers, and what "Prefer not to say" saves: neither is a no.
+      return { ok: p.gender === 'other' ? null : p.gender === text, why: `for ${text} students` };
     case 'category': {
-      const ok = categoryFit(text ?? '', p.category);
-      return typeof ok === 'string' ? { ok: null, why: `whether you count as ${ok}` } : { ok, why: `category ${text}` };
+      let ok = categoryFit(text ?? '', p.category);
+      if (typeof ok === 'string') {
+        // Each group the category answer doesn't settle, read against the community and state-list answers.
+        const fits = ok.split(' or ').map((w) => (isMinorityWord(w) ? communityFits(w, p) : isBcListWord(w, p.homeState) ? bcListFits(w, p) : null));
+        if (fits.includes(true)) ok = true;
+        else if (fits.every((f) => f === false)) ok = false;
+      }
+      return typeof ok === 'string' ? { ok: null, why: `whether you count as ${ok}` } : { ok, why: `for ${categoryWords(text ?? '')} students` };
     }
     case 'domicile_state':
-      return { ok: (text ?? '').split(',').map((x) => stateName(x.trim())).includes(stateName(p.homeState)), why: `${text} domicile` };
+      return { ok: (text ?? '').split(',').map((x) => stateName(x.trim())).includes(stateName(p.homeState)), why: `for students from ${statesWords(text ?? '')}` };
     case 'income_inr':
       if (p.incomeInr == null) return { ok: null, why: label };
-      return { ok: inRange(p.incomeInr, min, max), why: max != null ? `income up to ${lakh(max)}` : `income above ${lakh(min ?? 0)}` };
+      return { ok: incomeFits(p, min, max), why: max != null ? `income up to ${lakh(max)}` : `income above ${lakh(min ?? 0)}` };
     case 'class12_board_percentile':
     case 'class12_percentile':
       // A percentile is the student's place among everyone in the board, which marks don't tell: 82% can sit outside the top 20%.
@@ -177,16 +193,23 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       if (field === 'bpl_card' && has === 'nfsa') return { ok: null, why };
       return { ok: false, why };
     }
-    case 'disability_pct':
-      if (p.disabilityPct == null) return { ok: false, why: `disability ${min}%+` };
-      return { ok: inRange(p.disabilityPct, min, max), why: `disability ${min}%+` };
+    case 'disability_pct': {
+      const why = min != null ? `disability ${min}%+` : text ?? 'a disability certificate';
+      if (p.disabilityPct == null) return { ok: ctx?.ask ? null : false, why };
+      if (p.disabilityPct === 0) return { ok: false, why };
+      if (min == null && max == null) return { ok: null, why };
+      return { ok: inRange(p.disabilityPct, min, max), why };
+    }
     case 'rank':
     case 'percentile': {
       const s = exam ? p.scores[exam] : undefined;
-      const v = field === 'rank' ? s?.rank : s?.percentile;
-      const what = field === 'rank' ? `${exam} rank ${min ?? 1}-${max ?? 'any'}` : `${exam} percentile ${min}+`;
+      const own = field === 'rank' ? s?.rank : s?.percentile;
+      // JEE Main students give a percentile or a rank; the other is worked out from it.
+      const v = own ?? (exam && s ? (field === 'rank' ? rankFor(exam, s) : exam === 'JEE Main' && s.rank ? jeeMainPercentile(s.rank) : undefined) : undefined);
+      const nice = (n: number) => n.toLocaleString('en-IN');
+      const what = !exam ? text ?? label : field === 'rank' ? `${exam} rank ${min != null && min > 1 ? `${nice(min)} to ` : 'up to '}${max != null ? nice(max) : 'any'}` : `${exam} percentile ${min}+`;
       if (v == null) return { ok: null, why: what };
-      return { ok: inRange(v, min, max), why: what };
+      return { ok: inRange(v, min, max), why: what, ...(own == null ? { est: true } : {}) };
     }
     case 'hosteller': {
       const day = /\bday scholar|^no\b|not in (a|the) hostel/i.test(text ?? '');
@@ -200,7 +223,7 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       if (p.class12PcmPct == null || p.classLevel === '11') return { ok: null, why: label };
       return { ok: inRange(p.class12PcmPct, min, max), why: `${min}%+ in Class 12 PCM` };
     case 'class10_pct': {
-      const v = p.class10Pct ?? (p.classLevel === '11' ? p.class12Pct : undefined);
+      const v = p.local?.class10Pct ?? p.class10Pct ?? (p.classLevel === '11' ? p.class12Pct : undefined);
       if (v == null) return { ok: null, why: label };
       return { ok: inRange(v, min, max), why: `${min}%+ in Class 10` };
     }
@@ -231,11 +254,50 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
       const why = `for ${text}`;
       // Every student here is headed for a first degree: a rule for any of those is met, one for a later degree or a diploma isn't.
       if (/^(any |all )?(undergraduate (programmes?|courses?|degrees?)|first degree)\b/i.test(text ?? '')) return { ok: true, why };
+      if (/technical|professional/i.test(text ?? '') && !said.length && ['Engineering', 'Medical', 'Law', 'Design'].includes(streamOf(p)) && !/not count|other degrees/i.test(text!)) return { ok: true, why };
       if (/^(M\.?\s?Tech|MBA|MCA|M\.?\s?Sc|diploma)$/i.test((text ?? '').trim())) return { ok: false, why };
       if (!said.length || !p.stream) return { ok: null, why };
       return { ok: said.includes(streamOf(p)), why };
     }
+    case 'religion':
+    case 'minority':
+      return { ok: communityFits(text ?? 'minority', p), why: `for ${text ?? 'minority'} students`.replace(/students students$/, 'students') };
+    case 'community':
+      return { ok: isBcListWord(text ?? '', p.homeState) ? bcListFits(text!, p) : null, why: text ?? label };
+    case 'sports':
+      return { ok: sportsFits(text ?? '', p), why: text && text !== 'yes' ? `sports: ${text}` : 'a sports record' };
+    case 'activities':
+    case 'academic_competition':
+    case 'ncc':
+      return { ok: talentFits(text ?? '', p), why: text ?? label };
+    case 'orphan':
+    case 'single_parent':
+    case 'single_girl_child':
+      return { ok: familyFits(field, text ?? '', p), why: text && text !== 'yes' ? text.charAt(0).toLowerCase() + text.slice(1) : FIELD_WORDS[field] ?? label };
+    case 'sibling_enrolled':
+    case 'teacher_ward':
+    case 'employee_ward':
+    case 'ksrei_ward':
+    case 'alumni_ward':
+      return { ok: relativeFits(text ?? '', p), why: text && text !== 'yes' ? text : FIELD_WORDS[field] ?? label };
+    case 'parent_work':
+    case 'labour_card':
+      return { ok: workerFits(text ?? '', p), why: text ?? label };
+    case 'transgender':
+      return { ok: p.gender === 'other' ? null : false, why: 'for transgender students' };
+    case 'disability':
+      return { ok: p.disabilityPct === 0 ? false : null, why: text && text !== 'yes' ? text : 'a disability certificate' };
+    case 'board':
+      return { ok: boardFits(text ?? '', p), why: `${text ?? label}${/board|cbse|icse|school/i.test(text ?? '') ? '' : ' (school board)'}` };
+    case 'domicile_rule':
+    case 'domicile_outside_state':
+      return { ok: outsideStates(text ?? '', p), why: text ?? label };
+    case 'exam_taken': {
+      const named = Object.keys(p.scores).filter((e) => (text ?? '').startsWith(e) || (e === 'CUET UG' && /^CUET\b/.test(text ?? '')));
+      return { ok: named.length && !/chosen|amount|preference/i.test(text ?? '') ? true : null, why: text ?? label };
+    }
     default: {
+      if (NOTE_FIELDS.has(field)) return { ok: true, note: true, why: text ?? label };
       // The rule's own words, with its plain name when the words are too short to say what it is about ("AP Board").
       if (!text || text === 'yes') return { ok: null, why: FIELD_WORDS[field] ?? label };
       return { ok: null, why: text.split(/\s+/).length < 4 ? `${text} (${label})` : text };
@@ -257,6 +319,7 @@ export function evalTier(tier: Tier, p: Profile, ctx?: CondCtx): TierResult {
   if (dayScholarLevel(tier, ctx?.scheme) && p.hosteller) { failed = true; reasons.push('for day scholars'); }
   for (const c of tier.conds) {
     const r = checkCond(c, p, { ...ctx, tier });
+    if (r.note) { reasons.push(`good to know: ${r.why}`); continue; }
     if (r.keep) { reasons.push(`to keep it: ${r.why}`); continue; }
     if (r.ok === false) { failed = true; reasons.push(r.why); }
     else if (r.ok === null) unknowns.push(r.why);
@@ -329,6 +392,8 @@ export function fitsStream(x: Scholarship, p: Profile | null): boolean {
   // A scheme that gives no new awards (the minority merit-cum-means scheme, closed since 2022-23) isn't offered at all.
   if (x.cover?.scope === 'closed') return false;
   const stream = streamOf(p);
+  // AICTE approves technical and management courses, so its schemes never reach an MBBS or law student.
+  if (x.level !== 'college' && /^AICTE\b/.test(x.name) && (stream === 'Medical' || stream === 'Law')) return false;
   const exams = examsOf(stream);
   const examOk = x.tiers.length === 0 || x.tiers.some((t) => t.conds.every((c) => !c[1] || exams.includes(c[1])));
   if (!examOk) return false;
@@ -365,3 +430,6 @@ export function myScholarships(p: Profile, mine: { shortlist: number[]; follows:
   const colleges = new Set([...mine.shortlist, ...mine.follows.colleges, ...reachable]);
   return evalAll(p).filter((r) => r.verdict !== 'Not eligible' && (r.s.level !== 'college' || (r.s.college_ids ?? []).some((id) => colleges.has(id))));
 }
+
+/** Given by a company or a trust, not a government. */
+export const isTrust = (s: Scholarship) => /\(company\/trust\)$/.test(s.name);

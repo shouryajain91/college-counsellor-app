@@ -1,0 +1,94 @@
+// Uses the scholarship check preview the way each made-up student would, at a phone size: answers every question it asks,
+// opens a scheme, a college and a search, and takes pictures. Fails on a page error, a sideways scroll, a question that
+// comes back after its answer, or a list whose numbers don't match the top.
+// node scripts/preview-scholarships/walk.mjs <page.html> <out dir>
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const [file, out] = process.argv.slice(2);
+const browser = await chromium.launch();
+const errors = [], log = {};
+for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`${key}: ${e}`));
+  const shot = async (name, full = false) => {
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(out, `${key}-${name}.png`), fullPage: full });
+    const wide = await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth);
+    if (wide > 0) errors.push(`${key} ${name}: ${wide}px wider than the phone`);
+  };
+  const hero = async () => (await page.locator('.sc-hero').innerText()).replace(/\s+/g, ' ');
+  const row = log[key] = { asked: [] };
+  await page.goto(`file://${path.resolve(file)}#${key}`);
+  await page.waitForSelector('.sc-hero', { timeout: 60000 });
+  await page.evaluate(() => document.fonts?.ready);
+  row.start = await hero();
+  await shot('1-start');
+  await shot('1-start-full', true);
+  const seen = new Set();
+  for (let i = 0; i < 25 && await page.locator('.sc-ask').count(); i++) {
+    const ask = page.locator('.sc-ask');
+    const title = (await ask.locator('h2').innerText()).trim(), n = (await ask.locator('.sc-ask-n').innerText()).trim();
+    if (seen.has(title)) { errors.push(`${key}: asked twice: ${title}`); break; }
+    seen.add(title);
+    if (i === 1) await shot('2-question');
+    if (/any of these fit/.test(title)) { await shot('3-ticks'); await ask.locator('.btn-primary').click(); }
+    else if (await ask.locator('.sc-num').count()) { await ask.locator('input').fill(/Rupees|income/i.test(await ask.innerText()) ? (key === 'arjun' ? '1200000' : key === 'asha' ? '390000' : '180000') : '86'); await ask.locator('button[type=submit]').click(); }
+    else if (await ask.locator('.sc-opt').count()) {
+      const want = /income/.test(title) ? '₹2.5 to 4.5 lakh' : /girl or a boy/.test(title) ? 'Girl' : /government school/.test(title) && key === 'fatima' ? 'Yes' : /hostel/.test(title) ? 'Yes' : null;
+      const opt = want ? ask.locator('.sc-opt').filter({ hasText: want }) : ask.locator('.sc-opt').filter({ hasText: /^(No|Neither|None of these|CBSE)$/ });
+      await ((await opt.count()) ? opt.first() : ask.locator('.sc-opt').last()).click();
+    } else await ask.locator('.link').filter({ hasText: 'Skip' }).click();
+    await page.waitForTimeout(120);
+    row.asked.push(`${n}: ${title} -> ${(await page.locator('.sc-hero p').innerText()).trim()}`);
+  }
+  row.end = await hero();
+  await page.evaluate(() => scrollTo(0, 0));
+  await shot('4-done');
+  await shot('4-done-full', true);
+  // The groups on "Any college" add up to the number on its tab.
+  const tabN = Number(await page.locator('.sc-seg button').nth(0).locator('em').innerText());
+  let sum = 0;
+  for (const g of ['sure', 'likely', 'apply']) if (await page.locator(`#sc-${g} h2 em`).count()) sum += Number(await page.locator(`#sc-${g} h2 em`).innerText());
+  if (tabN !== sum) errors.push(`${key}: the tab says ${tabN}, the groups add up to ${sum}`);
+  // A scheme opens over the list and closes back to it.
+  if (await page.locator('.sc-card').count()) {
+    await page.locator('.sc-card').first().click();
+    await shot('5-scheme');
+    row.scheme = (await page.locator('.sheet').innerText()).slice(0, 1500);
+    await page.locator('.sheet-foot .btn').click();
+    if (await page.locator('.sheet').count()) errors.push(`${key}: the scheme did not close`);
+  }
+  await page.locator('.sc-seg button').nth(1).click();
+  await shot('6-colleges');
+  if (await page.locator('.sc-card, .aid-list-row').count()) {
+    await page.locator('.sc-card, .aid-list-row').first().click();
+    await shot('7-college');
+    row.college = (await page.locator('.sheet').innerText()).slice(0, 900);
+    if (await page.locator('.sheet .sc-card').count()) {
+      await page.locator('.sheet .sc-card').first().click();
+      await page.waitForTimeout(200);
+      if (await page.locator('.sheet').count() !== 2) errors.push(`${key}: the scheme did not open over the college`);
+      await page.locator('.sheet').last().locator('.sheet-foot .btn').click();
+      if (await page.locator('.sheet').count() !== 1) errors.push(`${key}: closing the scheme left the college too`);
+    }
+    await page.locator('.sheet-foot .btn').click();
+  }
+  await page.locator('.sc-seg button').nth(2).click();
+  await page.locator('.search-box input').fill('amity');
+  await shot('8-find');
+  row.find = (await page.locator('.sc-page').innerText()).slice(-900);
+  await page.locator('.sc-seg button').nth(0).click();
+  if (await page.locator('.sc-no-head').count()) { await page.locator('.sc-no-head').click(); await page.locator('.sc-no-head').scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 420)); await shot('9-not-for-you'); }
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('.sc-used').click();
+  await shot('10-used');
+  await ctx.close();
+}
+writeFileSync(path.join(out, 'walk.json'), JSON.stringify({ log, errors }, null, 1));
+for (const [k, r] of Object.entries(log)) { console.log(`\n${k}\n  start: ${r.start}`); r.asked.forEach((x) => console.log('   ', x)); console.log('  end:', r.end); }
+console.log(errors.length ? `ERRORS\n${errors.join('\n')}` : 'no errors');
+await browser.close();
+if (errors.length) process.exitCode = 1;

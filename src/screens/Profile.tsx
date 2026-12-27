@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Bell, ChevronRight, Crown, Heart, Info, Settings2, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { EditSheet } from '../components/EditSheet';
-import { Section, TopBar, useNav } from '../components/ui';
+import { Section, Sheet, TopBar, useNav } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
-import { resetState, useStore } from '../lib/store';
+import { resetState, setState, useStore } from '../lib/store';
 import { adminOn, STAFF } from '../lib/staff';
 import { APP_BUILD } from '../lib/updates';
 import type { Profile as P } from '../lib/types';
@@ -13,6 +13,9 @@ import { PlanBanner } from './Home';
 import { MovePhone } from './Restore';
 import { resetSyncMeta } from '../lib/sync';
 import { PRIVACY_SHORT } from './Privacy';
+import { askById, ASKS, AskInput, KeptLine, type Ask } from './scholarAsk';
+import { BC_LISTS } from '../lib/personalRules';
+import { stateName } from '../lib/data';
 import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
 
 const INCOME = [
@@ -28,10 +31,10 @@ export const EXTRA_QUESTIONS: Question[] = [
     optional: true, valid: () => true,
     render: (p, set) => (
       <div className="choices">{INCOME.map((o) => (
-        <button key={o.v} className={`choice ${p.incomeInr === o.v ? 'on' : ''}`} onClick={() => set({ ...p, incomeInr: o.v })}><span className="choice-dot" /><span className="choice-text"><strong>{o.label}</strong></span></button>
+        <button key={o.v} className={`choice ${p.incomeInr === o.v ? 'on' : ''}`} onClick={() => set({ ...p, incomeInr: o.v, ...(p.local?.incomeExact ? { local: { ...p.local, incomeExact: undefined } } : {}) })}><span className="choice-dot" /><span className="choice-text"><strong>{o.label}</strong></span></button>
       ))}</div>
     ),
-    summary: (p) => INCOME.find((o) => o.v === p.incomeInr)?.label ?? 'Not added',
+    summary: (p) => askById.get('income')!.said(p) ?? 'Not added',
   },
   {
     id: 'marks', title: (p) => (p.classLevel === '11' ? 'What did you score in Class 10?' : 'What did you score (or expect) in Class 12?'),
@@ -111,6 +114,9 @@ export const EXTRA_QUESTIONS: Question[] = [
 /** The scholarship questions that fit this student: PCM marks only for engineering after Class 11. */
 export const extraQuestionsFor = (p: P) => EXTRA_QUESTIONS.filter((q) => q.id !== 'pcm' || (streamOf(p) === 'Engineering' && p.classLevel !== '11'));
 
+/** The scholarship answers kept on this phone only (scholarAsk.tsx), where they fit this student. */
+export const phoneAsksFor = (p: P): Ask[] => ASKS.filter((a) => a.kept === 'phone' && !(a.id === 'marks10' && p.classLevel === '11') && !(a.id === 'bclist' && (!BC_LISTS[stateName(p.homeState)] || p.category === 'SC' || p.category === 'ST')));
+const PHONE_LABEL: Record<string, string> = { marks10: 'Class 10 marks', sports: 'Sports', board: 'Class 12 board', fits: 'Family and awards', community: 'Community', bclist: 'State list' };
 
 function yesNo(id: string, title: string, why: string, key: 'govtSchool' | 'hosteller' | 'defenceWard'): Question {
   return {
@@ -135,6 +141,7 @@ export function Profile({ why }: { why?: string } = {}) {
   const st = planStatus(s);
   const p = s.profile!;
   const [editing, setEditing] = useState<Question | null>(null);
+  const [asking, setAsking] = useState<Ask | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   // Admin exists only in a staff copy of the app (lib/staff.ts). There, pressing and holding the name (or seven quick taps) opens its
   // PIN screen; once the PIN has been entered on this phone, the Admin panel row shows here too. The students' app has none of this.
@@ -158,7 +165,7 @@ export function Profile({ why }: { why?: string } = {}) {
 
   const row = (q: Question) => {
     const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
-    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', goals: 'After college', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', govt: 'Government school', hostel: 'Hostel', defence: 'Defence or police family', disability: 'Disability', pcm: 'Class 12 PCM marks', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
+    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', goals: 'After college', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', govt: 'Government school', hostel: 'Hostel', defence: 'Defence or police family', disability: 'Disability', ration: 'Ration card', pcm: 'Class 12 PCM marks', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
     // A blank exam row says what goes there, so it reads as something to fill in rather than a dead end.
     const blankScore = !!exam && !hasNumber(p.scores[exam]);
     const value = blankScore ? 'Add your rank or score (expected is fine)' : exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
@@ -183,7 +190,11 @@ export function Profile({ why }: { why?: string } = {}) {
         <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
         <div className="plist dc-plist"><button className="prow" onClick={() => nav.push({ name: 'domicile' })}><span><small>Domicile check</small><strong>{p.domicile ? 'See where you count as a home-state student' : 'Check which states count you as their student'}</strong></span><ChevronRight size={18} /></button></div>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
-        <Section title="For scholarships"><div className="plist">{extraQuestionsFor(p).map(row)}</div></Section>
+        <Section title="For scholarships"><div className="plist">{extraQuestionsFor(p).map(row)}</div>
+          <p className="muted small">These stay on this phone. They are not sent to our server or the AI counsellor.</p>
+          <div className="plist">{phoneAsksFor(p).map((a) => (
+            <button key={a.id} className="prow" onClick={() => setAsking(a)}><span><small>{PHONE_LABEL[a.id]}</small><strong className={a.said(p) ? '' : 'muted'}>{a.said(p) ?? 'Not added'}</strong></span><ChevronRight size={18} /></button>
+          ))}</div></Section>
         <MovePhone />
         <Section title="More">
           <div className="plist">
@@ -199,6 +210,13 @@ export function Profile({ why }: { why?: string } = {}) {
         <p className="fine">{PRIVACY_SHORT} <button className="link small" onClick={() => nav.push({ name: 'privacy' })}>Privacy details</button></p>
         <p className="fine">App build {APP_BUILD || 'dev'}{STAFF && !adminUnlocked && <> · <button className="link small" onClick={() => nav.push({ name: 'admin' })}>Admin</button></>}</p>
       </div>
+      {asking && (
+        <Sheet open onClose={() => setAsking(null)} title={asking.title(p)}>
+          <p className="q-hint">{asking.why}</p>
+          <AskInput key={asking.id} a={asking} p={p} onDone={(x) => { setState((st) => ({ ...st, profile: x })); setAsking(null); nav.toast('Saved'); if (why) nav.back(); }} />
+          <p><KeptLine kept={asking.kept} /></p>
+        </Sheet>
+      )}
       <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {
         const matches = !!editing && changesMatches(editing.id) && !EXTRA_QUESTIONS.includes(editing);
         nav.toast(matches ? 'Saved. Your college matches are updated' : 'Saved');

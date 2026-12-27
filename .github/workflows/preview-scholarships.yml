@@ -37,7 +37,7 @@ jobs:
         run: |
           if [ -d scripts/preview-scholarships ]; then
             npx vite build --config scripts/preview-scholarships/vite.config.ts
-            node scripts/preview-start/inline.mjs scripts/preview-scholarships > /tmp/out/page.html
+            node scripts/preview-scholarships/inline.mjs > /tmp/out/page.html
             ls -la /tmp/out
             ! grep -ohiE "shourya[a-z0-9]*" /tmp/out/page.html | grep -viE "^shouryajain91$"
             node scripts/preview-scholarships/walk.mjs /tmp/out/page.html /tmp/out

@@ -166,6 +166,33 @@ export interface Profile {
   applications?: Application[];
   /** Exams the student said they are not taking, so the app stops asking and adding them. */
   notTaking?: string[];
+  /** Scholarship answers that never leave this phone (lib/private.ts takes them out of everything sent). */
+  local?: PhoneOnly;
+}
+
+/**
+ * Answers to the scholarship check that are kept on this phone only: they are more personal than the rest (community,
+ * family), or matter to nothing but scholarships. Each is unset until answered.
+ */
+export interface PhoneOnly {
+  /** A minority community recognised by the central government, or none of them. */
+  community?: 'muslim' | 'christian' | 'sikh' | 'buddhist' | 'jain' | 'parsi' | 'none';
+  /** What fits the student ([] = none of these). single: one parent died, or raised by one parent; relative: a brother,
+   *  sister or parent studied, studies or works at a college they want; teacher: a parent teaches at a school or college;
+   *  worker: a parent is a registered labourer, a beedi, mine, cinema or sanitation worker, or a small farmer;
+   *  talent: an NCC certificate, or a state or national award outside sport. */
+  fits?: ('orphan' | 'single' | 'onlygirl' | 'worker' | 'teacher' | 'relative' | 'talent')[];
+  /** The part of a state's backward-class list the student is on, where the state's schemes differ by it. */
+  bcList?: string;
+  /** The highest level played in a sport: 0 none, 1 district, 2 state, 3 national, 4 international. */
+  sports?: 0 | 1 | 2 | 3 | 4;
+  /** The Class 12 board. home: the home state's board; state: another state's board. */
+  board?: 'cbse' | 'icse' | 'home' | 'state' | 'ib';
+  class10Pct?: number;
+  /** profile.incomeInr is the family's own figure, not the top of a range. */
+  incomeExact?: boolean;
+  /** Scholarship questions the student chose not to answer. */
+  skipped?: string[];
 }
 
 /**

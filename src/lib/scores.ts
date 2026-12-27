@@ -23,6 +23,9 @@ export function rankFromPercentile(pct: number, pool = jeeMainPool()): number {
   return Math.max(1, Math.round(((100 - pct) / 100) * pool));
 }
 
+/** The other way round: the percentile a JEE Main rank works out to. */
+export const jeeMainPercentile = (rank: number, pool = jeeMainPool()): number => Math.round((100 - (rank / pool) * 100) * 100) / 100;
+
 /** The rank to compare with cutoffs: the rank if given, otherwise one estimated from the percentile (JEE Main only). */
 export function rankFor(exam: string, s: ExamScore | undefined): number | undefined {
   if (!s) return undefined;

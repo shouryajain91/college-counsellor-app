@@ -11,9 +11,9 @@ import { dataSourceLine, useLiveStatus } from '../lib/live';
 import { EVENT_KIND, fmtShort, relDays, sureTag, todayISO, placeOf } from '../lib/format';
 import { examTimeline, followedTimeline } from '../lib/notify';
 import { canUse, planStatus } from '../lib/plan';
-import { hasAnyScore, predictAll } from '../lib/predict';
+import { hasAnyScore } from '../lib/predict';
 import { anyExpected, awaitingScore, nextResult } from '../lib/scores';
-import { myScholarships } from '../lib/scholarships';
+import { ownColleges, reachColleges, runCheck } from '../lib/check';
 import { useStore } from '../lib/store';
 import { streamInfo, streamOf } from '../lib/streams';
 import { matches } from '../lib/why';
@@ -44,8 +44,8 @@ export function Home() {
   const pool = streamPool(streamOf(p)).sort((a, b) => nirfSortKey(a.id, streamOf(p)) - nirfSortKey(b.id, streamOf(p)));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
-  // The same schemes the Scholarships page lists, so the two numbers agree.
-  const schemes = myScholarships(p, s, predictAll(p).filter((x) => x.chance !== 'Unlikely').map((x) => x.college.id)).filter((r) => r.verdict === 'Eligible').length;
+  // The same check the Scholarships page runs, so the two numbers agree.
+  const schemes = runCheck(p, ownColleges(s, p), reachColleges(p)).openCount;
   // Prep is open to every student from here; the bottom tab shows it only for class 11 and 12.
   usePrep((x) => x.imported);
   const dailyToday = usePrep((x) => x.attempts.filter((a) => a.mode === 'daily' && dayOf(a.at) === todayISO()).length);
@@ -60,7 +60,7 @@ export function Home() {
     explore: { icon: <Compass size={20} />, title: 'Explore colleges', tone: 't-blue', go: () => nav.tab({ name: 'colleges', mode: 'explore' }), sub: `${pool.length} ${NOUN[streamOf(p)] ?? ''} colleges, fees and placements` },
     dates: { icon: <CalendarDays size={20} />, title: p.classLevel === 'other' ? 'Counselling dates' : 'Exam dates', tone: 't-amber', go: () => nav.tab({ name: 'exams' }),
       sub: p.classLevel === 'other' ? 'Rounds, choice filling and fee deadlines' : 'Form, exam and result dates, with reminders' },
-    scholarships: { icon: <Wallet size={20} />, title: 'Scholarships', tone: 't-purple', go: () => nav.tab({ name: 'scholarships' }), sub: schemes ? `${schemes} you qualify for` : `${data.scholarships.length} schemes to check` },
+    scholarships: { icon: <Wallet size={20} />, title: 'Scholarships', tone: 't-purple', go: () => nav.tab({ name: 'scholarships' }), sub: schemes ? `${schemes} you can go for` : `${data.scholarships.length} schemes to check` },
     ask: { icon: <MessageCircle size={20} />, title: 'Ask a counsellor', tone: 't-green', go: () => nav.tab({ name: 'chat' }), sub: 'Any question, any time' },
     chances: { icon: <Gauge size={20} />, title: p.classLevel === '12' ? 'Chances from expected score' : 'My chances', tone: 't-blue', go: chances,
       sub: scored ? `${top.length} colleges you can get into` : p.classLevel === '12' ? 'Add the score you expect to see where it gets you' : 'Add your rank to see where you can get in' },

@@ -5,6 +5,7 @@
 // Since Dec 2026 every student with a mobile number uses it, the same counsellor as WhatsApp and the website. On the
 // phone, calls go through Capacitor's native HTTP, so the web view's CORS rules can't get in the way.
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { shareable } from './private';
 import type { ChatOpen, Profile } from './types';
 
 export const AI_URL = 'https://college-finder-eosin.vercel.app/api/app-chat';
@@ -143,8 +144,9 @@ export interface ChatCollege { id: number; name: string }
 const withCollege = (college?: ChatCollege | null) => (college && Number.isInteger(college.id) ? { college: { id: college.id, name: college.name.slice(0, 120) } } : {});
 
 export function forServer(profile: Profile | null): Profile | null {
-  if (!profile?.streamUnsure) return profile;
-  return { ...profile, stream: undefined, branches: [] };
+  const p = shareable(profile);
+  if (!p?.streamUnsure) return p;
+  return { ...p, stream: undefined, branches: [] };
 }
 
 export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null, college?: ChatCollege | null): Promise<AiAnswer> {

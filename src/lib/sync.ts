@@ -11,7 +11,8 @@ import { getPrep, setPrep, MAX_ATTEMPTS } from './prep/store';
 import type { Attempt, PrepState } from './prep/types';
 import type { MockRecord } from './prep/mock';
 import { getState, setState } from './store';
-import type { AppState, InboxItem } from './types';
+import type { AppState, InboxItem, Profile } from './types';
+import { shareable, withLocal } from './private';
 
 export const DATA_PATH = '/api/data';
 /** Answers sent to the server; the phone keeps more. */
@@ -46,7 +47,7 @@ export interface Doc { v: 1; sections: Partial<Record<SectionName, { at: string;
 /** Each section's data as it is on this phone. */
 export function localSections(s: AppState = getState(), p: PrepState = getPrep()): Record<SectionName, unknown> {
   return {
-    profile: s.profile,
+    profile: shareable(s.profile),
     shortlist: s.shortlist,
     follows: s.follows,
     choices: s.choices ?? null,
@@ -135,7 +136,7 @@ export function applyDoc(doc: Doc) {
   if (profile || shortlist || follows || choices || compare) {
     setState((s) => ({
       ...s,
-      ...(profile && profile.data ? { profile: profile.data as AppState['profile'] } : {}),
+      ...(profile && profile.data ? { profile: withLocal(profile.data as Profile, s.profile) } : {}),
       ...(shortlist && Array.isArray(shortlist.data) ? { shortlist: shortlist.data as number[] } : {}),
       ...(follows && follows.data ? { follows: follows.data as AppState['follows'] } : {}),
       ...(choices ? { choices: (choices.data as AppState['choices']) ?? undefined } : {}),

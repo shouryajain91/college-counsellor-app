@@ -3,7 +3,7 @@ import { openExternal } from '../lib/sources';
 
 /** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
 export const PRIVACY_URL = 'https://college-finder-eosin.vercel.app/privacy.html';
-export const PRIVACY_UPDATED = '26 December 2026';
+export const PRIVACY_UPDATED = '27 December 2026';
 /** Who runs the app and how to reach them (kept in step with college-finder/privacy.html). */
 export const PRIVACY_CONTACT = 'College Counsellor is run by Test User. Contact: testuser@example.com, or message us on our WhatsApp number.';
 
@@ -17,6 +17,7 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
     title: 'Before you add a mobile number',
     lines: [
       'Your name, profile, saved colleges, lists, ticks, practice answers and reminders stay on this phone.',
+      'Some scholarship answers always stay on this phone, even after you add a number: your community or state list, family situation, sports level, awards, school board and Class 10 marks. They are not sent to our server or to the AI counsellor, so a new phone asks for them again.',
       'To show cutoffs and college facts, the app reads our college database (Supabase). Those requests carry your category and the exams you picked, but never your name or number.',
       'App updates download from our page on GitHub, which sees only the phone’s internet address.',
     ],

@@ -4,7 +4,8 @@ import { examTimeline } from './notify';
 import { predictAll, type Prediction } from './predict';
 import { NOUN, noMatchReason, streamTop } from './pool';
 import { hasNumber, nextResult } from './scores';
-import { describeTier, evalAll } from './scholarships';
+import { OPEN_TO_YOU, runCheck } from './check';
+import { describeTier } from './scholarships';
 import { examStreams, streamInfo, streamOf, withStream, type Stream } from './streams';
 import type { Category, Profile } from './types';
 
@@ -192,10 +193,13 @@ export function reply(text: string, profile: Profile | null, ctx: { shown?: numb
   const base: Profile = stream === own ? start : withStream(start, stream);
   if (p.intent === 'scholarship') {
     const merged = { ...base, category: p.category ?? base.category, homeState: p.homeState ?? base.homeState };
-    const res = evalAll(merged).filter((r) => r.verdict !== 'Not eligible').slice(0, 5);
+    // The scholarship check's own answer, so the chat and the Scholarships page say the same.
+    const v = runCheck(merged, [], []);
+    const open = v.anywhere.filter((r) => OPEN_TO_YOU.includes(r.group));
+    const res = (open.length ? open : v.anywhere.filter((r) => r.group !== 'no')).slice(0, 5);
     if (!res.length) return { text: 'I could not match a scholarship yet. Adding your family income and Class 12 marks in your profile helps.', chips: ['Open my profile'] };
-    const lines = res.map((r) => `• ${r.s.name}: ${r.best ? describeTier(r.best.tier) : ''} (${r.verdict.toLowerCase()})`).join('\n');
-    return { text: `Scholarships that may fit you:\n${lines}`, chips: ['See all scholarships'] };
+    const lines = res.map((r) => `• ${r.s.name}: ${describeTier(r.tier)} (${{ sure: 'you meet every rule', likely: 'likely', apply: 'you can apply', ask: 'needs a detail', open: 'to check', no: 'not for you' }[r.group]})`).join('\n');
+    return { text: `${open.length ? `You can go for ${open.length} government and trust scholarships. The first few` : 'Scholarships that may fit you'}:\n${lines}`, chips: ['See all scholarships'] };
   }
 
   const exam = p.exam ?? (p.rank || p.percentile || p.score ? info.main[0] : undefined);
