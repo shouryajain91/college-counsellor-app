@@ -29,7 +29,7 @@ async function open(flag, plan, keep) {
     if (u.includes('/app_flags')) return flag === 'down' ? r.abort() : flag === 'missing' ? r.fulfill({ status: 404, json: { message: 'no table' } }) : r.fulfill({ json: [{ value: flag }] });
     return r.abort();
   });
-  const page = await ctx.newPage(); const errs = [];
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   if (plan) { await page.goto('http://localhost:4599/'); await page.evaluate((s) => { localStorage.clear(); localStorage.setItem('college-counsellor:v1', JSON.stringify(s)); }, state(plan)); }
   await page.goto('http://localhost:4599/'); await page.waitForSelector('main.screen'); await page.waitForTimeout(1200);
@@ -41,11 +41,11 @@ async function use(name, page, openNow) {
   const seen = async (where) => { const m = (await text(page)).match(SELLS)?.[0]; log(openNow ? !m : true, `${name}: ${where}${m ? ` shows "${m}"` : ' sells and limits nothing'}`); return m; };
   await page.screenshot({ path: `${OUT}/${name}-home.png` }); let any = !!(await seen('Home'));
   await tab(page, 'Colleges'); await page.screenshot({ path: `${OUT}/${name}-colleges.png` }); any = !!(await seen('Colleges, For you')) || any;
-  await page.locator('button', { hasText: /^(Explore|All colleges)/ }).first().click(); await page.waitForTimeout(400);
+  await page.locator('.seg button', { hasText: 'Explore all' }).click(); await page.waitForTimeout(400);
   const box = page.locator('input[type=search]');
   for (const w of ['Delhi', 'Pune', 'Mumbai', 'Chennai', 'NIT', 'IIIT', 'Jaipur']) { await box.fill(w); await page.waitForTimeout(1050); }
   any = !!(await seen('Colleges, after 7 searches')) || any; await page.screenshot({ path: `${OUT}/${name}-search.png` });
-  await tab(page, 'Home'); await page.locator('button', { hasText: /Scholarships/ }).first().click(); await page.waitForTimeout(500);
+  await tab(page, 'Scholarships'); await page.waitForTimeout(500);
   any = !!(await seen('Scholarships')) || any; await page.screenshot({ path: `${OUT}/${name}-scholarships.png` });
   await page.goto('http://localhost:4599/'); await page.waitForSelector('main.screen'); await page.waitForTimeout(500);
   if (await page.locator('.tabbar').count() === 0) { await page.locator('[aria-label="Back"]').first().click(); await page.waitForTimeout(400); }
@@ -57,18 +57,18 @@ async function use(name, page, openNow) {
   }
   log(openNow ? sent === 5 : sent === 3, `${name}: ${sent} of 5 chat questions went through`);
   any = !!(await seen('Chat')) || any; await page.screenshot({ path: `${OUT}/${name}-chat.png` });
-  await tab(page, 'Home'); await page.locator('.topbar button, header button').last().click().catch(() => {}); await page.waitForTimeout(400);
-  any = !!(await seen('screen from the top bar')) || any;
+  await tab(page, 'Home'); await page.locator('[aria-label="My profile"]').click(); await page.waitForTimeout(400);
+  any = !!(await seen('My profile')) || any;
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('college-counsellor:v1')));
   return { any, st };
 }
 try {
-  for (const who of ['ended', 'fresh', 'premium']) {
+  await Promise.all(['ended', 'fresh', 'premium'].map(async (who) => {
     const { page, errs, ctx } = await open(true, PLANS[who]);
     const { st } = await use(`open-${who}`, page, true);
     log(JSON.stringify(st.plan) === JSON.stringify(PLANS[who]), `open-${who}: the student's own plan is untouched`);
     log(!errs.length, `open-${who}: no page errors ${errs.join(' | ')}`); await ctx.close();
-  }
+  }));
   for (const flag of ['down', 'missing']) { const { page, ctx } = await open(flag, PLANS.ended); const m = (await text(page)).match(SELLS); log(!m, `switch ${flag}, trial over, first launch: still open`); await ctx.close(); }
   { // lock again: the same phone, next launch, then offline
     const a = await open(true, PLANS.ended); await a.page.close();
