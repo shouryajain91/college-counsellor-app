@@ -121,7 +121,12 @@ function shortly(cond: Cond, p: Profile, ctx?: CondCtx): string | null {
   const { need } = ruleOf(cond, p, ctx), bare = need.replace(/ \((?:[^()]|\([^()]*\))*\)/g, '').trim(), few = (n: number) => (bare.length <= n && !/[;]/.test(bare) ? bare : null);
   switch (cond[0]) {
     case 'gender': return cap(bare);
-    case 'category': return few(34) && cap(bare.replace(/\bOPEN\b/, 'General'));
+    case 'category': {
+      // Only part of a group: "OPEN (EBC, SEBC)" is EBC and SEBC, not everyone in General.
+      const x = need.replace(/\b(\w[\w-]*) \(([^)]*)\)/g, (_, g: string, part: string) => (/^[A-Z][A-Z-]+(, [A-Z][A-Za-z-]+)*$/.test(part) ? part : /^(\d|Category)/.test(part) ? `${g} ${part}` : /^[A-Z][a-z]+$/.test(part) ? `${part} (${g})` : g)).replace(/\bOPEN\b/, 'General');
+      const parts = [...new Set(x.split(', '))].join(', ');
+      return parts.length <= 40 ? cap(parts) : 'Some categories only';
+    }
     case 'income_inr': return `Income ${bare.replace(/ a year$/, '')}`;
     case 'income_rule': return 'Family income limit';
     case 'class12_pct': return few(34) && /\d/.test(bare) ? `${cap(bare)} in Class 12` : 'Class 12 passed';
