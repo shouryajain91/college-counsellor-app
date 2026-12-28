@@ -43,7 +43,7 @@ export function GivenAt({ s, onCollege }: { s: Scholarship; onCollege?: (id: num
 }
 
 const PAGE = 30;
-/** Every college it covers in the student's stream, over the scholarship's own sheet, and closing back to it. */
+/** Every college it covers in the student's stream (its count already takes in the other states), over the scholarship's own sheet, and closing back to it. */
 export function CoverSheet({ s, v, onClose, onCollege }: { s: Scholarship; v: CoverSummary; onClose: () => void; onCollege?: (id: number) => void }) {
   const [q, setQ] = useState('');
   const [n, setN] = useState(PAGE);
@@ -53,7 +53,7 @@ export function CoverSheet({ s, v, onClose, onCollege }: { s: Scholarship; v: Co
   return (
     <Sheet open onClose={onClose} title="Colleges it covers" footer={<button className="btn btn-primary btn-block" onClick={onClose}>Back to the scholarship</button>}>
       <div className="search-box"><Search size={18} /><input value={q} placeholder="A college, city or state" aria-label="Find a college it covers" onChange={(e) => { setQ(e.target.value); setN(PAGE); }} /></div>
-      <p className="sg-more">{s.name.replace(/ \(company\/trust\)$/, '')}. {rows.length.toLocaleString('en-IN')} college{rows.length === 1 ? '' : 's'}{v.here && v.here < v.all.length && !q ? ', your state first' : ''}.{q ? '' : ` ${v.more.join(' ')}`}</p>
+      <p className="sg-more">{s.name.replace(/ \(company\/trust\)$/, '')}. {rows.length.toLocaleString('en-IN')} college{rows.length === 1 ? '' : 's'}{v.here && v.here < v.all.length && !q ? ', your state first' : ''}.{q ? '' : ` ${v.more.filter((x) => !/in other states\.$/.test(x)).join(' ')}`}</p>
       {rows.some((x) => x.fit === 'ask') && <p className="sg-more sg-what"><CircleHelp size={14} /><span><strong>Not confirmed</strong> means the rules don't say whether that college takes part, so check with its scholarship office.</span></p>}
       <div className="sg">
         {mine.length > 0 && <h3 className="aid-sheet-h">Your colleges</h3>}
