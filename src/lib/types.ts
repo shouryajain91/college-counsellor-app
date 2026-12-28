@@ -51,8 +51,8 @@ export interface Scholarship {
   url?: string;
   /** Which colleges a government or trust scheme covers, from its official rules (scholarship_coverage). */
   cover?: Coverage;
-  /** This year's application round (scholarship_rounds): when it opens and closes, and who says so. */
-  round?: Round;
+  /** Its application rounds, one a year (scholarship_rounds): when each opens and closes, and who says so. */
+  rounds?: Round[];
   howto?: HowTo;
 }
 /** How to apply for a scheme, step by step (scholarship_howto). byState: where the way in differs by home state, such as the
@@ -148,6 +148,8 @@ export interface Profile {
   whatsappAt?: string;
   /** Where the student is: class 11, class 12, or finished class 12 ('other'). Older profiles saved 'dropper', read as 'other'. */
   classLevel: '11' | '12' | 'other';
+  /** The year they join college: 2027 for the 2027-28 season (lib/season). */
+  joinYear?: number;
   homeState: string;
   /** Other states the student said they also count as a student of (domicile), so their home-state seats apply too. */
   alsoHome?: string[];

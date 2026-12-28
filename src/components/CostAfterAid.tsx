@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronRight, Wallet } from 'lucide-react';
 import { costAfterAid, missingFields, rupees, tuitionUnknown, type AidLine } from '../lib/aid';
 import { describeTier, roundOf } from '../lib/scholarships';
+import { joinYear } from '../lib/season';
 import type { College, Profile } from '../lib/types';
 import { ODDS_WORD, SchemeSheet } from './SchemeSheet';
 import { useNav } from './ui';
@@ -31,7 +32,7 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
   if (!v.lines.length) return null;
   const counted = v.lines.filter((l) => l.counted);
   // What the student can go for now, then what still needs checking; a round that has closed is left to the Scholarships page.
-  const extra = v.lines.filter((l) => !l.counted && !roundOf(l.s).closed);
+  const extra = v.lines.filter((l) => !l.counted && !roundOf(l.s, new Date(), joinYear(p)).closed);
   const more = extra.slice(4), firmMore = more.filter((l) => l.odds !== 'Check').length;
   const asks = missingFields(v.lines, p).size;
   const drop = v.fee != null && v.afterLikely != null && v.afterLikely < v.fee;

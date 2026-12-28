@@ -9,7 +9,8 @@ import { applyDoc, localSections } from '../lib/sync';
 import { bcListFits, boardFits, communityFits, familyFits, incomeFits, outsideStates, sportsFits } from '../lib/personalRules';
 import { toHowTo, toRound } from '../lib/live';
 import { HowToApply } from '../components/HowToApply';
-import { checkCond, roundOf, roundTag } from '../lib/scholarships';
+import { joinYear, seasonChoices, seasonFor, seasonWords, withClass } from '../lib/season';
+import { checkCond, lastingNote, roundOf, roundTag } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
 import { ASKS } from '../screens/scholarAsk';
 import { Scholarships } from '../screens/Scholarships';
@@ -147,7 +148,7 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
     expect(at('Portal. The 2025-26 round closed on 28 November 2025; 2026-27 dates were not found.')).toEqual({});
   });
   describe("the tag for this year's applications", () => {
-    const round = (r: Partial<Round>): Scholarship => scheme(43, [], { round: { year: '2026-27', state: 'dated', basis: 'official', ...r } });
+    const round = (r: Partial<Round>): Scholarship => scheme(43, [], { rounds: [{ year: '2026-27', state: 'dated', basis: 'official', ...r }] });
     const at = (r: Partial<Round>, d = new Date(2026, 11, 28, 20, 0)) => roundTag(round(r), d);
     it('says how close the last date is, and splits at 30 days', () => {
       expect(at({ last: '2026-12-28' })).toMatchObject({ kind: 'soon', text: 'Open, closes today', days: 0 });
@@ -179,9 +180,42 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
     it('goes by the round before the text, and by the text where there is no round', () => {
       const s = scheme(45, [], { ...cover('Closed for 2026-27 on 20 September 2026.') });
       expect(roundTag(s, now).kind).toBe('closed');
-      expect(roundTag({ ...s, round: { year: '2026-27', state: 'dated', basis: 'official', last: '2026-12-31' } }, now)).toMatchObject({ kind: 'soon', days: 4 });
-      expect(roundTag({ ...s, round: { year: '2026-27', state: 'unknown' } }, now).kind).toBe('unknown');
+      expect(roundTag({ ...s, rounds: [{ year: '2026-27', state: 'dated', basis: 'official', last: '2026-12-31' }] }, now)).toMatchObject({ kind: 'soon', days: 4 });
+      expect(roundTag({ ...s, rounds: [{ year: '2026-27', state: 'unknown' }] }, now).kind).toBe('unknown');
       expect(roundTag(scheme(46, [], cover('On the portal. Last date 31 December 2026.')), now)).toMatchObject({ kind: 'soon', day: '31 Dec 2026' });
+    });
+    it("talks of the student's own admission year, and moves the last round's dates on", () => {
+      const s = round({ opens: '2026-07-01', last: '2026-12-31' }), dec = new Date(2026, 11, 28);
+      expect(roundTag(s, dec, 2026)).toMatchObject({ kind: 'soon', days: 3 });
+      expect(roundTag(s, dec, 2027)).toMatchObject({ kind: 'later', text: 'Not open yet', day: 'Likely Jul to Dec 2027', likely: true });
+      expect(roundTag(s, dec, 2027).says).toContain('The 2026-27 round ran from 1 July 2026 to 31 December 2026');
+      expect(roundTag(s, dec, 2028).day).toBe('Likely Jul to Dec 2028');
+      expect(roundOf(s, dec, 2027)).toEqual({});
+      expect(roundTag(round({ last: '2026-09-30' }), dec, 2027)).toMatchObject({ kind: 'later', day: 'Likely closes Sep 2027' });
+      expect(roundTag(round({ last: '2026-04-20' }), dec, 2027)).toMatchObject({ kind: 'maybe', text: 'Dates not out yet', day: 'Likely closes Apr 2027' });
+      expect(roundTag(round({ state: 'unknown' }), dec, 2027)).toMatchObject({ kind: 'unknown', text: 'Dates not out yet' });
+      expect(roundTag(round({ state: 'admission' }), dec, 2028).kind).toBe('admission');
+      // Its own round, once it is out, is what counts.
+      const both = scheme(43, [], { rounds: [...s.rounds!, { year: '2027-28', state: 'dated', basis: 'official', last: '2027-02-07' }] });
+      expect(roundTag(both, dec, 2027)).toMatchObject({ kind: 'far', day: '7 Feb 2027' });
+      expect(roundTag(both, dec, 2026).kind).toBe('soon');
+    });
+    it('knows the season from the class', () => {
+      const dec = new Date(2026, 11, 28);
+      expect(seasonFor('12', dec)).toBe(2027);
+      expect(seasonFor('other', dec)).toBe(2027);
+      expect(seasonFor('11', dec)).toBe(2028);
+      expect(seasonFor('11', new Date(2027, 1, 1))).toBe(2028);
+      expect(seasonFor('12', new Date(2027, 5, 1))).toBe(2027);
+      expect(seasonWords(2027)).toBe('2027-28');
+      const p = withClass(student(), '11', dec);
+      expect(joinYear(p, new Date(2027, 8, 1))).toBe(2028);
+      expect(seasonChoices(dec).map((x) => x.label)).toEqual(['2027-28', '2028-29', '2026-27']);
+    });
+    it("keeps this year's dates out of a scheme's note", () => {
+      expect(lastingNote('5,000 awards a year; the 2026-27 round isn\'t confirmed.')).toBe('5,000 awards a year.');
+      expect(lastingNote('Closed for this year; girls only.')).toBe('Girls only.');
+      expect(lastingNote('The page is undated: check that it is open for 2026-27.')).toBe('');
     });
     it('reads a row from the server, and leaves out one it cannot use', () => {
       const row = { scheme_id: 1, year: '2026-27', state: 'dated', opens_on: null, last_on: '2026-12-31', basis: 'news', sources: 2, label: null, note: null, checked_on: '2026-12-28' };
@@ -210,8 +244,11 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
   it('sets a closed one apart, and does not count it', () => {
     const y = new Date().getMonth() >= 5 ? new Date().getFullYear() : new Date().getFullYear() - 1;
     const s = scheme(42, [], cover(`On the portal. Closed for ${y}-${String(y + 1).slice(2)} on 1 June ${y}.`));
-    expect(checkScheme(s, student())!.group).toBe('later');
-    expect(runCheck(student(), [], [], [s]).openCount).toBe(0);
+    const joined = student({ joinYear: y });
+    expect(checkScheme(s, joined)!.group).toBe('later');
+    expect(runCheck(joined, [], [], [s]).openCount).toBe(0);
+    // For someone joining the year after, last year's closed round says nothing.
+    expect(checkScheme(s, student({ joinYear: y + 1 }))!.group).not.toBe('later');
   });
 });
 

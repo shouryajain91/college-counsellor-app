@@ -337,13 +337,20 @@ export function toRound(r: RoundRow): Round | null {
   if (day(r.checked_on)) o.checkedOn = r.checked_on!;
   return o;
 }
-/** Each scheme's application dates for this year. Optional, like the coverage: without the table the dates written in a
+/** Every readable round on its scheme, and how many there were. */
+export function putRounds(rows: RoundRow[], scholarships: Scholarship[]): number {
+  const byId = new Map<number, Round[]>();
+  for (const x of rows) { const r = toRound(x); if (r) byId.set(x.scheme_id, [...(byId.get(x.scheme_id) ?? []), r]); }
+  let n = 0;
+  for (const s of scholarships) { const r = byId.get(s.id); if (r) { s.rounds = r; n += r.length; } }
+  return n;
+}
+/** Each scheme's application dates, a row for each year. Optional, like the coverage: without the table the dates written in a
  *  scheme's own text are read as before. */
 export async function addRounds(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
   try {
-    const rows = await getAll<RoundRow>(f, 'scholarship_rounds?select=scheme_id,year,state,opens_on,last_on,basis,sources,label,note,checked_on&order=scheme_id', signal);
-    const byId = new Map(rows.map((r) => [r.scheme_id, toRound(r)]));
-    for (const s of scholarships) { const r = byId.get(s.id); if (r) s.round = r; }
+    const rows = await getAll<RoundRow>(f, 'scholarship_rounds?select=scheme_id,year,state,opens_on,last_on,basis,sources,label,note,checked_on&order=scheme_id,year', signal);
+    putRounds(rows, scholarships);
   } catch (err) {
     if (signal?.aborted) throw err;
   }

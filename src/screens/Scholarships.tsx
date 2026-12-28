@@ -1,8 +1,8 @@
 // Scholarships: the check (lib/check.ts). It answers "which ones can I get?" from what the app already knows, sorted by
 // what the student can do about each, and asks one question at a time, only while the answer changes something. Nothing
 // here leaves the screen: a question, a scheme and a college's list all open over it and close back to it.
-import { useMemo, useRef, useState } from 'react';
-import { BadgeIndianRupee, Building2, ChevronDown, ChevronRight, CircleHelp, Landmark, ListChecks, School, Search, Wallet } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { BadgeIndianRupee, Building2, CalendarDays, ChevronDown, ChevronRight, CircleHelp, Landmark, ListChecks, School, Search, Wallet } from 'lucide-react';
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
 import { QuickAsk } from '../components/QuickAsk';
@@ -14,11 +14,12 @@ import { checkAt, checkScheme, OPEN_TO_YOU, ownColleges, reachColleges, runCheck
 import { matchesCollege, shortName } from '../lib/names';
 import { placeOf } from '../lib/format';
 import { canUse } from '../lib/plan';
-import { describeTier, isTrust } from '../lib/scholarships';
+import { describeTier, isTrust, roundTag } from '../lib/scholarships';
+import { joinYear, seasonWords } from '../lib/season';
 import { setState, useStore } from '../lib/store';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
 import { ASKS, askById, AskInput, KeptLine } from './scholarAsk';
-import { scoreQuestion, type Question } from './questions';
+import { SEASON_QUESTION, scoreQuestion, type Question } from './questions';
 
 const GROUPS: { g: Group; title: string; sub: string }[] = [
   { g: 'sure', title: 'You meet every rule', sub: 'Apply for these first. The scheme makes the final decision.' },
@@ -26,9 +27,9 @@ const GROUPS: { g: Group; title: string; sub: string }[] = [
   { g: 'apply', title: 'You can apply', sub: 'You fit, but only some of those who apply are picked.' },
   { g: 'ask', title: 'Waiting for an answer', sub: 'Tap one to see what it needs from you.' },
   { g: 'open', title: 'Check one thing yourself', sub: "The app can't settle this one. Open it to see what to check." },
-  { g: 'later', title: 'Closed for this year', sub: 'You fit, but this round is over. Look again when the next one opens.' },
+  { g: 'later', title: 'Closed', sub: 'You fit, but this round is over. Look again when the next one opens.' },
 ];
-const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'To check', later: 'Closed this year', no: 'Not for you' };
+const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'To check', later: 'Closed', no: 'Not for you' };
 const nameOf = (s: Scholarship) => s.name.replace(/ \(company\/trust\)$/, '');
 const kindOf = (s: Scholarship): 'govt' | 'trust' | 'college' => (s.level === 'college' ? 'college' : isTrust(s) ? 'trust' : 'govt');
 const ICON = { govt: <Landmark size={18} />, trust: <BadgeIndianRupee size={18} />, college: <School size={18} /> };
@@ -41,9 +42,8 @@ function amount(t: Tier): string {
 }
 /** Why it sits where it does, in one line. */
 function reason(r: Row, p: Profile): string {
-  if (r.group === 'sure') return r.asks.length ? 'More answers could get you a bigger award here' : 'You meet every rule the app can check';
+  if (r.group === 'sure') return r.asks.length ? 'More answers could get you a bigger award here' : '';
   if (r.group === 'no') return whyNot(r.no!);
-  if (r.group === 'later') return `This year's applications (${r.closed}) are closed`;
   if (r.group === 'ask') { const a = askById.get(r.asks[0]); return `Needs: ${a ? SHORT[a.id] ?? a.title({} as Profile) : `your ${r.asks[0].slice(6)} score`}${r.asks.length > 1 ? ` and ${r.asks.length - 1} more answer${r.asks.length > 2 ? 's' : ''}` : ''}`; }
   const w = r.why ?? '';
   if (r.group === 'open' && p.classLevel === '11' && /% ?\+ in Class 12/.test(w)) return `Once you have your Class 12 marks: it needs ${w.replace(/%\+ in Class 12/, '% or more')}`;
@@ -57,14 +57,15 @@ const SHORT: Record<string, string> = {
 };
 
 function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: string | null; onOpen: () => void }) {
+  const why = reason(r, p);
   return (
     <button type="button" className={`sc-card g-${r.group}`} onClick={onOpen}>
-      {r.group !== 'no' && <RoundRibbon s={r.s} />}
+      {r.group !== 'no' && <RoundRibbon s={r.s} season={joinYear(p)} />}
       <span className={`sch-ic l-${kindOf(r.s)}`}>{ICON[kindOf(r.s)]}</span>
       <span className="sc-card-main">
         <strong className="sc-name">{nameOf(r.s)}</strong>
         <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
-        <small className="sc-reason">{reason(r, p)}</small>
+        {why && <small className="sc-reason">{why}</small>}
         {where && <small className="sc-where"><Building2 size={12} /> {where}</small>}
       </span>
       <ChevronRight size={18} className="sc-go" />
@@ -124,7 +125,6 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
   const [score, setScore] = useState<Question | null>(null);
   const [used, setUsed] = useState(false);
   const [news, setNews] = useState<string | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
   const ownIds = useMemo(() => ownColleges(s, p), [s.shortlist, s.follows.colleges, p.applications]);
   const own = useMemo(() => ownIds.map((id) => collegeById.get(id)).filter((c): c is College => !!c), [ownIds]);
@@ -158,7 +158,11 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
   };
   const skip = (id: string) => { setNews(null); setState((x) => ({ ...x, profile: { ...p, local: { ...p.local, skipped: [...new Set([...(p.local?.skipped ?? []), id])] } } })); };
   const openAsk = (id: string) => { if (id.startsWith('score:')) setScore(scoreQuestion(id.slice(6))); else setAsking(id); };
-  const go = (g: Group) => { setTab(v.anywhere.some((r) => r.group === g) ? 'any' : 'mine'); setTimeout(() => (document.getElementById(`sc-${g}`) ?? listRef.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
+  // The dates are said once for the whole list: what is open now, and that the rest go by the last round.
+  const season = joinYear(p);
+  const tags = v.anywhere.filter((r) => r.group !== 'no').map((r) => roundTag(r.s, new Date(), season));
+  const openNow = tags.filter((t) => t.kind === 'soon' || t.kind === 'far' || (t.kind === 'open' && t.day)).length;
+  const lead = `Government and trust scholarships. You apply for most of them after you join a college.${openNow ? ` ${openNow} ${openNow === 1 ? 'is' : 'are'} open now.` : tags.some((t) => t.kind !== 'closed' && t.kind !== 'maybe') ? ' None has opened for your year yet.' : ''}${tags.some((t) => t.likely) ? ' "Likely" dates go by the last round, until the new ones are out.' : ''}`;
 
   const answers = ASKS.map((a) => ({ a, said: a.said(p) })).filter((x) => x.said && !(x.a.id === 'marks10' && p.classLevel === '11'));
   const next = v.next[0];
@@ -176,12 +180,8 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
         <div className="sc-hero">
           <small>{p.name ? `${p.name.split(' ')[0]}, you can go for` : 'You can go for'}</small>
           <div className="sc-hero-n"><strong>{v.openCount}</strong><span>scholarship{v.openCount === 1 ? '' : 's'}</span></div>
-          <div className="sc-hero-row">
-            {(['sure', 'likely', 'apply'] as const).filter(count).map((g) => (
-              <button key={g} type="button" onClick={() => go(g)}><strong>{count(g)}</strong><span>{{ sure: 'meet every rule', likely: 'likely', apply: 'can apply' }[g]}</span></button>
-            ))}
-          </div>
-          <p role="status" className={news ? 'sc-news' : ''}>{news ?? (count('ask') ? `${count('ask')} more ${count('ask') === 1 ? 'waits' : 'wait'} for an answer from you.` : 'Every answer that matters is in.')}</p>
+          <button type="button" className="sc-season" onClick={() => setScore(SEASON_QUESTION)}><CalendarDays size={16} /><span>For joining college in {seasonWords(season)}</span><em>Change</em></button>
+          <p role="status" className={news ? 'sc-news' : ''}>{news ?? (count('ask') ? `${count('ask')} more ${count('ask') === 1 ? 'waits' : 'wait'} for an answer from you.` : '')}</p>
         </div>
 
         {next && !hidden && <QuickAsk key={next.id} next={next} p={p} left={v.next.length} onDone={(x) => { save(x); if (++kept.done >= ENOUGH) setHidden(true); }} onSkip={() => skip(next.id)} onHide={() => setHidden(true)} onScore={(e) => setScore(scoreQuestion(e))} />}
@@ -198,7 +198,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
           </div>
         )}
 
-        <div className="seg sc-seg" ref={listRef}>
+        <div className="seg sc-seg">
           <button className={tab === 'any' ? 'on' : ''} onClick={() => setTab('any')}>Anywhere <em>{v.anywhere.filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
           <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My colleges <em>{v.colleges.flatMap((x) => x.rows).filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
           <button className={tab === 'find' ? 'on' : ''} onClick={() => setTab('find')}>Search</button>
@@ -206,7 +206,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
 
         {tab === 'any' && (
           <>
-            <p className="sc-lead">Government and trust scholarships. You apply for most of them after you join a college they cover.</p>
+            <p className="sc-lead">{lead}</p>
             <GroupList rows={v.anywhere} p={p} where={(r) => whereWords(r.s, own)} onOpen={(r) => setScheme({ id: r.s.id })} />
           </>
         )}
@@ -318,7 +318,7 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
         <section className="sc-group"><div className="sc-group-head"><div><h2>Scholarships <em>{schemes.length}</em></h2></div></div>
           {schemes.slice(0, n).map((r) => (
             <button key={r.s.id} type="button" className="sc-card" onClick={() => onScheme(r.s.id)}>
-              {r.group !== 'no' && <RoundRibbon s={r.s} />}
+              {r.group !== 'no' && <RoundRibbon s={r.s} season={joinYear(p)} />}
               <span className={`sch-ic l-${kindOf(r.s)}`}>{ICON[kindOf(r.s)]}</span>
               <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small></span>
               <span className={`sc-pill g-${r.group}`}>{PILL[r.group]}</span>

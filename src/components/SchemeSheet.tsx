@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Check, CircleHelp, ExternalLink, Info, Repeat, X } from 'lucide-react';
 import { paysFee, questionFor, rupees, saving, type AidLine, type Odds } from '../lib/aid';
 import { whyNot } from '../lib/check';
-import { checkCond, coverageAt, ctxFor, describeTier, evalTier, levelName, roundOf } from '../lib/scholarships';
+import { checkCond, coverageAt, ctxFor, describeTier, evalTier, lastingNote, levelName, roundOf } from '../lib/scholarships';
+import { joinYear } from '../lib/season';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
@@ -32,7 +33,6 @@ function coversWhat(t: Tier): string | null {
   if (a.has('hostel') || a.has('mess')) parts.push('hostel and mess');
   return parts.length ? `Pays ${parts.join(' and ')}` : null;
 }
-const PERIOD_WORD: Record<string, string> = { year: 'every year', first_year: 'first year only', semester: 'every semester', one_time: 'once' };
 
 /** Text whose short forms (NFSA, AICTE, SC...) can be tapped to spell them out, right under the text. */
 export function Plain({ text, className }: { text: string; className?: string }) {
@@ -68,67 +68,79 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
   const levels = l.s.tiers.map((t) => ({ t, r: evalTier(t, p, ctx), sv: c ? saving(t, c) : { save: null, upTo: false } }));
   const mine = l.tier;
   const cover = l.s.cover;
-  const round = roundOf(l.s);
+  const season = joinYear(p);
+  const round = roundOf(l.s, new Date(), season);
   const fit = c ? coverageAt(l.s, c) : null;
   const url = cover?.url ?? l.s.url;
   const official = cover?.url ? cover.urlOfficial !== false : null;
   const host = url ? hostOf(url) : '';
   const college = c ? shortName(c) : '';
-  const amount = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : 'About '}${rupees(l.save)} off over the course here` : describeTier(mine);
-  const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) }));
+  const saves = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : 'About '}${rupees(l.save)} off over the course here` : null;
+  const bitsOf = (t: Tier) => [coversWhat(t), t.type === 'pct_of_fee' && t.period === 'year' ? 'every year' : null, t.cap && t.type !== 'pct_of_fee' ? `up to ${rupees(t.cap)} a ${t.period === 'one_time' ? 'time' : 'year'}` : null].filter(Boolean).join(', ');
+  // Each thing once: what they fall short of is said at the top, so the list below holds the rules that are left.
+  const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) })).filter(({ r }) => !(no && r.ok === false && !r.note && !r.keep))
+    .sort((x, y) => Number(x.r.ok === true) - Number(y.r.ok === true));
+  // Why it sits where it does, only where the rules under it don't say it.
+  const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const why = l.why && !asks.some(({ r }) => { const x = flat(r.why), y = flat(l.why!); return x.length > 3 && (y.includes(x) || x.includes(y)); }) ? l.why : null;
+  const label = levelName(mine);
+  const note = lastingNote(cover?.note);
+  const sameUrl = !!l.s.howto?.url && l.s.howto.url === url;
+  const checked = cover?.checkedOn ? new Date(cover.checkedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
   return (
     <Sheet open onClose={onClose} title={l.s.name.replace(/ \(company\/trust\)$/, '')}
       footer={<button className="btn btn-primary btn-block" onClick={onClose}>{back}</button>}>
       <div className="aid-sheet">
         <div className="aid-sheet-top">
-          <span className={`aid-odds o-${no || round.closed ? 'no' : l.odds.toLowerCase()}`}>{no ? 'Not for you' : round.closed ? 'Closed this year' : ODDS_WORD[l.odds]}</span>
+          <span className={`aid-odds o-${no || round.closed ? 'no' : l.odds.toLowerCase()}`}>{no ? 'Not for you' : round.closed ? 'Closed' : ODDS_WORD[l.odds]}</span>
           <small className="muted">{levelWord(l.s)}{l.s.state ? `, ${l.s.state}` : ''}</small>
         </div>
-        <p className="aid-sheet-sum">{no ? <>{amount}.<span className="aid-sheet-why why-no"> Not for you: <Plain text={whyNot(no)} />.</span></>
-          : l.odds === 'Apply' && l.why ? <>{amount}.<span className="aid-sheet-why"> You can apply: <Plain text={l.why} />.</span></> : l.odds === 'Check' && l.why ? <>{amount}.<span className="aid-sheet-why"> To check first: <Plain text={l.why} />.</span></> : `${amount}${l.why ? `, ${l.why}` : ''}.`}</p>
+        <div className="aid-sheet-sum">{saves ?? describeTier(mine)}
+          {levels.length === 1 && <small>{[saves ? describeTier(mine) : null, label && !flat(l.s.name).includes(flat(label)) ? label : null, bitsOf(mine)].filter(Boolean).join(' · ')}</small>}
+          {no ? <span className="aid-sheet-why why-no"><Plain text={whyNot(no)} />.</span> : why && <span className="aid-sheet-why"><Plain text={why.charAt(0).toUpperCase() + why.slice(1)} />.</span>}
+        </div>
 
-        {!no && <RoundBox s={l.s} />}
-        {!no && <HowToApply s={l.s} p={p} />}
+        {!no && <RoundBox s={l.s} season={season} />}
 
-        <h3 className="aid-sheet-h">Amount and levels</h3>
-        {(cover?.study || (no && cover?.apply)) && (
-          <dl className="aid-facts">
-            {cover?.study && <><dt>For</dt><dd><Plain text={cover.study} /></dd></>}
-            {no && cover?.apply && <><dt>How to apply</dt><dd><Plain text={cover.apply} /></dd></>}
-          </dl>
-        )}
-        {levels.map(({ t, r, sv }, i) => {
-          const isMine = t === mine;
-          const tag = no ? 'Not for you' : isMine ? (l.odds === 'Check' ? 'Could be yours' : l.odds === 'Apply' ? 'You can apply' : 'Best fit for you') : r.verdict === 'Not eligible' ? 'Not for you' : 'You may qualify';
-          const cls = no ? 't-no' : isMine && (l.odds === 'Sure' || l.odds === 'Likely') ? 't-mine' : r.verdict === 'Not eligible' ? 't-no' : 't-maybe';
-          const bits = [coversWhat(t), PERIOD_WORD[t.period], t.cap ? `up to ${rupees(t.cap)} a ${t.period === 'one_time' ? 'time' : 'year'}` : null].filter(Boolean);
-          return (
-            <div key={i} className={`aid-level${isMine ? ' on' : ''}`}>
-              <div className="aid-level-top"><strong><Plain text={levelName(t) || (levels.length > 1 ? `Level ${i + 1}` : 'The award')} /></strong>
-                <span className={`aid-level-tag ${cls}`}>{tag}</span></div>
-              <small>{describeTier(t)}{sv.save && r.verdict !== 'Not eligible' ? ` · ${sv.upTo ? 'up to ' : 'about '}${rupees(sv.save)} here over the course` : ''}</small>
-              {bits.length > 0 && <small className="muted">{bits.join(' · ')}</small>}
-            </div>
-          );
-        })}
-
-        <h3 className="aid-sheet-h">{levels.length > 1 ? (no ? 'Rules for the closest level' : 'Rules for your level') : 'Who can get it'}</h3>
+        {(!no || asks.length > 0 || cover?.study) && <h3 className="aid-sheet-h">{no ? 'The other rules' : levels.length > 1 ? 'Rules for your level' : 'Who can get it'}</h3>}
         <ul className="aid-needs">
-          {asks.length === 0 && <li className="ok"><Check size={14} strokeWidth={3} /><span>No conditions are listed for this level.</span></li>}
+          {asks.length === 0 && !no && <li className="ok"><Check size={14} strokeWidth={3} /><span>No conditions are listed for this level.</span></li>}
+          {cover?.study && <li className="keep"><Info size={14} /><span>For: <Plain text={cover.study} /></span></li>}
           {asks.map(({ cond, r }, i) => {
             const theirs = r.ok === null && (cond[0] === 'selection' || cond[0] === 'need_based');
             const cls = r.note || theirs ? 'keep' : r.keep ? 'keep' : r.ok === true ? 'ok' : r.ok === false ? 'no' : 'ask';
             const q = r.ok === null && onAnswer ? questionFor(cond, p) : null;
-            const text = theirs ? `How they choose: ${r.why}` : r.note ? `Good to know: ${r.why}` : r.keep ? `To keep it: ${r.why}` : r.ok === true ? `You meet this: ${r.why}` : r.ok === false ? `Not met: ${r.why}` : `To check: ${r.why}`;
+            const text = theirs ? `How they choose: ${r.why}` : r.note ? `Good to know: ${r.why}` : r.keep ? `To keep it: ${r.why}` : r.ok === false ? `Not met: ${r.why}` : r.ok === null ? `To check: ${r.why}` : r.why.charAt(0).toUpperCase() + r.why.slice(1);
             return (
               <li key={i} className={cls}>
-                {r.note || theirs ? <Info size={14} /> : r.keep ? <Repeat size={14} /> : r.ok === true ? <Check size={14} strokeWidth={3} /> : r.ok === false ? <X size={14} strokeWidth={3} /> : <CircleHelp size={14} />}
+                {r.note || theirs ? <Info size={14} /> : r.keep ? <Repeat size={14} /> : r.ok === true ? <Check size={14} strokeWidth={3} role="img" aria-label="You meet this" /> : r.ok === false ? <X size={14} strokeWidth={3} /> : <CircleHelp size={14} />}
                 <span><Plain text={text} />{q && <button type="button" className="link small sc-answer" onClick={() => onAnswer!(q)}>Answer this</button>}</span>
               </li>
             );
           })}
         </ul>
-        {cover?.note && <p className="aid-note"><Plain text={cover.note} /></p>}
+        {note && <p className="aid-note"><Plain text={note} /></p>}
+
+        {no ? cover?.apply && !l.s.howto && <><h3 className="aid-sheet-h">How to apply</h3><p className="ha-line"><Plain text={cover.apply} /></p></> : <HowToApply s={l.s} p={p} />}
+
+        {levels.length > 1 && (
+          <>
+            <h3 className="aid-sheet-h">What each level gives</h3>
+            {levels.map(({ t, r, sv }, i) => {
+              const isMine = t === mine;
+              const tag = no || r.verdict === 'Not eligible' ? 'Not for you' : isMine ? 'Your level' : 'You may qualify';
+              const cls = no || r.verdict === 'Not eligible' ? 't-no' : isMine ? 't-mine' : 't-maybe';
+              const bits = bitsOf(t);
+              return (
+                <div key={i} className={`aid-level${isMine && !no ? ' on' : ''}`}>
+                  <div className="aid-level-top"><strong><Plain text={levelName(t) || `Level ${i + 1}`} /></strong>
+                    <span className={`aid-level-tag ${cls}`}>{tag}</span></div>
+                  <small>{describeTier(t)}{bits ? ` · ${bits}` : ''}{sv.save && r.verdict !== 'Not eligible' && !isMine ? ` · ${sv.upTo ? 'up to ' : 'about '}${rupees(sv.save)} here over the course` : ''}</small>
+                </div>
+              );
+            })}
+          </>
+        )}
 
         {l.s.level !== 'college' && (
           <>
@@ -156,14 +168,12 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
 
         {!c || no || onAnswer ? null : l.counted ? <p className="aid-fine">{l.replaced ? 'This is counted in your cost with the sure ones. If the bigger likely one comes through, that takes its place.' : 'This is counted in your cost here.'}</p>
           : <p className="aid-fine">It isn't counted in your cost above: {l.odds === 'Check' ? 'a detail still needs checking' : l.odds === 'Apply' ? 'it goes to a set number of the students who apply, so it could still be a no' : l.seat ? 'it depends on how you get your seat, or on a rule only you can confirm' : !paysFee(l.tier) ? 'it pays for hostel, mess or travel, not the course fee' : l.upTo ? "we don't have this college's tuition on its own yet" : 'schemes like this usually can\'t be added to the one counted'}.</p>}
-        {url && (
-          <>
-            <h3 className="aid-sheet-h">Official notice</h3>
-            {official === false
-              ? <p className="aid-warn">We couldn't find the official notice, so this link is to another page about the scheme. Check the details with the college or the scheme's own office.</p>
-              : <p className="aid-fine">Rules and amounts can change each year, so read the notice before you apply. It opens in your browser.{cover?.checkedOn ? ` We last checked it on ${new Date(cover.checkedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.` : ''}</p>}
-            <button className="btn btn-soft btn-block" onClick={() => openExternal(url)}><ExternalLink size={16} /> {official === false ? `Open ${host || 'the page'}` : `Open the official notice${host ? ` (${host})` : ''}`}</button>
-          </>
+        {(url || checked) && (
+          <p className="aid-fine aid-src">
+            {official === false && "We couldn't find the official notice, so check the details with the college or the scheme's own office. "}
+            {url && !sameUrl && <button type="button" className="link small" onClick={() => openExternal(url)}>{official === false ? `Read about it on ${host || 'another page'}` : `Read the official notice${host ? ` (${host})` : ''}`} <ExternalLink size={12} /></button>}
+            {checked && <span>Last checked on {checked}.</span>}
+          </p>
         )}
       </div>
     </Sheet>

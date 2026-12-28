@@ -24,7 +24,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   await page.goto(`file://${path.resolve(file)}#${key}`);
   await page.waitForSelector('.sc-hero', { timeout: 60000 });
   await page.evaluate(() => document.fonts?.ready);
-  row.start = await hero();
+  row.start = await hero(); row.lead = await page.locator('.sc-lead').first().innerText();
   // How long a tap takes to redraw the whole check, on this machine slowed six times to stand in for a cheap phone.
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
@@ -106,6 +106,33 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     if (await page.locator('.ha').count()) { row[`how-${k}`] = await page.locator('.ha').innerText(); await page.locator('.ha').scrollIntoViewIfNeeded(); await shot(`12-how-${k}`); }
     await page.locator('.sheet-foot .btn').click();
   }
+  // Nothing is said twice on a scheme's own sheet: no line of it reads the same as another.
+  for (const n of [0, 1, 2]) {
+    const c = page.locator('.sc-card:not(.g-no)').nth(n);
+    if (!(await c.count())) break;
+    await c.click();
+    const said = (await page.locator('.aid-sheet').innerText()).split('\n').map((x) => x.trim()).filter((x) => x.length > 24);
+    const twice = said.filter((x, i) => said.indexOf(x) !== i);
+    if (twice.length) errors.push(`${key}: said twice on one sheet: ${twice[0]}`);
+    if (n === 0) row.sheet = said;
+    await page.locator('.sheet-foot .btn').click();
+  }
+  // Another admission year brings that year's dates, and the student stays on the list.
+  row.season = await page.locator('.sc-season').innerText();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('.sc-season').click();
+  await shot('14-season');
+  await page.locator('.sheet .choice').nth(2).click();
+  await page.locator('.sheet-foot .btn').click();
+  await page.waitForTimeout(400);
+  row.joined = { season: await page.locator('.sc-season').innerText(), lead: await page.locator('.sc-lead').first().innerText(), tags: {} };
+  for (const x of await page.locator('.rb-band').allInnerTexts()) row.joined.tags[x] = (row.joined.tags[x] ?? 0) + 1;
+  await shot('14-joined-full', true);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('.sc-season').click();
+  await page.locator('.sheet .choice').nth(key === 'meera' ? 1 : 0).click();
+  await page.locator('.sheet-foot .btn').click();
+  await page.waitForTimeout(300);
   if (await page.locator('.sc-card.g-no').count()) { await page.locator('.sc-card.g-no').first().click(); await shot('13-why-no'); await page.locator('.sheet-foot .btn').click(); }
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator('.sc-used').click();

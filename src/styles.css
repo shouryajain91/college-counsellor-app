@@ -1316,6 +1316,7 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .term-box { display: block; margin: 6px 0 2px; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 500; color: #23344a;
   background: linear-gradient(160deg, #eef6ff, #f8fbff 60%, #eaf3ff); border: 1px solid rgba(55, 138, 221, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
 .term-box strong { color: #0f4fa8; }
+.aid-sheet-sum small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: #35557c; } .aid-sheet-sum small:empty { display: none; } .aid-src { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 14px; }
 .aid-sheet-why { display: block; margin-top: 4px; font-weight: 600; color: #8a5a00; }
 .aid-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; font-size: 13px;
   background: linear-gradient(180deg, #fff, #f5f8fc); border: 1px solid rgba(55, 138, 221, .12); }
@@ -1342,10 +1343,10 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sc-hero-n { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 10px; }
 .sc-hero-n strong { font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
 .sc-hero-n span { font-size: 17px; font-weight: 650; }
-.sc-hero-row { display: flex; gap: 8px; } .sc-hero-row button { flex: 1 1 0; min-width: 0; }
-.sc-hero-row button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 52px; padding: 7px 10px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 14px; color: #fff; font: inherit; text-align: left; background: linear-gradient(160deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .12)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
-.sc-hero-row strong { font-size: 18px; line-height: 1.15; }
-.sc-hero-row span { font-size: 12px; line-height: 1.2; }
+/* The admission year the dates are for, in the hero, once for the whole page. */
+.sc-season { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 12px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 14px; color: #fff; font: inherit; font-size: 13.5px; font-weight: 650; text-align: left;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+.sc-season span { flex: 1; } .sc-season svg { flex-shrink: 0; } .sc-season em { font-style: normal; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .sc-hero p { margin: 10px 0 0; font-size: 13.5px; font-weight: 600; }
 .sc-hero p.sc-news { width: fit-content; padding: 4px 10px; border-radius: 999px; color: #0d5c43; background: linear-gradient(135deg, #f4fffa, #cff5e4); box-shadow: 0 2px 8px rgba(0, 0, 0, .14); animation: sc-pop .28s ease-out; }
 @keyframes sc-pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }

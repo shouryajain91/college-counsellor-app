@@ -1,5 +1,6 @@
 // The three screens of the short start, and a fourth only when a picked exam's result is already out (lib/start.ts says
 // which come up and what each still needs). Each screen joins questions that were a screen of their own before.
+import { seasonFor, seasonWords, withClass } from '../lib/season';
 import { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { WhyGet } from '../components/ui';
@@ -35,7 +36,7 @@ export function YouStep({ p, set, asked, tap }: StepProps) {
       <div className="es-block">
         <h2 className="es-label">What class are you in?</h2>
         <div className="es-two es-class" role="group" aria-label="Class">
-          {CLASSES.map((c) => <Pick key={c.value} on={!!asked.class && classChoice(p.classLevel) === c.value} label={c.label} onClick={() => { set({ ...p, classLevel: c.value }); tap({ class: true }); }} />)}
+          {CLASSES.map((c) => <Pick key={c.value} on={!!asked.class && classChoice(p.classLevel) === c.value} label={c.label} sub={`Admission in ${seasonWords(seasonFor(c.value))}`} onClick={() => { set(withClass(p, c.value)); tap({ class: true }); }} />)}
         </div>
       </div>
       <div className="es-block">

@@ -1,3 +1,4 @@
+import { joinYear } from './season';
 import { useSyncExternalStore } from 'react';
 import { todayISO } from './format';
 import { ensureMainExams, streamOf } from './streams';
@@ -28,7 +29,7 @@ function load(): AppState {
     if (s) {
       const parsed = JSON.parse(s) as AppState;
       // Profiles saved before streams existed were engineering ones; give them a stream and its main exam.
-      const profile = parsed.profile ? ensureMainExams({ ...parsed.profile, stream: streamOf(parsed.profile), classLevel: classLevelOf(parsed.profile.classLevel) }) : null;
+      const profile = parsed.profile ? ensureMainExams({ ...parsed.profile, stream: streamOf(parsed.profile), classLevel: classLevelOf(parsed.profile.classLevel), joinYear: joinYear(parsed.profile) }) : null;
       return { ...freshState(), ...parsed, profile, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
     }
   } catch {

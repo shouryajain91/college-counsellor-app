@@ -16,7 +16,7 @@ import { PRIVACY_SHORT } from './Privacy';
 import { askById, ASKS, AskInput, KeptLine, type Ask } from './scholarAsk';
 import { BC_LISTS } from '../lib/personalRules';
 import { stateName } from '../lib/data';
-import { PHONE_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
+import { PHONE_QUESTION, SEASON_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
 
 const INCOME = [
   { v: 100000, label: 'Under ₹1 lakh' }, { v: 250000, label: '₹1 to 2.5 lakh' }, { v: 450000, label: '₹2.5 to 4.5 lakh' },
@@ -161,11 +161,11 @@ export function Profile({ why }: { why?: string } = {}) {
   const startHold = () => { stopHold(); hold.current = setTimeout(() => { hold.current = null; taps.current = { n: 0, at: 0 }; nav.push({ name: 'admin' }); }, ADMIN_HOLD_MS); };
   useEffect(() => stopHold, []);
   const qs = questionsFor(p);
-  const changesMatches = (id: string) => !['name', 'class'].includes(id);
+  const changesMatches = (id: string) => !['name', 'class', 'season'].includes(id);
 
   const row = (q: Question) => {
     const exam = q.id.startsWith('score:') ? q.id.slice(6) : null;
-    const label = exam ? exam : { name: 'Name', class: 'Class', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', goals: 'After college', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', govt: 'Government school', hostel: 'Hostel', defence: 'Defence or police family', disability: 'Disability', ration: 'Ration card', pcm: 'Class 12 PCM marks', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
+    const label = exam ? exam : { name: 'Name', class: 'Class', season: 'Admission year', stream: 'Stream', state: 'Home state', category: 'Category', exams: 'Exams', branch: p.stream && p.stream !== 'Engineering' ? 'Specialisation' : 'Branch', budget: 'Budget', goals: 'After college', income: 'Family income', marks: 'Class 12 marks', gender: 'Gender', first: 'First graduate', govt: 'Government school', hostel: 'Hostel', defence: 'Defence or police family', disability: 'Disability', ration: 'Ration card', pcm: 'Class 12 PCM marks', phone: 'Mobile', whatsapp: 'WhatsApp alerts' }[q.id] ?? q.id;
     // A blank exam row says what goes there, so it reads as something to fill in rather than a dead end.
     const blankScore = !!exam && !hasNumber(p.scores[exam]);
     const value = blankScore ? 'Add your rank or score (expected is fine)' : exam ? describeScore(exam, p.scores[exam]) : q.summary(p);
@@ -187,7 +187,7 @@ export function Profile({ why }: { why?: string } = {}) {
         </div>
         {why && <p className="note profile-why">{why}</p>}
         <PlanBanner />
-        <Section title="For your college matches"><div className="plist">{qs.map(row)}</div></Section>
+        <Section title="For your college matches"><div className="plist">{qs.flatMap((q) => (q.id === 'class' ? [q, SEASON_QUESTION] : [q])).map(row)}</div></Section>
         <div className="plist dc-plist"><button className="prow" onClick={() => nav.push({ name: 'domicile' })}><span><small>Domicile check</small><strong>{p.domicile ? 'See where you count as a home-state student' : 'Check which states count you as their student'}</strong></span><ChevronRight size={18} /></button></div>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
         <Section title="For scholarships"><div className="plist">{extraQuestionsFor(p).map(row)}</div>

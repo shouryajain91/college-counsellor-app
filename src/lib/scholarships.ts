@@ -1,6 +1,7 @@
 import { collegeById, cutoffsByCollege, data, stateName } from './data';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
-import type { College, Cond, Profile, Scholarship, Tier } from './types';
+import { seasonFor, seasonWords } from './season';
+import type { College, Cond, Profile, Round, Scholarship, Tier } from './types';
 import { FIELD_WORDS } from './schemeWords';
 import { bcListFits, boardFits, communityFits, familyFits, incomeFits, isBcListWord, isMinorityWord, areaFits, isNote, NOTE_FIELDS, outsideStates, relativeFits, sportsFits, stateListFits, talentFits, workerFits } from './personalRules';
 import { jeeMainPercentile, rankFor } from './scores';
@@ -478,78 +479,106 @@ export function levelName(t: Tier): string {
 }
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-/** What a scheme's own words say about this year's round: closed for 2026-27, or its last date. A round's year runs to the
- *  end of May, so "closed for 2026-27" stops counting once colleges admit for the next one. */
-export function roundOf(s: Scholarship, now: Date = new Date()): { closed?: string; last?: Date } {
-  // The round kept for the scheme says more than its text, and is newer: read the text only where there is none.
-  if (s.round) {
-    const t = roundTag(s, now);
-    return t.kind === 'closed' ? { closed: s.round.year } : t.last && (t.kind === 'soon' || t.kind === 'far' || t.kind === 'opens') ? { last: t.last } : {};
-  }
-  // A date only a news report or a listing site gives is said in the scheme's own text, never acted on.
+/** The round a scheme's own words tell of: closed for 2026-27, or its last date. Read only where no round is kept for it. A
+ *  date only a news report or a listing site gives is said in the scheme's own text, never acted on. */
+function textRound(s: Scholarship): Round | null {
   const t = `${s.cover?.apply ?? ''}. ${s.cover?.note ?? ''}`.split(/(?<=[.;])\s+/).filter((x) => !/listing site|news report/i.test(x)).join(' ');
-  const over = (from: number) => now >= new Date(from + 1, 5, 1);
   const c = /\bclosed for (20\d\d)(-\d\d)?/i.exec(t) ?? /\b(20\d\d)(-\d\d) (?:round|applications) closed on/i.exec(t);
-  if (c && !over(+c[1])) return { closed: c[2] ? `${c[1]}${c[2]}` : `${c[1]}-${String(+c[1] + 1).slice(2)}` };
+  if (c) return { year: seasonWords(+c[1]), state: 'closed' };
   const d = /\b(?:last date|closes on|open until|open up to|by) (?:is )?(\d{1,2}) ([A-Z][a-z]+) (20\d\d)/i.exec(t) ?? /(\d{1,2}) ([A-Z][a-z]+) (20\d\d) as (?:the|its) last date/.exec(t);
   const m = d ? MONTHS.indexOf(d[2].toLowerCase()) : -1;
-  if (!d || m < 0) return {};
-  const last = new Date(+d[3], m, +d[1], 23, 59);
-  const from = m >= 5 ? +d[3] : +d[3] - 1;
-  return last >= now ? { last } : over(from) ? {} : { closed: `${from}-${String(from + 1).slice(2)}` };
+  if (!d || m < 0) return null;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return { year: seasonWords(m >= 5 ? +d[3] : +d[3] - 1), state: 'dated', basis: 'official', last: `${d[3]}-${p(m + 1)}-${p(+d[1])}` };
+}
+const startOf = (r: Round) => Number(r.year.slice(0, 4));
+/** The round that speaks for a season: its own, or the newest one before it to go by. Without a season, the newest one. */
+export function roundFor(s: Scholarship, season?: number): { r: Round; ahead: number } | null {
+  const all = s.rounds?.length ? s.rounds : [textRound(s)].filter((x): x is Round => !!x);
+  const r = all.filter((x) => season == null || startOf(x) <= season).sort((a, b) => startOf(b) - startOf(a))[0];
+  return r ? { r, ahead: season == null ? 0 : season - startOf(r) } : null;
+}
+/** Whether a season's round has closed ("2027-28"), or its last date. Never from an earlier year's dates. */
+export function roundOf(s: Scholarship, now: Date = new Date(), season?: number): { closed?: string; last?: Date } {
+  const x = roundFor(s, season);
+  if (!x || x.ahead) return {};
+  const t = roundTag(s, now, season);
+  return t.kind === 'closed' ? { closed: x.r.year } : t.last && (t.kind === 'soon' || t.kind === 'far' || t.kind === 'opens') ? { last: t.last } : {};
 }
 
-/** What a scheme's tag says about this year's applications (Shourya, 28 Dec: "application for the scholarship for that year
- *  is open or not.. if open then if it closes soon or date is still 30 days away").
+/** What a scheme's tag says about the applications of the student's own season (Shourya, 28 Dec: "application for the
+ *  scholarship for that year is open or not.. if open then if it closes soon or date is still 30 days away", and "the dates
+ *  should be contextual to student").
  *  soon: open, under 30 days left; far: open, 30 days or more; open: open, no last date printed; closed: over, by the scheme's
- *  own notice or two news sites; maybe: only one site says it is over; opens: a date it opens on is out; admission: no form of
- *  its own; ask: a college's own award with no date published; unknown: no date found. */
+ *  own notice or two news sites; maybe: only one site says it is over, or it may have opened already; opens: a date it opens on
+ *  is out; later: not open yet; admission: no form of its own; ask: a college's own award with no date published; unknown: no
+ *  date found. Where the season's dates aren't out, the last round's are moved on and marked likely. */
 export type RoundKind = 'soon' | 'far' | 'open' | 'closed' | 'maybe' | 'opens' | 'later' | 'admission' | 'own' | 'ask' | 'unknown';
-export interface RoundTag { kind: RoundKind; text: string; /** The date beside the tag. */ day?: string; last?: Date; days?: number; /** The same in full, for the scheme's own sheet. */ says: string; news: boolean }
+export interface RoundTag { kind: RoundKind; text: string; /** The date beside the tag. */ day?: string; last?: Date; days?: number; /** What the tag itself doesn't say, for the scheme's own sheet. */ says: string; news: boolean; /** By an earlier year's dates. */ likely?: boolean }
 export const CLOSING_SOON_DAYS = 30;
-const longDay = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()].charAt(0).toUpperCase()}${MONTHS[d.getMonth()].slice(1)} ${d.getFullYear()}`;
-const shortDay = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()].charAt(0).toUpperCase()}${MONTHS[d.getMonth()].slice(1, 3)} ${d.getFullYear()}`;
+const monthName = (d: Date, n?: number) => { const m = MONTHS[d.getMonth()]; return m.charAt(0).toUpperCase() + m.slice(1, n); };
+const longDay = (d: Date) => `${d.getDate()} ${monthName(d)} ${d.getFullYear()}`;
+const shortDay = (d: Date) => `${d.getDate()} ${monthName(d, 3)} ${d.getFullYear()}`;
 const dayOf = (x: string, end = false) => { const [y, m, d] = x.split('-').map(Number); return end ? new Date(y, m - 1, d, 23, 59) : new Date(y, m - 1, d); };
 /** Whole calendar days from one day to another: 0 on the day itself. */
 const daysTo = (d: Date, now: Date) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-export function roundTag(s: Scholarship, now: Date = new Date()): RoundTag {
-  const none: RoundTag = s.level === 'college'
-    ? { kind: 'ask', text: 'Ask the college for dates', says: "The college doesn't publish a last date for this one that we could find. Ask its admission office before you count on it.", news: false }
-    : { kind: 'unknown', text: 'Dates not known yet', says: "We couldn't find this year's dates. Check the official page, or ask your college's scholarship office.", news: false };
-  let r = s.round;
-  if (!r) {
-    const t = roundOf(s, now);
-    if (t.closed) return { kind: 'closed', text: `Closed for ${t.closed}`, says: `Applications for ${t.closed} are closed. Look again when the next round opens.`, news: false };
-    if (!t.last) return none;
-    const y = t.last.getMonth() >= 5 ? t.last.getFullYear() : t.last.getFullYear() - 1, p = (n: number) => String(n).padStart(2, '0');
-    r = { year: `${y}-${String(y + 1).slice(2)}`, state: 'dated', basis: 'official', last: `${t.last.getFullYear()}-${p(t.last.getMonth() + 1)}-${p(t.last.getDate())}` };
-  }
+const noDates = (s: Scholarship): RoundTag => (s.level === 'college'
+  ? { kind: 'ask', text: 'Ask the college for dates', says: "The college doesn't publish a last date for this one that we could find. Ask its admission office before you count on it.", news: false }
+  : { kind: 'unknown', text: 'Dates not known yet', says: "We couldn't find the dates. Check the official page, or ask your college's scholarship office.", news: false });
+
+/** A season whose dates aren't out: the last round's, moved on by whole years, to the month. */
+function likelyTag(s: Scholarship, r: Round, ahead: number, now: Date): RoundTag {
+  const season = seasonWords(startOf(r) + ahead), news = r.basis === 'news';
+  const was = { opens: r.opens ? dayOf(r.opens) : undefined, last: r.last ? dayOf(r.last, true) : undefined };
+  const on = (d?: Date) => d && new Date(d.getFullYear() + ahead, d.getMonth(), Math.min(d.getDate(), 28), d.getHours(), d.getMinutes());
+  const opens = on(was.opens), last = on(was.last);
+  const none: RoundTag = s.level === 'college' ? noDates(s) : { kind: 'unknown', text: 'Dates not out yet', says: `We couldn't find dates for ${r.year} to go by either, so check the official page.`, news: false };
+  if ((!opens && !last) || (last && last < now)) return none;
+  const my = (d: Date) => `${monthName(d, 3)} ${d.getFullYear()}`;
+  const day = opens && last ? `Likely ${opens.getFullYear() === last.getFullYear() ? (opens.getMonth() === last.getMonth() ? '' : `${monthName(opens, 3)} to `) : `${my(opens)} to `}${my(last)}` : last ? `Likely closes ${my(last)}` : `Likely opens ${my(opens!)}`;
+  const ran = was.opens && was.last ? `ran from ${longDay(was.opens)} to ${longDay(was.last)}` : was.last ? `${was.last < now ? 'closed' : 'closes'} on ${longDay(was.last)}` : `opened on ${longDay(was.opens!)}`;
+  const says = `The dates for ${season} aren't out yet. The ${r.year} round ${ran}${news ? ', by news reports' : ''}, so expect about the same time.`;
+  // It may have opened already: by its own date a year on, or because its last date is only months away.
+  if (opens ? opens <= now : daysTo(last!, now) < 150) return { kind: 'maybe', text: opens ? 'May be open already' : 'Dates not out yet', day, says, news: false, likely: true };
+  return { kind: 'later', text: 'Not open yet', day, says, news: false, likely: true };
+}
+
+export function roundTag(s: Scholarship, now: Date = new Date(), season?: number): RoundTag {
+  const none = noDates(s), x = roundFor(s, season);
+  if (!x) return season != null && s.level !== 'college' && season > seasonFor('12', now) - 1 ? { ...none, text: 'Dates not out yet' } : none;
+  const { r, ahead } = x;
+  if (ahead > 0 && !['all_year', 'admission', 'varies', 'own'].includes(r.state)) return likelyTag(s, r, ahead, now);
   // A round's year runs to the end of May: after that its dates say nothing about the one a student would apply in.
-  if (now >= new Date(Number(r.year.slice(0, 4)) + 1, 5, 1)) return { ...none, ...(s.level === 'college' ? {} : { text: 'New dates not out yet', says: `The dates we have are for ${r.year}, which is over. Check the official page for the new ones.` }) };
-  const news = r.basis === 'news', opens = r.opens ? dayOf(r.opens) : undefined;
+  if (!ahead && now >= new Date(startOf(r) + 1, 5, 1)) return { ...none, ...(s.level === 'college' ? {} : { text: 'New dates not out yet', says: `The dates we have are for ${r.year}, which is over. Check the official page for the new ones.` }) };
+  const news = r.basis === 'news', opens = r.opens && !ahead ? dayOf(r.opens) : undefined;
   if (opens && daysTo(opens, now) > 0) {
     const last = r.last ? dayOf(r.last, true) : undefined;
-    return { kind: 'opens', text: `Opens ${shortDay(opens)}`, last, day: last ? `Till ${shortDay(last)}` : undefined, news, says: `Applications open on ${longDay(opens)}${last ? ` and close on ${longDay(last)}` : ''}.` };
+    return { kind: 'opens', text: `Opens ${shortDay(opens)}`, last, day: last ? `Till ${shortDay(last)}` : undefined, news, says: '' };
   }
   switch (r.state) {
     case 'dated': {
       const last = dayOf(r.last!, true), days = daysTo(last, now);
       if (days < 0) return news && (r.sources ?? 0) < 2
-        ? { kind: 'maybe', text: 'Likely closed', day: shortDay(last), last, days, news, says: `One site says applications for ${r.year} closed on ${longDay(last)}. We couldn't confirm it, so check the official page.` }
-        : { kind: 'closed', text: `Closed for ${r.year}`, day: shortDay(last), last, days, news, says: `Applications for ${r.year} closed on ${longDay(last)}. Look again when the next round opens.` };
+        ? { kind: 'maybe', text: 'Likely closed', day: shortDay(last), last, days, news, says: "Only one site gives this date and we couldn't confirm it, so check the official page." }
+        : { kind: 'closed', text: `Closed for ${r.year}`, day: shortDay(last), last, days, news, says: 'Look again when the next round opens.' };
       const left = days === 0 ? 'closes today' : days === 1 ? 'closes tomorrow' : days < CLOSING_SOON_DAYS ? `closes in ${days} days` : `${days} days left`;
-      return { kind: days < CLOSING_SOON_DAYS ? 'soon' : 'far', text: `Open, ${left}`, day: shortDay(last), last, days, news,
-        says: `Last date for ${r.year}: ${longDay(last)}.` };
+      return { kind: days < CLOSING_SOON_DAYS ? 'soon' : 'far', text: `Open, ${left}`, day: shortDay(last), last, days, news, says: '' };
     }
-    case 'closed': return { kind: 'closed', text: `Closed for ${r.year}`, news, says: `Applications for ${r.year} are closed. Look again when the next round opens.` };
-    case 'open': return { kind: 'open', text: 'Open now', day: 'No last date given', news, says: `Applications for ${r.year} are open, but no last date is printed. Apply soon.` };
-    case 'all_year': return { kind: 'open', text: 'Open all year', news, says: 'It takes applications at any time of the year.' };
+    case 'closed': return { kind: 'closed', text: `Closed for ${r.year}`, news, says: 'Look again when the next round opens.' };
+    case 'open': return { kind: 'open', text: 'Open now', day: 'No last date given', news, says: 'No last date is printed, so apply soon.' };
+    case 'all_year': return { kind: 'open', text: 'Open all year', news, says: '' };
     case 'admission': return { kind: 'admission', text: 'Given at admission', news, says: 'There is no separate date to apply by. You get it through counselling or when you join the college.' };
-    case 'not_out': return { kind: 'later', text: 'Not open yet', news, says: `Applications for ${r.year} haven't opened yet.` };
+    case 'not_out': return { kind: 'later', text: 'Not open yet', news, says: '' };
     case 'varies': return { kind: 'own', text: 'Dates set by your state', news, says: '' };
     case 'own': return { kind: 'own', text: r.label ?? 'You have your own last date', news, says: r.note ? '' : 'Your last date depends on when you join, so ask your college early.' };
     default: return none;
   }
+}
+/** A note about one year's dates, next to a tag that already gives them ("Closed for this year", "check the 2026-27 notice"). */
+const DATED_NOTE = /\bclosed for (this|the) year|this year's round|round (is|was|isn't|is not) (closed|confirmed)|20\d\d-\d\d (dates |round )?(isn't|is not|are not|aren't) confirmed|check (that it is open|that forms are open|the 20\d\d-\d\d notice|this year's)|window ran|dates (are|were) not (confirmed|found)|look out for it/i;
+export function lastingNote(note?: string): string {
+  const parts = (note ?? '').split(/(?<=[.;])\s+/).filter((x) => x && !DATED_NOTE.test(x)).map((x) => x.replace(/;$/, '.'));
+  return parts.map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(' ');
 }
 
 /** Given by a company or a trust, not a government. */

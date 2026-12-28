@@ -1,3 +1,4 @@
+import { joinYear, seasonChoices, seasonFor, seasonWords, withClass } from '../lib/season';
 import { useRef, useState, type RefObject } from 'react';
 import { Check, Search } from 'lucide-react';
 import { Chip } from '../components/ui';
@@ -223,6 +224,17 @@ export const classChoice = (v: Profile['classLevel']): '11' | '12' => (v === '11
 export const pickStream = (p: Profile, v: string): Profile =>
   (v === UNSURE ? { ...withStream(p, 'Engineering'), streamUnsure: true } : { ...withStream(p, v as Stream), streamUnsure: undefined });
 
+/** The admission year the dates are for. It follows the class, and can be put right where it doesn't fit (a drop year, or a
+ *  student already in college). In My profile and on Scholarships. */
+export const SEASON_QUESTION: Question = {
+  id: 'season',
+  title: () => 'Which year are you joining college?',
+  why: () => 'Scholarship dates are shown for this admission year.',
+  valid: () => true,
+  render: (p, set) => <Choice options={seasonChoices()} value={joinYear(p)} onChange={(v) => set({ ...p, joinYear: v })} />,
+  summary: (p) => seasonWords(joinYear(p)),
+};
+
 export const CORE_QUESTIONS: Question[] = [
   {
     id: 'name',
@@ -237,7 +249,7 @@ export const CORE_QUESTIONS: Question[] = [
     title: (p) => `Hi ${first(p) || 'there'}! Where are you in school?`,
     why: () => 'This decides which exam dates and deadlines matter to you right now, so your alerts stay useful.',
     valid: () => true,
-    render: (p, set) => <Choice options={CLASSES.map((c) => ({ ...c }))} value={classChoice(p.classLevel)} onChange={(v) => set({ ...p, classLevel: v as Profile['classLevel'] })} />,
+    render: (p, set) => <Choice options={CLASSES.map((c) => ({ ...c, sub: `${c.sub}. Admission in ${seasonWords(seasonFor(c.value))}` }))} value={classChoice(p.classLevel)} onChange={(v) => set(withClass(p, v as Profile['classLevel']))} />,
     summary: (p) => CLASSES.find((c) => c.value === classChoice(p.classLevel))?.label ?? '',
   },
   {
