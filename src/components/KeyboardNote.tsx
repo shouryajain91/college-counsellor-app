@@ -16,7 +16,9 @@ export function KeyboardNote() {
     let full = window.innerHeight, width = window.innerWidth, timer = 0;
     const onResize = () => {
       if (window.innerWidth !== width) { width = window.innerWidth; full = window.innerHeight; return; }
-      if (!typing(document.activeElement)) full = Math.max(full, window.innerHeight);
+      if (!typing(document.activeElement)) { full = Math.max(full, window.innerHeight); return; }
+      // the squeeze can land after the focus check, so look again once the page has settled
+      window.clearTimeout(timer); timer = window.setTimeout(check, 400);
     };
     const check = () => {
       if (!typing(document.activeElement) || !squeezedByKeyboard(full, window.innerHeight, window.innerWidth) || !noteDue()) return;
