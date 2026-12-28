@@ -16,12 +16,13 @@ import { byUse, checkAt, checkScheme, OPEN_TO_YOU, ownColleges, QUICK_ID, reachC
 import { matchesCollege, shortName } from '../lib/names';
 import { placeOf } from '../lib/format';
 import { canUse } from '../lib/plan';
-import { describeTier, roundTag } from '../lib/scholarships';
+import { roundTag } from '../lib/scholarships';
+import { giveShort } from '../lib/giveWords';
 import { briefOf } from '../lib/ruleWords';
 import { canFollow } from '../lib/schemeDates';
 import { joinYear, seasonWords } from '../lib/season';
 import { setState, useStore } from '../lib/store';
-import type { College, Profile, Scholarship, Tier } from '../lib/types';
+import type { College, Profile, Scholarship } from '../lib/types';
 import { ASKS, askById, AskInput, KeptLine } from './scholarAsk';
 import { SEASON_QUESTION, scoreQuestion, type Question } from './questions';
 
@@ -35,13 +36,6 @@ const GROUPS: { g: Group; title: string; sub?: string }[] = [
 ];
 const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'May qualify', later: 'Closed', no: 'Not for you' };
 const nameOf = (s: Scholarship) => s.name.replace(/ \(company\/trust\)$/, '');
-const PER: Record<string, string> = { first_year: ' in first year', one_time: ', once', semester: ' each semester' };
-/** The amount as a student would say it: "50% of tuition", "All your fees". */
-function amount(t: Tier): string {
-  if (t.type !== 'pct_of_fee' || !t.value) return describeTier(t);
-  const what = t.applies?.length && t.applies.every((a) => a === 'tuition') ? 'tuition' : 'fees';
-  return `${t.value === 100 ? `All your ${what}` : `${t.value}% of ${what}`}${PER[t.period] ?? ''}${t.cap ? `, up to ${rupees(t.cap)}${t.period === 'year' ? ' a year' : ''}` : ''}`;
-}
 /** Who it is for, what it still needs from the student, or why it is out, in one line. */
 function reason(r: Row, p: Profile): string {
   if (r.group === 'no') return whyNot(r.no!);
@@ -64,7 +58,7 @@ function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: strin
       <GiverMark g={giverOf(r.s)} />
       <span className="sc-card-main">
         <strong className="sc-name">{nameOf(r.s)}</strong>
-        <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
+        <span className="sc-amt">{giveShort(r.tier, r.s)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
         {why && <small className="sc-reason">{why}</small>}
         {where && <small className="sc-where"><Building2 size={12} /> {where}</small>}
       </span>
@@ -254,7 +248,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
   );
 }
 
-const bestLine = (rows: Row[]) => { const r = rows[0]; return `${amount(r.tier)}: ${nameOf(r.s)}`; };
+const bestLine = (rows: Row[]) => { const r = rows[0]; return `${giveShort(r.tier, r.s)}: ${nameOf(r.s)}`; };
 function CollegeList({ list, own, onOpen, onFind }: { list: CollegeRows[]; own: boolean; onOpen: (id: number) => void; onFind: () => void }) {
   const [n, setN] = useState(10);
   if (!list.length) return <Empty icon={<School size={28} />}>{own ? 'None of your colleges lists a scholarship of its own that fits you yet.' : 'Save a college, or add your exam score, to see which ones have their own scholarships for you.'} <button type="button" className="link" onClick={onFind}>Look one up</button></Empty>;
@@ -325,7 +319,7 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
             <button key={r.s.id} type="button" className="sc-card" onClick={() => onScheme(r.s.id)}>
               {r.group !== 'no' && <RoundRibbon s={r.s} season={joinYear(p)} />}
               <GiverMark g={giverOf(r.s)} />
-              <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small></span>
+              <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{giveShort(r.tier, r.s)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small></span>
               <span className={`sc-pill g-${r.group}`}>{PILL[r.group]}</span>
             </button>
           ))}

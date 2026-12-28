@@ -6,6 +6,7 @@ import { SchemeAwards, countInRules } from '../components/SchemeAwards';
 import { SchemeDates } from '../components/SchemeDates';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { checkScheme } from '../lib/check';
+import { alongWith, giveShort, giveSub, giveWords, leftToPay } from '../lib/giveWords';
 import { followPayload } from '../lib/alerts';
 import { screensForLink } from '../lib/applink';
 import { coverSummary } from '../lib/covers';
@@ -39,8 +40,38 @@ describe('the sheet', () => {
     expect(h.match(/class="sk-body"[^>]*hidden/g)).toHaveLength(4);
     const heads = [...h.matchAll(/<button type="button" class="sk-head".*?<\/button>/g)].map((m) => text(m[0]));
     expect(heads[0]).toContain('Who can get it|Girls · Income up to ₹8 lakh');
-    expect(heads[0]).toContain('1 not checked yet');
-    expect(heads[2]).toContain('What you get|₹10,000 a year');
+    expect(heads[0]).toContain('1 criterion - data not available');
+    expect(heads[2]).toContain('What you get|₹10,000 every year');
+  });
+});
+
+describe('what the student gets, in plain words', () => {
+  const tier = (x: Partial<Tier>): Tier => ({ label: '', type: 'fixed_inr', value: null, period: 'year', conds: [], ...x });
+  it('says how much, for what and how often', () => {
+    expect(giveWords(tier({ type: 'pct_of_fee', value: 100, applies: ['tuition'] }))).toBe('Your full tuition fee is paid, every year');
+    expect(giveWords(tier({ type: 'pct_of_fee', value: 50, applies: ['tuition', 'exam'], cap: 20000 }))).toBe('Half of your tuition and exam fees is paid, up to ₹20,000 a year');
+    expect(giveWords(tier({ type: 'pct_of_fee', value: 25, period: 'first_year', applies: ['tuition'] }), { level: 'college' })).toBe('A quarter off your tuition fee, for the first year');
+    expect(giveWords(tier({ type: 'fee_becomes_inr', value: 22910, applies: ['all_inclusive_academic'] }))).toBe('You pay only ₹22,910 as college fee, every year');
+    expect(giveWords(tier({ value: 50000, period: 'one_time' }))).toBe('₹50,000, paid once');
+    expect(giveWords(tier({ value: 40000, label: "Finance degrees: from Rs 40,000 up to Rs 5.5 lakh a year, by the college's fee" }))).toBe('₹40,000 to ₹5.5 lakh every year');
+    expect(giveShort(tier({ type: 'pct_of_fee', value: 100, applies: ['tuition'] }))).toBe('Full tuition fee');
+  });
+  it('reads a figure that only the name gives, never the income limit', () => {
+    const named = (label: string, x: Partial<Tier> = {}) => giveWords(tier({ type: 'unknown', applies: ['any'], label, ...x }));
+    expect(named('Engineering in Wardha: up to Rs 45,000 a year')).toBe('Up to ₹45,000 every year');
+    expect(named('District headquarters: Rs 1,250 a month')).toBe('₹1,250 every month');
+    expect(named("Chhattisgarh student: the state's own rate, family income up to Rs 1 lakh")).toBe('Money for your studies');
+    expect(named('Loan up to Rs 20 lakh at 1% interest; it has to be paid back', { period: 'one_time' })).toBe('A loan up to ₹20 lakh at 1% interest');
+  });
+  it('says a loan is to be paid back, and that an amount is not known', () => {
+    expect(giveSub(tier({ type: 'loan_interest_pct', value: 100, applies: ['loan_interest'], label: 'full interest paid' }))).toBe('You have to pay the loan back');
+    expect(giveSub(tier({ type: 'unknown', applies: ['tuition'], label: 'Minority student: tuition fee help at the state rate' }))).toContain("We don't have the exact amount");
+  });
+  it('lists what comes along under the same rules, and what is not paid', () => {
+    const fee = tier({ type: 'pct_of_fee', value: 100, applies: ['tuition'], label: 'Full tuition' }), books = tier({ value: 5000, applies: ['any'], label: 'Books' });
+    expect(alongWith(fee, scheme({ tiers: [fee, books] }))).toEqual([books]);
+    expect(leftToPay(scheme({ tiers: [fee, books] }), fee)).toBeNull();
+    expect(leftToPay(scheme({ tiers: [fee] }), fee)).toBe('Other college fees, hostel and food');
   });
 });
 

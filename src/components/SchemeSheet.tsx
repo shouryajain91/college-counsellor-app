@@ -4,15 +4,16 @@ import { useMemo, useState } from 'react';
 import { CalendarDays, Check, ExternalLink, IndianRupee, Info, Repeat, School, UserCheck, X } from 'lucide-react';
 import { paysFee, questionFor, rupees, type AidLine, type Odds } from '../lib/aid';
 import { whyNot } from '../lib/check';
-import { checkCond, coverageAt, ctxFor, describeTier, evalTier, lastingNote, levelName, roundOf, roundTag, unsaid } from '../lib/scholarships';
+import { checkCond, coverageAt, ctxFor, evalTier, lastingNote, levelName, roundOf, roundTag, unsaid } from '../lib/scholarships';
 import { coverSummary, givenAt } from '../lib/covers';
+import { alongName, alongWith, giveSub, giveWords, leftToPay } from '../lib/giveWords';
 import { briefOf, ruleOf } from '../lib/ruleWords';
 import { canFollow } from '../lib/schemeDates';
 import { joinYear } from '../lib/season';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
-import type { College, Cond, Profile, Scholarship, Tier } from '../lib/types';
+import type { College, Cond, Profile, Scholarship } from '../lib/types';
 import { FollowBell } from './FollowScheme';
 import { GiverMark, giverOf } from './GiverMark';
 import { HowToApply } from './HowToApply';
@@ -38,21 +39,6 @@ function applyAt(s: Scholarship): string | null {
 }
 /** The first thing a college rule says, short enough for one line. */
 const shortWho = (x: string) => { const y = x.split(/[;.]/)[0].trim(); return y.length > 70 ? `${y.slice(0, 68).replace(/\s+\S*$/, '')}...` : y; };
-
-/** What a level's money goes toward, from the fee parts it names. */
-function coversWhat(t: Tier): string | null {
-  const a = new Set(t.applies ?? []);
-  if (!a.size) return null;
-  if (a.has('any') && a.size === 1) return 'Paid to you, for any cost';
-  const parts: string[] = [];
-  if (a.has('all_inclusive_academic')) parts.push('all academic fees');
-  else {
-    if (a.has('tuition')) parts.push('tuition');
-    if (['development', 'exam', 'admission', 'other_academic', 'establishment'].some((x) => a.has(x))) parts.push('other college fees');
-  }
-  if (a.has('hostel') || a.has('mess')) parts.push('hostel and mess');
-  return parts.length ? `Pays ${parts.join(' and ')}` : null;
-}
 
 /** Text whose short forms (NFSA, AICTE, SC...) can be tapped to spell them out, right under the text. */
 export function Plain({ text, className }: { text: string; className?: string }) {
@@ -104,11 +90,11 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   const official = cover?.url ? cover.urlOfficial !== false : null;
   const host = url ? hostOf(url) : '';
   const college = c ? shortName(c) : '';
-  const saves = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : 'About '}${rupees(l.save)} off over the course here` : null;
-  const bitsOf = (t: Tier) => [coversWhat(t), t.type === 'pct_of_fee' && t.period === 'year' ? 'every year' : null, t.cap && t.type !== 'pct_of_fee' ? `up to ${rupees(t.cap)} a ${t.period === 'one_time' ? 'time' : 'year'}` : null].filter(Boolean).join(', ');
-  const givesOf = (t: Tier) => { const b = bitsOf(t); return `${describeTier(t)}${b ? ` · ${b}` : ''}`; };
-  // The levels that aren't theirs, those that give the same under one line.
-  const others = [...levels.filter(({ t }) => t !== mine).reduce((m, x) => m.set(givesOf(x.t), [...(m.get(givesOf(x.t)) ?? []), x]), new Map<string, typeof levels>())];
+  const saves = l.save != null && l.save > 0 ? `You save ${l.upTo ? 'up to' : 'about'} ${rupees(l.save)} here, over the whole course` : null;
+  const gives = giveWords(mine, l.s), givesTo = giveSub(mine, l.s), left = no ? null : leftToPay(l.s, mine);
+  // What comes with it under the very same rules, then the levels that aren't theirs, those that give the same under one line.
+  const also = no ? [] : alongWith(mine, l.s);
+  const others = [...levels.filter(({ t }) => t !== mine && !also.includes(t)).reduce((m, x) => { const g = giveWords(x.t, l.s); return m.set(g, [...(m.get(g) ?? []), x]); }, new Map<string, typeof levels>())];
   // Each thing once: what they fall short of is said at the top, so the list below holds the rules that are left.
   const counts = awardWords(l.s.awards), said = no ? null : countInRules(l.s, mine);
   const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) })).filter(({ r }) => !(no && r.ok === false && !r.note && !r.keep))
@@ -116,17 +102,13 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
     .filter(({ cond }) => !(said && cond[0] === 'selection' && cond[4] === said))
     .filter(({ cond, r }) => !(cond[0] === 'selection' && r.ok === null && counts.length && !unsaid(r.why, counts)))
     .sort((x, y) => Number(x.r.ok === true) - Number(y.r.ok === true));
-  const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  // Without the amount at its end, which stands in big letters over it.
-  const money = (x: string) => flat(x.replace(/₹|\bRs\.?/g, ' '));
-  const label = levelName(mine).replace(/[:,] ((?:Rs|₹)[^:]*)$/, (all, x: string) => (money(x) === money(describeTier(mine).replace(/ once$/, '')) ? '' : all));
-  const note = unsaid(lastingNote(cover?.note), [...counts, describeTier(mine), label, cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
+  const note = unsaid(lastingNote(cover?.note), [...counts, gives, levelName(mine), cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
   // The four lines (Shourya, 28 Dec 2026): who can get it, dates and how to apply, what you get, which colleges. One opens at a time.
   const row = (id: Part) => ({ open: part === id, onToggle: () => setPart(part === id ? null : id) });
   const isTheirs = (cond: Cond, r: { ok: boolean | null }) => r.ok === null && (cond[0] === 'selection' || cond[0] === 'need_based');
   const ruled = asks.filter(({ cond, r }) => !r.note && !r.keep && !isTheirs(cond, r));
   const met = ruled.filter(({ r }) => r.ok === true).length, open = ruled.filter(({ r }) => r.ok === null).length, short = ruled.filter(({ r }) => r.ok === false).length;
-  const tag = roundTag(l.s, new Date(), season), bits = bitsOf(mine);
+  const tag = roundTag(l.s, new Date(), season);
   const at = l.s.level === 'college' ? givenAt(l.s) : [], own1 = l.s.level === 'college' ? (c ? college : at[0] ? shortName(at[0]) : 'One college') : null;
   const costLine = !c || no || onAnswer ? null : l.counted ? (l.replaced ? 'This is counted in your cost with the sure ones. If the bigger likely one comes through, that takes its place.' : 'This is counted in your cost here.')
     : `It isn't counted in your cost above: ${l.odds === 'Check' ? 'a detail still needs checking' : l.odds === 'Apply' ? 'it goes to a set number of the students who apply, so it could still be a no' : l.seat ? 'it depends on how you get your seat, or on a rule only you can confirm' : !paysFee(l.tier) ? 'it pays for hostel, mess or travel, not the course fee' : l.upTo ? "we don't have this college's tuition on its own yet" : 'schemes like this usually can\'t be added to the one counted'}.`;
@@ -144,7 +126,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         </div>
 
         <SheetRow id="who" icon={UserCheck} label="Who can get it" bad={!!no} main={no ? whyNot(no) : briefOf(mine.conds, p, { ...ctx, tier: mine })} {...row('who')}
-          sub={no ? null : <>{met > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {met} met</span>}{open > 0 && <span className="sk-ask"><b className="rule-q">?</b> {open} not checked yet</span>}{short > 0 && <span className="sk-no"><X size={13} strokeWidth={3.4} /> {short} not met</span>}</>}>
+          sub={no ? null : <>{met > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {met} met</span>}{open > 0 && <span className="sk-ask"><b className="rule-q">?</b> {open} {open === 1 ? 'criterion' : 'criteria'} - data not available</span>}{short > 0 && <span className="sk-no"><X size={13} strokeWidth={3.4} /> {short} not met</span>}</>}>
           <ul className="aid-needs">
             {asks.length === 0 && <li className="ok"><Info size={16} /><span>{no ? 'No other rule is listed.' : 'No conditions are listed for this level.'}</span></li>}
             {asks.map(({ cond, r }, i) => {
@@ -172,20 +154,23 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
           </SheetRow>
         )}
 
-        <SheetRow id="gives" icon={IndianRupee} label="What you get" main={<span className="sk-amt">{saves ?? describeTier(mine)}</span>} {...row('gives')}
-          sub={[saves ? describeTier(mine) : null, label && !flat(l.s.name).includes(flat(label)) ? label : null].filter(Boolean).join(' · ')}>
-          {(bits || cover?.study || note) && <ul className="aid-who">
-            {bits && !/fee|tuition/i.test(label) && <li>{cap(bits)}</li>}
-            {cover?.study && <li><Plain text={cap(cover.study)} /></li>}
-            {note && <li><Plain text={note} /></li>}
-          </ul>}
+        <SheetRow id="gives" icon={IndianRupee} label="What you get" main={<span className="sk-amt">{saves ?? gives}</span>} {...row('gives')}
+          sub={saves ? gives : also.length ? `Also: ${also.map((t) => alongName(t, l.s)).join('; ')}` : givesTo}>
+          <dl className="gv">
+            {(saves || also.length > 0) && givesTo && <><dt>This amount</dt><dd><Plain text={givesTo} /></dd></>}
+            {also.length > 0 && <><dt>You also get</dt><dd><ul>{also.map((t, i) => <li key={i}><strong>{giveWords(t, l.s)}</strong> <small><Plain text={levelName(t)} /></small></li>)}</ul></dd></>}
+            {left && <><dt>Not included</dt><dd>{left}</dd></>}
+            {cover?.study && <><dt>Course and years</dt><dd><Plain text={cap(cover.study)} /></dd></>}
+            {note && <><dt>Good to know</dt><dd><Plain text={note} /></dd></>}
+            {costLine && <><dt>In your cost</dt><dd>{costLine}</dd></>}
+          </dl>
           {!no && <SchemeAwards s={l.s} said={said} />}
           {others.length > 0 && (
             <>
-              <h3 className="aid-sheet-h">{no ? 'What it gives' : others.length === 1 ? 'The other level' : 'The other levels'}</h3>
-              {others.map(([gives, xs]) => (
-                <div key={gives} className="aid-level">
-                  <strong>{!no && gives === givesOf(mine) ? 'The same amount' : gives}</strong>
+              <h3 className="aid-sheet-h">Other amounts in this scholarship</h3>
+              {others.map(([g, xs]) => (
+                <div key={g} className="aid-level">
+                  <strong>{!no && g === gives ? 'The same amount' : g}</strong>
                   {xs.map(({ t, r }, i) => (
                     <small key={i} className="aid-level-row"><span><Plain text={levelName(t) || 'Another level'} /></span>{!no && <span className={`aid-level-tag ${r.verdict === 'Not eligible' ? 't-no' : 't-maybe'}`}>{r.verdict === 'Not eligible' ? 'Not for you' : 'You may qualify'}</span>}</small>
                   ))}
@@ -193,8 +178,6 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
               ))}
             </>
           )}
-          {costLine && <p className="aid-fine">{costLine}</p>}
-          {!bits && !cover?.study && !note && !counts.length && !said && !others.length && !costLine && <p className="aid-fine">The page gives no more than this about the amount.</p>}
         </SheetRow>
 
         <SheetRow id="colleges" icon={School} label={own1 ? 'Which college gives it' : 'Colleges it covers'} {...row('colleges')}
