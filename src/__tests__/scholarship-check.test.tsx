@@ -351,7 +351,9 @@ describe('the order of the list', () => {
   });
   it('marks who gives each one', () => {
     expect(giverOf(scheme(1, []))).toBe('govt');
-    expect(giverOf(scheme(1, [], { name: 'Kotak Kanya (company/trust)' }))).toBe('trust');
+    expect(giverOf(scheme(1, [], { name: 'Kotak Kanya (company/trust)' }))).toBe('company');
+    expect(giverOf(scheme(1857, [], { name: 'Sitaram Jindal Foundation Scholarship (company/trust)' }))).toBe('trust');
+    expect(giverOf(scheme(5000, [], { name: 'New Charitable Trust Award (company/trust)' }))).toBe('trust');
     expect(giverOf(scheme(1, [], { level: 'college' }))).toBe('college');
   });
   it('does not ask a Class 11 student for Class 12 marks', () => {
@@ -381,6 +383,6 @@ describe('the screen', () => {
     expect(html).toContain('What is your family');
     expect(html).toContain('Anywhere');
     expect(html).not.toContain('Shourya');
-    if (/class="sc-card /.test(html)) expect(Object.values(GIVER_WORD).some((w) => html.includes(`>${w}<`))).toBe(true);
+    if (/class="sc-card /.test(html)) expect(Object.values(GIVER_WORD).some((w) => html.includes(`aria-label="${w}"`))).toBe(true);
   });
 });

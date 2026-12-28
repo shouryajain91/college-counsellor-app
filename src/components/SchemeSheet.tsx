@@ -22,7 +22,7 @@ export const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely',
 
 const NONE: College[] = [], NONE_IDS: number[] = [];
 const LEVEL_WORD = { central: 'Central government scheme', state: 'State government scheme', college: "The college's own scholarship" } as const;
-export const levelWord = (s: Scholarship) => (/\(company\/trust\)$/.test(s.name) ? 'Scholarship from a company or trust' : LEVEL_WORD[s.level]);
+export const levelWord = (s: Scholarship) => (/\(company\/trust\)$/.test(s.name) ? `Scholarship from a ${giverOf(s) === 'company' ? 'company' : 'trust or charity'}` : LEVEL_WORD[s.level]);
 
 /** What a level's money goes toward, from the fee parts it names. */
 function coversWhat(t: Tier): string | null {

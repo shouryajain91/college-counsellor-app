@@ -306,7 +306,7 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
   const withOwn = useMemo(() => new Set(data.scholarships.flatMap((x) => (x.level === 'college' ? x.college_ids ?? [] : []))), []);
   const colleges = useMemo(() => (text.length < 2 || kind === 'govt' || kind === 'trust' ? [] : data.colleges.filter((c) => matchesCollege(c, q)).sort((a, b) => Number(withOwn.has(b.id)) - Number(withOwn.has(a.id))).slice(0, 8)), [q, kind]); // eslint-disable-line
   const words = text.split(/\s+/).filter(Boolean);
-  const schemes = useMemo(() => data.scholarships.filter((x) => x.cover?.scope !== 'closed' && (kind === 'all' || giverOf(x) === kind)
+  const schemes = useMemo(() => data.scholarships.filter((x) => x.cover?.scope !== 'closed' && (kind === 'all' || giverOf(x) === kind || (kind === 'trust' && giverOf(x) === 'company'))
     && (!words.length ? x.level !== 'college' || kind === 'college' : words.every((w) => `${x.name} ${x.state ?? ''}`.toLowerCase().includes(w))))
     .map((x) => checkScheme(x, p)).filter((r): r is Row => !!r).sort(byUse), [q, kind, p]); // eslint-disable-line
   return (

@@ -1457,9 +1457,10 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sc-set-row em { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; max-width: 132px; padding: 4px 9px 4px 11px; border-radius: 999px; font-style: normal; font-size: 12.5px; font-weight: 750; line-height: 1.2; color: #3b4a60; background: linear-gradient(135deg, #fbfcfe, #dfe7f1); box-shadow: inset 0 1px 0 #fff; }
 .sc-set-row.on { border-color: #2fa57f; background: linear-gradient(150deg, #effcf6, #d9f4e8); } .sc-set-row.on em { color: #fff; background: linear-gradient(135deg, #2cc391, #138a63); } .sc-set-row.on em .sc-caret { color: #fff; }
 .sc-set-row > .sc-opts, .sc-set-row > .sc-ticks { padding: 2px 10px 10px; margin: 0; }
-/* Who gives it: government, company or trust, college. */
+/* Who gives it: government, company, trust, college. */
+.sch-ic.gv { width: 46px; height: 46px; border-radius: 13px; }
 .gv { color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .08), 0 4px 10px rgba(40, 70, 120, .2); }
-.gv-govt { background: linear-gradient(145deg, #6fb4f2 0%, #2f7fd0 48%, #174f91 100%); } .gv-trust { background: linear-gradient(145deg, #f8bf62 0%, #d97b1c 50%, #9c4a06 100%); } .gv-college { background: linear-gradient(145deg, #b29bf6 0%, #7650d6 50%, #4a2ea3 100%); }
+.gv-govt { background: linear-gradient(145deg, #6fb4f2 0%, #2f7fd0 48%, #174f91 100%); } .gv-company { background: linear-gradient(145deg, #f8bf62 0%, #d97b1c 50%, #9c4a06 100%); } .gv-trust { background: linear-gradient(145deg, #f79ab8 0%, #d6436f 50%, #931f49 100%); } .gv-college { background: linear-gradient(145deg, #b29bf6 0%, #7650d6 50%, #4a2ea3 100%); }
 .sc-own { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .sc-own li { display: flex; gap: 8px; align-items: center; } .sc-own .f-yes svg { color: var(--green); } .sc-own .f-no svg { color: #c2410c; } .sc-own .f-ask svg { color: #b7740c; }
 .l-govt { background: linear-gradient(145deg, #eaf4fe, #cfe5fa); color: #1f6fbf; } .l-trust { background: linear-gradient(145deg, #e8f8f1, #c9efdf); color: #137a5a; } .sch-ic.l-college { background: linear-gradient(145deg, #f3effe, #ddd3fa); }
@@ -1504,6 +1505,6 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sg-ic { flex: 0 0 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); } .sg-ic.f-yes { background: linear-gradient(135deg, #35c495, #0e7552); } .sg-ic.f-ask { background: linear-gradient(135deg, #f7bd55, #c9770f); } .sg-ic.f-no { background: linear-gradient(135deg, #b5506d, #7c1733); }
 .sg-fit { flex-shrink: 0; max-width: 74px; font-style: normal; font-size: 11.5px; font-weight: 700; line-height: 1.25; text-align: right; } .sg-fit.f-yes { color: #0d6b4c; } .sg-fit.f-ask { color: #8a5200; } .sg-fit.f-no { color: #8a1c3b; } .sg-go { flex-shrink: 0; color: var(--brand); }
 .aid-sheet .sg .btn { margin-top: 0; } .sheet-body > .search-box + .sg-more { margin: 9px 2px; }
-.aid-sheet-top .sch-ic { width: 28px; height: 28px; border-radius: 9px; } .aid-sheet-top .sch-ic svg { width: 15px; height: 15px; }
+.aid-sheet-top .sch-ic.gv { width: 34px; height: 34px; border-radius: 10px; } .aid-sheet-top .sch-ic svg { width: 23px; height: 23px; }
 .sg-open { width: 100%; align-items: center; min-height: 58px; font: inherit; color: #17457a; text-align: left; } .sg-open > span { flex: 1; min-width: 0; } .sg-open strong { display: block; } .sg-open small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 650; color: var(--brand); } .sg-open:active { transform: scale(.99); }
 .sg-what { display: flex; gap: 7px; margin-bottom: 9px; } .sg-what svg { flex-shrink: 0; margin-top: 2px; color: #b7740c; } .sg-what strong { color: #8a5200; }
