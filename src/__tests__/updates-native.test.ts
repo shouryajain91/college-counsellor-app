@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const manifest = { build: 99999, native: '1.1', url: 'https://github.com/shouryajain91/college-counsellor-app/releases/download/latest/web-99999.zip' };
+const manifest = { build: 99999, native: '1.1', url: 'https://college-finder-eosin.vercel.app/app-update/web-99999.zip' };
 const http = { get: vi.fn() };
 const updater = { current: vi.fn(async () => ({ native: '1.1' })), download: vi.fn(async () => ({ id: 'b99999' })), next: vi.fn(async () => undefined), set: vi.fn(async () => undefined), notifyAppReady: vi.fn(async () => undefined) };
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true }, CapacitorHttp: http }));

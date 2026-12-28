@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APP_BUILD, checkForUpdate, shouldUpdate } from '../lib/updates';
 
-const url = 'https://github.com/shouryajain91/college-counsellor-app/releases/download/latest/web-12.zip';
+const url = 'https://college-finder-eosin.vercel.app/app-update/web-12.zip';
 const ok = { build: 12, native: '1.1', url, checksum: 'a'.repeat(64) };
 
 describe('over-the-air updates', () => {

@@ -1,5 +1,6 @@
 // Over-the-air updates for the app's screens and logic, without reinstalling the APK.
-// Each GitHub build publishes the web app as a zip plus update.json on the repo's "latest" release.
+// Each build publishes the web app as a zip plus update.json; the app reads them from our own site's address
+// (/app-update/, 28 Dec 2026), which passes them on from the build release without showing its address.
 // On launch the app reads update.json; if it describes a newer build made for this same native app,
 // the zip is downloaded and switched in the next time the app goes to the background.
 // A new phone permission or plugin still needs a new APK: such builds carry a new native version and
@@ -13,7 +14,7 @@ declare const __APP_BUILD__: string;
 /** The GitHub build number this copy of the screens came from (0 on a developer's machine). */
 export const APP_BUILD = Number(typeof __APP_BUILD__ !== 'undefined' ? __APP_BUILD__ : 0) || 0;
 
-const RELEASE = 'https://github.com/shouryajain91/college-counsellor-app/releases/download/latest/';
+const RELEASE = 'https://college-finder-eosin.vercel.app/app-update/';
 export const UPDATE_MANIFEST = `${RELEASE}update.json`;
 
 export interface UpdateManifest { build: number; native: string; url: string; checksum?: string }
