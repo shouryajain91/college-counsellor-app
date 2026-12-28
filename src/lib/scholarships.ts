@@ -594,3 +594,5 @@ export function unsaid(text: string, around: string[]): string {
 
 /** Given by a company or a trust, not a government. */
 export const isTrust = (s: Scholarship) => /\(company\/trust\)$/.test(s.name);
+/** A scheme's name as it is shown, without the note on who gives it. */
+export const schemeName = (s: Pick<Scholarship, 'name'>) => s.name.replace(/ \(company\/trust\)$/, '');

@@ -1,10 +1,11 @@
 // Scholarships: the check (lib/check.ts). It answers "which ones can I get?" from what the app already knows, sorted by
 // what the student can do about each, and asks one question at a time, only while the answer changes something. Nothing
 // here leaves the screen: a question, a scheme and a college's list all open over it and close back to it.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BadgeIndianRupee, Building2, CalendarDays, ChevronDown, ChevronRight, CircleHelp, Landmark, ListChecks, School, Search, Wallet } from 'lucide-react';
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
+import { FollowBell } from '../components/FollowScheme';
 import { QuickAsk } from '../components/QuickAsk';
 import { RoundRibbon } from '../components/RoundTag';
 import { SchemeSheet } from '../components/SchemeSheet';
@@ -15,6 +16,7 @@ import { matchesCollege, shortName } from '../lib/names';
 import { placeOf } from '../lib/format';
 import { canUse } from '../lib/plan';
 import { describeTier, isTrust, roundTag } from '../lib/scholarships';
+import { canFollow } from '../lib/schemeDates';
 import { joinYear, seasonWords } from '../lib/season';
 import { setState, useStore } from '../lib/store';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
@@ -58,7 +60,7 @@ const SHORT: Record<string, string> = {
 
 function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: string | null; onOpen: () => void }) {
   const why = reason(r, p);
-  return (
+  const card = (
     <button type="button" className={`sc-card g-${r.group}`} onClick={onOpen}>
       {r.group !== 'no' && <RoundRibbon s={r.s} season={joinYear(p)} />}
       <span className={`sch-ic l-${kindOf(r.s)}`}>{ICON[kindOf(r.s)]}</span>
@@ -71,6 +73,8 @@ function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: strin
       <ChevronRight size={18} className="sc-go" />
     </button>
   );
+  // The bell sits over the card, not in it: a button can't hold another.
+  return r.group !== 'no' && canFollow(r.s, joinYear(p)) ? <div className="sc-with-bell">{card}<FollowBell s={r.s} /></div> : card;
 }
 
 const FIRST = 4;
@@ -106,12 +110,12 @@ function GroupList({ rows, p, where, onOpen }: { rows: Row[]; p: Profile; where?
 
 type Tab = 'any' | 'mine' | 'find';
 /** Where the student was, kept while the app is open: the screen is drawn again when fresh data arrives. */
-const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean; /** Answered in this sitting. */ done: number } = { tab: 'any', q: '', kind: 'all', hidden: false, done: 0 };
+const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean; /** Answered in this sitting. */ done: number; /** The scheme that was open when they went on to a college's page, so Back finds it open again. */ back?: { id: number; c?: number } } = { tab: 'any', q: '', kind: 'all', hidden: false, done: 0 };
 /** After this many answers in one sitting the questions fold away, so they never feel like a form. */
 const ENOUGH = 5;
-export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; kept.done = 0; };
+export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; kept.done = 0; kept.back = undefined; };
 
-export function Scholarships({ from }: { from?: 'chat' } = {}) {
+export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A scheme to open over the list: from an alert or a link. */ open?: number } = {}) {
   const nav = useNav();
   const s = useStore((x) => x);
   const p = s.profile!;
@@ -119,7 +123,10 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
   const setTab = (t: Tab) => { kept.tab = t; setTabState(t); };
   const [hidden, setHiddenState] = useState(kept.hidden);
   const setHidden = (v: boolean) => { kept.hidden = v; kept.done = 0; setHiddenState(v); };
-  const [scheme, setScheme] = useState<{ id: number; c?: number } | null>(null);
+  const [scheme, setScheme] = useState<{ id: number; c?: number } | null>(() => kept.back ?? (open != null ? { id: open } : null));
+  useEffect(() => { kept.back = undefined; }, []);
+  // Opened from Alerts, closing it goes back there; opened by a link, the list stays, and Back won't open it again.
+  const closeScheme = () => { setScheme(null); if (open == null || scheme?.id !== open) return; if (from) nav.back(); else nav.tab({ name: 'scholarships' }); };
   const [college, setCollege] = useState<number | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [score, setScore] = useState<Question | null>(null);
@@ -135,7 +142,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
 
   if (!canUse(s, 'scholarshipPredictor')) return (
     <>
-      <TopBar title="Scholarships" back={from === 'chat'} />
+      <TopBar title="Scholarships" back={!!from} />
       <div className="page">
         <LockCard title="Find scholarships you qualify for" body={`Premium checks all ${data.scholarships.length} schemes against your marks, income, category and state. You can still look through every scheme for free.`} reason="scholarshipPredictor" />
         <Find p={p} onScheme={(id) => setScheme({ id })} onCollege={setCollege} />
@@ -175,7 +182,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
 
   return (
     <>
-      <TopBar title="Scholarships" back={from === 'chat'} />
+      <TopBar title="Scholarships" back={!!from} />
       <div className="page sc-page">
         <div className="sc-hero">
           <small>{p.name ? `${p.name.split(' ')[0]}, you can go for` : 'You can go for'}</small>
@@ -236,7 +243,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
       </div>
 
       {openC && <CollegeSheet c={openC} p={p} onClose={() => setCollege(null)} onScheme={(id) => setScheme({ id, c: openC.id })} onPage={() => { setCollege(null); nav.push({ name: 'college', id: openC.id }); }} />}
-      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : 'Back to scholarships'} onClose={() => setScheme(null)} onAnswer={openAsk} />}
+      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} reach={reach} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : from === 'alerts' && openRow.s.id === open ? 'Back to alerts' : 'Back to scholarships'} onClose={closeScheme} onAnswer={openAsk} onCollege={(id) => { kept.back = scheme!; nav.push({ name: 'college', id }); }} />}
       {askNow && (
         <Sheet open onClose={() => setAsking(null)} title={askNow.title(p)}>
           <p className="q-hint">{askNow.why}</p>

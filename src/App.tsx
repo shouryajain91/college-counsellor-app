@@ -77,7 +77,7 @@ function render(s: Screen) {
     case 'college': return <CollegeDetail id={s.id} from={s.from} />;
     case 'exams': return <Exams />;
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
-    case 'scholarships': return <Scholarships from={s.from} />;
+    case 'scholarships': return <Scholarships from={s.from} open={s.scheme} />;
     case 'alerts': return <Alerts />;
     case 'chat': return <Chat prompt={s.prompt} from={s.from} college={s.college} />;
     case 'profile': return <Profile why={s.why} />;
@@ -110,6 +110,7 @@ export default function App() {
   usePrep((x) => x.imported);
   const TABS = tabsFor(showPrepTab(classLevel));
   const follows = useStore((x) => x.follows);
+  const season = useStore((x) => x.profile?.joinYear); // a scholarship's dates go by it
   const routesKey = useStore((x) => routesKeyFor(x.profile));
   const dataVersion = useLiveStatus().version;
   usePremiumOpen(); // every screen draws again when the switch changes
@@ -206,7 +207,7 @@ export default function App() {
   useEffect(() => {
     if (!hasProfile) return;
     syncReminders({ ...getState(), follows }).catch(() => showToast('Could not set phone reminders'));
-  }, [follows, hasProfile, showToast, dataVersion]);
+  }, [follows, hasProfile, showToast, dataVersion, season]);
 
   // Tell the server the student's number, WhatsApp choice and follows, for WhatsApp alerts. Quietly retried on the next change or launch.
   const alertsKeyNow = useStore((x) => (x.profile ? alertsKey(x) : ''));

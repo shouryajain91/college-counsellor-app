@@ -17,7 +17,7 @@ export function planStatus(s: AppState, now = new Date()): PlanStatus {
   const tier: Tier = premiumOpen() ? 'open' : premium ? 'premium' : trialDaysLeft > 0 ? 'trial' : 'free';
   const usage = plan.usage.date === today ? plan.usage : { date: today, searches: 0, chats: 0 };
   const unlimited = tier !== 'free';
-  const following = s.follows.exams.length + s.follows.colleges.length;
+  const following = s.follows.exams.length + s.follows.colleges.length + (s.follows.scholarships?.length ?? 0);
   return {
     tier,
     trialDaysLeft,

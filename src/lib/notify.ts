@@ -5,12 +5,15 @@ import { todayISO } from './format';
 import { logReminders } from './inbox';
 import { pastForm } from './progress';
 import { shortName } from './names';
+import { schemeName } from './scholarships';
+import { schemeDates } from './schemeDates';
+import { joinYear } from './season';
 import { PREP_REMINDER_ID } from './prep/ids';
 import { eventSource, examSource, hostOf, isUrl, openExternal } from './sources';
-import type { AppState } from './types';
+import type { AppState, Profile } from './types';
 
 /** source is the page the date comes from, shown as a link beside the date and opened from its reminder. */
-export interface TimelineItem { key: string; date: string; title: string; kind: string; conf: string; exam?: string; why?: string; source?: string }
+export interface TimelineItem { key: string; date: string; title: string; kind: string; conf: string; exam?: string; /** A followed scholarship's id. */ scholarship?: number; why?: string; source?: string }
 
 /** Exams a college admits through, from its counselling routes. */
 export function examsForCollege(collegeId: number): string[] {
@@ -44,6 +47,17 @@ export function examTimeline(exam: string): TimelineItem[] {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/** A scholarship's form dates for the year the student joins college in. Tentative: moved on from the last round, or only in the news. */
+export function schemeTimeline(id: number, p: Pick<Profile, 'classLevel' | 'joinYear'> | null, now = new Date()): TimelineItem[] {
+  const s = data.scholarships.find((x) => x.id === id);
+  if (!s) return [];
+  const d = schemeDates(s, joinYear(p, now), now), name = schemeName(s);
+  const url = s.cover?.url ?? s.url, source = isUrl(url) ? url : undefined;
+  const item = (key: string, kind: string, words: string, x?: { date: string; tentative: boolean }): TimelineItem[] => (x
+    ? [{ key: `sch${id}:${key}`, date: x.date, title: `${words}: ${name}`, kind, conf: x.tentative ? 'tentative' : 'exact', scholarship: id, source }] : []);
+  return [...item('ao', 'apply_open', 'Forms open', d.opens), ...item('ac', 'apply_close', 'Last date to apply', d.last)];
+}
+
 /** Upcoming dates for everything the student follows, without duplicates. */
 export function followedTimeline(s: AppState, from = todayISO()): TimelineItem[] {
   const seen = new Map<string, TimelineItem>();
@@ -62,6 +76,7 @@ export function followedTimeline(s: AppState, from = todayISO()): TimelineItem[]
     const name = college ? shortName(college) : undefined;
     examsForCollege(id).forEach((e) => add(e, name ? `For ${name}` : undefined));
   });
+  for (const id of s.follows.scholarships ?? []) for (const it of schemeTimeline(id, s.profile)) if (it.date >= from) seen.set(it.key, it);
   return [...seen.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -98,13 +113,16 @@ export function listenForReminderTaps(): () => void {
 
 /** Plans phone reminders at 9 AM the day before and the day of each followed date. */
 export function plannedReminders(items: TimelineItem[], now = new Date()) {
-  const out: { id: number; title: string; body: string; at: Date; url?: string; exam?: string }[] = [];
+  const out: { id: number; title: string; body: string; at: Date; url?: string; exam?: string; scholarship?: number }[] = [];
   for (const it of items) {
+    // A scholarship's form is called open only on an official date; a tentative last date is still worth a reminder, marked so.
+    const loose = it.scholarship != null && it.conf !== 'exact';
+    if (loose && it.kind === 'apply_open') continue;
     for (const [offset, prefix] of [[-1, 'Tomorrow'], [0, 'Today']] as const) {
       const at = new Date(`${it.date}T09:00:00`);
       at.setDate(at.getDate() + offset);
       if (at <= now) continue;
-      out.push({ id: hash(`${it.key}:${offset}`), title: `${prefix}: ${it.title}`, body: reminderBody(it), at, url: it.source, exam: it.exam });
+      out.push({ id: hash(`${it.key}:${offset}`), title: `${prefix}${loose ? ' (Tentative)' : ''}: ${it.title}`, body: `${loose ? "The official date isn't confirmed. Check the page before you count on it. " : ''}${reminderBody(it)}`, at, url: it.source, exam: it.exam, ...(it.scholarship != null ? { scholarship: it.scholarship } : {}) });
     }
   }
   return out.slice(0, 60);

@@ -1,21 +1,25 @@
 // One scholarship in full, opened from the college page and from the scholarship check: what each level gives, every rule in
 // plain words with the student's own answer beside it, which colleges it covers, and the official notice.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, CircleHelp, ExternalLink, Info, Repeat, X } from 'lucide-react';
 import { paysFee, questionFor, rupees, type AidLine, type Odds } from '../lib/aid';
 import { whyNot } from '../lib/check';
 import { checkCond, coverageAt, ctxFor, describeTier, evalTier, lastingNote, levelName, roundOf, unsaid } from '../lib/scholarships';
+import { coverSummary } from '../lib/covers';
 import { joinYear } from '../lib/season';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
 import { HowToApply } from './HowToApply';
-import { RoundBox } from './RoundTag';
+import { SchemeAwards, awardWords } from './SchemeAwards';
+import { CoverList, CoverSheet, GivenAt } from './SchemeColleges';
+import { SchemeDates } from './SchemeDates';
 import { Sheet } from './ui';
 
 export const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely', Apply: 'Can apply', Check: 'To check' };
 
+const NONE: College[] = [], NONE_IDS: number[] = [];
 const LEVEL_WORD = { central: 'Central government scheme', state: 'State government scheme', college: "The college's own scholarship" } as const;
 export const levelWord = (s: Scholarship) => (/\(company\/trust\)$/.test(s.name) ? 'Scholarship from a company or trust' : LEVEL_WORD[s.level]);
 
@@ -52,18 +56,24 @@ export function Plain({ text, className }: { text: string; className?: string })
 /** One scheme in full (Shourya, 26 Dec): what each level gives and covers, every rule in plain words with short forms
  *  spelled out, which colleges the scheme covers and whether this one is among them, and the official notice to check.
  *  Closing it leaves the student where they were on the college page. */
-export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college', onClose, onAnswer }: {
+export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 'Back to the college', onClose, onAnswer, onCollege }: {
   l: AidLine; p: Profile; onClose: () => void;
   /** The college it is read at. Without one (a government scheme in the scholarship check) nothing is said about a cost. */
   c?: College;
   /** The student's own colleges, to say which of them a government scheme covers. */
   own?: College[];
+  /** Colleges their scores reach, best first, for the examples. */
+  reach?: number[];
   /** Why the student is ruled out, when they are. */
   no?: string[];
   back?: string;
   /** Opens the question that settles a rule, over this sheet. */
   onAnswer?: (question: string) => void;
+  /** Opens a college's page. Without it the colleges are named but don't open. */
+  onCollege?: (id: number) => void;
 }) {
+  const [allOpen, setAllOpen] = useState(false);
+  const covers = useMemo(() => (no ? null : coverSummary(l.s, p, own.filter((x) => x.id !== c?.id), reach.filter((id) => id !== c?.id))), [l.s, p, own, reach, no, c]);
   const ctx = { ...ctxFor(l.s, c), ask: !!onAnswer };
   const levels = l.s.tiers.map((t) => ({ t, r: evalTier(t, p, ctx) }));
   const mine = l.tier;
@@ -81,16 +91,20 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
   // The levels that aren't theirs, those that give the same under one line.
   const others = [...levels.filter(({ t }) => t !== mine).reduce((m, x) => m.set(givesOf(x.t), [...(m.get(givesOf(x.t)) ?? []), x]), new Map<string, typeof levels>())];
   // Each thing once: what they fall short of is said at the top, so the list below holds the rules that are left.
+  const counts = awardWords(l.s.awards);
   const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) })).filter(({ r }) => !(no && r.ok === false && !r.note && !r.keep))
+    // How many are picked stands in its own box.
+    .filter(({ cond, r }) => !(cond[0] === 'selection' && r.ok === null && counts.length && !unsaid(r.why, counts)))
     .sort((x, y) => Number(x.r.ok === true) - Number(y.r.ok === true));
   // Why it sits where it does, only where the rules under it don't say it.
   const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const why = l.why && !asks.some(({ r }) => { const x = flat(r.why), y = flat(l.why!); return x.length > 3 && (y.includes(x) || x.includes(y)); }) ? l.why : null;
   const label = levelName(mine);
-  const note = unsaid(lastingNote(cover?.note), [describeTier(mine), label, cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
+  const note = unsaid(lastingNote(cover?.note), [...counts, describeTier(mine), label, cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
   const sameUrl = !!l.s.howto?.url && l.s.howto.url === url;
   const checked = cover?.checkedOn ? new Date(cover.checkedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
   return (
+    <>
     <Sheet open onClose={onClose} title={l.s.name.replace(/ \(company\/trust\)$/, '')}
       footer={<button className="btn btn-primary btn-block" onClick={onClose}>{back}</button>}>
       <div className="aid-sheet">
@@ -103,7 +117,9 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           {no ? <span className="aid-sheet-why why-no"><Plain text={whyNot(no)} />.</span> : why && <span className="aid-sheet-why"><Plain text={why.charAt(0).toUpperCase() + why.slice(1)} />.</span>}
         </div>
 
-        {!no && <RoundBox s={l.s} season={season} />}
+        {!no && <SchemeDates s={l.s} season={season} />}
+
+        {!no && <SchemeAwards s={l.s} />}
 
         {(!no || asks.length > 0 || cover?.study) && <h3 className="aid-sheet-h">{no ? 'The other rules' : levels.length > 1 ? 'Rules for your level' : 'Who can get it'}</h3>}
         <ul className="aid-needs">
@@ -140,23 +156,20 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           </>
         )}
 
+        {l.s.level === 'college' && onCollege && <GivenAt s={l.s} onCollege={onCollege} />}
         {l.s.level !== 'college' && (
           <>
-            <h3 className="aid-sheet-h">Which colleges it covers</h3>
+            <h3 className="aid-sheet-h">Colleges it covers</h3>
             {c && <div className={`aid-cover f-${fit ?? 'ask'}`}>
               {fit === 'yes' ? <Check size={16} strokeWidth={3} /> : <CircleHelp size={16} />}
               <span>{fit === 'yes' ? `${college} is covered.` : cover
                 ? `We can't tell from the rules whether ${college} is covered, so this saving isn't counted. Ask the college's scholarship office whether it takes part.`
                 : `We don't have this scheme's college rules yet, so ask ${college}'s scholarship office whether it takes part.`}</span>
             </div>}
-            {!c && own.length > 0 && cover && (
-              <ul className="sc-own">
-                {own.slice(0, 6).map((x) => { const f = coverageAt(l.s, x); return <li key={x.id} className={`f-${f ?? 'ask'}`}>{f === 'yes' ? <Check size={14} strokeWidth={3} /> : f === 'no' ? <X size={14} strokeWidth={3} /> : <CircleHelp size={14} />}<span>{shortName(x)}: {f === 'yes' ? 'covered' : f === 'no' ? 'not covered' : 'ask the college'}</span></li>; })}
-              </ul>
-            )}
+            {covers && <CoverList v={covers} onAll={() => setAllOpen(true)} onCollege={onCollege} />}
             {cover && (
               <ul className="aid-who">
-                <li><strong>Covers</strong> <Plain text={cover.who} /></li>
+                <li><strong>The rule</strong> <Plain text={cover.who} /></li>
                 {cover.notWho && <li><strong>Not covered</strong> <Plain text={cover.notWho} /></li>}
               </ul>
             )}
@@ -175,5 +188,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
         )}
       </div>
     </Sheet>
+    {allOpen && covers && <CoverSheet s={l.s} v={covers} onClose={() => setAllOpen(false)} onCollege={onCollege} />}
+    </>
   );
 }
