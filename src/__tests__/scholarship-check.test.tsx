@@ -336,7 +336,7 @@ describe('family income', () => {
     for (const html of [renderToString(<AskInput a={askById.get('income')!} p={student({ incomeInr: undefined })} onDone={() => {}} />), renderToString(<>{EXTRA_QUESTIONS.find((q) => q.id === 'income')!.render(typeIncome(student(), 180000), () => {})}</>)]) {
       expect(html).toContain('Under ₹1 lakh');
       expect(html).toContain('type the exact amount');
-      expect(html).toContain('Never sold');
+      expect(html).toContain('Not shared with colleges or advertisers');
     }
     expect(renderToString(<IncomeInput p={typeIncome(student(), 180000)} />)).toContain('value="1,80,000"');
   });
