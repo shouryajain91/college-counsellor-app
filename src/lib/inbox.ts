@@ -81,11 +81,11 @@ export function harvestReminders(s: AppState, now = new Date()): AppState {
 }
 
 /** Records the reminders just set, after moving any that already showed into the inbox. */
-export function logReminders(list: { id: number; title: string; body: string; at: Date; url?: string; exam?: string }[], now = new Date()) {
+export function logReminders(list: { id: number; title: string; body: string; at: Date; url?: string; exam?: string; scholarship?: number }[], now = new Date()) {
   setState((x) => {
     const h = harvestReminders(x, now);
     const log: ReminderLogItem[] = list.map((r) => ({
-      id: r.id, title: r.title, body: r.body, at: r.at.toISOString(), ...(r.url ? { url: r.url } : {}), ...(r.exam ? { app: examPath(r.exam) } : {}),
+      id: r.id, title: r.title, body: r.body, at: r.at.toISOString(), ...(r.url ? { url: r.url } : {}), ...(r.exam ? { app: examPath(r.exam) } : r.scholarship ? { app: `scholarship/${b64(String(r.scholarship))}` } : {}),
     }));
     return { ...h, reminderLog: log };
   });
@@ -99,11 +99,11 @@ export function harvestNow(now = new Date()) {
 }
 
 /** The app path for an exam, as the server writes it: exam/<name in base64url>. */
-export function examPath(name: string): string {
-  const bytes = new TextEncoder().encode(name.trim().slice(0, 160));
+export const examPath = (name: string): string => `exam/${b64(name.trim().slice(0, 160))}`;
+function b64(text: string): string {
   let bin = '';
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
-  return `exam/${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  new TextEncoder().encode(text).forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 /** The screen an inbox message opens, marked as opened from the inbox so Back (or acting there) returns to it. */
@@ -113,6 +113,7 @@ export function screenFor(item: Pick<InboxItem, 'app'>): Screen | null {
   const last = stack?.[stack.length - 1];
   if (!last) return null;
   if (last.name === 'exam' || last.name === 'college') return { ...last, from: 'alerts' };
+  if (last.name === 'scholarships' && last.scheme) return { ...last, from: 'alerts' };
   if (last.name === 'chat') return { name: 'chat', from: 'alerts' };
   return null; // Home, a list, or the Alerts screen itself: nothing more to open
 }
@@ -121,6 +122,7 @@ export function screenFor(item: Pick<InboxItem, 'app'>): Screen | null {
 export function screenLabel(s: Screen): string {
   if (s.name === 'exam') return `See ${s.exam} in the app`;
   if (s.name === 'college') return 'See this college in the app';
+  if (s.name === 'scholarships') return 'See this scholarship in the app';
   if (s.name === 'chat') return 'Open the chat';
   return 'Open in the app';
 }

@@ -3,7 +3,7 @@ import { data } from './data';
 
 /**
  * Links in WhatsApp messages look like https://<site>/app/<screen>[/<name>], where <name> is the exam or college
- * name in base64url (the server's lib/app-links.mjs). Android opens them in the app; this turns one into the
+ * name (or a scholarship's id) in base64url (the server's lib/app-links.mjs). Android opens them in the app; this turns one into the
  * screens to show, with the tab first so Back goes somewhere sensible. Anything unknown opens Home.
  */
 const ROOT_TABS = new Set(['home', 'exams', 'scholarships', 'alerts', 'chat', 'shortlist', 'choices']);
@@ -33,6 +33,10 @@ export function screensForLink(url: string, prepShown = false): Screen[] | null 
   if (screen === 'college') {
     const c = name && data.colleges.find((x) => norm(x.name) === norm(name));
     return c ? [{ name: 'colleges', mode: 'foryou' }, { name: 'college', id: c.id }] : [{ name: 'colleges', mode: 'foryou' }];
+  }
+  if (screen === 'scholarship') { // by its id
+    const id = Number(name), x = /^\d+$/.test(name) && data.scholarships.find((y) => y.id === id);
+    return x ? [{ name: 'scholarships', scheme: x.id }] : [{ name: 'scholarships' }];
   }
   if (screen === 'colleges') return [{ name: 'colleges', mode: 'foryou' }];
   if (screen === 'domicile') return [{ name: 'home' }, { name: 'domicile' }];

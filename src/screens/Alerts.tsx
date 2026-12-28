@@ -11,9 +11,11 @@ import { ALERTS_QUESTION, validPhone } from './questions';
 import { EditSheet } from '../components/EditSheet';
 import { openExternal } from '../lib/sources';
 import { shortName } from '../lib/names';
+import { roundTag, schemeName } from '../lib/scholarships';
+import { joinYear } from '../lib/season';
 import { markInboxRead, screenFor, screenLabel, viaTags } from '../lib/inbox';
 import { getUi, setUi } from '../lib/ui';
-import type { InboxItem } from '../lib/types';
+import type { InboxItem, Scholarship } from '../lib/types';
 
 const KIND_ICON = { admin: Megaphone, alert: BellRing, followup: MessageCircle, reminder: CalendarDays, app: Inbox } as const;
 const whenText = (at: string) => new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -25,6 +27,9 @@ export function Alerts() {
   // The number is asked for in a sheet over this screen; its WhatsApp box turns the alerts on.
   const [addPhone, setAddPhone] = useState(false);
   const items = followedTimeline(s);
+  const schemes = (s.follows.scholarships ?? []).map((id) => data.scholarships.find((x) => x.id === id)).filter((x): x is Scholarship => !!x);
+  const season = joinYear(s.profile);
+  const count = s.follows.exams.length + s.follows.colleges.length + schemes.length;
   const reminders = plannedReminders(items).length;
   // Unread messages open the inbox; otherwise the tab last open, so Back from a screen a message opened returns here.
   const [tab, setTabNow] = useState<'dates' | 'inbox'>(s.inbox.some((i) => !i.read) ? 'inbox' : getUi().alertsTab ?? 'dates');
@@ -49,8 +54,8 @@ export function Alerts() {
         {tab === 'dates' && (
           <>
             <Section title="Following">
-              {s.follows.exams.length + s.follows.colleges.length === 0 && <Empty icon={<BellRing size={28} />}>Tap "Get alerts" on any exam or college to follow it.</Empty>}
-              {s.follows.exams.length + s.follows.colleges.length > 0 && (
+              {count === 0 && <Empty icon={<BellRing size={28} />}>Tap "Get alerts" on any exam, college or scholarship to follow it.</Empty>}
+              {count > 0 && (
                 <div className="card">
                   {s.follows.exams.map((e) => (
                     <div className="follow-row" key={e}>
@@ -67,6 +72,12 @@ export function Alerts() {
                       </div>
                     ) : null;
                   })}
+                  {schemes.map((x) => (
+                    <div className="follow-row" key={`s${x.id}`}>
+                      <button className="link" onClick={() => nav.push({ name: 'scholarships', scheme: x.id, from: 'alerts' })}>{schemeName(x)}<small className="fr-tag">{roundTag(x, new Date(), season).text}</small></button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => { toggleFollow('scholarships', x.id); nav.toast('Alerts off for this scholarship'); }}>Stop alerts</button>
+                    </div>
+                  ))}
                 </div>
               )}
               {st.tier === 'free' && <p className="muted small">Free plan: {s.settings.freeAlerts} follows. {st.alertsLeft} left.</p>}
@@ -86,10 +97,10 @@ export function Alerts() {
               {items.length === 0 && <Empty icon={<CalendarDays size={28} />}>Nothing coming up for what you follow.</Empty>}
               {items.length > 0 && <div className="card timeline">{items.map((i) => (
                 <div className="tl-row" key={i.key}>
-                  <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{relDays(i.date)}</small></div>
+                  <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{i.scholarship != null && Date.parse(i.date) - Date.now() > 90 * 864e5 ? i.date.slice(0, 4) : relDays(i.date)}</small></div>
                   <div className="tl-body">
-                    <span>{i.title}</span>
-                    <small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{sureTag(i.conf)}{i.why ? ` · ${i.why}` : ''}</small>
+                    {i.scholarship != null ? <button type="button" className="link tl-scheme" onClick={() => nav.push({ name: 'scholarships', scheme: i.scholarship, from: 'alerts' })}>{i.title}</button> : <span>{i.title}</span>}
+                    {i.scholarship != null ? <small className="muted">Scholarship{i.conf !== 'exact' && <em className="sd-tent">Tentative</em>}</small> : <small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{sureTag(i.conf)}{i.why ? ` · ${i.why}` : ''}</small>}
                     <SourceLink url={i.source} />
                   </div>
                 </div>

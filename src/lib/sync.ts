@@ -49,7 +49,7 @@ export function localSections(s: AppState = getState(), p: PrepState = getPrep()
   return {
     profile: shareable(s.profile),
     shortlist: s.shortlist,
-    follows: s.follows,
+    follows: followsOf(s.follows),
     choices: s.choices ?? null,
     compare: s.compare ?? [],
     prepSettings: { exams: p.exams ?? null, examSubjects: p.examSubjects ?? null, reminder: p.reminder ?? null, ...(p.pacing ? { pacing: p.pacing } : {}) },
@@ -57,6 +57,10 @@ export function localSections(s: AppState = getState(), p: PrepState = getPrep()
     mocks: p.mocks ?? [],
   };
 }
+
+/** Follows as they are saved: scholarships only once there is one, so a phone that just got this build doesn't count as
+ *  having changed its follows and win over a newer copy. */
+const followsOf = ({ scholarships, ...f }: AppState['follows']): AppState['follows'] => (scholarships?.length ? { ...f, scholarships } : f);
 
 const attemptKey = (a: Pick<Attempt, 'q' | 'at'>) => `${a.q}|${a.at}`;
 /** Both phones' answers, without repeats, oldest first. */

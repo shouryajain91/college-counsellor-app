@@ -7,7 +7,7 @@ import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses, stateName } from './data';
 import { headlinePattern, routeInStream, setListedStreams, streamOf } from './streams';
-import type { CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
+import type { Awards, CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
@@ -384,6 +384,31 @@ export async function addHowTo(f: Fetch, scholarships: Scholarship[], signal?: A
   }
 }
 
+interface AwardsRow { scheme_id: number; seats: number | null; seats_note: string | null; got: number | null; got_year: string | null; got_note: string | null; basis: string | null; url: string | null; after: unknown }
+/** How many students get it, and the dates after applying. A count with no year it belongs to is left out. */
+export function toAwards(r: AwardsRow): Awards | null {
+  const count = (x: unknown) => (typeof x === 'number' && Number.isInteger(x) && x > 0 ? x : undefined);
+  const a: Awards = {}, seats = count(r.seats), got = r.got_year ? count(r.got) : undefined;
+  if (seats) { a.seats = seats; if (r.seats_note) a.seatsNote = r.seats_note; }
+  if (got) { a.got = got; a.gotYear = r.got_year!; if (r.got_note) a.gotNote = r.got_note; }
+  if (seats || got) { if (r.basis === 'official' || r.basis === 'news') a.basis = r.basis; if (isUrl(r.url)) a.url = r.url.trim(); }
+  const after = (Array.isArray(r.after) ? r.after as { what?: unknown; date?: unknown; basis?: unknown }[] : [])
+    .filter((x) => x && typeof x.what === 'string' && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date))
+    .map((x) => ({ what: x.what as string, date: x.date as string, basis: x.basis === 'official' ? 'official' as const : 'news' as const }));
+  if (after.length) a.after = after;
+  return Object.keys(a).length ? a : null;
+}
+/** Optional, like the steps: without the table the sheet says no count was found. */
+export async function addAwards(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
+  try {
+    const rows = await getAll<AwardsRow>(f, 'scholarship_awards?select=scheme_id,seats,seats_note,got,got_year,got_note,basis,url,after&order=scheme_id', signal);
+    const byId = new Map(rows.map((r) => [r.scheme_id, toAwards(r)]));
+    for (const s of scholarships) { const a = byId.get(s.id); if (a) s.awards = a; }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
+}
+
 interface EventRow { id: number; kind: string; date: string; conf: string | null; label: string | null; exams: string[] | null; source?: string | null }
 export function toEvent(r: EventRow): CalEvent | null {
   if (!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.kind) return null;
@@ -410,6 +435,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   await addCoverage(f, scholarships, signal);
   await addRounds(f, scholarships, signal);
   await addHowTo(f, scholarships, signal);
+  await addAwards(f, scholarships, signal);
 
   const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))
     .map(toEvent).filter((e): e is CalEvent => e != null);

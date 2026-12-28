@@ -7,6 +7,8 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { data } from './data';
 import { examsForCollege } from './notify';
+import { schemeName } from './scholarships';
+import { joinYear } from './season';
 import type { AppState } from './types';
 import { applicationOf, stageOf } from './progress';
 
@@ -51,7 +53,13 @@ export function followPayload(s: AppState) {
     const app = applicationOf(s.profile, id);
     return c ? [{ type: 'college', key: c.name, meta: { exams: examsForCollege(id).slice(0, 10), ...(app ? { applied: app.status } : {}) } }] : [];
   });
-  return [...exams, ...colleges].slice(0, 100);
+  // A scholarship goes by its id, with the year the student joins college in, whose dates they are told of.
+  const season = joinYear(s.profile);
+  const schemes = (s.follows.scholarships ?? []).flatMap((id) => {
+    const x = data.scholarships.find((y) => y.id === id);
+    return x ? [{ type: 'scholarship', key: String(id), meta: { name: schemeName(x), season } }] : [];
+  });
+  return [...exams, ...colleges, ...schemes].slice(0, 100);
 }
 
 /** A short fingerprint of what the server needs to know, to skip sending it again when nothing changed. */

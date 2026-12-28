@@ -117,6 +117,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     await shot(`12-card-${k}`);
     await card.first().click();
     row[`sheet-${k}`] = await page.locator('.rd-box').innerText();
+    if (k === 'soon' || k === 'far') { if (!(await page.locator('.rd-box .sd-big').filter({ hasText: 'Last date to apply' }).count())) errors.push(`${key}: no last date on an open scheme's sheet`); }
     await shot(`12-sheet-${k}`);
     if (await page.locator('.ha').count()) { row[`how-${k}`] = await page.locator('.ha').innerText(); await page.locator('.ha').scrollIntoViewIfNeeded(); await shot(`12-how-${k}`); }
     await page.locator('.sheet-foot .btn').click();
@@ -126,11 +127,82 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     const c = page.locator('.sc-card:not(.g-no)').nth(n);
     if (!(await c.count())) break;
     await c.click();
-    const said = (await page.locator('.aid-sheet').innerText()).split('\n').map((x) => x.trim()).filter((x) => x.length > 24);
+    const said = (await page.locator('.aid-sheet').evaluate((el) => { const hide = [...el.querySelectorAll('.sg-row')]; hide.forEach((x) => { x.style.display = 'none'; }); const t = el.innerText; hide.forEach((x) => { x.style.display = ''; }); return t; })).split('\n').map((x) => x.trim()).filter((x) => x.length > 24);
     const twice = said.filter((x, i) => said.indexOf(x) !== i);
     if (twice.length) errors.push(`${key}: said twice on one sheet: ${twice[0]}`);
     if (n === 0) row.sheet = said;
     await page.locator('.sheet-foot .btn').click();
+  }
+  // Follow one from its card, read its sheet part by part, look through its colleges, open one and come back to the same sheet,
+  // then find it on the Alerts screen and come back from there.
+  // One with a date to come, where there is one.
+  const dated = page.locator('.sc-with-bell:has(.rb-later .rb-day)').filter({ hasText: 'Likely' });
+  const card = (await dated.count()) ? dated.first() : page.locator('.sc-with-bell').first();
+  const bell = card.locator('.fs-bell');
+  if (await bell.count()) {
+    await page.evaluate(() => scrollTo(0, 0));
+    const box = await bell.boundingBox();
+    if (box.width < 44 || box.height < 44) errors.push(`${key}: the bell is ${box.width} by ${box.height}`);
+    await bell.click();
+    if (await page.locator('.sheet').count()) errors.push(`${key}: the bell opened the scheme`);
+    if (await bell.getAttribute('aria-pressed') !== 'true') errors.push(`${key}: the bell did not turn on`);
+    await bell.scrollIntoViewIfNeeded();
+    await shot('15-bell');
+    await card.locator('.sc-card').click();
+    const name = await page.locator('.sheet-head h2').innerText();
+    if (!/Alerts on/.test(await page.locator('.fs-btn').innerText())) errors.push(`${key}: the sheet doesn't know the alerts are on`);
+    row.dates = await page.locator('.rd-box').innerText();
+    row.count = await page.locator('.sa, .sa-none').first().innerText();
+    await page.locator('.aid-sheet-h').filter({ hasText: 'How many students get it' }).scrollIntoViewIfNeeded();
+    await shot('15-count');
+    row.covers = await page.locator('.aid-sheet .sg').innerText();
+    await page.locator('.aid-sheet .sg').scrollIntoViewIfNeeded();
+    await shot('15-covers');
+    const all = page.locator('.aid-sheet .sg > .btn');
+    if (await all.count()) {
+      await all.click();
+      await shot('15-all');
+      await page.locator('.sheet').last().locator('input').fill('institute');
+      await page.waitForTimeout(150);
+      row.found = (await page.locator('.sheet').last().locator('.sg-more').innerText()).slice(-30);
+      await page.locator('.sheet').last().locator('.sheet-foot .btn').click();
+      if (await page.locator('.sheet').count() !== 1) errors.push(`${key}: closing the college list left the wrong sheets`);
+    }
+    if (await page.locator('.aid-sheet button.sg-row').count()) {
+      await page.locator('.aid-sheet button.sg-row').first().click();
+      await page.waitForTimeout(500);
+      if (await page.locator('.sheet').count()) errors.push(`${key}: the college page did not open`);
+      await page.locator('.topbar .icon-btn').first().click();
+      await page.waitForTimeout(400);
+      if (!(await page.locator('.sheet-head h2').count()) || await page.locator('.sheet-head h2').innerText() !== name) errors.push(`${key}: Back from the college lost the scholarship`);
+    }
+    await page.locator('.sheet-foot .btn').click();
+    // Home, then Alerts.
+    await page.locator('.tabbar button').first().click();
+    await page.waitForTimeout(300);
+    await page.locator('button.link').filter({ hasText: 'All dates' }).click();
+    await page.waitForTimeout(300);
+    const mine = page.locator('.follow-row .link').filter({ hasText: name });
+    if (!(await mine.count())) errors.push(`${key}: the followed scholarship is not on the Alerts screen`);
+    else {
+      row.alerts = await page.locator('.page').innerText();
+      if (/Last date to apply/.test(row.dates) && !/Not known yet\s*$/.test(row.dates) && !(await page.locator('.tl-scheme').count())) errors.push(`${key}: its dates are not under Coming up`);
+      await shot('16-alerts', true);
+      await mine.first().click();
+      await page.waitForTimeout(400);
+      if (await page.locator('.sheet-head h2').innerText() !== name) errors.push(`${key}: Alerts opened another scheme`);
+      await page.locator('.sheet-foot .btn').click();
+      await page.waitForTimeout(300);
+      if (!(await page.locator('.follow-row').count())) errors.push(`${key}: closing it did not go back to Alerts`);
+    }
+    await page.locator('.topbar .icon-btn').first().click();
+    await page.waitForTimeout(200);
+    if (await page.locator('.tabbar button').filter({ hasText: 'Scholarships' }).count()) await page.locator('.tabbar button').filter({ hasText: 'Scholarships' }).click();
+    else await page.locator('button').filter({ hasText: 'Scholarships' }).first().click();
+    await page.waitForSelector('.sc-hero');
+    if (await page.locator('.sheet').count()) errors.push(`${key}: a sheet opened by itself`);
+    await page.locator('.sc-seg button').nth(0).click();
+    if (await page.locator('.sc-no-head').count()) await page.locator('.sc-no-head').click();
   }
   // Another admission year brings that year's dates, and the student stays on the list.
   row.season = await page.locator('.sc-season').innerText();

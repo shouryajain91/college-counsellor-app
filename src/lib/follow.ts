@@ -1,16 +1,19 @@
 import { canUse } from './plan';
 import { getState, setState } from './store';
+import type { AppState } from './types';
 
-/** Follows or unfollows an exam or college. Returns 'limit' when the free plan has no alerts left. */
-export function toggleFollow(kind: 'exams' | 'colleges', key: string | number): 'on' | 'off' | 'limit' {
+type Kind = 'exams' | 'colleges' | 'scholarships';
+const listOf = (s: AppState, kind: Kind) => (s.follows[kind] ?? []) as (string | number)[];
+
+/** Follows or unfollows an exam, a college or a scholarship. Returns 'limit' when the free plan has no alerts left. */
+export function toggleFollow(kind: Kind, key: string | number): 'on' | 'off' | 'limit' {
   const s = getState();
-  const list = s.follows[kind] as (string | number)[];
-  if (list.includes(key)) {
-    setState((x) => ({ ...x, follows: { ...x.follows, [kind]: (x.follows[kind] as (string | number)[]).filter((k) => k !== key) } }));
+  if (listOf(s, kind).includes(key)) {
+    setState((x) => ({ ...x, follows: { ...x.follows, [kind]: listOf(x, kind).filter((k) => k !== key) } }));
     return 'off';
   }
   if (!canUse(s, 'alerts')) return 'limit';
-  setState((x) => ({ ...x, follows: { ...x.follows, [kind]: [...(x.follows[kind] as (string | number)[]), key] } }));
+  setState((x) => ({ ...x, follows: { ...x.follows, [kind]: [...listOf(x, kind), key] } }));
   return 'on';
 }
 

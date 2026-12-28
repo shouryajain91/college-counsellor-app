@@ -54,6 +54,13 @@ export interface Scholarship {
   /** Its application rounds, one a year (scholarship_rounds): when each opens and closes, and who says so. */
   rounds?: Round[];
   howto?: HowTo;
+  awards?: Awards;
+}
+/** How many students get a scheme (scholarship_awards): new awards planned a year, how many got it in the latest year known, and the
+ *  dates of the 2026-27 round that come after the last date to apply. basis news: a newspaper gives the figure, not an official page. */
+export interface Awards {
+  seats?: number; seatsNote?: string; got?: number; gotYear?: string; gotNote?: string; basis?: 'official' | 'news'; url?: string;
+  after?: { what: string; date: string; basis: 'official' | 'news' }[];
 }
 /** How to apply for a scheme, step by step (scholarship_howto). byState: where the way in differs by home state, such as the
  *  fee waiver seats each state's counselling gives. official: the steps come from the scheme's own or its partner's pages. */
@@ -255,7 +262,7 @@ export interface ChatMsg {
 }
 export interface AppState {
   profile: Profile | null;
-  follows: { exams: string[]; colleges: number[] };
+  follows: { exams: string[]; colleges: number[]; /** Scholarship ids (from build 100; older saved copies have none). */ scholarships?: number[] };
   shortlist: number[];
   inbox: InboxItem[];
   /** Phone reminders set and not yet shown (lib/inbox.ts moves shown ones into the inbox). */

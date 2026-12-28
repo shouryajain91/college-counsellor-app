@@ -36,7 +36,7 @@ export function Home() {
   const live = useLiveStatus();
   const s = useStore((x) => x);
   const p = s.profile!;
-  const following = s.follows.exams.length + s.follows.colleges.length;
+  const following = s.follows.exams.length + s.follows.colleges.length + (s.follows.scholarships?.length ?? 0);
   const firstExam = streamInfo(streamOf(p)).main[0];
   const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 3);
   const unread = s.inbox.filter((i) => !i.read).length;
