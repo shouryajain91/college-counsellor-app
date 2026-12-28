@@ -200,8 +200,9 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
     });
     it("shows the student's own state, and something to do at any college", () => {
       const s = scheme(47, [], { howto: toHowTo(row)! });
-      expect(renderToString(<HowToApply s={s} p={student()} />)).toContain('Tick TFWS in the CAP form.');
-      expect(renderToString(<HowToApply s={s} p={student({ homeState: 'Kerala' })} />)).not.toContain('Tick TFWS');
+      const words = (p: Profile) => renderToString(<HowToApply s={s} p={p} />).replace(/<[^>]+>/g, ''); // short forms are buttons
+      expect(words(student())).toContain('Tick TFWS in the CAP form.');
+      expect(words(student({ homeState: 'Kerala' }))).not.toContain('Tick TFWS');
       expect(renderToString(<HowToApply s={scheme(48, [], { level: 'college', college_ids: [1] })} p={student()} />)).toContain('Tell the admission office');
       expect(renderToString(<HowToApply s={scheme(49, [], cover('Through your college.'))} p={student()} />)).toContain('Through your college.');
     });
