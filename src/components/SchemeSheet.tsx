@@ -13,7 +13,7 @@ import { hostOf, openExternal } from '../lib/sources';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
 import { GiverMark, giverOf } from './GiverMark';
 import { HowToApply } from './HowToApply';
-import { SchemeAwards, awardWords } from './SchemeAwards';
+import { SchemeAwards, awardWords, countInRules } from './SchemeAwards';
 import { CoverList, CoverSheet, GivenAt } from './SchemeColleges';
 import { SchemeDates } from './SchemeDates';
 import { Sheet } from './ui';
@@ -92,14 +92,15 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   // The levels that aren't theirs, those that give the same under one line.
   const others = [...levels.filter(({ t }) => t !== mine).reduce((m, x) => m.set(givesOf(x.t), [...(m.get(givesOf(x.t)) ?? []), x]), new Map<string, typeof levels>())];
   // Each thing once: what they fall short of is said at the top, so the list below holds the rules that are left.
-  const counts = awardWords(l.s.awards);
+  const counts = awardWords(l.s.awards), said = no ? null : countInRules(l.s, mine);
   const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) })).filter(({ r }) => !(no && r.ok === false && !r.note && !r.keep))
     // How many are picked stands in its own box.
+    .filter(({ cond }) => !(said && cond[0] === 'selection' && cond[4] === said))
     .filter(({ cond, r }) => !(cond[0] === 'selection' && r.ok === null && counts.length && !unsaid(r.why, counts)))
     .sort((x, y) => Number(x.r.ok === true) - Number(y.r.ok === true));
   // Why it sits where it does, only where the rules under it don't say it.
   const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const why = l.why && !asks.some(({ r }) => { const x = flat(r.why), y = flat(l.why!); return x.length > 3 && (y.includes(x) || x.includes(y)); }) ? l.why : null;
+  const why = l.why && !(said && flat(l.why).includes(flat(said))) && !asks.some(({ r }) => { const x = flat(r.why), y = flat(l.why!); return x.length > 3 && (y.includes(x) || x.includes(y)); }) ? l.why : null;
   const label = levelName(mine);
   const note = unsaid(lastingNote(cover?.note), [...counts, describeTier(mine), label, cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
   const sameUrl = !!l.s.howto?.url && l.s.howto.url === url;
@@ -120,7 +121,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
 
         {!no && <SchemeDates s={l.s} season={season} />}
 
-        {!no && <SchemeAwards s={l.s} />}
+        {!no && <SchemeAwards s={l.s} said={said} />}
 
         {(!no || asks.length > 0 || cover?.study) && <h3 className="aid-sheet-h">{no ? 'The other rules' : levels.length > 1 ? 'Rules for your level' : 'Who can get it'}</h3>}
         <ul className="aid-needs">

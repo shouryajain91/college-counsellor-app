@@ -33,6 +33,9 @@ export function SchemeDates({ s, season, now = new Date(), follow = true }: { s:
     d.news && !d.from && t.kind !== 'maybe' ? 'That comes from news reports, so check the official page too.' : '',
     x && !x.ahead && x.r.note && !((t.kind === 'unknown' || t.kind === 'ask') && x.r.state !== 'unknown') ? x.r.note : '',
   ].filter(Boolean);
+  // Never an empty box: these two have no dates of their own to show.
+  if (!steps.length && !lines.length && x?.r.state === 'all_year') lines.push('There is no last date. You can send the form on any day.');
+  if (!steps.length && !lines.length && x?.r.state === 'varies') lines.push("Each state prints its own dates, so go by your state's scholarship page.");
   return (
     <section className={`rd-box rd-box-${t.kind}`}>
       <RoundRibbon s={s} season={season} now={now} bare />

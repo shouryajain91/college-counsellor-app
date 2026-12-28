@@ -38,9 +38,10 @@ export function schemeDates(s: Scholarship, season: number, now: Date = new Date
   return { ...(opens ? { opens } : {}), ...(last ? { last } : {}), after, news, ...(ahead ? { from: x.r.year } : {}) };
 }
 
-/** Whether following it can bring a dated alert: not for what is given at admission, or open all year. */
+/** Whether following it can bring a dated alert: not for what is given at admission, is open all
+ *  year, or has its dates set by each state or by the student's own joining day. */
 export function canFollow(s: Scholarship, season: number): boolean {
   const r = roundFor(s, season)?.r;
-  if (r && ['all_year', 'admission'].includes(r.state)) return false;
+  if (r && ['all_year', 'admission', 'varies', 'own'].includes(r.state)) return false;
   return s.level !== 'college' || !!(r?.last || r?.opens);
 }

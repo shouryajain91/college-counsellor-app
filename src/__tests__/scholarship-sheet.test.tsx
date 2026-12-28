@@ -2,7 +2,7 @@
 // colleges it covers, and following it.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { SchemeAwards } from '../components/SchemeAwards';
+import { SchemeAwards, countInRules } from '../components/SchemeAwards';
 import { SchemeDates } from '../components/SchemeDates';
 import { followPayload } from '../lib/alerts';
 import { screensForLink } from '../lib/applink';
@@ -17,7 +17,7 @@ import { canFollow, schemeDates, yearsOn } from '../lib/schemeDates';
 import { freshState, getState, setState } from '../lib/store';
 import { localSections } from '../lib/sync';
 import { Alerts } from '../screens/Alerts';
-import type { College, Coverage, Profile, Scholarship } from '../lib/types';
+import type { College, Coverage, Profile, Scholarship, Tier } from '../lib/types';
 
 const NOW = new Date(2026, 11, 28, 12);
 const p: Profile = { name: 'Asha', stream: 'Engineering', classLevel: '12', joinYear: 2027, homeState: 'Maharashtra', category: 'OPEN', gender: 'female', scores: {}, branches: [] };
@@ -63,6 +63,18 @@ describe('how many students get it', () => {
     for (const x of ['82,000', '76,214', 'in 2024-25', 'Half for girls', 'Official figure']) expect(t).toContain(x);
     expect(text(renderToString(<SchemeAwards s={scheme({ awards: undefined })} />))).toContain('No official count found.');
     expect(renderToString(<SchemeAwards s={scheme({ level: 'college', awards: undefined })} />)).toBe('');
+    // the scheme's own rule may say it, and then nothing claims that no count was found
+    const tier = (text: string): Tier => ({ label: '', type: 'fixed_inr', value: 1000, period: 'year', cap: null, applies: [], conds: [['selection', null, null, null, text]] } as unknown as Tier);
+    const none = scheme({ awards: undefined });
+    expect(countInRules(none, tier('aptitude test, then interview; 520 students were planned for 2025-26'))).toContain('520 students');
+    expect(countInRules(none, tier('by merit, number not published'))).toBeNull();
+    expect(countInRules(scheme(), tier('about 60 students a year'))).toBeNull();
+    expect(text(renderToString(<SchemeAwards s={none} said="about 60 students a year" />))).toContain('About 60 students a year.');
+  });
+  it('never shows an empty dates box', () => {
+    const s = scheme({ rounds: [{ year: '2026-27', state: 'all_year', basis: 'official' }] });
+    expect(text(renderToString(<SchemeDates s={s} season={2027} now={NOW} />))).toContain('There is no last date');
+    expect(canFollow(scheme({ rounds: [{ year: '2026-27', state: 'varies', basis: 'official' }] }), 2027)).toBe(false);
   });
   it('reads a row, and drops a count with no year', () => {
     const row = { scheme_id: 1, seats: null, seats_note: null, got: 500, got_year: null, got_note: null, basis: 'official', url: null, after: [{ what: 'Result', date: 'soon', basis: 'official' }] };
