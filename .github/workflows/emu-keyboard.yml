@@ -1,0 +1,50 @@
+name: Keyboard check on an emulator (emu-keyboard branch only)
+# Builds the app at two commits (before and after the 28 Dec keyboard fix), opens the name step with the keyboard up
+# and saves screenshots on branch emu-shots-<label>.
+on:
+  push:
+    branches: [emu-keyboard]
+permissions:
+  contents: write
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: before, ref: fb0fe21 }
+          - { label: after, ref: a92be02 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: cp scripts/emu/drive.py /tmp/drive.py && git checkout -q ${{ matrix.ref }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run build && npx cap sync android
+      - working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: adb install -r android/app/build/outputs/apk/debug/app-debug.apk && python3 /tmp/drive.py /tmp/shots
+      - name: Save
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots
+          git init -q && git checkout -q -b emu-shots-${{ matrix.label }}
+          git config user.name shots-bot && git config user.email shots-bot@users.noreply.github.com
+          git add -A && git commit -qm "Keyboard shots for ${{ matrix.ref }}" --allow-empty
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" emu-shots-${{ matrix.label }}
