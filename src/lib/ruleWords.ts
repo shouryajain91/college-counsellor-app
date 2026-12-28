@@ -9,6 +9,7 @@ import type { Cond, Profile } from './types';
 export interface Rule { name: string; need: string; /** The student's own figure, where the limit is a number and we have it. */ yours?: string }
 
 const nice = (n: number) => n.toLocaleString('en-IN');
+const rupees = (n: number) => (n < 1e5 ? `₹${nice(n)}` : moneyWords(n));
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 /** A top end that only closes a band just under the next one (74.99) reads as "below 75". */
 const under = (max: number) => (max % 1 >= 0.98 ? `below ${nice(Math.ceil(max))}` : null);
@@ -28,6 +29,7 @@ const rankBand = (min: number | null, max: number | null) => (max == null ? (min
 const NAME: Record<string, string> = {
   income_inr: 'Family income', income_rule: 'Family income', income_certificate: 'Income certificate', family_assets: 'Family property', need_based: 'Family finances', fee_need: 'Fee left to pay',
   class12_pct: 'Class 12 marks', prev_exam_pct: 'Marks in your last exam', class12_pcm_pct: 'Class 12 Physics, Chemistry and Maths', class10_pct: 'Class 10 marks', marks: 'Marks', exam_marks: 'Entrance exam marks', exam_score: 'Entrance exam score',
+  class11_pct: 'Class 11 marks', class12_pcb_pct: 'Class 12 Physics, Chemistry and Biology', st_rule: 'Which ST students', no_other_scholarship: 'Other scholarships', freedom_fighter_ward: 'Family',
   class12_board_percentile: 'Place in your Class 12 board', class12_percentile: 'Place in your Class 12 board', cbse_icse_gpa: 'CBSE or ICSE grade', diploma_pct: 'Diploma marks', graduation_pct: 'Degree marks', graduation_cgpa: 'Degree grade',
   class_rank_top_pct: 'Place in your class', class_rank_top_n: 'Place on the merit list', rank_order_in_college: 'Merit place at the college', merit_rank_in_dept: 'Rank in the department', rank_order_in_branch_pct: 'Rank in the branch', board_topper: 'Board topper', school_topper: 'School topper', diploma_topper: 'Diploma topper', academic_record: 'School record', portfolio_score: 'Portfolio score',
   exam_score_pct: 'Entrance exam score', exam_taken: 'Entrance exam', entrance_test: 'Entrance exam', exam_phase: 'Exam phase', rank_note: 'Entrance exam rank', mitsucet_rank: 'MITSUCET rank', ecet_rank: 'ECET rank', acpc_merit_rank: 'ACPC merit rank', exam_category: 'Seat category', entrance_and_interview: 'Test or interview', olympiad: 'Olympiad', academic_competition: 'Competition result',
@@ -49,14 +51,23 @@ const YES: Record<string, string> = {
   disability: 'a disability certificate', disability_type: 'a disability certificate', transgender: 'transgender students', gender_identity: 'transgender students', sports: 'a sports record', nfsa_card: 'an NFSA card', bpl_card: 'a BPL card', defence_ward: 'a parent in the armed forces, a central force or the police', need_based: 'judged by the scheme', income_certificate: 'needed',
 };
 
+/** Without what the heading beside it already says: "Age: age 30 or younger", "Children per family: two per family". */
 export function ruleOf(cond: Cond, p: Profile, ctx?: CondCtx): Rule {
+  const r = wordsOf(cond, p, ctx), low = r.name.toLowerCase();
+  let need = r.need.replace(/^yes[;,] or, /i, `${YES[cond[0]] ?? 'yes'}, or, `).replace(/^yes[;,] /i, '');
+  if (!['Family', 'Course', 'Olympiad', 'Sports', 'Your state'].includes(r.name) && new RegExp(`^${low.replace(/[^a-z0-9]/g, '.')}s?\\b`).test(need.toLowerCase())) need = need.slice(low.length).replace(/^s?[\s:,]+|^s$/, '');
+  if (r.name === 'Children per family') need = need.replace(/ (per|in a|of a|from each) family$/, '');
+  return { ...r, need: need || 'as the college asks' };
+}
+
+function wordsOf(cond: Cond, p: Profile, ctx?: CondCtx): Rule {
   const [field, exam, min, max, raw] = cond;
   const text = raw && raw.trim().toLowerCase() !== 'yes' ? raw.trim() : null;
   const name = NAME[field] ?? cap(field.replace(/_(pct|inr)$/, '').replace(/_/g, ' '));
   const own = (v: number | null | undefined, unit = '%') => (v == null ? undefined : `${nice(v)}${unit}`);
   const and = (x: string) => (x && text ? `${x} (${text})` : x || text || '');
   switch (field) {
-    case 'income_inr': return { name, need: max != null ? `up to ${moneyWords(max)} a year` : `above ${moneyWords(min ?? 0)} a year`, yours: incomeSaid(p) ?? undefined };
+    case 'income_inr': return { name, need: max != null ? (max % 1000 === 999 ? `below ${rupees(max + 1)} a year` : `up to ${rupees(max)} a year`) : `above ${rupees(min ?? 0)} a year`, yours: incomeSaid(p) ?? undefined };
     case 'class12_pct':
     case 'prev_exam_pct': {
       const relax = ctx?.scheme?.cover?.relax?.find((r) => r.field === field && r.category.split(',').map((x) => x.trim().toUpperCase()).includes(p.category));

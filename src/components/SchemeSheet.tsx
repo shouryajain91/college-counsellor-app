@@ -105,7 +105,9 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   // Why it sits where it does, only where the rules under it don't say it.
   const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const why = l.why && !(said && flat(l.why).includes(flat(said))) && !asks.some(({ r }) => { const x = flat(r.why), y = flat(l.why!); return x.length > 3 && (y.includes(x) || x.includes(y)); }) ? l.why : null;
-  const label = levelName(mine);
+  // Without the amount at its end, which stands in big letters over it.
+  const money = (x: string) => flat(x.replace(/₹|\bRs\.?/g, ' '));
+  const label = levelName(mine).replace(/[:,] ((?:Rs|₹)[^:]*)$/, (all, x: string) => (money(x) === money(describeTier(mine)) ? '' : all));
   const note = unsaid(lastingNote(cover?.note), [...counts, describeTier(mine), label, cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
   const sameUrl = !!l.s.howto?.url && l.s.howto.url === url;
   const checked = cover?.checkedOn ? new Date(cover.checkedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
@@ -140,7 +142,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
             const yours = rule.yours && !r.note && !r.keep && r.ok !== true ? rule.yours : null;
             return (
               <li key={i} className={cls}>
-                {r.note || theirs ? <Info size={14} /> : r.keep ? <Repeat size={14} /> : r.ok === true ? <Check size={14} strokeWidth={3} role="img" aria-label="You meet this" /> : r.ok === false ? <X size={14} strokeWidth={3} role="img" aria-label="You don't meet this" /> : <CircleHelp size={14} role="img" aria-label="Not known yet" />}
+                {r.note || theirs ? <Info size={16} /> : r.keep ? <Repeat size={16} /> : r.ok === true ? <Check size={16} strokeWidth={3} role="img" aria-label="You meet this" /> : r.ok === false ? <X size={16} strokeWidth={3} role="img" aria-label="You don't meet this" /> : <b className="rule-q" role="img" aria-label="Not checked yet">?</b>}
                 <span><strong className="rule-name">{rule.name}:</strong> <Plain text={rule.need} />{yours && <small className="rule-yours">Yours: {yours}</small>}{q && <button type="button" className="link small sc-answer" onClick={() => onAnswer!(q)}>{cond[0] === 'income_inr' ? 'Type the exact amount' : 'Answer this'}</button>}</span>
               </li>
             );

@@ -397,7 +397,11 @@ describe('a rule in words', () => {
     expect(say(cond('orphan', { text: 'yes' }))).toBe('Family: lost one or both parents');
     expect(say(['rank', 'JEE Main', 1, 50000, null])).toBe('JEE Main rank: within 50,000');
     expect(say(['percentile', 'JEE Main', 98, 100, null])).toBe('JEE Main percentile: at least 98');
-    expect(band(51, 200)).toBe('at least 51');
+    expect(say(cond('income_inr', { max: 72000 }))).toBe('Family income: up to ₹72,000 a year');
+    expect(say(cond('age', { text: 'age 30 or younger' }))).toBe('Age: 30 or younger');
+    expect(say(cond('family_limit', { text: 'at most two children per family' }))).toBe('Children per family: at most two children');
+    expect(say(cond('hosteller', { text: 'yes, in a hostel attached to the college' }))).toBe('Where you stay: in a hostel attached to the college');
+    expect(band(51, 200, '', Infinity)).toBe('51 to 200');
   });
 });
 

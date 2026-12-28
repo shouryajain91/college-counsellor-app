@@ -1508,5 +1508,6 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .aid-sheet-top .sch-ic.gv { width: 34px; height: 34px; border-radius: 10px; } .aid-sheet-top .sch-ic svg { width: 23px; height: 23px; }
 .sg-open { width: 100%; align-items: center; min-height: 58px; font: inherit; color: #17457a; text-align: left; } .sg-open > span { flex: 1; min-width: 0; } .sg-open strong { display: block; } .sg-open small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 650; color: var(--brand); } .sg-open:active { transform: scale(.99); }
 .sg-what { display: flex; gap: 7px; margin-bottom: 9px; } .sg-what svg { flex-shrink: 0; margin-top: 2px; color: #b7740c; } .sg-what strong { color: #8a5200; }
+.aid-needs li > svg { width: 16px; margin: 2px 3px 0; } .rule-q { flex: none; width: 22px; height: 22px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; line-height: 1; color: #fff; background: linear-gradient(145deg, #ffc45c, #e08a0b 60%, #b96a00); box-shadow: 0 2px 5px rgba(185, 106, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .55); }
 .rule-name { font-weight: 750; } .rule-yours { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #55677e; } .aid-needs li.no .rule-yours { color: #8a1c3b; }
 .aid-sheet-study { padding-top: 5px; } 

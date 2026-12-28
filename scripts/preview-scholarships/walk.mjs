@@ -9,7 +9,8 @@ import { chromium } from 'playwright';
 const [file, out] = process.argv.slice(2);
 const browser = await chromium.launch();
 const errors = [], log = {};
-for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
+// The students side by side, each in a phone of their own.
+const walk = async (key) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${key}: ${e}`));
@@ -245,7 +246,8 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     } else errors.push(`${key}: no cost card on the college page`);
   }
   await ctx.close();
-}
+};
+await Promise.all(['asha', 'ravi', 'fatima', 'arjun', 'meera'].map(walk));
 writeFileSync(path.join(out, 'walk.json'), JSON.stringify({ log, errors }, null, 1));
 for (const [k, r] of Object.entries(log)) { console.log(`\n${k}\n  start: ${r.start}`); r.asked.forEach((x) => console.log('   ', x)); console.log('  end:', r.end); }
 console.log(errors.length ? `ERRORS\n${errors.join('\n')}` : 'no errors');
