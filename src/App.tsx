@@ -13,6 +13,7 @@ import { getUi, savedStack, setUi } from './lib/ui';
 import { screensForLink } from './lib/applink';
 import { STAFF } from './lib/staff';
 import { About } from './screens/About';
+import { KeyboardNote } from './components/KeyboardNote';
 import { Privacy } from './screens/Privacy';
 import { Alerts } from './screens/Alerts';
 import { Chat } from './screens/Chat';
@@ -280,6 +281,7 @@ export default function App() {
       <div className="app">
         {body}
         {toast && <div className="toast" role="status">{toast}</div>}
+        <KeyboardNote />
       </div>
     </NavContext.Provider>
   );

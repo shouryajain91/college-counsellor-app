@@ -1418,3 +1418,6 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sc-own li { display: flex; gap: 8px; align-items: center; } .sc-own .f-yes svg { color: var(--green); } .sc-own .f-no svg { color: #c2410c; } .sc-own .f-ask svg { color: #b7740c; }
 .sc-answer { margin-left: 6px; }
 @media (prefers-reduced-motion: reduce) { .sc-hero p.sc-news { animation: none; } }
+.kb-note .sheet { background: linear-gradient(180deg, #ffffff 0%, #f1f6fd 100%); }
+.kb-note h2 { margin: 6px 0 0; font-size: 20px; }
+.kb-note p { margin: 0; }
