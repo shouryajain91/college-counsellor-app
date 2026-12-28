@@ -11,7 +11,8 @@ import { ALERTS_QUESTION, validPhone } from './questions';
 import { EditSheet } from '../components/EditSheet';
 import { openExternal } from '../lib/sources';
 import { shortName } from '../lib/names';
-import { schemeName } from '../lib/scholarships';
+import { roundTag, schemeName } from '../lib/scholarships';
+import { joinYear } from '../lib/season';
 import { markInboxRead, screenFor, screenLabel, viaTags } from '../lib/inbox';
 import { getUi, setUi } from '../lib/ui';
 import type { InboxItem, Scholarship } from '../lib/types';
@@ -27,6 +28,7 @@ export function Alerts() {
   const [addPhone, setAddPhone] = useState(false);
   const items = followedTimeline(s);
   const schemes = (s.follows.scholarships ?? []).map((id) => data.scholarships.find((x) => x.id === id)).filter((x): x is Scholarship => !!x);
+  const season = joinYear(s.profile);
   const count = s.follows.exams.length + s.follows.colleges.length + schemes.length;
   const reminders = plannedReminders(items).length;
   // Unread messages open the inbox; otherwise the tab last open, so Back from a screen a message opened returns here.
@@ -72,7 +74,7 @@ export function Alerts() {
                   })}
                   {schemes.map((x) => (
                     <div className="follow-row" key={`s${x.id}`}>
-                      <button className="link" onClick={() => nav.push({ name: 'scholarships', scheme: x.id, from: 'alerts' })}>{schemeName(x)}</button>
+                      <button className="link" onClick={() => nav.push({ name: 'scholarships', scheme: x.id, from: 'alerts' })}>{schemeName(x)}<small className="fr-tag">{roundTag(x, new Date(), season).text}</small></button>
                       <button className="btn btn-ghost btn-sm" onClick={() => { toggleFollow('scholarships', x.id); nav.toast('Alerts off for this scholarship'); }}>Stop alerts</button>
                     </div>
                   ))}

@@ -120,7 +120,10 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   }
   // Follow one from its card, read its sheet part by part, look through its colleges, open one and come back to the same sheet,
   // then find it on the Alerts screen and come back from there.
-  const bell = page.locator('.sc-with-bell .fs-bell').first();
+  // One with a date to come, where there is one.
+  const dated = page.locator('.sc-with-bell:has(.rb-later .rb-day)').filter({ hasText: 'Likely' });
+  const card = (await dated.count()) ? dated.first() : page.locator('.sc-with-bell').first();
+  const bell = card.locator('.fs-bell');
   if (await bell.count()) {
     await page.evaluate(() => scrollTo(0, 0));
     const box = await bell.boundingBox();
@@ -130,7 +133,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     if (await bell.getAttribute('aria-pressed') !== 'true') errors.push(`${key}: the bell did not turn on`);
     await bell.scrollIntoViewIfNeeded();
     await shot('15-bell');
-    await page.locator('.sc-with-bell .sc-card').first().click();
+    await card.locator('.sc-card').click();
     const name = await page.locator('.sheet-head h2').innerText();
     if (!/Alerts on/.test(await page.locator('.fs-btn').innerText())) errors.push(`${key}: the sheet doesn't know the alerts are on`);
     row.dates = await page.locator('.rd-box').innerText();
@@ -168,6 +171,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     if (!(await mine.count())) errors.push(`${key}: the followed scholarship is not on the Alerts screen`);
     else {
       row.alerts = await page.locator('.page').innerText();
+      if (/Last date to apply/.test(row.dates) && !/Not known yet\s*$/.test(row.dates) && !(await page.locator('.tl-scheme').count())) errors.push(`${key}: its dates are not under Coming up`);
       await shot('16-alerts', true);
       await mine.first().click();
       await page.waitForTimeout(400);
