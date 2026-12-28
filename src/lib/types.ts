@@ -53,6 +53,13 @@ export interface Scholarship {
   cover?: Coverage;
   /** This year's application round (scholarship_rounds): when it opens and closes, and who says so. */
   round?: Round;
+  howto?: HowTo;
+}
+/** How to apply for a scheme, step by step (scholarship_howto). byState: where the way in differs by home state, such as the
+ *  fee waiver seats each state's counselling gives. official: the steps come from the scheme's own or its partner's pages. */
+export interface HowTo {
+  steps: string[]; docs?: string[]; fee?: string; name?: string; url?: string; tip?: string; official: boolean; checkedOn?: string;
+  byState?: { state: string; name?: string; steps: string[]; url?: string; official: boolean }[];
 }
 /** One scheme's application round. state dated: a last date is known, past or still to come; closed: over, no day printed;
  *  open: taking forms, no last date printed; own: each student has their own limit (label says which); varies: each state

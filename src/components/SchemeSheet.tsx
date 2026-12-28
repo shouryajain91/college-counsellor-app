@@ -9,6 +9,7 @@ import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
+import { HowToApply } from './HowToApply';
 import { RoundBox } from './RoundTag';
 import { Sheet } from './ui';
 
@@ -87,12 +88,13 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           : l.odds === 'Apply' && l.why ? <>{amount}.<span className="aid-sheet-why"> You can apply: <Plain text={l.why} />.</span></> : l.odds === 'Check' && l.why ? <>{amount}.<span className="aid-sheet-why"> To check first: <Plain text={l.why} />.</span></> : `${amount}${l.why ? `, ${l.why}` : ''}.`}</p>
 
         {!no && <RoundBox s={l.s} />}
+        {!no && <HowToApply s={l.s} p={p} />}
 
         <h3 className="aid-sheet-h">Amount and levels</h3>
-        {(cover?.study || cover?.apply) && (
+        {(cover?.study || (no && cover?.apply)) && (
           <dl className="aid-facts">
             {cover?.study && <><dt>For</dt><dd><Plain text={cover.study} /></dd></>}
-            {cover?.apply && <><dt>How to apply</dt><dd><Plain text={cover.apply} /></dd></>}
+            {no && cover?.apply && <><dt>How to apply</dt><dd><Plain text={cover.apply} /></dd></>}
           </dl>
         )}
         {levels.map(({ t, r, sv }, i) => {

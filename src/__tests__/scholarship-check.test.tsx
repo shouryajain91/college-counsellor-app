@@ -7,7 +7,8 @@ import { checkScheme, nextQuestions, runCheck } from '../lib/check';
 import { forServer } from '../lib/ai';
 import { applyDoc, localSections } from '../lib/sync';
 import { bcListFits, boardFits, communityFits, familyFits, incomeFits, outsideStates, sportsFits } from '../lib/personalRules';
-import { toRound } from '../lib/live';
+import { toHowTo, toRound } from '../lib/live';
+import { HowToApply } from '../components/HowToApply';
 import { checkCond, roundOf, roundTag } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
 import { ASKS } from '../screens/scholarAsk';
@@ -187,6 +188,22 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
       expect(toRound(row)).toEqual({ year: '2026-27', state: 'dated', last: '2026-12-31', basis: 'news', sources: 2, checkedOn: '2026-12-28' });
       expect(toRound({ ...row, last_on: null })).toBeNull();
       expect(toRound({ ...row, state: 'maybe' })).toBeNull();
+    });
+  });
+  describe('how to apply', () => {
+    const row = { scheme_id: 1, steps: ['Register on the portal.', 'Upload your papers.'], docs: ['Income certificate'], fee: 'Free', apply_name: 'State portal', apply_url: 'https://example.org/apply', tip: null, official: true, checked_on: '2026-12-28',
+      by_state: [{ state: 'Maharashtra', name: 'CAP', steps: ['Tick TFWS in the CAP form.'], url: 'https://example.org/cap' }, { state: 'Gujarat', steps: [] }] };
+    it('reads a row, and leaves out one with no steps', () => {
+      expect(toHowTo(row)).toMatchObject({ steps: row.steps, docs: row.docs, fee: 'Free', byState: [{ state: 'Maharashtra', name: 'CAP' }] });
+      expect(toHowTo({ ...row, steps: [] })).toBeNull();
+      expect(toHowTo({ ...row, apply_url: 'javascript:alert(1)' })!.url).toBeUndefined();
+    });
+    it("shows the student's own state, and something to do at any college", () => {
+      const s = scheme(47, [], { howto: toHowTo(row)! });
+      expect(renderToString(<HowToApply s={s} p={student()} />)).toContain('Tick TFWS in the CAP form.');
+      expect(renderToString(<HowToApply s={s} p={student({ homeState: 'Kerala' })} />)).not.toContain('Tick TFWS');
+      expect(renderToString(<HowToApply s={scheme(48, [], { level: 'college', college_ids: [1] })} p={student()} />)).toContain('Tell the admission office');
+      expect(renderToString(<HowToApply s={scheme(49, [], cover('Through your college.'))} p={student()} />)).toContain('Through your college.');
     });
   });
   it('sets a closed one apart, and does not count it', () => {

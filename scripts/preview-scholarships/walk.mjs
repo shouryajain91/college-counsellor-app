@@ -91,18 +91,19 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   if (await page.locator('.sc-no-head').count()) { await page.locator('.sc-no-head').click(); await page.locator('.sc-no-head').scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 420)); await shot('9-not-for-you'); }
   if (await page.locator('#sc-later').count()) { row.later = await page.locator('#sc-later').innerText(); await page.locator('#sc-later').scrollIntoViewIfNeeded(); await shot('9-closed'); }
   row.tags = {};
-  for (const x of await page.locator('.rd').allInnerTexts()) row.tags[x] = (row.tags[x] ?? 0) + 1;
-  if (await page.locator('.sc-card:not(.g-no)').count() !== await page.locator('.sc-card:not(.g-no) .rd').count()) errors.push(`${key}: a card without its tag`);
+  for (const x of await page.locator('.rb-band').allInnerTexts()) row.tags[x] = (row.tags[x] ?? 0) + 1;
+  if (await page.locator('.sc-card:not(.g-no)').count() !== await page.locator('.sc-card:not(.g-no) > .rb').count()) errors.push(`${key}: a card without its ribbon`);
   // One of each kind of tag, in its own sheet.
   for (const k of ['soon', 'far', 'open', 'opens', 'closed', 'maybe', 'later', 'admission', 'own', 'unknown']) {
     for (const g of ['sure', 'likely', 'apply', 'ask', 'open', 'later']) { const b = page.locator(`#sc-${g} .btn-soft.btn-block`); if (await b.count()) await b.click(); }
-    const card = page.locator(`.sc-card:has(.rd-${k})`);
+    const card = page.locator(`.sc-card:has(> .rb-${k})`);
     if (!(await card.count())) continue;
     await card.first().scrollIntoViewIfNeeded();
     await shot(`12-card-${k}`);
     await card.first().click();
     row[`sheet-${k}`] = await page.locator('.rd-box').innerText();
     await shot(`12-sheet-${k}`);
+    if (await page.locator('.ha').count()) { row[`how-${k}`] = await page.locator('.ha').innerText(); await page.locator('.ha').scrollIntoViewIfNeeded(); await shot(`12-how-${k}`); }
     await page.locator('.sheet-foot .btn').click();
   }
   if (await page.locator('.sc-card.g-no').count()) { await page.locator('.sc-card.g-no').first().click(); await shot('13-why-no'); await page.locator('.sheet-foot .btn').click(); }

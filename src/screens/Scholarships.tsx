@@ -6,7 +6,7 @@ import { BadgeIndianRupee, Building2, ChevronDown, ChevronRight, CircleHelp, Lan
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
 import { QuickAsk } from '../components/QuickAsk';
-import { RoundTag } from '../components/RoundTag';
+import { RoundRibbon } from '../components/RoundTag';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { collegeById, data } from '../lib/data';
 import { costAfterAid, rupees } from '../lib/aid';
@@ -59,12 +59,12 @@ const SHORT: Record<string, string> = {
 function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: string | null; onOpen: () => void }) {
   return (
     <button type="button" className={`sc-card g-${r.group}`} onClick={onOpen}>
+      {r.group !== 'no' && <RoundRibbon s={r.s} />}
       <span className={`sch-ic l-${kindOf(r.s)}`}>{ICON[kindOf(r.s)]}</span>
       <span className="sc-card-main">
         <strong className="sc-name">{nameOf(r.s)}</strong>
         <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
         <small className="sc-reason">{reason(r, p)}</small>
-        {r.group !== 'no' && <RoundTag s={r.s} />}
         {where && <small className="sc-where"><Building2 size={12} /> {where}</small>}
       </span>
       <ChevronRight size={18} className="sc-go" />
@@ -318,8 +318,9 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
         <section className="sc-group"><div className="sc-group-head"><div><h2>Scholarships <em>{schemes.length}</em></h2></div></div>
           {schemes.slice(0, n).map((r) => (
             <button key={r.s.id} type="button" className="sc-card" onClick={() => onScheme(r.s.id)}>
+              {r.group !== 'no' && <RoundRibbon s={r.s} />}
               <span className={`sch-ic l-${kindOf(r.s)}`}>{ICON[kindOf(r.s)]}</span>
-              <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small>{r.group !== 'no' && <RoundTag s={r.s} />}</span>
+              <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small></span>
               <span className={`sc-pill g-${r.group}`}>{PILL[r.group]}</span>
             </button>
           ))}

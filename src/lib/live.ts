@@ -7,7 +7,7 @@ import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses, stateName } from './data';
 import { headlinePattern, routeInStream, setListedStreams, streamOf } from './streams';
-import type { CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
+import type { CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
@@ -349,6 +349,34 @@ export async function addRounds(f: Fetch, scholarships: Scholarship[], signal?: 
   }
 }
 
+interface HowToRow { scheme_id: number; steps: unknown; docs: unknown; fee: string | null; apply_name: string | null; apply_url: string | null; tip: string | null; official: boolean | null; by_state: unknown; checked_on: string | null }
+const words = (x: unknown): string[] => (Array.isArray(x) ? x.filter((t): t is string => typeof t === 'string' && t.trim() !== '') : []);
+export function toHowTo(r: HowToRow): HowTo | null {
+  const h: HowTo = { steps: words(r.steps), official: r.official !== false };
+  if (!h.steps.length) return null;
+  if (words(r.docs).length) h.docs = words(r.docs);
+  if (r.fee) h.fee = r.fee;
+  if (r.apply_name) h.name = r.apply_name;
+  if (isUrl(r.apply_url)) h.url = r.apply_url.trim();
+  if (r.tip) h.tip = r.tip;
+  if (r.checked_on) h.checkedOn = r.checked_on;
+  const by = (Array.isArray(r.by_state) ? r.by_state as { state?: string; name?: string; steps?: unknown; url?: string; official?: boolean }[] : [])
+    .filter((b) => b && b.state && words(b.steps).length)
+    .map((b) => ({ state: stateName(b.state!), steps: words(b.steps), official: b.official !== false, ...(b.name ? { name: b.name } : {}), ...(isUrl(b.url) ? { url: b.url!.trim() } : {}) }));
+  if (by.length) h.byState = by;
+  return h;
+}
+/** How to apply for each scheme. Optional: without the table the scheme's one-line answer shows as before. */
+export async function addHowTo(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
+  try {
+    const rows = await getAll<HowToRow>(f, 'scholarship_howto?select=scheme_id,steps,docs,fee,apply_name,apply_url,tip,official,by_state,checked_on&order=scheme_id', signal);
+    const byId = new Map(rows.map((r) => [r.scheme_id, toHowTo(r)]));
+    for (const s of scholarships) { const h = byId.get(s.id); if (h) s.howto = h; }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
+}
+
 interface EventRow { id: number; kind: string; date: string; conf: string | null; label: string | null; exams: string[] | null; source?: string | null }
 export function toEvent(r: EventRow): CalEvent | null {
   if (!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.kind) return null;
@@ -374,6 +402,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     .map(toScholarship).filter((s): s is Scholarship => s != null);
   await addCoverage(f, scholarships, signal);
   await addRounds(f, scholarships, signal);
+  await addHowTo(f, scholarships, signal);
 
   const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))
     .map(toEvent).filter((e): e is CalEvent => e != null);
