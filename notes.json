@@ -1,0 +1,45 @@
+{
+ "welcome_found": true,
+ "box_before": [
+  49,
+  684,
+  1031,
+  818
+ ],
+ "dbg0": [
+  "kbdbg full=915 now=842 w=412 vv=842.2857055664062"
+ ],
+ "note": [
+  "Install the new app",
+  "Please install the new app"
+ ],
+ "dbg": [
+  "kbdbg full=915 now=842 w=412 vv=842.2857055664062"
+ ],
+ "webview": [
+  [
+   0,
+   128,
+   1080,
+   2337
+  ],
+  [
+   0,
+   128,
+   1080,
+   2339
+  ]
+ ],
+ "box_after": [
+  [
+   49,
+   684,
+   1031,
+   818
+  ]
+ ],
+ "ime": [
+  "mInputShown=false"
+ ],
+ "screen": "Physical size: 1080x2400"
+}
