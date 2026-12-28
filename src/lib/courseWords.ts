@@ -31,7 +31,7 @@ export function coursesOf(s: Scholarship, mine: Tier): { main: string; amount: s
 }
 
 const words = (x: string) => (x.toLowerCase().match(/[a-z]{2,}/g) ?? []).map((w) => w.replace(/s$/, ''));
-const LOOSE = new Set(words('and or of the in an a any all other another degree degrees course courses branch branches group core ordinary general professional technical similar approved with by engineering btech be law llb mbbs medical medicine design architecture arts science commerce ba bsc bcom bba'));
+const LOOSE = new Set(words('and or of the in an a any all other another degree degrees course courses branch branches group core ordinary general professional technical similar approved with by engineering btech be law llb mbbs medical medicine design architecture arts science commerce ba bsc bcom bba dental pharmacy ayush nursing'));
 /** A level's name without the courses its rules already name: "PCM 85% or more: CSE, AI&DS" -> "PCM 85% or more". */
 export function withoutCourses(name: string, t: Tier): string {
   const own = t.conds.filter((c) => isCourse(c) && c[4]).map((c) => c[4]!).join(' ');
