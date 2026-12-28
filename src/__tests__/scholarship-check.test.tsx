@@ -409,7 +409,7 @@ describe('who can get it, in one line', () => {
   it('puts the main rules first and stays short', () => {
     expect(briefOf([cond('course', { text: 'BE/BTech, engineering' }), cond('income_inr', { max: 800000 }), cond('gender', { text: 'female' }), cond('admission_route', { text: 'merit seat' })], student())).toBe('Girls · Income up to ₹8 lakh · BE/BTech, engineering');
     expect(briefOf([cond('parent_work', { text: 'a parent is a registered construction worker' }), cond('class12_pct', { min: 60 })], student())).toBe("Construction worker's child · At least 60% in Class 12");
-    expect(briefOf([cond('local_area', { text: 'Permanent resident of Assam' })], student())).toBe('Place: Permanent resident of Assam');
+    expect(briefOf([cond('local_area', { text: 'Permanent resident of Assam' })], student())).toBe('Permanent resident of Assam');
     expect(briefOf([], student())).toBe('No conditions listed');
   });
 });

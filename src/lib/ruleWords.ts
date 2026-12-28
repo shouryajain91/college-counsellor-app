@@ -121,7 +121,7 @@ function shortly(cond: Cond, p: Profile, ctx?: CondCtx): string | null {
   const { need } = ruleOf(cond, p, ctx), bare = need.replace(/ \((?:[^()]|\([^()]*\))*\)/g, '').trim(), few = (n: number) => (bare.length <= n && !/[;]/.test(bare) ? bare : null);
   switch (cond[0]) {
     case 'gender': return cap(bare);
-    case 'category': return few(34) && cap(bare);
+    case 'category': return few(34) && cap(bare.replace(/\bOPEN\b/, 'General'));
     case 'income_inr': return `Income ${bare.replace(/ a year$/, '')}`;
     case 'income_rule': return 'Family income limit';
     case 'class12_pct': return few(34) && /\d/.test(bare) ? `${cap(bare)} in Class 12` : 'Class 12 passed';
@@ -157,5 +157,6 @@ export function briefOf(conds: Cond[], p: Profile, ctx?: CondCtx, most = 3): str
   const said = [...new Set([...conds].sort((a, b) => at(a) - at(b)).map((c) => shortly(c, p, ctx)).filter((x): x is string => !!x))].slice(0, most);
   if (said.length) return said.join(' · ');
   const r = conds.length ? ruleOf(conds[0], p, ctx) : null;
-  return r ? `${r.name}: ${r.need}` : 'No conditions listed';
+  // A sentence stands on its own; a bare figure needs its heading.
+  return !r ? 'No conditions listed' : r.need === 'as the college asks' ? r.name : /^(\d|above|below|at least|up to|within|in the top)/i.test(r.need) ? `${r.name}: ${r.need}` : cap(r.need);
 }

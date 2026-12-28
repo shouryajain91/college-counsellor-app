@@ -17,6 +17,7 @@ import { matchesCollege, shortName } from '../lib/names';
 import { placeOf } from '../lib/format';
 import { canUse } from '../lib/plan';
 import { describeTier, roundTag } from '../lib/scholarships';
+import { briefOf } from '../lib/ruleWords';
 import { canFollow } from '../lib/schemeDates';
 import { joinYear, seasonWords } from '../lib/season';
 import { setState, useStore } from '../lib/store';
@@ -41,14 +42,12 @@ function amount(t: Tier): string {
   const what = t.applies?.length && t.applies.every((a) => a === 'tuition') ? 'tuition' : 'fees';
   return `${t.value === 100 ? `All your ${what}` : `${t.value}% of ${what}`}${PER[t.period] ?? ''}${t.cap ? `, up to ${rupees(t.cap)}${t.period === 'year' ? ' a year' : ''}` : ''}`;
 }
-/** Why it sits where it does, in one line. */
+/** Who it is for, what it still needs from the student, or why it is out, in one line. */
 function reason(r: Row, p: Profile): string {
-  if (r.group === 'sure') return r.asks.length ? 'More answers could get you a bigger award here' : '';
   if (r.group === 'no') return whyNot(r.no!);
   if (r.group === 'ask') { const a = askById.get(r.asks[0]); return `Needs: ${a ? SHORT[a.id] ?? a.title({} as Profile) : `your ${r.asks[0].slice(6)} score`}${r.asks.length > 1 ? ` and ${r.asks.length - 1} more answer${r.asks.length > 2 ? 's' : ''}` : ''}`; }
-  const w = r.why ?? '';
-  if (r.group === 'open' && p.classLevel === '11' && /% ?\+ in Class 12/.test(w)) return `Once you have your Class 12 marks: it needs ${w.replace(/%\+ in Class 12/, '% or more')}`;
-  return w.charAt(0).toUpperCase() + w.slice(1);
+  // Who it is for, in a few words; what still has to be checked is on its sheet.
+  return briefOf(r.tier.conds, p, { scheme: r.s, tier: r.tier }, 2);
 }
 /** What each question is about, for "Needs: ...". */
 const SHORT: Record<string, string> = {
