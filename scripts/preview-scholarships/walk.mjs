@@ -152,7 +152,7 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     const name = await page.locator('.sheet-head h2').innerText();
     if (!/Alerts on/.test(await page.locator('.fs-btn').innerText())) errors.push(`${key}: the sheet doesn't know the alerts are on`);
     row.dates = await page.locator('.rd-box').innerText();
-    row.count = await page.locator('.sa, .sa-none').first().innerText();
+    row.count = await page.locator('.sa, .sa-none, .sa-said').first().innerText();
     await page.locator('.aid-sheet-h').filter({ hasText: 'How many students get it' }).scrollIntoViewIfNeeded();
     await shot('15-count');
     row.covers = await page.locator('.aid-sheet .sg').innerText();
