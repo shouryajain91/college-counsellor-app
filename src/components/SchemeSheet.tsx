@@ -107,7 +107,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   const why = l.why && !(said && flat(l.why).includes(flat(said))) && !asks.some(({ r }) => { const x = flat(r.why), y = flat(l.why!); return x.length > 3 && (y.includes(x) || x.includes(y)); }) ? l.why : null;
   // Without the amount at its end, which stands in big letters over it.
   const money = (x: string) => flat(x.replace(/₹|\bRs\.?/g, ' '));
-  const label = levelName(mine).replace(/[:,] ((?:Rs|₹)[^:]*)$/, (all, x: string) => (money(x) === money(describeTier(mine)) ? '' : all));
+  const label = levelName(mine).replace(/[:,] ((?:Rs|₹)[^:]*)$/, (all, x: string) => (money(x) === money(describeTier(mine).replace(/ once$/, '')) ? '' : all));
   const note = unsaid(lastingNote(cover?.note), [...counts, describeTier(mine), label, cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
   const sameUrl = !!l.s.howto?.url && l.s.howto.url === url;
   const checked = cover?.checkedOn ? new Date(cover.checkedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
