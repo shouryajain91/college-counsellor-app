@@ -1069,3 +1069,25 @@ export async function loadExamOverview(exam: string, opts: { f?: Fetch; now?: Da
 }
 /** Tests only. */
 export const resetOverviewMissing = () => { overviewMissing = false; };
+
+// ---- colleges affiliated to a university (GTU first, 29 Dec), read when the university's page opens -----------
+
+/** One affiliated college: k courses, s seats where official or listed, f lowest yearly fee. */
+export interface Affiliate { id: number; n: string; city: string | null; own: string | null; k: number; s: number | null; f: number | null }
+
+/** The university's affiliated colleges through a read-only function. Never throws; empty when offline or none. */
+export async function loadAffiliates(collegeId: number, f: Fetch = fetch): Promise<Affiliate[]> {
+  const key = `cc-affil-v1-${collegeId}`;
+  try {
+    const c = JSON.parse(localStorage.getItem(key) ?? 'null') as { at: string; list: Affiliate[] } | null;
+    if (c && Date.now() - new Date(c.at).getTime() < MAX_AGE_MS) return c.list;
+  } catch { /* no copy */ }
+  try {
+    const r = await getJson<Affiliate[] | null>(f, `rpc/college_affiliates?cid=${collegeId}`);
+    const list = Array.isArray(r) ? r : [];
+    try { localStorage.setItem(key, JSON.stringify({ at: new Date().toISOString(), list })); } catch { /* storage full */ }
+    return list;
+  } catch {
+    return [];
+  }
+}

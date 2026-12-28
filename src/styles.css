@@ -1538,3 +1538,5 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .aid-needs li > svg { width: 16px; margin: 2px 3px 0; } .rule-q { flex: none; width: 22px; height: 22px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; line-height: 1; color: #fff; background: linear-gradient(145deg, #ffc45c, #e08a0b 60%, #b96a00); box-shadow: 0 2px 5px rgba(185, 106, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .55); }
 .rule-name { font-weight: 750; } .rule-yours { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #55677e; } .aid-needs li.no .rule-yours { color: #8a1c3b; }
 .aid-sheet-study { padding-top: 5px; } 
+.affil-row { position: relative; text-align: left; background: none; border: 0; padding-right: 22px; width: 100%; font: inherit; color: inherit; cursor: pointer; }
+.affil-row .affil-go { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--faint); }

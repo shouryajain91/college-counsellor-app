@@ -27,6 +27,7 @@ import { preferredCourse, rowView } from '../lib/cutoffs';
 import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranches } from '../lib/similar';
 import { loadAcceptedExams, loadAdmissionRoutes, loadApplyWindows, loadCollegeCourses, loadCollegeFacts, useLiveStatus, type ApplyWindow } from '../lib/live';
 import { CoursesOffered } from '../components/CoursesOffered';
+import { Affiliates } from '../components/Affiliates';
 import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
@@ -278,6 +279,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           )}
 
           <CoursesOffered id={id} profile={p} />
+          <Affiliates id={id} name={short} />
 
           {(exams.length > 0 || examChips.own.length > 0 || examChips.nri.length > 0) && (
             <Section title="Exams that lead here">

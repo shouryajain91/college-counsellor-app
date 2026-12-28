@@ -1,7 +1,7 @@
 {
  "_about": "Every active college in college-finder, by stream, as id ranges (read-only from colleges.extra.stream on 15 Dec 2026). Each stream lists all of them, so a college whose cutoffs the app doesn't track (like VIT Vellore, admitted through VITEEE) still shows, marked as having no cutoff yet. Ranges under an ownership key also fill that ownership where the app has none (the NMC MBBS colleges added 15 Dec, ids 8513-8915); ranges under \"\" fill nothing.",
  "Engineering": {
-  "": "0-2638"
+  "": "0-2638,9001-9100"
  },
  "Medical": {
   "": "8001-8512",
