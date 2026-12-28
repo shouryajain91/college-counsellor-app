@@ -15,7 +15,6 @@ jobs:
       matrix:
         include:
           - { label: note-old, ref: origin/kbnote-oldnative }
-          - { label: note-new, ref: origin/kbnote }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

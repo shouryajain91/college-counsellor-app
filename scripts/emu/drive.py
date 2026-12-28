@@ -28,6 +28,10 @@ def tap(n):
 notes = {}
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
 adb("shell", "monkey", "-p", "in.collegecounsellor.app", "-c", "android.intent.category.LAUNCHER", "1")
+time.sleep(20)
+for _ in range(3):  # a slow emulator can show "isn't responding" for the launcher: wait it out
+    w = find(lambda n: n["text"] in ("Wait", "Close app") and "android" in n["cls"].lower(), 3)
+    if w: tap(w); time.sleep(3)
 start = find(lambda n: re.search(r"Get started", n["text"] + n["desc"]), 120)
 shot("1-welcome")
 notes["welcome_found"] = bool(start)
