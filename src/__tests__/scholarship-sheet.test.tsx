@@ -67,6 +67,12 @@ describe('what the student gets, in plain words', () => {
     expect(giveSub(tier({ type: 'loan_interest_pct', value: 100, applies: ['loan_interest'], label: 'full interest paid' }))).toBe('You have to pay the loan back');
     expect(giveSub(tier({ type: 'unknown', applies: ['tuition'], label: 'Minority student: tuition fee help at the state rate' }))).toContain("We don't have the exact amount");
   });
+  it('names whom it is for only where that says something new', () => {
+    const t = tier({ value: 50000, applies: ['any'], label: 'Pragati' });
+    expect(giveSub(t, { level: 'central', name: 'AICTE Pragati Scholarship' })).toBe('');
+    expect(giveSub(tier({ value: 2250, applies: ['any'], label: 'Girls, degree: Rs 2,250 a year' }))).toBe('For: Girls, degree');
+    expect(giveSub(tier({ type: 'pct_of_fee', value: 100, applies: ['tuition'], label: 'Full tuition fee for a first degree, with housing, book, laptop and travel help' }))).toBe('With housing, book, laptop and travel help');
+  });
   it('lists what comes along under the same rules, and what is not paid', () => {
     const fee = tier({ type: 'pct_of_fee', value: 100, applies: ['tuition'], label: 'Full tuition' }), books = tier({ value: 5000, applies: ['any'], label: 'Books' });
     expect(alongWith(fee, scheme({ tiers: [fee, books] }))).toEqual([books]);

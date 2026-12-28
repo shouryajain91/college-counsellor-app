@@ -97,7 +97,7 @@ const WHAT = /^(?!.*\b(students?|income)\b).*\b(allowance|maintenance|expenses|b
 const NO_SUM = /;?,? ?\(?(the )?amounts? (is |are )?(not (stated|given|published|on the page|there)|unclear on the page|isn't on the pages we read)\)?|\((no percent or limit|amount) (stated|not stated)[^)]*\)/gi;
 
 /** The line under it: that a loan is still a loan, what a level with no figure says of itself, or whom this amount is for. */
-export function giveSub(t: Tier, s?: Pick<Scholarship, 'level'>): string {
+export function giveSub(t: Tier, s?: Pick<Scholarship, 'level'> & { name?: string }): string {
   const { who, gives } = split(t), main = giveWords(t, s);
   if (isLoan(t)) return 'You have to pay the loan back';
   const same = (x: string) => !unsaid(plain(x), [main, 'full fee fees free paid year years once']);
@@ -109,7 +109,11 @@ export function giveSub(t: Tier, s?: Pick<Scholarship, 'level'>): string {
   // A share said again in the name ("SC/ST, 25%") adds nothing.
   const w = plain(who.replace(/[:,] \d+(\.\d+)?%$/, '').replace(/^(\d+%( off)?( for|:)|(full )?tuition( Rs [\d,]+)?( \([^)]*\))?:|scholarship,) /i, ''));
   if (who && /^(per|every|each) (year|month)\b|^TFW$/i.test(who)) return '';
+  if (who && s?.name && s.name.toLowerCase().includes(w.toLowerCase())) return '';
   if (who) return w.length < 2 ? '' : WHAT.test(w) || /^(₹|paid )/i.test(w) ? w : `For: ${w}`;
+  // "Full tuition fee for a first degree, with housing, book and travel help": only the rest of it is new.
+  const rest = /,? (with [^:]*(?:housing|hostel|food|books?|laptop|travel|stay)[^:]*)$/i.exec(gives)?.[1];
+  if (rest && t.type !== 'unknown') return plain(rest);
   return gives && !same(gives) && !/^(full|100%|all|course|₹|Rs)\b/i.test(gives) && !(t.type === 'pct_of_fee' && /^(full|tuition|free|fees?)\b/i.test(gives)) ? plain(gives) : '';
 }
 
