@@ -19,7 +19,7 @@ export function SchemeAwards({ s }: { s: Scholarship }) {
     <section className="sa">
       <h3 className="aid-sheet-h">How many students get it</h3>
       <div className="sa-row">
-        {a.seats ? <div className="sa-box"><strong>{num(a.seats)}</strong><span>new awards a year</span>{a.seatsNote && <small>{cap(a.seatsNote)}</small>}</div> : null}
+        {a.seats ? <div className="sa-box"><strong>{num(a.seats)}</strong><span>awards a year</span>{a.seatsNote && <small>{cap(a.seatsNote)}</small>}</div> : null}
         {a.got ? <div className="sa-box sa-got"><strong>{num(a.got)}</strong><span>students got it{a.gotYear ? ` in ${a.gotYear}` : ''}</span>{a.gotNote && <small>{cap(a.gotNote)}</small>}</div> : null}
       </div>
       <p className="sa-src"><Users size={13} /> {a.basis === 'news' ? 'From a news report' : 'Official figure'}{a.url && <button type="button" className="link small" onClick={() => openExternal(a.url!)}>{hostOf(a.url)} <ExternalLink size={11} /></button>}</p>
