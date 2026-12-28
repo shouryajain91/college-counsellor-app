@@ -6,7 +6,6 @@ import android.view.ViewGroup;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
-import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
@@ -21,23 +20,18 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        // Edge to edge, the keyboard can draw over the page instead of shrinking it, so a typed name and the Continue
-        // button went under it (tester, 21 Dec). Capacitor's own SystemBars already pads the whole window by the keyboard on
-        // most phones; lifting the page again on top of that left a thin strip of page above a dark gap (Shourya, 28 Dec).
-        // So lift the page only by whatever part of the keyboard the window isn't already padded for, and don't hand the
-        // keyboard to the web page as well (newer WebViews shrink their view for it a second time).
+        // Edge to edge, the keyboard draws over the page instead of shrinking it, so a typed name and the Continue
+        // button went under it (tester, 21 Dec). Lift the page by the keyboard's height while it is open.
         View web = bridge.getWebView();
-        View decor = getWindow().getDecorView();
         if (web.getParent() instanceof View) {
             ViewCompat.setOnApplyWindowInsetsListener((View) web.getParent(), (parent, insets) -> {
-                int ime = insets.isVisible(WindowInsetsCompat.Type.ime()) ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
-                int lift = Math.max(0, ime - decor.getPaddingBottom());
+                int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
                 ViewGroup.LayoutParams lp = web.getLayoutParams();
-                if (lp instanceof ViewGroup.MarginLayoutParams && ((ViewGroup.MarginLayoutParams) lp).bottomMargin != lift) {
-                    ((ViewGroup.MarginLayoutParams) lp).bottomMargin = lift;
+                if (lp instanceof ViewGroup.MarginLayoutParams && ((ViewGroup.MarginLayoutParams) lp).bottomMargin != ime) {
+                    ((ViewGroup.MarginLayoutParams) lp).bottomMargin = ime;
                     web.setLayoutParams(lp);
                 }
-                return new WindowInsetsCompat.Builder(insets).setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE).build();
+                return insets;
             });
         }
         // Capacitor sends every outside address to the phone's browser, frames included. Let the admin panel's frame
