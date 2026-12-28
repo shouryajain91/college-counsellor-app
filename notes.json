@@ -1,0 +1,35 @@
+{
+ "welcome_found": true,
+ "box_before": [
+  49,
+  684,
+  1031,
+  818
+ ],
+ "webview": [
+  [
+   0,
+   128,
+   1080,
+   634
+  ],
+  [
+   0,
+   128,
+   1080,
+   636
+  ]
+ ],
+ "box_after": [
+  [
+   49,
+   317,
+   1031,
+   450
+  ]
+ ],
+ "ime": [
+  "mInputShown=true"
+ ],
+ "screen": "Physical size: 1080x2400"
+}
