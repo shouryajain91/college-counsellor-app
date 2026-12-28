@@ -8,6 +8,11 @@ on:
     branches: [scholarship-checker, scholarship-open-tags, notes-sheet]
   workflow_dispatch:
 
+# Only the newest push of a branch saves its preview.
+concurrency:
+  group: preview-${{ github.ref_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
