@@ -2,9 +2,9 @@
 // plain words with the student's own answer beside it, which colleges it covers, and the official notice.
 import { useState } from 'react';
 import { Check, CircleHelp, ExternalLink, Info, Repeat, X } from 'lucide-react';
-import { paysFee, questionFor, rupees, saving, type AidLine, type Odds } from '../lib/aid';
+import { paysFee, questionFor, rupees, type AidLine, type Odds } from '../lib/aid';
 import { whyNot } from '../lib/check';
-import { checkCond, coverageAt, ctxFor, describeTier, evalTier, lastingNote, levelName, roundOf } from '../lib/scholarships';
+import { checkCond, coverageAt, ctxFor, describeTier, evalTier, lastingNote, levelName, roundOf, unsaid } from '../lib/scholarships';
 import { joinYear } from '../lib/season';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
@@ -65,7 +65,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
   onAnswer?: (question: string) => void;
 }) {
   const ctx = { ...ctxFor(l.s, c), ask: !!onAnswer };
-  const levels = l.s.tiers.map((t) => ({ t, r: evalTier(t, p, ctx), sv: c ? saving(t, c) : { save: null, upTo: false } }));
+  const levels = l.s.tiers.map((t) => ({ t, r: evalTier(t, p, ctx) }));
   const mine = l.tier;
   const cover = l.s.cover;
   const season = joinYear(p);
@@ -77,6 +77,9 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
   const college = c ? shortName(c) : '';
   const saves = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : 'About '}${rupees(l.save)} off over the course here` : null;
   const bitsOf = (t: Tier) => [coversWhat(t), t.type === 'pct_of_fee' && t.period === 'year' ? 'every year' : null, t.cap && t.type !== 'pct_of_fee' ? `up to ${rupees(t.cap)} a ${t.period === 'one_time' ? 'time' : 'year'}` : null].filter(Boolean).join(', ');
+  const givesOf = (t: Tier) => { const b = bitsOf(t); return `${describeTier(t)}${b ? ` · ${b}` : ''}`; };
+  // The levels that aren't theirs, those that give the same under one line.
+  const others = [...levels.filter(({ t }) => t !== mine).reduce((m, x) => m.set(givesOf(x.t), [...(m.get(givesOf(x.t)) ?? []), x]), new Map<string, typeof levels>())];
   // Each thing once: what they fall short of is said at the top, so the list below holds the rules that are left.
   const asks = mine.conds.map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) })).filter(({ r }) => !(no && r.ok === false && !r.note && !r.keep))
     .sort((x, y) => Number(x.r.ok === true) - Number(y.r.ok === true));
@@ -84,7 +87,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
   const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const why = l.why && !asks.some(({ r }) => { const x = flat(r.why), y = flat(l.why!); return x.length > 3 && (y.includes(x) || x.includes(y)); }) ? l.why : null;
   const label = levelName(mine);
-  const note = lastingNote(cover?.note);
+  const note = unsaid(lastingNote(cover?.note), [describeTier(mine), label, cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
   const sameUrl = !!l.s.howto?.url && l.s.howto.url === url;
   const checked = cover?.checkedOn ? new Date(cover.checkedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
   return (
@@ -96,7 +99,7 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           <small className="muted">{levelWord(l.s)}{l.s.state ? `, ${l.s.state}` : ''}</small>
         </div>
         <div className="aid-sheet-sum">{saves ?? describeTier(mine)}
-          {levels.length === 1 && <small>{[saves ? describeTier(mine) : null, label && !flat(l.s.name).includes(flat(label)) ? label : null, bitsOf(mine)].filter(Boolean).join(' · ')}</small>}
+          <small>{[saves ? describeTier(mine) : null, label && !flat(l.s.name).includes(flat(label)) ? label : null, /fee|tuition/i.test(label) ? null : bitsOf(mine)].filter(Boolean).join(' · ')}</small>
           {no ? <span className="aid-sheet-why why-no"><Plain text={whyNot(no)} />.</span> : why && <span className="aid-sheet-why"><Plain text={why.charAt(0).toUpperCase() + why.slice(1)} />.</span>}
         </div>
 
@@ -123,22 +126,17 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
 
         {no ? cover?.apply && !l.s.howto && <><h3 className="aid-sheet-h">How to apply</h3><p className="ha-line"><Plain text={cover.apply} /></p></> : <HowToApply s={l.s} p={p} />}
 
-        {levels.length > 1 && (
+        {others.length > 0 && (
           <>
-            <h3 className="aid-sheet-h">What each level gives</h3>
-            {levels.map(({ t, r, sv }, i) => {
-              const isMine = t === mine;
-              const tag = no || r.verdict === 'Not eligible' ? 'Not for you' : isMine ? 'Your level' : 'You may qualify';
-              const cls = no || r.verdict === 'Not eligible' ? 't-no' : isMine ? 't-mine' : 't-maybe';
-              const bits = bitsOf(t);
-              return (
-                <div key={i} className={`aid-level${isMine && !no ? ' on' : ''}`}>
-                  <div className="aid-level-top"><strong><Plain text={levelName(t) || `Level ${i + 1}`} /></strong>
-                    <span className={`aid-level-tag ${cls}`}>{tag}</span></div>
-                  <small>{describeTier(t)}{bits ? ` · ${bits}` : ''}{sv.save && r.verdict !== 'Not eligible' && !isMine ? ` · ${sv.upTo ? 'up to ' : 'about '}${rupees(sv.save)} here over the course` : ''}</small>
-                </div>
-              );
-            })}
+            <h3 className="aid-sheet-h">{no ? 'What it gives' : others.length === 1 ? 'The other level' : 'The other levels'}</h3>
+            {others.map(([gives, xs]) => (
+              <div key={gives} className="aid-level">
+                <strong>{!no && gives === givesOf(mine) ? 'The same amount' : gives}</strong>
+                {xs.map(({ t, r }, i) => (
+                  <small key={i} className="aid-level-row"><span><Plain text={levelName(t) || 'Another level'} /></span>{!no && <span className={`aid-level-tag ${r.verdict === 'Not eligible' ? 't-no' : 't-maybe'}`}>{r.verdict === 'Not eligible' ? 'Not for you' : 'You may qualify'}</span>}</small>
+                ))}
+              </div>
+            ))}
           </>
         )}
 

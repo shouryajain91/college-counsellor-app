@@ -162,7 +162,7 @@ export function Scholarships({ from }: { from?: 'chat' } = {}) {
   const season = joinYear(p);
   const tags = v.anywhere.filter((r) => r.group !== 'no').map((r) => roundTag(r.s, new Date(), season));
   const openNow = tags.filter((t) => t.kind === 'soon' || t.kind === 'far' || (t.kind === 'open' && t.day)).length;
-  const lead = `Government and trust scholarships. You apply for most of them after you join a college.${openNow ? ` ${openNow} ${openNow === 1 ? 'is' : 'are'} open now.` : tags.some((t) => t.kind !== 'closed' && t.kind !== 'maybe') ? ' None has opened for your year yet.' : ''}${tags.some((t) => t.likely) ? ' "Likely" dates go by the last round, until the new ones are out.' : ''}`;
+  const lead = `Government and trust scholarships. Most take forms after you join a college.${openNow ? ` ${openNow} ${openNow === 1 ? 'is' : 'are'} open now.` : ''}${tags.some((t) => t.likely) ? ' Dates marked likely go by the last round.' : ''}`;
 
   const answers = ASKS.map((a) => ({ a, said: a.said(p) })).filter((x) => x.said && !(x.a.id === 'marks10' && p.classLevel === '11'));
   const next = v.next[0];

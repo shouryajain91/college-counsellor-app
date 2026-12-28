@@ -1301,6 +1301,7 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .aid-level { padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; border: 1px solid rgba(55, 138, 221, .14); background: linear-gradient(180deg, #fff, #f7fafe); }
 .aid-level.on { border-color: rgba(29, 158, 117, .45); background: linear-gradient(150deg, #eafaf3, #f1f8ff); box-shadow: 0 4px 12px rgba(29, 158, 117, .14); }
 .aid-level small { display: block; color: #4b5d73; margin-top: 2px; }
+.aid-level-row { display: flex !important; justify-content: space-between; align-items: center; gap: 8px; } .aid-level-row + .aid-level-row { margin-top: 5px !important; }
 .aid-level-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .aid-level-tag { flex-shrink: 0; font-size: 11px; font-weight: 750; padding: 2px 8px; border-radius: 999px; }
 .aid-level-tag.t-mine { color: #fff; background: linear-gradient(135deg, #2cc391, #138a63); }
@@ -1425,7 +1426,7 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .ha-steps li:not(:last-child)::after { content: ''; position: absolute; left: 12px; top: 22px; bottom: 0; width: 2px; background: linear-gradient(180deg, #a9cdf0, #dbe9f8); }
 .ha-state { margin: 2px 0 10px; padding: 11px 12px 2px; border-radius: 13px; border: 1px solid rgba(111, 79, 216, .22); background: linear-gradient(165deg, #fff, #f3eeff); } .ha-state label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
 .ha-state select { width: 100%; height: 44px; margin-bottom: 10px; padding: 0 10px; font: inherit; font-size: 16px; color: var(--text); border: 1px solid rgba(111, 79, 216, .3); border-radius: 11px; background: #fff; } .ha-via { display: block; margin: 0 0 9px; font-size: 14px; color: #44309a; }
-.ha-docs { padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(29, 158, 117, .24); background: linear-gradient(165deg, #fff, #ecf9f3); font-size: 13.5px; } .ha-docs strong { display: flex; align-items: center; gap: 6px; } .ha-docs ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+.ha-docs { padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(29, 158, 117, .24); background: linear-gradient(165deg, #fff, #ecf9f3); font-size: 13.5px; } .ha-docs summary { display: flex; align-items: center; gap: 6px; min-height: 28px; font-weight: 700; cursor: pointer; list-style: none; } .ha-docs summary::-webkit-details-marker { display: none; } .ha-docs summary span { flex: 1; } .ha-docs[open] summary svg:last-child { transform: rotate(180deg); } .ha-docs ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
 .ha-tip { display: flex; gap: 8px; margin: 8px 0 0; padding: 9px 12px; border-radius: 13px; font-size: 13.5px; line-height: 1.45; color: #6b4300; border: 1px solid rgba(217, 138, 18, .28); background: linear-gradient(165deg, #fffdf8, #fdf1d8); } .ha-tip svg { flex-shrink: 0; margin-top: 2px; } .ha-go { margin-top: 10px; }
 /* Why a scholarship is not for the student, in maroon so it stands apart from the rest (Shourya, 28 Dec). */
 .g-no .sc-reason:not(.sc-from), .aid-sheet-why.why-no { color: #8a1c3b; font-weight: 650; }

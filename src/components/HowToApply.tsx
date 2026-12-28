@@ -1,7 +1,7 @@
 // How to apply for one scholarship, step by step (Shourya, 28 Dec 2026: "we need more details on how to apply.. like for
 // AICTE Tution Fee Waiver"): what to do in order, the papers to keep ready, the catch, and the page to start on.
 import { useState } from 'react';
-import { ExternalLink, FileCheck2, Lightbulb } from 'lucide-react';
+import { ChevronDown, ExternalLink, FileCheck2, Lightbulb } from 'lucide-react';
 import { stateName } from '../lib/data';
 import { hostOf, openExternal } from '../lib/sources';
 import type { Profile, Scholarship } from '../lib/types';
@@ -41,7 +41,7 @@ export function HowToApply({ s, p }: { s: Scholarship; p: Profile }) {
           {own && <>{own.name && <strong className="ha-via">{own.name}</strong>}{list(own.steps)}</>}
         </div>
       )}
-      {h?.docs && <div className="ha-docs"><strong><FileCheck2 size={15} /> Keep these ready</strong><ul>{h.docs.map((x) => <li key={x}><Plain text={x} /></li>)}</ul></div>}
+      {h?.docs && <details className="ha-docs"><summary><FileCheck2 size={15} /><span>Papers to keep ready ({h.docs.length})</span><ChevronDown size={16} /></summary><ul>{h.docs.map((x) => <li key={x}><Plain text={x} /></li>)}</ul></details>}
       {h?.tip && <p className="ha-tip"><Lightbulb size={15} /><span><Plain text={h.tip} /></span></p>}
       {h && !official && <p className="aid-fine">These steps come from guides, not the official page, so go by what the portal says if it differs.</p>}
       {url && <button type="button" className="btn btn-primary btn-block ha-go" onClick={() => openExternal(url)}><ExternalLink size={16} /> Open {name ? name.replace(/^The /, 'the ') : hostOf(url)}</button>}

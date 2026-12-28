@@ -533,6 +533,11 @@ function likelyTag(s: Scholarship, r: Round, ahead: number, now: Date): RoundTag
   const on = (d?: Date) => d && new Date(d.getFullYear() + ahead, d.getMonth(), Math.min(d.getDate(), 28), d.getHours(), d.getMinutes());
   const opens = on(was.opens), last = on(was.last);
   const none: RoundTag = s.level === 'college' ? noDates(s) : { kind: 'unknown', text: 'Dates not out yet', says: `We couldn't find dates for ${r.year} to go by either, so check the official page.`, news: false };
+  if (!opens && !last && r.state !== 'unknown' && s.level !== 'college') {
+    const seen = r.checkedOn ? `${monthName(dayOf(r.checkedOn))} ${r.checkedOn.slice(0, 4)}` : r.year;
+    const says = `The dates for ${season} aren't out yet. The ${r.year} round ${r.state === 'open' ? `was open in ${seen}, with no last date given` : r.state === 'not_out' ? `hadn't opened by ${seen}` : `had closed by ${seen}`}.`;
+    return { kind: 'later', text: 'Not open yet', says, news: false, likely: r.state === 'open', ...(r.state === 'open' && r.checkedOn ? { day: `Last round was open in ${monthName(dayOf(r.checkedOn), 3)}` } : {}) };
+  }
   if ((!opens && !last) || (last && last < now)) return none;
   const my = (d: Date) => `${monthName(d, 3)} ${d.getFullYear()}`;
   const day = opens && last ? `Likely ${opens.getFullYear() === last.getFullYear() ? (opens.getMonth() === last.getMonth() ? '' : `${monthName(opens, 3)} to `) : `${my(opens)} to `}${my(last)}` : last ? `Likely closes ${my(last)}` : `Likely opens ${my(opens!)}`;
@@ -579,6 +584,12 @@ const DATED_NOTE = /\bclosed for (this|the) year|this year's round|round (is|was
 export function lastingNote(note?: string): string {
   const parts = (note ?? '').split(/(?<=[.;])\s+/).filter((x) => x && !DATED_NOTE.test(x)).map((x) => x.replace(/;$/, '.'));
   return parts.map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(' ');
+}
+/** The sentences of a text that say something the lines around it don't: one whose words are nearly all there already goes. */
+export function unsaid(text: string, around: string[]): string {
+  const words = (x: string) => (x.toLowerCase().match(/[a-z]{3,}|\d[\d,.]*/g) ?? []).filter((w) => !/^(the|and|for|from|with|are|you|your|this|that|its|not|can|has|have|who|will|per|rs)$/.test(w)).map((w) => w.replace(/s$/, ''));
+  const have = new Set(around.flatMap(words));
+  return text.split(/(?<=[.;])\s+/).filter((x) => { const w = words(x); return w.length && w.filter((y) => have.has(y)).length / w.length < 0.8; }).join(' ');
 }
 
 /** Given by a company or a trust, not a government. */

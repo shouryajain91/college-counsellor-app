@@ -10,7 +10,7 @@ import { bcListFits, boardFits, communityFits, familyFits, incomeFits, outsideSt
 import { toHowTo, toRound } from '../lib/live';
 import { HowToApply } from '../components/HowToApply';
 import { joinYear, seasonChoices, seasonFor, seasonWords, withClass } from '../lib/season';
-import { checkCond, lastingNote, roundOf, roundTag } from '../lib/scholarships';
+import { checkCond, lastingNote, roundOf, roundTag, unsaid } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
 import { ASKS } from '../screens/scholarAsk';
 import { Scholarships } from '../screens/Scholarships';
@@ -216,6 +216,10 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
       expect(lastingNote('5,000 awards a year; the 2026-27 round isn\'t confirmed.')).toBe('5,000 awards a year.');
       expect(lastingNote('Closed for this year; girls only.')).toBe('Girls only.');
       expect(lastingNote('The page is undated: check that it is open for 2026-27.')).toBe('');
+    });
+    it('leaves out what the rules already say', () => {
+      expect(unsaid('At most two children per family. Paid through the Shahu scheme.', ['at most two children per family'])).toBe('Paid through the Shahu scheme.');
+      expect(roundTag(round({ state: 'open', checkedOn: '2026-12-28' }), now, 2027)).toMatchObject({ kind: 'later', text: 'Not open yet', day: 'Last round was open in Dec' });
     });
     it('reads a row from the server, and leaves out one it cannot use', () => {
       const row = { scheme_id: 1, year: '2026-27', state: 'dated', opens_on: null, last_on: '2026-12-31', basis: 'news', sources: 2, label: null, note: null, checked_on: '2026-12-28' };
