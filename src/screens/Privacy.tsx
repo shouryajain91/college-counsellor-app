@@ -3,7 +3,7 @@ import { openExternal } from '../lib/sources';
 
 /** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
 export const PRIVACY_URL = 'https://college-finder-eosin.vercel.app/privacy.html';
-export const PRIVACY_UPDATED = '27 December 2026';
+export const PRIVACY_UPDATED = '28 December 2026';
 /** Who runs the app and how to reach them (kept in step with college-finder/privacy.html). */
 export const PRIVACY_CONTACT = 'College Counsellor is run by Test User. Contact: testuser@example.com, or message us on our WhatsApp number.';
 
@@ -47,7 +47,8 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
     title: 'Who sees it and what we never do',
     lines: [
       'Only our own team can open student records, through a password-protected admin app.',
-      'We do not sell your details, show ads, or use tracking or analytics tools.',
+      'Your answers, family income included, are used only to suggest colleges and scholarships for you, and for our own analytics: our team counts them together, for example how many students fall in each income range, to improve the app.',
+      'We never sell your details or give them to colleges or advertisers. The app has no ads and no tracking or analytics tools from other companies.',
     ],
   },
   {

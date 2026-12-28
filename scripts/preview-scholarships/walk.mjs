@@ -40,10 +40,25 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     if (seen.has(title)) { errors.push(`${key}: asked twice: ${title}`); break; }
     seen.add(title);
     if (i === 1) await shot('2-question');
-    if (/any of these fit/.test(title)) { await shot('3-ticks'); await ask.locator('.btn-primary').click(); }
-    else if (await ask.locator('.sc-num').count()) { await ask.locator('input').fill(/Rupees|income/i.test(await ask.innerText()) ? (key === 'arjun' ? '1200000' : key === 'asha' || key === 'meera' ? '390000' : '180000') : '86'); await ask.locator('button[type=submit]').click(); }
+    if (/yearly income/.test(title)) {
+      // One card: a range to tap, or the amount typed with commas and said in words. Asha types it, the others tap.
+      if (key === 'asha') {
+        await ask.locator('.sc-inc-box input').pressSequentially('390000');
+        const got = [await ask.locator('.sc-inc-box input').inputValue(), await ask.locator('.sc-inc-words').innerText()].join(' | ');
+        if (got !== '3,90,000 | ₹3.9 lakh a year') errors.push(`${key}: income typed reads ${got}`);
+        await shot('2-income');
+        await ask.locator('.sc-income button[type=submit]').click();
+      } else await ask.locator('.sc-opt').filter({ hasText: '₹2.5 to 4.5 lakh' }).click();
+    } else if (await ask.locator('.sc-set').count()) {
+      const said = await ask.locator('.sc-set-row em').allInnerTexts();
+      if (said.some((x) => x.trim() !== 'No')) errors.push(`${key}: a quick one didn't start at No: ${said}`);
+      await shot('3-quick');
+      if (key === 'asha') { await ask.locator('.sc-set-row > button').first().click(); await shot('3-quick-open'); await ask.locator('.sc-set-row .sc-opt').first().click(); await shot('3-quick-changed'); }
+      await ask.locator('.btn-primary').click();
+    } else if (/any of these fit/.test(title)) { await shot('3-ticks'); await ask.locator('.btn-primary').click(); }
+    else if (await ask.locator('.sc-num').count()) { await ask.locator('input').fill('86'); await ask.locator('button[type=submit]').click(); }
     else if (await ask.locator('.sc-opt').count()) {
-      const want = /income/.test(title) ? '₹2.5 to 4.5 lakh' : /girl or a boy/.test(title) ? 'Girl' : /government school/.test(title) && key === 'fatima' ? 'Yes' : /hostel/.test(title) ? 'Yes' : null;
+      const want = /girl or a boy/.test(title) ? 'Girl' : /government school/.test(title) && key === 'fatima' ? 'Yes' : /hostel/.test(title) ? 'Yes' : null;
       const opt = want ? ask.locator('.sc-opt').filter({ hasText: want }) : ask.locator('.sc-opt').filter({ hasText: /^(No|Neither|None of these|CBSE)$/ });
       await ((await opt.count()) ? opt.first() : ask.locator('.sc-opt').last()).click();
     } else await ask.locator('.link').filter({ hasText: 'Skip' }).click();
@@ -137,6 +152,14 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator('.sc-used').click();
   await shot('10-used');
+  // The income opens from the answers, already filled in, and closes back to the same list.
+  await page.locator('.sc-used-list .chip').filter({ hasText: /lakh/ }).first().click();
+  await shot('10-income-again');
+  if (await page.locator('.sheet .sc-inc-box').count() !== 1 || (key === 'asha' ? await page.locator('.sheet .sc-inc-box input').inputValue() !== '3,90,000' : await page.locator('.sheet .sc-opt.on').count() !== 1)) errors.push(`${key}: the income sheet doesn't show the saved answer`);
+  await page.locator('.sheet .sc-opt').nth(2).click();
+  await page.waitForTimeout(200);
+  if (await page.locator('.sheet').count()) errors.push(`${key}: the income sheet did not close`);
+  if ((await page.locator('.sc-ask h2').allInnerTexts()).some((x) => /income/.test(x))) errors.push(`${key}: income asked again`);
   // The college page, where the same scholarships come off the cost, and back to the same list.
   await page.locator('.sc-seg button').nth(1).click();
   if (await page.locator('.aid-list-row').count()) {

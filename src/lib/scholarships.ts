@@ -3,6 +3,7 @@ import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import { seasonFor, seasonWords } from './season';
 import type { College, Cond, Profile, Round, Scholarship, Tier } from './types';
 import { FIELD_WORDS } from './schemeWords';
+import { incomeSaid } from './income';
 import { bcListFits, boardFits, communityFits, familyFits, incomeFits, isBcListWord, isMinorityWord, areaFits, isNote, NOTE_FIELDS, outsideStates, relativeFits, sportsFits, stateListFits, talentFits, workerFits } from './personalRules';
 import { jeeMainPercentile, rankFor } from './scores';
 
@@ -186,9 +187,12 @@ export function checkCond(cond: Cond, p: Profile, ctx?: CondCtx): { ok: boolean 
     }
     case 'domicile_state':
       return { ok: (text ?? '').split(',').map((x) => stateName(x.trim())).includes(stateName(p.homeState)), why: `for students from ${statesWords(text ?? '')}` };
-    case 'income_inr':
+    case 'income_inr': {
       if (p.incomeInr == null) return { ok: null, why: label };
-      return { ok: incomeFits(p, min, max), why: max != null ? `income up to ${lakh(max)}` : `income above ${lakh(min ?? 0)}` };
+      const ok = incomeFits(p, min, max);
+      if (ok === null) return { ok, why: `the income limit ${max != null ? 'is' : 'starts at'} ₹${lakh(max ?? min ?? 0)} a year, and your answer is ${incomeSaid(p)!.replace(/^[AU]/, (x) => x.toLowerCase())}` };
+      return { ok, why: max != null ? `income up to ${lakh(max)}` : `income above ${lakh(min ?? 0)}` };
+    }
     case 'class12_board_percentile':
     case 'class12_percentile':
       // A percentile is the student's place among everyone in the board, which marks don't tell: 82% can sit outside the top 20%.

@@ -141,7 +141,8 @@ export function oddsOf(s: Scholarship, t: Tier, p: Profile, c?: College, ask = f
       : r.why;
     hard ??= why;
     const q = questionFor(cond, p);
-    if (q) asks.push(q); else open.push(why);
+    // An income range that straddles the limit is answered: the student can type the amount from the rule, but isn't asked again.
+    if (q && !answered(q, p)) asks.push(q); else open.push(why);
   }
   const say = (odds: Odds, why: string | null): OddsView => ({ odds, why, asks: [...new Set(asks)], open });
   // The rules cover only some kinds of college and don't settle this one, so the saving can't be taken as available here,
@@ -231,7 +232,8 @@ export const QUESTION_FOR_FIELD: Record<string, string> = {
 };
 
 /** The question in the app that would settle a rule for this student, or null when they have already answered it, or when
- *  no answer of theirs could (the scheme's own choice, a certificate, the course they end up in). */
+ *  no answer of theirs could (the scheme's own choice, a certificate, the course they end up in). An income range that
+ *  straddles the limit still names the income question, so the rule can open it; lists of what to ask leave it out. */
 export function questionFor(cond: Cond, p: Profile): string | null {
   const [field, exam, , , text] = cond;
   if ((field === 'rank' || field === 'percentile') && exam) {
@@ -246,7 +248,7 @@ export function questionFor(cond: Cond, p: Profile): string | null {
   }
   if (usuallyMet(field, text)) return null;
   const q = field === 'parent_work' && isForceWork(text ?? '') ? 'defence' : QUESTION_FOR_FIELD[field];
-  if (!q || answered(q, p)) return q === 'income' && p.incomeInr != null && !p.local?.incomeExact && incomeFits(p, cond[2], cond[3]) === null ? 'incomeExact' : null;
+  if (!q || answered(q, p)) return q === 'income' && incomeFits(p, cond[2], cond[3]) === null ? 'income' : null;
   // Class 12 marks aren't there yet in Class 11, where the marks question asks for Class 10.
   if (p.classLevel === '11' && (q === 'pcm' || q === 'marks')) return null;
   if (p.classLevel === '11' && q === 'marks10') return 'marks';
@@ -257,7 +259,6 @@ export function questionFor(cond: Cond, p: Profile): string | null {
 export function answered(q: string, p: Profile): boolean {
   switch (q) {
     case 'income': return p.incomeInr != null;
-    case 'incomeExact': return !!p.local?.incomeExact;
     case 'marks': return p.class12Pct != null;
     case 'marks10': return p.local?.class10Pct != null || p.class10Pct != null || (p.classLevel === '11' && p.class12Pct != null);
     case 'pcm': return p.class12PcmPct != null;
@@ -283,7 +284,7 @@ export function missingFields(lines: AidLine[], p: Profile): Set<string> {
   for (const l of lines) if (l.odds === 'Check') for (const c of l.tier.conds) {
     if (checkCond(c, p).ok !== null) continue;
     const q = questionFor(c, p);
-    if (q) out.add(q);
+    if (q && !answered(q, p)) out.add(q);
   }
   return out;
 }

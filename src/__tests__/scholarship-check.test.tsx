@@ -2,7 +2,7 @@
 // no wrong "no", and the more personal answers never leave the phone.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { answered, costAfterAid, oddsOf } from '../lib/aid';
+import { answered, costAfterAid, oddsOf, questionFor } from '../lib/aid';
 import { checkScheme, nextQuestions, runCheck } from '../lib/check';
 import { forServer } from '../lib/ai';
 import { applyDoc, localSections } from '../lib/sync';
@@ -12,7 +12,11 @@ import { HowToApply } from '../components/HowToApply';
 import { joinYear, seasonChoices, seasonFor, seasonWords, withClass } from '../lib/season';
 import { checkCond, lastingNote, roundOf, roundTag, unsaid } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
-import { ASKS } from '../screens/scholarAsk';
+import { GIVER_WORD, giverOf } from '../components/GiverMark';
+import { IncomeInput } from '../components/IncomeInput';
+import { incomeBand, incomeDigits, incomeSaid, moneyWords, pickIncome, typeIncome, withCommas } from '../lib/income';
+import { EXTRA_QUESTIONS } from '../screens/Profile';
+import { askById, AskInput, ASKS, QuickSet, usual } from '../screens/scholarAsk';
 import { Scholarships } from '../screens/Scholarships';
 import type { College, Cond, Profile, Round, Scholarship, Tier } from '../lib/types';
 
@@ -68,7 +72,14 @@ describe('no wrong "no"', () => {
     expect(incomeFits(student({ incomeInr: 1500000 }), null, 800000)).toBe(false);
     expect(incomeFits(student({ incomeInr: 180000, local: { incomeExact: true } }), null, 200000)).toBe(true);
     const s = scheme(11, [cond('income_inr', { max: 200000 })]);
-    expect(checkScheme(s, p)!.asks).toEqual(['incomeExact']);
+    // The range is an answer: what it can't settle is said, never asked a second time.
+    const r = checkScheme(s, p)!;
+    expect(r.group).toBe('open');
+    expect(r.asks).toEqual([]);
+    expect(r.why).toBe('the income limit is ₹2 lakh a year, and your answer is ₹1 to 2.5 lakh');
+    expect(runCheck(p, [], [], [s]).next).toEqual([]);
+    expect(questionFor(cond('income_inr', { max: 200000 }), p)).toBe('income'); // the rule itself can still open the question
+    expect(checkScheme(s, typeIncome(p, 180000))!.group).toBe('sure');
   });
   it('does not rule a student out over something nobody asked', () => {
     const p = student({ gender: 'other' });
@@ -273,10 +284,74 @@ describe('questions', () => {
     expect(nextQuestions(rows, { ...blank, local: { skipped: ['income'] } }).map((x) => x.id)).toEqual(['gender', 'community']);
     for (const a of ASKS) {
       const p = student({ gender: 'other', incomeInr: undefined, class12Pct: undefined, category: 'OBC' });
-      const done = a.options ? a.options(p)[0].put(p) : a.ticks ? a.putTicks!(p, []) : a.number!.put(p, 85);
+      const done = a.id === 'income' ? pickIncome(p, 250000) : a.options ? a.options(p)[0].put(p) : a.ticks ? a.putTicks!(p, []) : a.number!.put(p, 85);
       expect(answered(a.id, done), a.id).toBe(true);
-      if (a.id !== 'incomeExact') expect(a.said(done), a.id).toBeTruthy();
+      expect(a.said(done), a.id).toBeTruthy();
     }
+  });
+  it('puts the ones that are mostly no on one card, already at No', () => {
+    const list = [scheme(24, [cond('defence_ward', { text: 'yes' })]), scheme(25, [cond('bpl_card', { text: 'yes' })]), scheme(26, [cond('religion', { text: 'Jain' })])];
+    const p = student({ local: { sports: 2 } });
+    const next = runCheck(p, [], [], list).next;
+    expect(next).toEqual([{ id: 'quick', ids: ['ration', 'fits', 'defence', 'disability', 'community'], n: 3 }]);
+    const html = renderToString(<QuickSet ids={next[0].ids!} p={p} onDone={() => {}} />);
+    expect(html.match(/<em>No</g)).toHaveLength(5);
+    const done = next[0].ids!.reduce((x, id) => usual(askById.get(id)!, x), p);
+    expect(done).toMatchObject({ rationCard: 'none', defenceWard: false, disabilityPct: 0, local: { sports: 2, fits: [], community: 'none' } });
+    expect(runCheck(done, [], [], list).next).toEqual([]);
+    expect(runCheck(done, [], [], list).anywhere.map((r) => r.group)).toEqual(['no', 'no', 'no']);
+  });
+  it('shows the usual answer picked, and the saved one when it is opened again', () => {
+    const on = (html: string) => [...html.matchAll(/aria-pressed="true"[^>]*><strong>([^<]*)/g)].map((m) => m[1]);
+    const ask = (id: string, p = student()) => renderToString(<AskInput a={askById.get(id)!} p={p} onDone={() => {}} />);
+    expect(on(ask('ration'))).toEqual(['Neither']);
+    expect(on(ask('ration', student({ rationCard: 'bpl' })))).toEqual(['BPL card']);
+    expect(on(ask('disability', student({ disabilityPct: 60 })))).toEqual(['60 to 79%']);
+    expect(on(ask('govt'))).toEqual([]);
+    expect(EXTRA_QUESTIONS.find((q) => q.id === 'defence')!.start!(student()).defenceWard).toBe(false);
+  });
+});
+
+describe('family income', () => {
+  it('reads a typed amount in commas and in words', () => {
+    expect(withCommas(incomeDigits('0180000'))).toBe('1,80,000');
+    expect(withCommas(incomeDigits('₹ 12,34,5678'))).toBe('1,23,45,678');
+    expect(moneyWords(180000)).toBe('₹1.8 lakh');
+    expect(moneyWords(90000)).toBe('₹90 thousand');
+    expect(moneyWords(12500000)).toBe('₹1.25 crore');
+    expect(moneyWords(182345)).toBe('about ₹1.82 lakh');
+  });
+  it('keeps the range and the typed amount in step', () => {
+    const typed = typeIncome(student(), 390000);
+    expect(incomeSaid(typed)).toBe('₹3.9 lakh a year');
+    expect(incomeBand(typed)![1]).toBe('₹2.5 to 4.5 lakh');
+    expect(incomeBand(typeIncome(student(), 100000))![1]).toBe('₹1 to 2.5 lakh');
+    expect(incomeBand(typeIncome(student(), 5000000))![1]).toBe('Above ₹8 lakh');
+    const picked = pickIncome(typed, 450000);
+    expect(incomeSaid(picked)).toBe('₹2.5 to 4.5 lakh');
+    expect(picked.local?.incomeExact).toBeUndefined();
+  });
+  it('is one card with ranges, an amount to type and what it is used for', () => {
+    for (const html of [renderToString(<AskInput a={askById.get('income')!} p={student({ incomeInr: undefined })} onDone={() => {}} />), renderToString(<>{EXTRA_QUESTIONS.find((q) => q.id === 'income')!.render(typeIncome(student(), 180000), () => {})}</>)]) {
+      expect(html).toContain('Under ₹1 lakh');
+      expect(html).toContain('type the exact amount');
+      expect(html).toContain('Never sold');
+    }
+    expect(renderToString(<IncomeInput p={typeIncome(student(), 180000)} />)).toContain('value="1,80,000"');
+  });
+});
+
+describe('the order of the list', () => {
+  it('goes by chance, then by amount, with an unknown amount last', () => {
+    const at = (id: number, value: number | null, conds: Cond[]): Scholarship => ({ id, name: `Scheme ${id}`, level: 'central', tiers: [tier({ value, ...(value == null ? { type: 'in_kind' as const } : {}), conds })] });
+    const pick = [cond('selection', { text: '500 students are picked' })], ask = [cond('defence_ward', { text: 'yes' })];
+    const rows = runCheck(student(), [], [], [at(1, 900000, ask), at(2, null, []), at(3, 5000, []), at(4, 70000, []), at(5, 200000, pick), at(6, 300000, pick)]).anywhere;
+    expect(rows.map((r) => r.s.id)).toEqual([4, 3, 2, 6, 5, 1]);
+  });
+  it('marks who gives each one', () => {
+    expect(giverOf(scheme(1, []))).toBe('govt');
+    expect(giverOf(scheme(1, [], { name: 'Kotak Kanya (company/trust)' }))).toBe('trust');
+    expect(giverOf(scheme(1, [], { level: 'college' }))).toBe('college');
   });
   it('does not ask a Class 11 student for Class 12 marks', () => {
     expect(checkScheme(scheme(23, [cond('class12_pct', { min: 80 })]), student({ classLevel: '11', class12Pct: undefined }))!.asks).toEqual([]);
@@ -305,5 +380,6 @@ describe('the screen', () => {
     expect(html).toContain('What is your family');
     expect(html).toContain('Anywhere');
     expect(html).not.toContain('Shourya');
+    if (/class="sc-card /.test(html)) expect(Object.values(GIVER_WORD).some((w) => html.includes(`>${w}<`))).toBe(true);
   });
 });

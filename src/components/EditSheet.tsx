@@ -9,7 +9,7 @@ export function EditSheet({ q, onClose, onSaved }: { q: Question | null; onClose
   const profile = useStore((x) => x.profile)!;
   const [draft, setDraft] = useState<Profile>(profile);
   const [qid, setQid] = useState<string | null>(null);
-  if (q && q.id !== qid) { setQid(q.id); setDraft(profile); }
+  if (q && q.id !== qid) { setQid(q.id); setDraft(q.start?.(profile) ?? profile); }
   if (!q) return null;
   return (
     <Sheet open onClose={onClose} title={q.title(draft)} footer={

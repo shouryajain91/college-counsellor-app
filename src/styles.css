@@ -1440,7 +1440,27 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sc-pill.g-ask, .sc-dot.g-ask { color: #6b4300; background: linear-gradient(135deg, #ffe3a3, #f5bd4a); }
 .sc-pill.g-open, .sc-dot.g-open { color: #6b4300; background: linear-gradient(135deg, #fff0cd, #f7d58a); }
 .sc-pill.g-later, .sc-dot.g-later, .sc-pill.g-no, .sc-dot.g-no, .aid-odds.o-no { color: #fff; background: linear-gradient(135deg, #7f8da0, #5a6879); }
-.l-govt { background: linear-gradient(145deg, #eaf4fe, #cfe5fa); color: #1f6fbf; } .l-trust { background: linear-gradient(145deg, #e8f8f1, #c9efdf); color: #137a5a; } .sch-ic.l-college { background: linear-gradient(145deg, #f3effe, #ddd3fa); }
+/* The usual or saved answer, already picked. */
+.sc-opt.on { border-color: #2f7fd0; background: linear-gradient(155deg, #fff 0%, #dcecfd 46%, #c2ddfa 100%); box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgba(55, 138, 221, .28); } .sc-opt.on strong { color: #17497f; }
+.sc-keep { margin-top: 10px; }
+/* Family income: a range to tap or the amount to type, in one card (Shourya's notes, 28 Dec). */
+.sc-income { display: grid; gap: 10px; } .sc-inc-type { display: grid; gap: 5px; } .sc-inc-type > small { color: #4b5d73; font-size: 13px; font-weight: 600; }
+.sc-inc-row { display: flex; gap: 10px; } .sc-inc-row .btn { min-height: 48px; padding: 0 20px; }
+.sc-inc-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border: 1px solid rgba(55, 138, 221, .34); border-radius: 14px; background: linear-gradient(180deg, #fff, #f7fbff); }
+.sc-inc-box:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); } .sc-inc-box em { font-style: normal; font-size: 18px; font-weight: 700; color: var(--muted); }
+.sc-inc-box input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: none; font: inherit; font-size: 18px; font-weight: 700; color: var(--text); } .sc-inc-box input::placeholder { color: #a9b6c6; font-weight: 500; }
+.sc-inc-words { width: fit-content; margin-top: -2px; padding: 4px 11px; border-radius: 999px; font-size: 13.5px; color: #0d5c43; background: linear-gradient(135deg, #f1fdf7, #c9f0df); box-shadow: inset 0 1px 0 #fff; }
+.sc-inc-use { color: #55657a; font-size: 12px; line-height: 1.45; }
+/* The quick ones on one card, each starting at No. */
+.sc-set { display: grid; gap: 7px; margin-bottom: 10px; } .sc-set-row { border: 1px solid rgba(55, 138, 221, .22); border-radius: 13px; background: linear-gradient(180deg, #fff, #f0f6fd); box-shadow: inset 0 1px 0 #fff; }
+.sc-set-row > button:first-child { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 8px 10px 8px 12px; border: 0; background: none; font: inherit; font-size: 13.5px; line-height: 1.35; text-align: left; color: var(--text); }
+.sc-set-row em { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; max-width: 132px; padding: 4px 9px 4px 11px; border-radius: 999px; font-style: normal; font-size: 12.5px; font-weight: 750; line-height: 1.2; color: #3b4a60; background: linear-gradient(135deg, #fbfcfe, #dfe7f1); box-shadow: inset 0 1px 0 #fff; }
+.sc-set-row.on { border-color: #2fa57f; background: linear-gradient(150deg, #effcf6, #d9f4e8); } .sc-set-row.on em { color: #fff; background: linear-gradient(135deg, #2cc391, #138a63); } .sc-set-row.on em .sc-caret { color: #fff; }
+.sc-set-row > .sc-opts, .sc-set-row > .sc-ticks { padding: 2px 10px 10px; margin: 0; }
+/* Who gives it: government, company or trust, college. */
+.gv { color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .08), 0 4px 10px rgba(40, 70, 120, .2); }
+.gv-govt { background: linear-gradient(145deg, #6fb4f2 0%, #2f7fd0 48%, #174f91 100%); } .gv-trust { background: linear-gradient(145deg, #f8bf62 0%, #d97b1c 50%, #9c4a06 100%); } .gv-college { background: linear-gradient(145deg, #b29bf6 0%, #7650d6 50%, #4a2ea3 100%); }
+.gv-word { font-size: 11.5px; font-weight: 700; line-height: 1.2; letter-spacing: .01em; } .gv-w-govt { color: #1a5a9e; } .gv-w-trust { color: #93480a; } .gv-w-college { color: #55379f; }
 .sc-own { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .sc-own li { display: flex; gap: 8px; align-items: center; } .sc-own .f-yes svg { color: var(--green); } .sc-own .f-no svg { color: #c2410c; } .sc-own .f-ask svg { color: #b7740c; }
 .sc-answer { margin-left: 6px; }

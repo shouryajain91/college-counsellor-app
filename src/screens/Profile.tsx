@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Bell, ChevronRight, Crown, Heart, Info, Settings2, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { EditSheet } from '../components/EditSheet';
+import { IncomeInput } from '../components/IncomeInput';
 import { Section, Sheet, TopBar, useNav } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { describeScore, hasNumber } from '../lib/scores';
@@ -18,22 +19,13 @@ import { BC_LISTS } from '../lib/personalRules';
 import { stateName } from '../lib/data';
 import { PHONE_QUESTION, SEASON_QUESTION, WHATSAPP_QUESTION, questionsFor, type Question } from './questions';
 
-const INCOME = [
-  { v: 100000, label: 'Under ₹1 lakh' }, { v: 250000, label: '₹1 to 2.5 lakh' }, { v: 450000, label: '₹2.5 to 4.5 lakh' },
-  { v: 800000, label: '₹4.5 to 8 lakh' }, { v: 1500000, label: 'Above ₹8 lakh' },
-];
-
 /** Extra details used only for scholarships, each with why it is asked. */
 export const EXTRA_QUESTIONS: Question[] = [
   {
     id: 'income', title: () => "What is your family's yearly income?",
-    why: () => 'Most scholarships have an income limit, often ₹2.5 lakh or ₹8 lakh a year. We use it only to check what you can get. Once you add your mobile number, it is saved with your profile on our server and the AI counsellor reads it when you chat.',
+    why: () => 'Most scholarships have an income limit, often ₹2.5 lakh or ₹8 lakh a year. Once you add your mobile number, your answer is saved with your profile on our server.',
     optional: true, valid: () => true,
-    render: (p, set) => (
-      <div className="choices">{INCOME.map((o) => (
-        <button key={o.v} className={`choice ${p.incomeInr === o.v ? 'on' : ''}`} onClick={() => set({ ...p, incomeInr: o.v, ...(p.local?.incomeExact ? { local: { ...p.local, incomeExact: undefined } } : {}) })}><span className="choice-dot" /><span className="choice-text"><strong>{o.label}</strong></span></button>
-      ))}</div>
-    ),
+    render: (p, set) => <IncomeInput p={p} set={set} />,
     summary: (p) => askById.get('income')!.said(p) ?? 'Not added',
   },
   {
@@ -73,14 +65,15 @@ export const EXTRA_QUESTIONS: Question[] = [
   },
   yesNo('govt', 'Did you study in a government school?', 'Tamil Nadu waives the full fee for students who studied in government schools, and some colleges have places for them.', 'govtSchool'),
   yesNo('hostel', 'Will you stay in a hostel at college?', 'Some schemes pay for hostel and mess, like Andhra Pradesh Vasathi Deevena and the Maharashtra hostel allowance.', 'hosteller'),
-  yesNo('defence', 'Is a parent in the armed forces or police (serving, retired or martyred)?', 'Many colleges and the PM Scholarship Scheme set aside money for children of defence and police families. Once you add your mobile number, this answer is saved with your profile on our server.', 'defenceWard'),
+  yesNo('defence', 'Is a parent in the armed forces or police (serving, retired or martyred)?', 'Many colleges and the PM Scholarship Scheme set aside money for children of defence and police families. Once you add your mobile number, this answer is saved with your profile on our server.', 'defenceWard', true),
   {
     id: 'disability', title: () => 'Do you have a certified disability of 40% or more?',
     why: () => 'Saksham and the post-matric scholarship for students with disabilities, and many colleges, help students with a disability certificate. Once you add your mobile number, this answer is saved with your profile on our server.',
+    start: (p) => ({ ...p, disabilityPct: p.disabilityPct ?? 0 }),
     optional: true, valid: () => true,
     render: (p, set) => (
       <div className="choices">{([[0, 'No'], [40, '40% to 59%'], [60, '60% to 79%'], [80, '80% or more']] as const).map(([v, l]) => (
-        <button key={v} className={`choice ${(p.disabilityPct ?? -1) === v ? 'on' : ''}`} onClick={() => set({ ...p, disabilityPct: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>
+        <button key={v} className={`choice ${p.disabilityPct === v ? 'on' : ''}`} onClick={() => set({ ...p, disabilityPct: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>
       ))}</div>
     ),
     summary: (p) => (p.disabilityPct == null ? 'Not added' : p.disabilityPct === 0 ? 'No' : `${p.disabilityPct}% or more`),
@@ -88,6 +81,7 @@ export const EXTRA_QUESTIONS: Question[] = [
   {
     id: 'ration', title: () => 'Does your family have a ration card for low-income families?',
     why: () => 'Some schemes, like Delhi\'s merit-cum-means scholarship, pay the full tuition for families with a National Food Security Act (NFSA) ration card, marked Priority Household or Antyodaya, or a Below Poverty Line (BPL) card. Once you add your mobile number, this answer is saved with your profile on our server.',
+    start: (p) => ({ ...p, rationCard: p.rationCard ?? 'none' }),
     optional: true, valid: () => true,
     render: (p, set) => (
       <div className="choices">{([['nfsa', 'NFSA card (Priority Household or Antyodaya)'], ['bpl', 'BPL card'], ['both', 'Both'], ['none', 'Neither']] as const).map(([v, l]) => (
@@ -118,9 +112,10 @@ export const extraQuestionsFor = (p: P) => EXTRA_QUESTIONS.filter((q) => q.id !=
 export const phoneAsksFor = (p: P): Ask[] => ASKS.filter((a) => a.kept === 'phone' && !(a.id === 'marks10' && p.classLevel === '11') && !(a.id === 'bclist' && (!BC_LISTS[stateName(p.homeState)] || p.category === 'SC' || p.category === 'ST')));
 const PHONE_LABEL: Record<string, string> = { marks10: 'Class 10 marks', sports: 'Sports', board: 'Class 12 board', fits: 'Family and awards', community: 'Community', bclist: 'State list' };
 
-function yesNo(id: string, title: string, why: string, key: 'govtSchool' | 'hosteller' | 'defenceWard'): Question {
+function yesNo(id: string, title: string, why: string, key: 'govtSchool' | 'hosteller' | 'defenceWard', usuallyNo = false): Question {
   return {
     id, title: () => title, why: () => why, optional: true, valid: () => true,
+    ...(usuallyNo ? { start: (p: P): P => ({ ...p, [key]: p[key] ?? false }) } : {}),
     render: (p, set) => (
       <div className="choices">{([[true, 'Yes'], [false, 'No']] as const).map(([v, l]) => (
         <button key={l} className={`choice ${p[key] === v ? 'on' : ''}`} onClick={() => set({ ...p, [key]: v })}><span className="choice-dot" /><span className="choice-text"><strong>{l}</strong></span></button>

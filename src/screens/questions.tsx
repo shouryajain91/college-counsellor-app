@@ -24,6 +24,8 @@ export interface Question {
   optional?: boolean;
   valid: (p: Profile) => boolean;
   render: (p: Profile, set: (p: Profile) => void) => React.ReactNode;
+  /** What the sheet opens with when the student hasn't answered: the usual answer already picked, saved only by their Save. */
+  start?: (p: Profile) => Profile;
   /** The button's words in the sheet when "Save" doesn't say enough, and what saving adds to the answer. */
   save?: string;
   onSave?: (p: Profile) => Profile;

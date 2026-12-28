@@ -67,10 +67,11 @@ export function checkScheme(s: Scholarship, p: Profile, c?: College): Row | null
   return best;
 }
 
-const byUse = (a: Row, b: Row) => ORDER[a.group] - ORDER[b.group] || worth(b.tier, b.c) - worth(a.tier, a.c) || a.s.name.localeCompare(b.s.name);
+/** Best chance first, then the bigger amount over the course; one whose amount isn't known goes last among its equals. */
+export const byUse = (a: Row, b: Row) => ORDER[a.group] - ORDER[b.group] || worth(b.tier, b.c) - worth(a.tier, a.c) || a.s.name.localeCompare(b.s.name);
 
 export interface CollegeRows { c: College; /** On the student's own list, not only within reach. */ mine: boolean; rows: Row[] }
-export interface Next { id: string; /** Schemes the answer helps settle. */ n: number }
+export interface Next { id: string; /** Schemes the answer helps settle. */ n: number; /** For QUICK_ID: the questions on the card. */ ids?: string[] }
 export interface Check {
   /** Government and trust schemes, which work at any college they cover. */
   anywhere: Row[];
@@ -83,17 +84,24 @@ export interface Check {
 
 /** Asked after the everyday ones, because they are more personal. */
 const PERSONAL = new Set(['community', 'fits', 'disability', 'bclist']);
-/** Only useful once there is a rough answer to refine. */
+/** Mostly "no" for most students, so they are asked together on one card, with No already picked (Shourya's notes, 28 Dec). */
+export const QUICK = ['ration', 'fits', 'defence', 'disability', 'sports', 'community'];
+export const QUICK_ID = 'quick';
 export function nextQuestions(rows: Row[], p: Profile): Next[] {
   const n = new Map<string, { n: number; w: number }>();
+  const left = QUICK.filter((q) => !answered(q, p) && !p.local?.skipped?.includes(q));
   for (const r of rows) for (const q of r.asks) {
     if (answered(q, p) || p.local?.skipped?.includes(q)) continue;
     const x = n.get(q) ?? { n: 0, w: 0 };
     // A government scheme counts at every college, so settling one is worth more than settling one college's own.
     n.set(q, { n: x.n + 1, w: x.w + (r.govt ? 3 : 1) });
   }
-  return [...n.entries()].map(([id, x]) => ({ id, n: x.n, w: x.w * (PERSONAL.has(id) ? 0.4 : id === 'incomeExact' ? 1.5 : 1) }))
-    .sort((a, b) => b.w - a.w || a.id.localeCompare(b.id)).map(({ id, n: k }) => ({ id, n: k }));
+  const all: (Next & { w: number })[] = [...n.entries()].map(([id, x]) => ({ id, n: x.n, w: x.w * (PERSONAL.has(id) ? 0.4 : 1) }));
+  const quick = all.filter((x) => QUICK.includes(x.id));
+  // Two or more go on the card, and the rest of the set with them, so it comes up once.
+  const out = quick.length < 2 ? all : [...all.filter((x) => !quick.includes(x)),
+    { id: QUICK_ID, ids: left, n: rows.filter((r) => r.asks.some((q) => left.includes(q))).length, w: Math.max(...quick.map((x) => x.w)) }];
+  return out.sort((a, b) => b.w - a.w || a.id.localeCompare(b.id)).map(({ w: _, ...x }) => x);
 }
 
 /** The whole check. `own` are the colleges on the student's list, `reach` the ones their scores reach, best first. */
