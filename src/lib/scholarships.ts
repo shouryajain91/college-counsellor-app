@@ -136,8 +136,8 @@ export function campusFit(text: string, ctx: CondCtx | undefined): boolean | nul
 
 /** "SC,ST" as "SC or ST", and the first two of a long list of states with how many more there are. */
 const orList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`);
-const categoryWords = (t: string) => (/[(]/.test(t) ? t : orList(t.split(/[,/]/).map((x) => x.trim()).filter(Boolean).map((x) => (/^(open|oc|general)$/i.test(x) ? 'General' : x))));
-const statesWords = (t: string) => { const xs = [...new Set(t.split(',').map((x) => stateName(x.trim())).filter(Boolean))]; return xs.length > 4 ? `${xs.length} states, such as ${xs.slice(0, 2).join(' and ')}` : orList(xs); };
+export const categoryWords = (t: string) => (/[(]/.test(t) ? t : orList(t.split(/[,/]/).map((x) => x.trim()).filter(Boolean).map((x) => (/^(open|oc|general)$/i.test(x) ? 'General' : x))));
+export const statesWords = (t: string) => { const xs = [...new Set(t.split(',').map((x) => stateName(x.trim())).filter(Boolean))]; return xs.length > 4 ? `${xs.length} states, such as ${xs.slice(0, 2).join(' and ')}` : orList(xs); };
 
 /** How a student gets the seat, and the kind of college a scheme pays at, without the counselling bodies' own short forms. */
 export function routePlain(t: string): string {

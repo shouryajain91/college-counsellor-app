@@ -126,7 +126,7 @@ export function splitTerms(text: string): { text: string; term?: string }[] {
   return parts;
 }
 
-/** A plain name for each rule the data uses: a noun phrase that fits "To check: …" and "You meet this: …". */
+/** A plain name for each rule the data uses: a noun phrase that fits "Depends on: …". */
 export const FIELD_WORDS: Record<string, string> = {
   income_inr: 'your family income', class12_pct: 'your Class 12 marks', class12_board_percentile: 'your Class 12 board percentile',
   class12_percentile: 'your Class 12 percentile', prev_exam_pct: 'your marks in the last exam', class10_pct: 'your Class 10 marks',

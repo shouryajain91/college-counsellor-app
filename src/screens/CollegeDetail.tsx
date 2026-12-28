@@ -270,7 +270,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
                   <Card key={x.id} className="cp-scheme">
                     <div className="college-top"><strong>{x.name}</strong><VerdictBadge v={r.verdict} /></div>
                     {x.tiers.slice(0, 3).map((t, i) => <small key={i} className="muted">{t.label}: {describeTier(t)}</small>)}
-                    {r.verdict !== 'Eligible' && r.best && (r.best.unknowns[0] || r.best.reasons[0]) && <small className="cp-catch">{r.verdict === 'Possibly' ? `To check: ${r.best.unknowns[0] ?? r.best.reasons[0]}` : `Why not: ${r.best.reasons[0]}`}</small>}
+                    {r.verdict !== 'Eligible' && r.best && (r.best.unknowns[0] || r.best.reasons[0]) && <small className="cp-catch">{r.verdict === 'Possibly' ? `Depends on: ${r.best.unknowns[0] ?? r.best.reasons[0]}` : `Why not: ${r.best.reasons[0]}`}</small>}
                   </Card>
                 );
               })}

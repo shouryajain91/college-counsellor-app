@@ -6,6 +6,7 @@ import { paysFee, questionFor, rupees, type AidLine, type Odds } from '../lib/ai
 import { whyNot } from '../lib/check';
 import { checkCond, coverageAt, ctxFor, describeTier, evalTier, lastingNote, levelName, roundOf, unsaid } from '../lib/scholarships';
 import { coverSummary } from '../lib/covers';
+import { ruleOf } from '../lib/ruleWords';
 import { joinYear } from '../lib/season';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
@@ -18,8 +19,9 @@ import { CoverList, CoverSheet, GivenAt } from './SchemeColleges';
 import { SchemeDates } from './SchemeDates';
 import { Sheet } from './ui';
 
-export const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely', Apply: 'Can apply', Check: 'To check' };
+export const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely', Apply: 'Can apply', Check: 'May qualify' };
 
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const NONE: College[] = [], NONE_IDS: number[] = [];
 const LEVEL_WORD = { central: 'Central government scheme', state: 'State government scheme', college: "The college's own scholarship" } as const;
 export const levelWord = (s: Scholarship) => (/\(company\/trust\)$/.test(s.name) ? `Scholarship from a ${giverOf(s) === 'company' ? 'company' : 'trust or charity'}` : LEVEL_WORD[s.level]);
@@ -118,6 +120,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         </div>
         <div className="aid-sheet-sum">{saves ?? describeTier(mine)}
           <small>{[saves ? describeTier(mine) : null, label && !flat(l.s.name).includes(flat(label)) ? label : null, /fee|tuition/i.test(label) ? null : bitsOf(mine)].filter(Boolean).join(' · ')}</small>
+          {cover?.study && <small className="aid-sheet-study"><Plain text={cap(cover.study)} /></small>}
           {no ? <span className="aid-sheet-why why-no"><Plain text={whyNot(no)} />.</span> : why && <span className="aid-sheet-why"><Plain text={why.charAt(0).toUpperCase() + why.slice(1)} />.</span>}
         </div>
 
@@ -125,19 +128,20 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
 
         {!no && <SchemeAwards s={l.s} said={said} />}
 
-        {(!no || asks.length > 0 || cover?.study) && <h3 className="aid-sheet-h">{no ? 'The other rules' : levels.length > 1 ? 'Rules for your level' : 'Who can get it'}</h3>}
+        {(!no || asks.length > 0) && <h3 className="aid-sheet-h">{no ? 'The other rules' : 'Who can get it'}</h3>}
         <ul className="aid-needs">
           {asks.length === 0 && !no && <li className="ok"><Check size={14} strokeWidth={3} /><span>No conditions are listed for this level.</span></li>}
-          {cover?.study && <li className="keep"><Info size={14} /><span>For: <Plain text={cover.study} /></span></li>}
           {asks.map(({ cond, r }, i) => {
             const theirs = r.ok === null && (cond[0] === 'selection' || cond[0] === 'need_based');
             const cls = r.note || theirs ? 'keep' : r.keep ? 'keep' : r.ok === true ? 'ok' : r.ok === false ? 'no' : 'ask';
             const q = r.ok === null && onAnswer ? questionFor(cond, p) : null;
-            const text = theirs ? `How they choose: ${r.why}` : r.note ? `Good to know: ${r.why}` : r.keep ? `To keep it: ${r.why}` : r.ok === false ? `Not met: ${r.why}` : r.ok === null ? `To check: ${r.why}` : r.why.charAt(0).toUpperCase() + r.why.slice(1);
+            const rule = ruleOf(cond, p, { ...ctx, tier: mine });
+            // The student's own figure, where it settles nothing yet or falls short.
+            const yours = rule.yours && !r.note && !r.keep && r.ok !== true ? rule.yours : null;
             return (
               <li key={i} className={cls}>
-                {r.note || theirs ? <Info size={14} /> : r.keep ? <Repeat size={14} /> : r.ok === true ? <Check size={14} strokeWidth={3} role="img" aria-label="You meet this" /> : r.ok === false ? <X size={14} strokeWidth={3} /> : <CircleHelp size={14} />}
-                <span><Plain text={text} />{q && <button type="button" className="link small sc-answer" onClick={() => onAnswer!(q)}>{cond[0] === 'income_inr' ? 'Type the exact amount' : 'Answer this'}</button>}</span>
+                {r.note || theirs ? <Info size={14} /> : r.keep ? <Repeat size={14} /> : r.ok === true ? <Check size={14} strokeWidth={3} role="img" aria-label="You meet this" /> : r.ok === false ? <X size={14} strokeWidth={3} role="img" aria-label="You don't meet this" /> : <CircleHelp size={14} role="img" aria-label="Not known yet" />}
+                <span><strong className="rule-name">{rule.name}:</strong> <Plain text={rule.need} />{yours && <small className="rule-yours">Yours: {yours}</small>}{q && <button type="button" className="link small sc-answer" onClick={() => onAnswer!(q)}>{cond[0] === 'income_inr' ? 'Type the exact amount' : 'Answer this'}</button>}</span>
               </li>
             );
           })}

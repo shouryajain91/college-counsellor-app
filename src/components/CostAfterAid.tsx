@@ -55,9 +55,9 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
       {counted.map((l) => <Line key={l.s.id} l={l} onOpen={() => setOpen(l)} />)}
       {extra.length > 0 && (
         <>
-          <p className="aid-also">{extra[0].odds === 'Check' ? 'To check' : 'Also open to you'}{counted.length ? ', but they usually can\'t be added to the ones above' : ''}:</p>
+          <p className="aid-also">{extra[0].odds === 'Check' ? 'You may qualify for these' : 'Also open to you'}{counted.length ? ', but they usually can\'t be added to the ones above' : ''}:</p>
           {extra.slice(0, 4).map((l) => <Line key={l.s.id} l={l} onOpen={() => setOpen(l)} />)}
-          {more.length > 0 && <small className="muted">{firmMore ? `And ${firmMore} more you can go for` : 'And'}{more.length > firmMore ? `${firmMore ? ', and ' : ' '}${more.length - firmMore} to check` : ''}. The Scholarships page has them all.</small>}
+          {more.length > 0 && <small className="muted">{firmMore ? `And ${firmMore} more you can go for` : 'And'}{more.length > firmMore ? `${firmMore ? ', and ' : ' '}${more.length - firmMore} you may qualify for` : ''}. The Scholarships page has them all.</small>}
         </>
       )}
       {asks > 0 && (

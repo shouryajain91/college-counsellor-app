@@ -61,7 +61,7 @@ describe('how many students get it', () => {
   it('gives the figures the Indian way with their year, or says there is none', () => {
     const t = text(renderToString(<SchemeAwards s={scheme()} />));
     for (const x of ['82,000', '76,214', 'in 2024-25', 'Half for girls', 'Official figure']) expect(t).toContain(x);
-    expect(text(renderToString(<SchemeAwards s={scheme({ awards: undefined })} />))).toContain('No official count found.');
+    expect(renderToString(<SchemeAwards s={scheme({ awards: undefined })} />)).toBe('');
     expect(renderToString(<SchemeAwards s={scheme({ level: 'college', awards: undefined })} />)).toBe('');
     // the scheme's own rule may say it, and then nothing claims that no count was found
     const tier = (text: string): Tier => ({ label: '', type: 'fixed_inr', value: 1000, period: 'year', cap: null, applies: [], conds: [['selection', null, null, null, text]] } as unknown as Tier);

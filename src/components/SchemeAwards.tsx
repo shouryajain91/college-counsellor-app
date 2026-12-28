@@ -22,8 +22,8 @@ export function countInRules(s: Scholarship, t: Tier): string | null {
 export function SchemeAwards({ s, said }: { s: Scholarship; said?: string | null }) {
   const a = s.awards;
   if (said) return <><h3 className="aid-sheet-h">How many students get it</h3><p className="sa-said">{cap(said)}.</p></>;
-  // A college's own awards weren't looked up, so nothing is said about them.
-  if (!a?.seats && !a?.got) return s.level === 'college' ? null : <><h3 className="aid-sheet-h">How many students get it</h3><p className="sa-none">No official count found.</p></>;
+  // Nothing found, nothing said (Shourya, 28 Dec: "then we shouldnt show it").
+  if (!a?.seats && !a?.got) return null;
   return (
     <section className="sa">
       <h3 className="aid-sheet-h">How many students get it</h3>

@@ -32,7 +32,7 @@ const GROUPS: { g: Group; title: string; sub: string }[] = [
   { g: 'open', title: 'Check one thing yourself', sub: "The app can't settle this one. Open it to see what to check." },
   { g: 'later', title: 'Closed', sub: 'You fit, but this round is over. Look again when the next one opens.' },
 ];
-const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'To check', later: 'Closed', no: 'Not for you' };
+const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'May qualify', later: 'Closed', no: 'Not for you' };
 const nameOf = (s: Scholarship) => s.name.replace(/ \(company\/trust\)$/, '');
 const PER: Record<string, string> = { first_year: ' in first year', one_time: ', once', semester: ' each semester' };
 /** The amount as a student would say it: "50% of tuition", "All your fees". */
@@ -247,7 +247,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
         <Sheet open onClose={() => setAsking(null)} title={askNow.title(p)}>
           <p className="q-hint">{askNow.why}</p>
           <AskInput key={askNow.id} a={askNow} p={p} onDone={(x) => { save(x); setAsking(null); nav.toast('Saved. Your scholarships are updated'); }} />
-          <p><KeptLine kept={askNow.kept} /></p>
+          <p><KeptLine /></p>
         </Sheet>
       )}
       <EditSheet q={score} onClose={() => setScore(null)} onSaved={() => { setNews(null); nav.toast('Saved. Your scholarships are updated'); }} />

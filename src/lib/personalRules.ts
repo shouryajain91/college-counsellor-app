@@ -1,5 +1,5 @@
 // Scholarship rules about the student and their family that are written as words (community, sports level, board, family),
-// read against the scholarship check's phone-only answers (types.ts PhoneOnly). Each reader says true, false, or null when
+// read against the scholarship check's more personal answers (types.ts MoreAnswers). Each reader says true, false, or null when
 // the answer is missing or the rule says more than a yes or no can settle (a medal, a certificate, a town). A "no" is only
 // given when the student's own answer rules the scheme out.
 import { stateName } from './data';

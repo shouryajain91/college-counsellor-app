@@ -12,6 +12,8 @@ import { HowToApply } from '../components/HowToApply';
 import { joinYear, seasonChoices, seasonFor, seasonWords, withClass } from '../lib/season';
 import { checkCond, lastingNote, roundOf, roundTag, unsaid } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
+import { phoneOnly, saveAll, shareable } from '../lib/private';
+import { band, ruleOf } from '../lib/ruleWords';
 import { GIVER_WORD, giverOf } from '../components/GiverMark';
 import { IncomeInput } from '../components/IncomeInput';
 import { incomeBand, incomeDigits, incomeSaid, moneyWords, pickIncome, typeIncome, withCommas } from '../lib/income';
@@ -361,17 +363,41 @@ describe('the order of the list', () => {
   });
 });
 
-describe('answers that stay on the phone', () => {
-  const p = student({ local: { community: 'sikh', fits: ['orphan'], sports: 3 } });
+describe('where the more personal answers go', () => {
+  const p = student({ local: { community: 'sikh', fits: ['orphan'], sports: 3, saved: ['sports'] } });
   beforeEach(() => setState(() => ({ ...freshState(), profile: p })));
-  it('are left out of what the server and the AI get', () => {
-    expect(JSON.stringify(forServer(p))).not.toMatch(/sikh|orphan|local/);
-    expect(JSON.stringify(localSections(getState()).profile)).not.toMatch(/sikh|orphan|local/);
+  it('are saved with the profile once given, and never reach the AI', () => {
+    const given = askById.get('community')!.options!(p)[0].put(p);
+    expect(given.local!.saved).toEqual(['community', 'sports']);
+    expect(shareable(given).local).toEqual({ community: 'muslim', sports: 3, saved: ['community', 'sports'] });
+    expect(JSON.stringify(forServer(given))).not.toMatch(/muslim|orphan|local/);
   });
-  it('survive a copy coming back from the server', () => {
-    applyDoc({ v: 1, sections: { profile: { at: '2099-01-01T00:00:00Z', data: { ...student(), name: 'Asha R' } } } });
+  it('from before stay on the phone until the student saves them', () => {
+    expect(JSON.stringify(localSections(getState()).profile)).not.toMatch(/sikh|orphan/);
+    expect(phoneOnly(p)).toEqual(['community', 'fits']);
+    expect(shareable(saveAll(p)).local).toMatchObject({ community: 'sikh', fits: ['orphan'], sports: 3 });
+    expect(phoneOnly(saveAll(p))).toEqual([]);
+  });
+  it('come back from the server, beside what only this phone has', () => {
+    applyDoc({ v: 1, sections: { profile: { at: '2099-01-01T00:00:00Z', data: { ...student(), name: 'Asha R', local: { board: 'cbse', saved: ['board'] } } } } });
     expect(getState().profile!.name).toBe('Asha R');
-    expect(getState().profile!.local?.community).toBe('sikh');
+    expect(getState().profile!.local).toMatchObject({ community: 'sikh', board: 'cbse', saved: ['board', 'sports'] });
+  });
+});
+
+describe('a rule in words', () => {
+  const say = (c: Cond, p = student()) => { const r = ruleOf(c, p); return `${r.name}: ${r.need}`; };
+  it('names what is asked and the limit', () => {
+    expect(say(cond('income_inr', { max: 800000 }))).toBe('Family income: up to ₹8 lakh a year');
+    expect(say(cond('class12_pct', { min: 60, max: 100 }))).toBe('Class 12 marks: at least 60%');
+    expect(say(cond('class12_pct', { min: 80, max: 89.99 }))).toBe('Class 12 marks: 80% or more, and below 90%');
+    expect(say(cond('class12_board_percentile', { min: 80, max: 100 }))).toBe('Place in your Class 12 board: in the top 20%');
+    expect(say(cond('disability_pct', { min: 40 }))).toBe('Disability: at least 40%');
+    expect(say(cond('institution_type', { text: 'AICTE-approved' }))).toBe('Kind of college: AICTE-approved');
+    expect(say(cond('orphan', { text: 'yes' }))).toBe('Family: lost one or both parents');
+    expect(say(['rank', 'JEE Main', 1, 50000, null])).toBe('JEE Main rank: within 50,000');
+    expect(say(['percentile', 'JEE Main', 98, 100, null])).toBe('JEE Main percentile: at least 98');
+    expect(band(51, 200)).toBe('at least 51');
   });
 });
 

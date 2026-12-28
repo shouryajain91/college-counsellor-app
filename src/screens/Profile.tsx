@@ -4,6 +4,7 @@ import { EditSheet } from '../components/EditSheet';
 import { IncomeInput } from '../components/IncomeInput';
 import { Section, Sheet, TopBar, useNav } from '../components/ui';
 import { planStatus } from '../lib/plan';
+import { phoneOnly, saveAll } from '../lib/private';
 import { describeScore, hasNumber } from '../lib/scores';
 import { streamOf } from '../lib/streams';
 import { resetState, setState, useStore } from '../lib/store';
@@ -108,9 +109,9 @@ export const EXTRA_QUESTIONS: Question[] = [
 /** The scholarship questions that fit this student: PCM marks only for engineering after Class 11. */
 export const extraQuestionsFor = (p: P) => EXTRA_QUESTIONS.filter((q) => q.id !== 'pcm' || (streamOf(p) === 'Engineering' && p.classLevel !== '11'));
 
-/** The scholarship answers kept on this phone only (scholarAsk.tsx), where they fit this student. */
-export const phoneAsksFor = (p: P): Ask[] => ASKS.filter((a) => a.kept === 'phone' && !(a.id === 'marks10' && p.classLevel === '11') && !(a.id === 'bclist' && (!BC_LISTS[stateName(p.homeState)] || p.category === 'SC' || p.category === 'ST')));
-const PHONE_LABEL: Record<string, string> = { marks10: 'Class 10 marks', sports: 'Sports', board: 'Class 12 board', fits: 'Family and awards', community: 'Community', bclist: 'State list' };
+/** The other scholarship answers (scholarAsk.tsx), where they fit this student. */
+export const moreAsksFor = (p: P): Ask[] => ASKS.filter((a) => a.id in MORE_LABEL && !(a.id === 'marks10' && p.classLevel === '11') && !(a.id === 'bclist' && (!BC_LISTS[stateName(p.homeState)] || p.category === 'SC' || p.category === 'ST')));
+const MORE_LABEL: Record<string, string> = { marks10: 'Class 10 marks', sports: 'Sports', board: 'Class 12 board', fits: 'Family and awards', community: 'Community', bclist: 'State list' };
 
 function yesNo(id: string, title: string, why: string, key: 'govtSchool' | 'hosteller' | 'defenceWard', usuallyNo = false): Question {
   return {
@@ -186,9 +187,9 @@ export function Profile({ why }: { why?: string } = {}) {
         <div className="plist dc-plist"><button className="prow" onClick={() => nav.push({ name: 'domicile' })}><span><small>Domicile check</small><strong>{p.domicile ? 'See where you count as a home-state student' : 'Check which states count you as their student'}</strong></span><ChevronRight size={18} /></button></div>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>
         <Section title="For scholarships"><div className="plist">{extraQuestionsFor(p).map(row)}</div>
-          <p className="muted small">These stay on this phone. They are not sent to our server or the AI counsellor.</p>
-          <div className="plist">{phoneAsksFor(p).map((a) => (
-            <button key={a.id} className="prow" onClick={() => setAsking(a)}><span><small>{PHONE_LABEL[a.id]}</small><strong className={a.said(p) ? '' : 'muted'}>{a.said(p) ?? 'Not added'}</strong></span><ChevronRight size={18} /></button>
+          {phoneOnly(p).length > 0 && <p className="muted small">{phoneOnly(p).length === 1 ? 'One answer you gave earlier is' : `${phoneOnly(p).length} answers you gave earlier are`} only on this phone. <button type="button" className="link small" onClick={() => setState((x) => ({ ...x, profile: saveAll(x.profile!) }))}>Save {phoneOnly(p).length === 1 ? 'it' : 'them'} with my profile</button></p>}
+          <div className="plist">{moreAsksFor(p).map((a) => (
+            <button key={a.id} className="prow" onClick={() => setAsking(a)}><span><small>{MORE_LABEL[a.id]}</small><strong className={a.said(p) ? '' : 'muted'}>{a.said(p) ?? 'Not added'}</strong></span><ChevronRight size={18} /></button>
           ))}</div></Section>
         <MovePhone />
         <Section title="More">
@@ -209,7 +210,7 @@ export function Profile({ why }: { why?: string } = {}) {
         <Sheet open onClose={() => setAsking(null)} title={asking.title(p)}>
           <p className="q-hint">{asking.why}</p>
           <AskInput key={asking.id} a={asking} p={p} onDone={(x) => { setState((st) => ({ ...st, profile: x })); setAsking(null); nav.toast('Saved'); if (why) nav.back(); }} />
-          <p><KeptLine kept={asking.kept} /></p>
+          <p><KeptLine /></p>
         </Sheet>
       )}
       <EditSheet q={editing} onClose={() => setEditing(null)} onSaved={() => {

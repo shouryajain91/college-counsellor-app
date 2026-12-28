@@ -191,15 +191,15 @@ export interface Profile {
   applications?: Application[];
   /** Exams the student said they are not taking, so the app stops asking and adding them. */
   notTaking?: string[];
-  /** Scholarship answers that never leave this phone (lib/private.ts takes them out of everything sent). */
-  local?: PhoneOnly;
+  /** The more personal scholarship answers (lib/private.ts says which are saved with the account). */
+  local?: MoreAnswers;
 }
 
 /**
- * Answers to the scholarship check that are kept on this phone only: they are more personal than the rest (community,
- * family), or matter to nothing but scholarships. Each is unset until answered.
+ * Answers to the scholarship check that are more personal than the rest (community, family), or matter to nothing but
+ * scholarships. Each is unset until answered.
  */
-export interface PhoneOnly {
+export interface MoreAnswers {
   /** A minority community recognised by the central government, or none of them. */
   community?: 'muslim' | 'christian' | 'sikh' | 'buddhist' | 'jain' | 'parsi' | 'none';
   /** What fits the student ([] = none of these). single: one parent died, or raised by one parent; relative: a brother,
@@ -217,8 +217,10 @@ export interface PhoneOnly {
   class10Pct?: number;
   /** profile.incomeInr is the family's own figure, not the top of a range. */
   incomeExact?: boolean;
-  /** Scholarship questions the student chose not to answer. */
+  /** Scholarship questions the student chose not to answer. On this phone only. */
   skipped?: string[];
+  /** The answers above given since they are saved with the profile. Earlier ones were promised to stay on the phone. */
+  saved?: string[];
 }
 
 /**

@@ -1,7 +1,7 @@
 // The one question that settles the most scholarships right now, answered in place on the Scholarships screen. It never
 // blocks the list below it, and skipping or closing it is always one tap (Shourya, 27 Dec: "more user friendly").
 import { useState } from 'react';
-import { ArrowRight, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Sparkles, X } from 'lucide-react';
 import { QUICK_ID, type Next } from '../lib/check';
 import { askById, AskInput, KeptLine, QuickSet } from '../screens/scholarAsk';
 import type { Profile } from '../lib/types';
@@ -31,7 +31,7 @@ export function QuickAsk({ next, p, left, onDone, onSkip, onScore, onHide }: {
         : <AskInput key={a!.id} a={a!} p={p} onDone={onDone} />}
       {why && <p className="sc-why">{set ? 'Each of these has scholarships of its own, from the government, trusts and colleges.' : exam ? 'Some scholarships go by your rank or percentile. A realistic guess is fine until the result is out.' : a!.why}</p>}
       <div className="sc-ask-foot">
-        {set ? <small className="sc-kept"><ShieldCheck size={13} /> Family, community and sport stay on this phone</small> : <KeptLine kept={exam ? 'profile' : a!.kept} />}
+        <KeptLine />
         <span>
           {!why && <button type="button" className="link small" onClick={() => setWhy(true)}>Why?</button>}
           <button type="button" className="link small" onClick={onSkip}>Skip{left > 1 ? ` (${left - 1} more)` : ''}</button>

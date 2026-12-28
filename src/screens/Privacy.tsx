@@ -17,7 +17,7 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
     title: 'Before you add a mobile number',
     lines: [
       'Your name, profile, saved colleges, lists, ticks, practice answers and reminders stay on this phone.',
-      'Some scholarship answers always stay on this phone, even after you add a number: your community or state list, family situation, sports level, awards, school board and Class 10 marks. They are not sent to our server or to the AI counsellor, so a new phone asks for them again.',
+      'If you told an older version of the app your community or state list, family situation, sports level, awards, school board or Class 10 marks, those answers stay on this phone until you save them again.',
       'To show cutoffs and college facts, the app reads our college database (Supabase). Those requests carry your category and the exams you picked, but never your name or number.',
       'App updates download from our page on GitHub, which sees only the phone’s internet address.',
     ],
@@ -25,14 +25,14 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
   {
     title: 'Once you add your mobile number',
     lines: [
-      'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams and ranks, home state, category, gender, class 12 marks, family income, budget and branches, and any scholarship answers you give (government school, hostel, defence or police family, disability, class 12 PCM marks, ration card).',
+      'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams and ranks, home state, category, gender, class 12 marks, family income, budget and branches, and any scholarship answers you give (government school, hostel, defence or police family, disability, class 12 PCM marks, ration card, community or state list, family situation, sports level, awards, school board, Class 10 marks).',
       'It also keeps your counsellor chat (the last 200 messages), the exams, colleges and scholarships you follow, your alerts, and a copy of your saved colleges, lists, choices, test prep settings and practice answers, so you can move to a new phone.',
     ],
   },
   {
     title: 'The AI counsellor',
     lines: [
-      'When you chat, your question, your recent chat and your profile, family income and category included, go to Anthropic, the company that makes the Claude AI, so it can write the answer. Your name and number are not sent.',
+      'When you chat, your question, your recent chat and your profile, family income and category included, go to Anthropic, the company that makes the Claude AI, so it can write the answer. Your name and number are not sent, and neither are your community or state list, family situation, sports level, awards, school board and Class 10 marks.',
       'To make answers better, our team uses Claude to read recent chats, with numbers and email addresses removed.',
     ],
   },
