@@ -15,7 +15,8 @@ import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
 // v6 (26 Dec): a copy saved before build 91 had no scheme links, and a copy before this build no college coverage.
-const CACHE_KEY = 'cc-live-v7';
+// v8 (29 Dec): a copy saved before the scholarship dates, steps, counts and plain lines went live has none of them.
+const CACHE_KEY = 'cc-live-v8';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
