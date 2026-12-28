@@ -122,7 +122,7 @@ const walk = async (key) => {
     // Closed, the five lines and nothing else: who, courses, dates, what, colleges, all on one phone screen.
     row[`lines-${k}`] = await page.locator('.sk-head').allInnerTexts();
     if (row[`lines-${k}`].length !== 5) errors.push(`${key}: ${row[`lines-${k}`].length} lines on a sheet`);
-    if (await page.locator('.sheet-body').evaluate((el) => { const last = [...el.querySelectorAll('.sk')].pop(); return last.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom; }) > 4) errors.push(`${key}: a closed sheet (${k}) does not fit one screen`);
+    if (await page.locator('.sheet-body').evaluate((el) => { const last = [...el.querySelectorAll('.sk-head')].pop(); return last.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom; }) > 4) errors.push(`${key}: a closed sheet (${k}) does not fit one screen`);
     await shot(`12-lines-${k}`);
     await part('dates');
     row[`sheet-${k}`] = await page.locator('.rd-box').innerText();

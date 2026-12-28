@@ -36,7 +36,7 @@ const text = (h: string) => h.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, '|').
 const tierOf = (label: string, course: string): Tier => ({ label, type: 'fixed_inr', value: 10000, period: 'year', conds: [['course', null, null, null, course]] });
 
 describe('the sheet', () => {
-  it('is five short lines, each with its details closed until a tap', () => {
+  it('is five short tiles, each with its details closed until a tap', () => {
     const s = scheme({ tiers: [{ label: '', type: 'fixed_inr', value: 10000, period: 'year', conds: [['gender', null, null, null, 'female'], ['income_inr', null, null, 800000, null]] }] });
     const h = renderToString(<SchemeSheet l={checkScheme(s, p)!} p={p} onClose={() => {}} onAnswer={() => {}} />);
     expect(h.match(/class="sk sk-/g)).toHaveLength(5);
@@ -50,7 +50,7 @@ describe('the sheet', () => {
     const eng = tierOf('BTech, MBBS, law, design (Group 1)', 'BE/BTech, engineering; MBBS, BDS; LLB, law; BDes'), arts = tierOf('BA, BSc, BCom', 'BA, BSc, BCom');
     const s = scheme({ tiers: [eng, arts], about: { courses: 'Any course after Class 10 or 12', years: 'Paid every year of the course', know: ['Bring your own form', 'It comes late'] } });
     const h = text(renderToString(<SchemeSheet l={checkScheme(s, p)!} p={p} onClose={() => {}} onAnswer={() => {}} />));
-    expect(h).toContain('Courses it works for|Any course after Class 10 or 12|');
+    expect(h).toContain('Courses|Any course after Class 10 or 12|');
     expect(h).toContain('For how long|Paid every year of the course|Good to know|Bring your own form|It comes late');
     expect(h).not.toContain('Course:');
     expect(giveSub(eng)).toBe('');
