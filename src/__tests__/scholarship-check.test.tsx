@@ -7,11 +7,12 @@ import { checkScheme, nextQuestions, runCheck } from '../lib/check';
 import { forServer } from '../lib/ai';
 import { applyDoc, localSections } from '../lib/sync';
 import { bcListFits, boardFits, communityFits, familyFits, incomeFits, outsideStates, sportsFits } from '../lib/personalRules';
-import { checkCond, roundOf } from '../lib/scholarships';
+import { toRound } from '../lib/live';
+import { checkCond, roundOf, roundTag } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
 import { ASKS } from '../screens/scholarAsk';
 import { Scholarships } from '../screens/Scholarships';
-import type { College, Cond, Profile, Scholarship, Tier } from '../lib/types';
+import type { College, Cond, Profile, Round, Scholarship, Tier } from '../lib/types';
 
 const student = (over: Partial<Profile> = {}): Profile => ({
   name: 'Asha', stream: 'Engineering', classLevel: '12', homeState: 'Maharashtra', category: 'OPEN', gender: 'female',
@@ -143,6 +144,50 @@ describe('rules in the scheme\'s own words (more scholarships, 27 Dec)', () => {
     expect(at('On the portal. Last date 31 December 2026.', new Date(2027, 0, 2)).closed).toBe('2026-27');
     expect(at('Portal. A news report gave 21 October 2026 as the last date.')).toEqual({});
     expect(at('Portal. The 2025-26 round closed on 28 November 2025; 2026-27 dates were not found.')).toEqual({});
+  });
+  describe("the tag for this year's applications", () => {
+    const round = (r: Partial<Round>): Scholarship => scheme(43, [], { round: { year: '2026-27', state: 'dated', basis: 'official', ...r } });
+    const at = (r: Partial<Round>, d = new Date(2026, 11, 28, 20, 0)) => roundTag(round(r), d);
+    it('says how close the last date is, and splits at 30 days', () => {
+      expect(at({ last: '2026-12-28' })).toMatchObject({ kind: 'soon', text: 'Open, closes today', days: 0 });
+      expect(at({ last: '2026-12-29' }).text).toBe('Open, closes tomorrow');
+      expect(at({ last: '2026-12-31' })).toMatchObject({ text: 'Open, closes in 3 days', day: '31 Dec 2026' });
+      expect(at({ last: '2027-01-26' })).toMatchObject({ kind: 'soon', days: 29 });
+      expect(at({ last: '2027-01-27' })).toMatchObject({ kind: 'far', text: 'Open, 30 days left' });
+      expect(at({ last: '2026-12-27' })).toMatchObject({ kind: 'closed', text: 'Closed for 2026-27' });
+    });
+    it('calls one closed only on the official word or two sites', () => {
+      const old = { last: '2026-12-15', basis: 'news' as const };
+      expect(at({ ...old, sources: 1 }).kind).toBe('maybe');
+      expect(roundOf(round({ ...old, sources: 1 }), now)).toEqual({});
+      expect(at({ ...old, sources: 2 }).kind).toBe('closed');
+      expect(roundOf(round({ ...old, sources: 2 }), now)).toEqual({ closed: '2026-27' });
+    });
+    it('never says open without a source for it', () => {
+      expect(at({ state: 'unknown', basis: undefined }).kind).toBe('unknown');
+      expect(roundTag(scheme(44, []), now).text).toBe('Dates not known yet');
+      expect(roundTag(scheme(44, [], { level: 'college', college_ids: [1] }), now).text).toBe('Ask the college for dates');
+      expect(at({ state: 'not_out' }).text).toBe('Not open yet');
+      expect(at({ opens: '2027-01-10', last: '2027-01-31' })).toMatchObject({ kind: 'opens', text: 'Opens 10 Jan 2027', day: 'Till 31 Jan 2027' });
+      expect(at({ opens: '2027-01-10', last: '2027-01-31' }, new Date(2027, 0, 10)).text).toBe('Open, closes in 21 days');
+    });
+    it('lets go of a round once its year is over', () => {
+      expect(at({ last: '2026-12-15' }, new Date(2027, 5, 2)).text).toBe('New dates not out yet');
+      expect(at({ last: '2026-12-15' }, new Date(2027, 4, 30)).kind).toBe('closed');
+    });
+    it('goes by the round before the text, and by the text where there is no round', () => {
+      const s = scheme(45, [], { ...cover('Closed for 2026-27 on 20 September 2026.') });
+      expect(roundTag(s, now).kind).toBe('closed');
+      expect(roundTag({ ...s, round: { year: '2026-27', state: 'dated', basis: 'official', last: '2026-12-31' } }, now)).toMatchObject({ kind: 'soon', days: 4 });
+      expect(roundTag({ ...s, round: { year: '2026-27', state: 'unknown' } }, now).kind).toBe('unknown');
+      expect(roundTag(scheme(46, [], cover('On the portal. Last date 31 December 2026.')), now)).toMatchObject({ kind: 'soon', day: '31 Dec 2026' });
+    });
+    it('reads a row from the server, and leaves out one it cannot use', () => {
+      const row = { scheme_id: 1, year: '2026-27', state: 'dated', opens_on: null, last_on: '2026-12-31', basis: 'news', sources: 2, label: null, note: null, checked_on: '2026-12-28' };
+      expect(toRound(row)).toEqual({ year: '2026-27', state: 'dated', last: '2026-12-31', basis: 'news', sources: 2, checkedOn: '2026-12-28' });
+      expect(toRound({ ...row, last_on: null })).toBeNull();
+      expect(toRound({ ...row, state: 'maybe' })).toBeNull();
+    });
   });
   it('sets a closed one apart, and does not count it', () => {
     const y = new Date().getMonth() >= 5 ? new Date().getFullYear() : new Date().getFullYear() - 1;

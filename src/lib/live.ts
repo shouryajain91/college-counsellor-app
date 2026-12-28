@@ -7,7 +7,7 @@ import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses, stateName } from './data';
 import { headlinePattern, routeInStream, setListedStreams, streamOf } from './streams';
-import type { CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, Profile, Route, Scholarship, Tier, Unit } from './types';
+import type { CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
@@ -322,6 +322,33 @@ export async function addCoverage(f: Fetch, scholarships: Scholarship[], signal?
   }
 }
 
+interface RoundRow { scheme_id: number; year: string; state: string; opens_on: string | null; last_on: string | null; basis: string | null; sources: number | null; label: string | null; note: string | null; checked_on: string | null }
+const ROUND_STATES = ['dated', 'closed', 'open', 'all_year', 'admission', 'not_out', 'varies', 'own', 'unknown'];
+export function toRound(r: RoundRow): Round | null {
+  const day = (x: string | null) => (x && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : undefined);
+  if (!ROUND_STATES.includes(r.state) || !/^20\d\d-\d\d$/.test(r.year ?? '') || (r.state === 'dated' && !day(r.last_on))) return null;
+  const o: Round = { year: r.year, state: r.state as Round['state'] };
+  if (day(r.opens_on)) o.opens = r.opens_on!;
+  if (day(r.last_on)) o.last = r.last_on!;
+  if (r.basis === 'official' || r.basis === 'news') o.basis = r.basis;
+  if (r.sources) o.sources = r.sources;
+  if (r.label) o.label = r.label;
+  if (r.note) o.note = r.note;
+  if (day(r.checked_on)) o.checkedOn = r.checked_on!;
+  return o;
+}
+/** Each scheme's application dates for this year. Optional, like the coverage: without the table the dates written in a
+ *  scheme's own text are read as before. */
+export async function addRounds(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
+  try {
+    const rows = await getAll<RoundRow>(f, 'scholarship_rounds?select=scheme_id,year,state,opens_on,last_on,basis,sources,label,note,checked_on&order=scheme_id', signal);
+    const byId = new Map(rows.map((r) => [r.scheme_id, toRound(r)]));
+    for (const s of scholarships) { const r = byId.get(s.id); if (r) s.round = r; }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
+}
+
 interface EventRow { id: number; kind: string; date: string; conf: string | null; label: string | null; exams: string[] | null; source?: string | null }
 export function toEvent(r: EventRow): CalEvent | null {
   if (!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.kind) return null;
@@ -346,6 +373,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   const scholarships = (await getAll<ScholarshipRow>(f, 'scholarships?select=id,name,level,state,college_id,tiers,url&order=id', signal))
     .map(toScholarship).filter((s): s is Scholarship => s != null);
   await addCoverage(f, scholarships, signal);
+  await addRounds(f, scholarships, signal);
 
   const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))
     .map(toEvent).filter((e): e is CalEvent => e != null);

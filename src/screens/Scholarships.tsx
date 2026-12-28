@@ -2,10 +2,11 @@
 // what the student can do about each, and asks one question at a time, only while the answer changes something. Nothing
 // here leaves the screen: a question, a scheme and a college's list all open over it and close back to it.
 import { useMemo, useRef, useState } from 'react';
-import { BadgeIndianRupee, Building2, CalendarClock, ChevronDown, ChevronRight, CircleHelp, Landmark, ListChecks, School, Search, Wallet } from 'lucide-react';
+import { BadgeIndianRupee, Building2, ChevronDown, ChevronRight, CircleHelp, Landmark, ListChecks, School, Search, Wallet } from 'lucide-react';
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
 import { QuickAsk } from '../components/QuickAsk';
+import { RoundTag } from '../components/RoundTag';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { collegeById, data } from '../lib/data';
 import { costAfterAid, rupees } from '../lib/aid';
@@ -63,8 +64,7 @@ function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: strin
         <strong className="sc-name">{nameOf(r.s)}</strong>
         <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
         <small className="sc-reason">{reason(r, p)}</small>
-        {r.last && r.group !== 'no' && <small className="sc-last"><CalendarClock size={12} /> Last date {r.last.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</small>}
-        {r.closed && r.group !== 'later' && r.group !== 'no' && <small className="sc-last"><CalendarClock size={12} /> Closed for {r.closed}</small>}
+        {r.group !== 'no' && <RoundTag s={r.s} />}
         {where && <small className="sc-where"><Building2 size={12} /> {where}</small>}
       </span>
       <ChevronRight size={18} className="sc-go" />
@@ -319,7 +319,7 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
           {schemes.slice(0, n).map((r) => (
             <button key={r.s.id} type="button" className="sc-card" onClick={() => onScheme(r.s.id)}>
               <span className={`sch-ic l-${kindOf(r.s)}`}>{ICON[kindOf(r.s)]}</span>
-              <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small></span>
+              <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small>{r.group !== 'no' && <RoundTag s={r.s} />}</span>
               <span className={`sc-pill g-${r.group}`}>{PILL[r.group]}</span>
             </button>
           ))}

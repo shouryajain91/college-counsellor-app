@@ -481,6 +481,11 @@ const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 
 /** What a scheme's own words say about this year's round: closed for 2026-27, or its last date. A round's year runs to the
  *  end of May, so "closed for 2026-27" stops counting once colleges admit for the next one. */
 export function roundOf(s: Scholarship, now: Date = new Date()): { closed?: string; last?: Date } {
+  // The round kept for the scheme says more than its text, and is newer: read the text only where there is none.
+  if (s.round) {
+    const t = roundTag(s, now);
+    return t.kind === 'closed' ? { closed: s.round.year } : t.last && (t.kind === 'soon' || t.kind === 'far' || t.kind === 'opens') ? { last: t.last } : {};
+  }
   // A date only a news report or a listing site gives is said in the scheme's own text, never acted on.
   const t = `${s.cover?.apply ?? ''}. ${s.cover?.note ?? ''}`.split(/(?<=[.;])\s+/).filter((x) => !/listing site|news report/i.test(x)).join(' ');
   const over = (from: number) => now >= new Date(from + 1, 5, 1);
@@ -492,6 +497,59 @@ export function roundOf(s: Scholarship, now: Date = new Date()): { closed?: stri
   const last = new Date(+d[3], m, +d[1], 23, 59);
   const from = m >= 5 ? +d[3] : +d[3] - 1;
   return last >= now ? { last } : over(from) ? {} : { closed: `${from}-${String(from + 1).slice(2)}` };
+}
+
+/** What a scheme's tag says about this year's applications (Shourya, 28 Dec: "application for the scholarship for that year
+ *  is open or not.. if open then if it closes soon or date is still 30 days away").
+ *  soon: open, under 30 days left; far: open, 30 days or more; open: open, no last date printed; closed: over, by the scheme's
+ *  own notice or two news sites; maybe: only one site says it is over; opens: a date it opens on is out; admission: no form of
+ *  its own; ask: a college's own award with no date published; unknown: no date found. */
+export type RoundKind = 'soon' | 'far' | 'open' | 'closed' | 'maybe' | 'opens' | 'later' | 'admission' | 'own' | 'ask' | 'unknown';
+export interface RoundTag { kind: RoundKind; text: string; /** The date beside the tag. */ day?: string; last?: Date; days?: number; /** The same in full, for the scheme's own sheet. */ says: string; news: boolean }
+export const CLOSING_SOON_DAYS = 30;
+const longDay = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()].charAt(0).toUpperCase()}${MONTHS[d.getMonth()].slice(1)} ${d.getFullYear()}`;
+const shortDay = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()].charAt(0).toUpperCase()}${MONTHS[d.getMonth()].slice(1, 3)} ${d.getFullYear()}`;
+const dayOf = (x: string, end = false) => { const [y, m, d] = x.split('-').map(Number); return end ? new Date(y, m - 1, d, 23, 59) : new Date(y, m - 1, d); };
+/** Whole calendar days from one day to another: 0 on the day itself. */
+const daysTo = (d: Date, now: Date) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+export function roundTag(s: Scholarship, now: Date = new Date()): RoundTag {
+  const none: RoundTag = s.level === 'college'
+    ? { kind: 'ask', text: 'Ask the college for dates', says: "The college doesn't publish a last date for this one that we could find. Ask its admission office before you count on it.", news: false }
+    : { kind: 'unknown', text: 'Dates not known yet', says: "We couldn't find this year's dates. Check the official page, or ask your college's scholarship office.", news: false };
+  let r = s.round;
+  if (!r) {
+    const t = roundOf(s, now);
+    if (t.closed) return { kind: 'closed', text: `Closed for ${t.closed}`, says: `Applications for ${t.closed} are closed. Look again when the next round opens.`, news: false };
+    if (!t.last) return none;
+    const y = t.last.getMonth() >= 5 ? t.last.getFullYear() : t.last.getFullYear() - 1, p = (n: number) => String(n).padStart(2, '0');
+    r = { year: `${y}-${String(y + 1).slice(2)}`, state: 'dated', basis: 'official', last: `${t.last.getFullYear()}-${p(t.last.getMonth() + 1)}-${p(t.last.getDate())}` };
+  }
+  // A round's year runs to the end of May: after that its dates say nothing about the one a student would apply in.
+  if (now >= new Date(Number(r.year.slice(0, 4)) + 1, 5, 1)) return { ...none, ...(s.level === 'college' ? {} : { text: 'New dates not out yet', says: `The dates we have are for ${r.year}, which is over. Check the official page for the new ones.` }) };
+  const news = r.basis === 'news', opens = r.opens ? dayOf(r.opens) : undefined;
+  if (opens && daysTo(opens, now) > 0) {
+    const last = r.last ? dayOf(r.last, true) : undefined;
+    return { kind: 'opens', text: `Opens ${shortDay(opens)}`, last, day: last ? `Till ${shortDay(last)}` : undefined, news, says: `Applications open on ${longDay(opens)}${last ? ` and close on ${longDay(last)}` : ''}.` };
+  }
+  switch (r.state) {
+    case 'dated': {
+      const last = dayOf(r.last!, true), days = daysTo(last, now);
+      if (days < 0) return news && (r.sources ?? 0) < 2
+        ? { kind: 'maybe', text: 'Likely closed', day: shortDay(last), last, days, news, says: `One site says applications for ${r.year} closed on ${longDay(last)}. We couldn't confirm it, so check the official page.` }
+        : { kind: 'closed', text: `Closed for ${r.year}`, day: shortDay(last), last, days, news, says: `Applications for ${r.year} closed on ${longDay(last)}. Look again when the next round opens.` };
+      const left = days === 0 ? 'closes today' : days === 1 ? 'closes tomorrow' : days < CLOSING_SOON_DAYS ? `closes in ${days} days` : `${days} days left`;
+      return { kind: days < CLOSING_SOON_DAYS ? 'soon' : 'far', text: `Open, ${left}`, day: shortDay(last), last, days, news,
+        says: `Applications for ${r.year} are open. The last date is ${longDay(last)}, ${days === 0 ? 'which is today' : days === 1 ? 'which is tomorrow' : `${days} days from now`}.` };
+    }
+    case 'closed': return { kind: 'closed', text: `Closed for ${r.year}`, news, says: `Applications for ${r.year} are closed. Look again when the next round opens.` };
+    case 'open': return { kind: 'open', text: 'Open now', day: 'No last date given', news, says: `Applications for ${r.year} are open, but no last date is printed. Apply soon.` };
+    case 'all_year': return { kind: 'open', text: 'Open all year', news, says: 'It takes applications at any time of the year.' };
+    case 'admission': return { kind: 'admission', text: 'Given at admission', news, says: 'There is no separate date to apply by. You get it through counselling or when you join the college.' };
+    case 'not_out': return { kind: 'later', text: 'Not open yet', news, says: `Applications for ${r.year} haven't opened yet.` };
+    case 'varies': return { kind: 'own', text: 'Dates set by your state', news, says: '' };
+    case 'own': return { kind: 'own', text: r.label ?? 'You have your own last date', news, says: r.note ? '' : 'Your last date depends on when you join, so ask your college early.' };
+    default: return none;
+  }
 }
 
 /** Given by a company or a trust, not a government. */

@@ -51,6 +51,15 @@ export interface Scholarship {
   url?: string;
   /** Which colleges a government or trust scheme covers, from its official rules (scholarship_coverage). */
   cover?: Coverage;
+  /** This year's application round (scholarship_rounds): when it opens and closes, and who says so. */
+  round?: Round;
+}
+/** One scheme's application round. state dated: a last date is known, past or still to come; closed: over, no day printed;
+ *  open: taking forms, no last date printed; own: each student has their own limit (label says which); varies: each state
+ *  sets its own. basis news: only news or listing sites give it, and sources says how many agree. Dates are YYYY-MM-DD. */
+export interface Round {
+  year: string; state: 'dated' | 'closed' | 'open' | 'all_year' | 'admission' | 'not_out' | 'varies' | 'own' | 'unknown';
+  opens?: string; last?: string; basis?: 'official' | 'news'; sources?: number; label?: string; note?: string; checkedOn?: string;
 }
 /** Which colleges a government or trust scheme covers. scope any: every recognised college (in the state, for a state
  *  scheme); kind: only some kinds of college, so a college not listed is to ask; list: only the listed colleges;

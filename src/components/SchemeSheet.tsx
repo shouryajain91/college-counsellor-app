@@ -9,6 +9,7 @@ import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
 import type { College, Profile, Scholarship, Tier } from '../lib/types';
+import { RoundBox } from './RoundTag';
 import { Sheet } from './ui';
 
 export const ODDS_WORD: Record<Odds, string> = { Sure: 'Sure', Likely: 'Likely', Apply: 'Can apply', Check: 'To check' };
@@ -82,11 +83,10 @@ export function SchemeSheet({ l, c, p, own = [], no, back = 'Back to the college
           <span className={`aid-odds o-${no || round.closed ? 'no' : l.odds.toLowerCase()}`}>{no ? 'Not for you' : round.closed ? 'Closed this year' : ODDS_WORD[l.odds]}</span>
           <small className="muted">{levelWord(l.s)}{l.s.state ? `, ${l.s.state}` : ''}</small>
         </div>
-        <p className="aid-sheet-sum">{no ? <>{amount}.<span className="aid-sheet-why"> Not for you: <Plain text={whyNot(no)} />.</span></>
+        <p className="aid-sheet-sum">{no ? <>{amount}.<span className="aid-sheet-why why-no"> Not for you: <Plain text={whyNot(no)} />.</span></>
           : l.odds === 'Apply' && l.why ? <>{amount}.<span className="aid-sheet-why"> You can apply: <Plain text={l.why} />.</span></> : l.odds === 'Check' && l.why ? <>{amount}.<span className="aid-sheet-why"> To check first: <Plain text={l.why} />.</span></> : `${amount}${l.why ? `, ${l.why}` : ''}.`}</p>
 
-        {!no && round.closed && <p className="aid-note">Applications for {round.closed} are closed. Look again when the next round opens.</p>}
-        {!no && round.last && <p className="aid-note">Last date this year: {round.last.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
+        {!no && <RoundBox s={l.s} />}
 
         <h3 className="aid-sheet-h">Amount and levels</h3>
         {(cover?.study || cover?.apply) && (

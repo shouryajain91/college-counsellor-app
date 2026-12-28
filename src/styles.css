@@ -1297,7 +1297,7 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .aid-needs { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .aid-needs li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 7px 10px; border-radius: 10px; background: linear-gradient(180deg, #fff, #f6f9fd); border: 1px solid rgba(55, 138, 221, .12); }
 .aid-needs li svg { flex-shrink: 0; margin-top: 2px; }
-.aid-needs li.ok svg { color: var(--green); } .aid-needs li.no svg { color: #c2410c; } .aid-needs li.ask svg { color: #d98a12; } .aid-needs li.keep svg { color: #1f6fbf; }
+.aid-needs li.ok svg { color: var(--green); } .aid-needs li.no svg { color: #8a1c3b; } .aid-needs li.ask svg { color: #d98a12; } .aid-needs li.keep svg { color: #1f6fbf; }
 .aid-level { padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; border: 1px solid rgba(55, 138, 221, .14); background: linear-gradient(180deg, #fff, #f7fafe); }
 .aid-level.on { border-color: rgba(29, 158, 117, .45); background: linear-gradient(150deg, #eafaf3, #f1f8ff); box-shadow: 0 4px 12px rgba(29, 158, 117, .14); }
 .aid-level small { display: block; color: #4b5d73; margin-top: 2px; }
@@ -1403,7 +1403,21 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sc-name { font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
 .sc-amt { font-size: 13.5px; font-weight: 700; color: var(--green-dark); line-height: 1.3; } .g-no .sc-amt { color: #5d6c80; }
 .sc-reason { font-size: 12.5px; line-height: 1.35; color: #4b5d73; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.sc-last { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650; color: #96560a; } .sc-last svg { flex-shrink: 0; }
+.rd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin: 3px 0 1px; } .rd-day { font-size: 12px; font-weight: 600; color: #55657a; }
+.rd { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750; line-height: 1.25; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 4px rgba(19, 35, 58, .14); }
+.rd::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, 0) 45%); pointer-events: none; } .rd svg { flex-shrink: 0; }
+.rd-soon { background: linear-gradient(135deg, #c9660a, #974600); } .rd-now { background: linear-gradient(135deg, #dd4a3c, #a92318); }
+.rd-far, .rd-open { background: linear-gradient(135deg, #16855f, #0a6146); }
+.rd-opens, .rd-later { background: linear-gradient(135deg, #2f7cc9, #17579a); }
+.rd-closed { background: linear-gradient(135deg, #6b798c, #4a5768); }
+.rd-maybe { color: #46566a; background: linear-gradient(135deg, #e9eef4, #cfd8e3); }
+.rd-admission, .rd-own { color: #44309a; background: linear-gradient(135deg, #f2edff, #dcd1fb); }
+.rd-ask, .rd-unknown { color: #50617a; font-weight: 650; background: linear-gradient(135deg, #f7f9fc, #e4eaf2); box-shadow: inset 0 0 0 1px rgba(90, 104, 121, .16); }
+.rd-box { margin: 10px 0 0; padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(90, 104, 121, .18); background: linear-gradient(165deg, #fff, #f1f5fa); box-shadow: inset 0 1px 0 #fff; } .rd-box p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: #23344a; } .rd-box small.muted { display: block; margin-top: 4px; }
+.rd-box-soon { background: linear-gradient(165deg, #fff, #fff1e2); border-color: rgba(201, 102, 10, .3); } .rd-box-far, .rd-box-open { background: linear-gradient(165deg, #fff, #e6f7ef); border-color: rgba(29, 158, 117, .3); } .rd-box-opens, .rd-box-later { background: linear-gradient(165deg, #fff, #e6f1fc); border-color: rgba(55, 138, 221, .3); }
+/* Why a scholarship is not for the student, in maroon so it stands apart from the rest (Shourya, 28 Dec). */
+.g-no .sc-reason:not(.sc-from), .aid-sheet-why.why-no { color: #8a1c3b; font-weight: 650; }
+.aid-needs li.no { color: #8a1c3b; font-weight: 600; background: linear-gradient(180deg, #fffafb, #fcecf0); border-color: rgba(138, 28, 59, .2); }
 .sc-where { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #6b7a8c; } .sc-where svg { flex-shrink: 0; }
 .sc-go { flex-shrink: 0; color: var(--brand); }
 .sc-pill { flex-shrink: 0; max-width: 92px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; line-height: 1.2; text-align: center; color: #fff; }

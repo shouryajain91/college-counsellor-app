@@ -5,7 +5,7 @@ name: Scholarship checker preview (scholarship-checker branches only)
 # main, so students never get any of this.
 on:
   push:
-    branches: [scholarship-checker]
+    branches: [scholarship-checker, scholarship-open-tags]
   workflow_dispatch:
 
 permissions:
@@ -40,6 +40,11 @@ jobs:
           if [ "${{ matrix.data }}" = trial ]; then
             git fetch -q --depth 1 origin preview-scholarship-data && git show FETCH_HEAD:scholarships.json.gz | gunzip > /tmp/trial.json
             node -e 'const fs=require("fs"),f="src/data/dataset.json",d=JSON.parse(fs.readFileSync(f));d.scholarships=JSON.parse(fs.readFileSync("/tmp/trial.json"));fs.writeFileSync(f,JSON.stringify(d));console.log(d.scholarships.length,"scholarships")'
+          fi
+          # Application dates that are waiting to go live, kept on a branch of their own.
+          if git fetch -q --depth 1 origin preview-scholarship-rounds; then
+            git show FETCH_HEAD:rounds.json > /tmp/rounds.json
+            npx vite-node scripts/preview-scholarships/add-rounds.ts /tmp/rounds.json
           fi
           gzip -c src/data/dataset.json > /tmp/out/dataset.json.gz
       - name: Build the page and walk it
