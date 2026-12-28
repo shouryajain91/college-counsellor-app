@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { label: before, ref: fb0fe21 }
-          - { label: after, ref: a92be02 }
+          - { label: note-old, ref: origin/kbnote-oldnative }
+          - { label: note-new, ref: origin/kbnote }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

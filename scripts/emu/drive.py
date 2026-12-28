@@ -42,6 +42,9 @@ if start:
         adb("shell", "input", "text", "Test")
         time.sleep(2)
         shot("4-typed")
+        time.sleep(3)
+        shot("5-later")
+        notes["note"] = [n["text"] for n in nodes() if "install the new app" in n["text"].lower()]
         ns = nodes()
         notes["webview"] = [n["b"] for n in ns if n["cls"] == "android.webkit.WebView"]
         notes["box_after"] = [n["b"] for n in ns if n["cls"] == "android.widget.EditText"]
