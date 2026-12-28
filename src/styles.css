@@ -1294,15 +1294,15 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .aid-sheet-sum { margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; font-weight: 650; color: var(--green-dark);
   background: linear-gradient(150deg, #e9f8f1 0%, #eef5fd 60%, #f6f0ff 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
 .aid-sheet-h { font-size: 14px; margin: 14px 0 6px; }
-/* A scholarship in four lines, each opening on a tap. */
-.sk { margin-top: 9px; border-radius: 16px; border: 1px solid rgba(55, 138, 221, .18); background: linear-gradient(165deg, #fff 0%, #f5f9fe 100%); box-shadow: 0 3px 10px rgba(30, 66, 120, .06), inset 0 1px 0 #fff; scroll-margin: 8px; }
+/* A scholarship in five lines, each opening on a tap. */
+.sk { margin-top: 7px; border-radius: 16px; border: 1px solid rgba(55, 138, 221, .18); background: linear-gradient(165deg, #fff 0%, #f5f9fe 100%); box-shadow: 0 3px 10px rgba(30, 66, 120, .06), inset 0 1px 0 #fff; scroll-margin: 8px; }
 .sk.on { border-color: rgba(55, 138, 221, .42); box-shadow: 0 6px 18px rgba(30, 66, 120, .12), inset 0 1px 0 #fff; }
-.sk-head { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 62px; padding: 9px 12px; border: 0; background: none; text-align: left; font: inherit; color: var(--text); }
-.sk-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, rgba(255, 255, 255, .42), transparent 46%), linear-gradient(145deg, var(--sk-a), var(--sk-b)); box-shadow: 0 3px 8px rgba(30, 66, 120, .2), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.sk-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 7px 10px 7px 11px; border: 0; background: none; text-align: left; font: inherit; color: var(--text); }
+.sk-ic { flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, rgba(255, 255, 255, .42), transparent 46%), linear-gradient(145deg, var(--sk-a), var(--sk-b)); box-shadow: 0 3px 8px rgba(30, 66, 120, .2), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .sk-who { --sk-a: #8f74e8; --sk-b: #5a3fb8; } .sk-courses { --sk-a: #e56fa6; --sk-b: #a32a68; } .sk-dates { --sk-a: #4b9be8; --sk-b: #17579a; } .sk-gives { --sk-a: #2fb98a; --sk-b: #0a6146; } .sk-colleges { --sk-a: #f0a63c; --sk-b: #b05f00; }
 .sk-text { flex: 1; min-width: 0; display: grid; gap: 1px; } .sk-text > small { font-size: 12px; font-weight: 600; color: #5d6c80; } .sk-text > strong { font-size: 15px; line-height: 1.32; font-weight: 700; overflow-wrap: anywhere; }
 .sk:not(.on) .sk-text > strong:not(.sk-bad) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.sk-sub { font-size: 12.5px; line-height: 1.4; color: #4b5d73; display: flex; flex-wrap: wrap; gap: 2px 10px; } .sk-sub:empty { display: none; } .sk-sub > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; }
+.sk-sub { font-size: 12.2px; line-height: 1.36; color: #4b5d73; display: flex; flex-wrap: wrap; gap: 1px 8px; } .sk-sub:empty { display: none; } .sk-sub > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; }
 .sk-met { color: #0d7350; } .sk-ask { color: #8a5a00; } .sk-no, .sk-bad { color: #8a1c3b; } .sk-ask .rule-q { width: 16px; height: 16px; margin: 0; font-size: 11px; } .sk-amt { color: var(--green-dark); }
 .w-soon { color: #a14e00; } .w-far, .w-open { color: #0b6a4c; } .w-opens, .w-later { color: #17579a; } .w-admission, .w-own { color: #573cae; }
 .sk-head > .sc-caret { flex: none; color: #5b7fa8; }
@@ -1310,7 +1310,6 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .yg { margin: 2px 0 0; display: grid; gap: 7px; } .yg:empty { display: none; } .yg dt { font-size: 12px; font-weight: 700; color: #0d6b4b; } .yg dd { margin: -5px 0 0; padding-bottom: 8px; font-size: 14px; line-height: 1.45; color: #23344a; border-bottom: 1px solid rgba(29, 158, 117, .16); } .yg dd:last-child { border: 0; padding-bottom: 0; }
 .yg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .yg li small { display: block; font-size: 12.5px; color: #4b5d73; }
 .yg-know li { position: relative; padding-left: 14px; } .yg-know li::before { content: ''; position: absolute; left: 1px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(145deg, #4fd0a4, #0a6146); }
-.sk-sub > .sk-for { font-weight: 500; }
 .aid-sheet-top .fs-bell { position: static; margin: -6px -8px -6px auto; flex: none; }
 .aid-needs { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .aid-needs li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 7px 10px; border-radius: 10px; background: linear-gradient(180deg, #fff, #f6f9fd); border: 1px solid rgba(55, 138, 221, .12); }

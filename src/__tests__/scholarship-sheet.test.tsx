@@ -50,7 +50,7 @@ describe('the sheet', () => {
     const eng = tierOf('BTech, MBBS, law, design (Group 1)', 'BE/BTech, engineering; MBBS, BDS; LLB, law; BDes'), arts = tierOf('BA, BSc, BCom', 'BA, BSc, BCom');
     const s = scheme({ tiers: [eng, arts], about: { courses: 'Any course after Class 10 or 12', years: 'Paid every year of the course', know: ['Bring your own form', 'It comes late'] } });
     const h = text(renderToString(<SchemeSheet l={checkScheme(s, p)!} p={p} onClose={() => {}} onAnswer={() => {}} />));
-    expect(h).toContain('Courses it works for|Any course after Class 10 or 12|This amount is for: ');
+    expect(h).toContain('Courses it works for|Any course after Class 10 or 12|');
     expect(h).toContain('For how long|Paid every year of the course|Good to know|Bring your own form|It comes late');
     expect(h).not.toContain('Course:');
     expect(giveSub(eng)).toBe('');

@@ -13,11 +13,11 @@ export function plainCourses(x: string): string {
   return cap(y.split(', ').filter((w, i, all) => all.indexOf(w) === i).join(', '));
 }
 /** The first few of a long list, for one line. */
-export function fewCourses(x: string, most = 62): string {
+export function fewCourses(x: string, most = 34): string {
   if (x.length <= most) return x;
   const parts = x.split(/, |; /);
   let y = parts[0];
-  for (const w of parts.slice(1)) { if (y.length + w.length > most - 10) break; y += `, ${w}`; }
+  for (const w of parts.slice(1)) { if (y.length + w.length > most) break; y += `, ${w}`; }
   return `${y} and more`;
 }
 /** What a level's own rules say of the course. */

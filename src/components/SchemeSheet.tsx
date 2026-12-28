@@ -106,7 +106,8 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   // The courses it works for have their own line, apart from the other rules and from the amount.
   const asks = rules.filter(({ cond }) => !isCourse(cond)), byCourse = mine.conds.filter(isCourse).map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) }));
   const courses = coursesOf(l.s, mine);
-  const courseMore = byCourse.filter(({ cond, r }) => r.ok === null || !!unsaid(plainCourses(cond[4] ?? ''), [courses.main, fewCourses(courses.amount ?? '')]));
+  const forCourses = courses.amount && fewCourses(courses.amount, 34);
+  const courseMore = byCourse.filter(({ cond, r }) => r.ok === null || !!unsaid(plainCourses(cond[4] ?? ''), [courses.main, forCourses ?? '']));
   const said2 = [...counts, gives, levelName(mine), ...also.flatMap((t) => [giveWords(t, l.s), levelName(t)]), l.s.about ? '' : cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])];
   const know = l.s.about ? (l.s.about.know ?? []).filter((x) => unsaid(x, [gives, ...also.map((t) => giveWords(t, l.s)), ...asks.map(({ r }) => r.why)], 0.95)) : [unsaid(lastingNote(cover?.note), said2)].filter(Boolean);
   // The lines (Shourya, 28 and 29 Dec 2026): who can get it, for which courses, dates and how to apply, what you get, which colleges. One opens at a time.
@@ -154,7 +155,9 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         </SheetRow>
 
         <SheetRow id="courses" icon={BookOpen} label="Courses it works for" main={courses.main} {...row('courses')}
-          sub={<>{courses.amount && <span className="sk-for">This amount is for: {fewCourses(courses.amount)}</span>}{byCourse.some(({ r }) => r.ok === false) ? <span className="sk-no"><X size={13} strokeWidth={3.4} /> Not for your course</span> : byCourse.some(({ r }) => r.ok === null) ? <span className="sk-ask"><b className="rule-q">?</b> Check your course</span> : byCourse.length > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> Works for your course</span>}</>}>
+          sub={byCourse.some(({ r }) => r.ok === false) ? <span className="sk-no"><X size={13} strokeWidth={3.4} /> Not for your course</span>
+            : byCourse.some(({ r }) => r.ok === null) ? <span className="sk-ask"><b className="rule-q">?</b> {forCourses ? `This amount: ${forCourses}` : 'Check your course'}</span>
+            : byCourse.length > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {forCourses ? `This amount: ${forCourses}` : 'Works for your course'}</span>}>
           {courseMore.length > 0 && <ul className="aid-needs">{courseMore.map(ruleLine)}</ul>}
         </SheetRow>
 
