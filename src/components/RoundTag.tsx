@@ -21,18 +21,18 @@ export function RoundTag({ s }: { s: Scholarship }) {
 
 const CHECKED = { day: 'numeric', month: 'short', year: 'numeric' } as const;
 export function RoundBox({ s }: { s: Scholarship }) {
-  const t = roundTag(s), r = s.round, live = t.kind === 'soon' || t.kind === 'far' || t.kind === 'open';
+  const t = roundTag(s), r = s.round, live = t.kind === 'soon' || t.kind === 'far' || r?.state === 'open';
   const lines = [
     t.says,
-    t.news && t.kind !== 'maybe' ? 'This is from news reports, not the official page, so check the portal too.' : '',
+    t.news && t.kind !== 'maybe' ? 'That comes from news reports, so check the official page too.' : '',
     // A note belongs to its round, so it goes once that year is over.
     r?.note && !((t.kind === 'unknown' || t.kind === 'ask') && r.state !== 'unknown') ? r.note : '',
-    live && s.level !== 'college' && r?.year === '2026-27' ? 'This round is mostly for students already in college. If you join in 2027, look out for the 2027-28 one.' : '',
   ].filter(Boolean);
   return (
     <div className={`rd-box rd-box-${t.kind}`}>
       <RoundTag s={s} />
       <p>{lines.join(' ')}</p>
+      {live && s.level !== 'college' && r?.year === '2026-27' && <p>It is mostly for students already in college. Joining in 2027? Look out for the 2027-28 round.</p>}
       {r?.checkedOn && <small className="muted">Dates last checked on {new Date(`${r.checkedOn}T00:00:00`).toLocaleDateString('en-IN', CHECKED)}.</small>}
     </div>
   );

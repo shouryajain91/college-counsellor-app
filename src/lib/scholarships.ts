@@ -539,7 +539,7 @@ export function roundTag(s: Scholarship, now: Date = new Date()): RoundTag {
         : { kind: 'closed', text: `Closed for ${r.year}`, day: shortDay(last), last, days, news, says: `Applications for ${r.year} closed on ${longDay(last)}. Look again when the next round opens.` };
       const left = days === 0 ? 'closes today' : days === 1 ? 'closes tomorrow' : days < CLOSING_SOON_DAYS ? `closes in ${days} days` : `${days} days left`;
       return { kind: days < CLOSING_SOON_DAYS ? 'soon' : 'far', text: `Open, ${left}`, day: shortDay(last), last, days, news,
-        says: `Applications for ${r.year} are open. The last date is ${longDay(last)}, ${days === 0 ? 'which is today' : days === 1 ? 'which is tomorrow' : `${days} days from now`}.` };
+        says: `Last date for ${r.year}: ${longDay(last)}.` };
     }
     case 'closed': return { kind: 'closed', text: `Closed for ${r.year}`, news, says: `Applications for ${r.year} are closed. Look again when the next round opens.` };
     case 'open': return { kind: 'open', text: 'Open now', day: 'No last date given', news, says: `Applications for ${r.year} are open, but no last date is printed. Apply soon.` };
