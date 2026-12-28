@@ -609,6 +609,12 @@ function readCache(): Cached | null {
 
 /** At start-up: use the last live copy saved on the phone, if there is one. Runs before the first screen draws. */
 export function loadCachedLive() {
+  try {
+    // Copies saved by older builds only take up the phone's storage.
+    for (const k of Object.keys(localStorage)) if (/^cc-live-v\d+$/.test(k) && k !== CACHE_KEY) localStorage.removeItem(k);
+  } catch {
+    // No storage to clean.
+  }
   const c = readCache();
   if (!c) return;
   try {
