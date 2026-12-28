@@ -97,7 +97,7 @@ export function Alerts() {
               {items.length === 0 && <Empty icon={<CalendarDays size={28} />}>Nothing coming up for what you follow.</Empty>}
               {items.length > 0 && <div className="card timeline">{items.map((i) => (
                 <div className="tl-row" key={i.key}>
-                  <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{relDays(i.date)}</small></div>
+                  <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{i.scholarship != null && Date.parse(i.date) - Date.now() > 90 * 864e5 ? i.date.slice(0, 4) : relDays(i.date)}</small></div>
                   <div className="tl-body">
                     {i.scholarship != null ? <button type="button" className="link tl-scheme" onClick={() => nav.push({ name: 'scholarships', scheme: i.scholarship, from: 'alerts' })}>{i.title}</button> : <span>{i.title}</span>}
                     {i.scholarship != null ? <small className="muted">Scholarship{i.conf !== 'exact' && <em className="sd-tent">Tentative</em>}</small> : <small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{sureTag(i.conf)}{i.why ? ` · ${i.why}` : ''}</small>}
