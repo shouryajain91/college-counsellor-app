@@ -69,8 +69,8 @@ export const ASKS: Ask[] = [
   { id: 'first', kept: 'profile', title: () => 'Will you be the first in your family to go to college?', why: 'Some fee concessions are only for first graduates.', options: yes('firstGraduate'), said: (p) => yn(p.firstGraduate, 'First graduate', 'Not the first graduate') },
   { id: 'hostel', kept: 'profile', title: () => 'Will you stay in a hostel at college?', why: 'Some schemes pay for hostel and food.', options: yes('hosteller'), said: (p) => yn(p.hosteller, 'Hostel', 'No hostel') },
   { id: 'defence', kept: 'profile', def: 'No', row: 'A parent in the armed forces, a central force or the police', title: () => 'Is a parent in the armed forces, a central force or the police?', why: 'Serving, retired and martyred all count. Many colleges and the PM Scholarship Scheme help these families.', options: yes('defenceWard'), said: (p) => yn(p.defenceWard, 'Defence or police family', 'Not a defence family') },
-  { id: 'ration', kept: 'profile', def: 'Neither', row: 'A ration card for low-income families: NFSA (Priority or Antyodaya) or BPL', title: () => 'Which ration card does your family have?', why: 'Some schemes pay the full tuition for families with a low-income ration card.',
-    options: () => ([['nfsa', 'NFSA card', 'Priority Household or Antyodaya'], ['bpl', 'BPL card', undefined], ['both', 'Both', undefined], ['none', 'Neither', undefined]] as const).map(([v, label, sub]) => ({ label, sub, put: (p) => ({ ...p, rationCard: v }) })),
+  { id: 'ration', kept: 'profile', def: 'No card', row: 'A ration card for low-income families: NFSA (Priority or Antyodaya) or BPL', title: () => 'Which ration card does your family have?', why: 'Some schemes pay the full tuition for families with a low-income ration card.',
+    options: () => ([['none', 'No card', undefined], ['nfsa', 'NFSA card', 'Priority Household or Antyodaya'], ['bpl', 'BPL card', undefined], ['both', 'Both', undefined]] as const).map(([v, label, sub]) => ({ label, sub, put: (p) => ({ ...p, rationCard: v }) })),
     said: (p) => (p.rationCard ? ({ nfsa: 'NFSA card', bpl: 'BPL card', both: 'NFSA and BPL cards', none: 'No ration card' } as const)[p.rationCard] : null) },
   { id: 'disability', kept: 'profile', def: 'No', row: 'A certified disability of 40% or more', title: () => 'Do you have a certified disability of 40% or more?', why: 'Four national schemes and many colleges support students with a disability certificate.',
     options: () => ([[0, 'No'], [40, '40 to 59%'], [60, '60 to 79%'], [80, '80% or more']] as const).map(([v, label]) => ({ label, put: (p) => ({ ...p, disabilityPct: v }) })),
@@ -142,7 +142,7 @@ export function QuickSet({ ids, p, onDone }: { ids: string[]; p: Profile; onDone
           return (
             <div key={a.id} className={`sc-set-row${yes ? ' on' : ''}`}>
               <button type="button" aria-expanded={open === a.id} onClick={() => setOpen(open === a.id ? null : a.id)}>
-                <span>{a.row}</span><em>{yes ? a.said(draft) : 'No'}<ChevronDown size={14} className={`sc-caret ${open === a.id ? 'up' : ''}`} /></em>
+                <span>{a.row}</span><em>{yes ? a.said(draft) : a.def === 'No card' ? 'No card' : 'No'}<ChevronDown size={14} className={`sc-caret ${open === a.id ? 'up' : ''}`} /></em>
               </button>
               {open === a.id && (a.ticks ? <Ticks a={a} p={draft} ticks={a.ticked!(draft) ?? []} onChange={(v) => setDraft(a.putTicks!(draft, v))} />
                 : <Pills a={a} p={draft} onPick={(x) => { setDraft(x); setOpen(null); }} />)}

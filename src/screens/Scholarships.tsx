@@ -110,7 +110,7 @@ function GroupList({ rows, p, where, onOpen }: { rows: Row[]; p: Profile; where?
 
 type Tab = 'any' | 'mine' | 'find';
 /** Where the student was, kept while the app is open: the screen is drawn again when fresh data arrives. */
-const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean; /** Answered in this sitting. */ done: number; /** The scheme that was open when they went on to a college's page, so Back finds it open again. */ back?: { id: number; c?: number } } = { tab: 'any', q: '', kind: 'all', hidden: false, done: 0 };
+const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean; /** Answered in this sitting. */ done: number; /** The scheme that was open when they went on to a college's page, so Back finds it open again. */ back?: { id: number; c?: number; /** They went from its list of colleges. */ list?: boolean } } = { tab: 'any', q: '', kind: 'all', hidden: false, done: 0 };
 /** After this many answers in one sitting the questions fold away, so they never feel like a form. */
 const ENOUGH = 5;
 export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; kept.done = 0; kept.back = undefined; };
@@ -123,7 +123,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
   const setTab = (t: Tab) => { kept.tab = t; setTabState(t); };
   const [hidden, setHiddenState] = useState(kept.hidden);
   const setHidden = (v: boolean) => { kept.hidden = v; kept.done = 0; setHiddenState(v); };
-  const [scheme, setScheme] = useState<{ id: number; c?: number } | null>(() => kept.back ?? (open != null ? { id: open } : null));
+  const [scheme, setScheme] = useState<{ id: number; c?: number; list?: boolean } | null>(() => kept.back ?? (open != null ? { id: open } : null));
   useEffect(() => { kept.back = undefined; }, []);
   // Opened from Alerts, closing it goes back there; opened by a link, the list stays, and Back won't open it again.
   const closeScheme = () => { setScheme(null); if (open == null || scheme?.id !== open) return; if (from) nav.back(); else nav.tab({ name: 'scholarships' }); };
@@ -243,7 +243,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
       </div>
 
       {openC && <CollegeSheet c={openC} p={p} onClose={() => setCollege(null)} onScheme={(id) => setScheme({ id, c: openC.id })} onPage={() => { setCollege(null); nav.push({ name: 'college', id: openC.id }); }} />}
-      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} reach={reach} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : from === 'alerts' && openRow.s.id === open ? 'Back to alerts' : 'Back to scholarships'} onClose={closeScheme} onAnswer={openAsk} onCollege={(id) => { kept.back = scheme!; nav.push({ name: 'college', id }); }} />}
+      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} reach={reach} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : from === 'alerts' && openRow.s.id === open ? 'Back to alerts' : 'Back to scholarships'} onClose={closeScheme} onAnswer={openAsk} listOpen={scheme?.list} onCollege={(id, list) => { kept.back = { ...scheme!, list }; nav.push({ name: 'college', id }); }} />}
       {askNow && (
         <Sheet open onClose={() => setAsking(null)} title={askNow.title(p)}>
           <p className="q-hint">{askNow.why}</p>

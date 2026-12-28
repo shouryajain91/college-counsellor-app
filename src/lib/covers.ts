@@ -1,6 +1,6 @@
 // Which colleges a scheme works at, for one student (Shourya, 28 Dec 2026: "includes list of colleges or atleast examples or
 // atleast count of colleges in students state x stream"). Counted from the app's own college list by the scheme's official
-// rules (coverageAt). Where the rules name a kind of college and we can't tell, it says "up to" and which to ask.
+// rules (coverageAt). Where the rules name a kind of college and we can't tell, it says "up to".
 import { collegeById, stateName } from './data';
 import { nirfSortKey } from './nirf';
 import { NOUN, streamPool } from './pool';
@@ -74,8 +74,7 @@ export function coverSummary(s: Scholarship, p: Profile, own: College[] = [], re
     else if (everywhere) more.push(s.level === 'central' ? 'It works in every other state too.' : `It pays for colleges outside ${place} too.`);
     else if (away) more.push(`It ${all.every((x) => x.fit === 'yes') && !doubt ? 'also covers' : 'may also cover'} ${n(away)} ${word(away)} in other states.`);
   }
-  if (doubt) more.push('It pays only for the courses it names, so check yours in the lines below.');
-  else if (all.some((x) => x.fit === 'ask')) more.push('Ask the college whether it takes part before you count on it.');
+  if (doubt) more.push('It pays only for the courses it names, so check that yours is one.');
 
   const tagged = new Map<number, CoveredCollege>();
   const put = (x: CoveredCollege) => { if (tagged.size < 6 && !tagged.has(x.c.id)) tagged.set(x.c.id, x); };

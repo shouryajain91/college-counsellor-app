@@ -304,7 +304,7 @@ describe('questions', () => {
   it('shows the usual answer picked, and the saved one when it is opened again', () => {
     const on = (html: string) => [...html.matchAll(/aria-pressed="true"[^>]*><strong>([^<]*)/g)].map((m) => m[1]);
     const ask = (id: string, p = student()) => renderToString(<AskInput a={askById.get(id)!} p={p} onDone={() => {}} />);
-    expect(on(ask('ration'))).toEqual(['Neither']);
+    expect(on(ask('ration'))).toEqual(['No card']);
     expect(on(ask('ration', student({ rationCard: 'bpl' })))).toEqual(['BPL card']);
     expect(on(ask('disability', student({ disabilityPct: 60 })))).toEqual(['60 to 79%']);
     expect(on(ask('govt'))).toEqual([]);

@@ -96,7 +96,7 @@ describe('the colleges it covers', () => {
     const v = coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Government colleges in Maharashtra.' }) }), p, [], [], pool)!;
     expect(v.head).toBe('Government engineering colleges in Maharashtra');
     expect(v.examples.map((x) => [x.c.id, x.fit])).toEqual([[2, 'ask']]);
-    expect(v.more.join(' ')).toContain('Ask the college');
+    expect(v.more.join(' ')).toContain('not all of them are run by the government');
     expect(coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Colleges approved by AICTE', no: [1] }) }), p, [], [], pool)!.head).toBe('Up to 2 engineering colleges in Maharashtra');
   });
   it('keeps to the list, puts the student\'s own first, and says when it is only for some courses', () => {

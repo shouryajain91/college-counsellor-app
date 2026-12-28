@@ -57,7 +57,7 @@ export function Plain({ text, className }: { text: string; className?: string })
 /** One scheme in full (Shourya, 26 Dec): what each level gives and covers, every rule in plain words with short forms
  *  spelled out, which colleges the scheme covers and whether this one is among them, and the official notice to check.
  *  Closing it leaves the student where they were on the college page. */
-export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 'Back to the college', onClose, onAnswer, onCollege }: {
+export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 'Back to the college', onClose, onAnswer, onCollege, listOpen }: {
   l: AidLine; p: Profile; onClose: () => void;
   /** The college it is read at. Without one (a government scheme in the scholarship check) nothing is said about a cost. */
   c?: College;
@@ -71,9 +71,11 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   /** Opens the question that settles a rule, over this sheet. */
   onAnswer?: (question: string) => void;
   /** Opens a college's page. Without it the colleges are named but don't open. */
-  onCollege?: (id: number) => void;
+  onCollege?: (id: number, fromList?: boolean) => void;
+  /** Opens with the college list on top, when Back from a college's page returns to it. */
+  listOpen?: boolean;
 }) {
-  const [allOpen, setAllOpen] = useState(false);
+  const [allOpen, setAllOpen] = useState(!!listOpen);
   const covers = useMemo(() => (no ? null : coverSummary(l.s, p, own.filter((x) => x.id !== c?.id), reach.filter((id) => id !== c?.id))), [l.s, p, own, reach, no, c]);
   const ctx = { ...ctxFor(l.s, c), ask: !!onAnswer };
   const levels = l.s.tiers.map((t) => ({ t, r: evalTier(t, p, ctx) }));
@@ -168,7 +170,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
                 ? `We can't tell from the rules whether ${college} is covered, so this saving isn't counted. Ask the college's scholarship office whether it takes part.`
                 : `We don't have this scheme's college rules yet, so ask ${college}'s scholarship office whether it takes part.`}</span>
             </div>}
-            {covers && <CoverList v={covers} onAll={() => setAllOpen(true)} onCollege={onCollege} />}
+            {covers && <CoverList v={covers} onAll={() => setAllOpen(true)} />}
             {cover && (
               <ul className="aid-who">
                 <li><strong>The rule</strong> <Plain text={cover.who} /></li>
@@ -190,7 +192,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         )}
       </div>
     </Sheet>
-    {allOpen && covers && <CoverSheet s={l.s} v={covers} onClose={() => setAllOpen(false)} onCollege={onCollege} />}
+    {allOpen && covers && <CoverSheet s={l.s} v={covers} onClose={() => setAllOpen(false)} onCollege={onCollege && ((id) => onCollege(id, true))} />}
     </>
   );
 }

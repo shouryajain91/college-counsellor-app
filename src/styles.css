@@ -1506,3 +1506,5 @@ button.aid-line:active { transform: scale(.99); background: linear-gradient(180d
 .sg-fit { flex-shrink: 0; max-width: 74px; font-style: normal; font-size: 11.5px; font-weight: 700; line-height: 1.25; text-align: right; } .sg-fit.f-yes { color: #0d6b4c; } .sg-fit.f-ask { color: #8a5200; } .sg-fit.f-no { color: #8a1c3b; } .sg-go { flex-shrink: 0; color: var(--brand); }
 .aid-sheet .sg .btn { margin-top: 0; } .sheet-body > .search-box + .sg-more { margin: 9px 2px; }
 .aid-sheet-top .sch-ic { width: 28px; height: 28px; border-radius: 9px; } .aid-sheet-top .sch-ic svg { width: 15px; height: 15px; }
+.sg-open { width: 100%; align-items: center; min-height: 58px; font: inherit; color: #17457a; text-align: left; } .sg-open > span { flex: 1; min-width: 0; } .sg-open strong { display: block; } .sg-open small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 650; color: var(--brand); } .sg-open:active { transform: scale(.99); }
+.sg-what { display: flex; gap: 7px; margin-bottom: 9px; } .sg-what svg { flex-shrink: 0; margin-top: 2px; color: #b7740c; } .sg-what strong { color: #8a5200; }

@@ -51,15 +51,15 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
       } else await ask.locator('.sc-opt').filter({ hasText: '₹2.5 to 4.5 lakh' }).click();
     } else if (await ask.locator('.sc-set').count()) {
       const said = await ask.locator('.sc-set-row em').allInnerTexts();
-      if (said.some((x) => x.trim() !== 'No')) errors.push(`${key}: a quick one didn't start at No: ${said}`);
+      if (said.some((x) => !/^No( card)?$/.test(x.trim()))) errors.push(`${key}: a quick one didn't start at No: ${said}`);
       await shot('3-quick');
-      if (key === 'asha') { await ask.locator('.sc-set-row > button').first().click(); await shot('3-quick-open'); await ask.locator('.sc-set-row .sc-opt').first().click(); await shot('3-quick-changed'); }
+      if (key === 'asha') { await ask.locator('.sc-set-row > button').first().click(); await shot('3-quick-open'); await ask.locator('.sc-set-row .sc-opt').nth(1).click(); await shot('3-quick-changed'); }
       await ask.locator('.btn-primary').click();
     } else if (/any of these fit/.test(title)) { await shot('3-ticks'); await ask.locator('.btn-primary').click(); }
     else if (await ask.locator('.sc-num').count()) { await ask.locator('input').fill('86'); await ask.locator('button[type=submit]').click(); }
     else if (await ask.locator('.sc-opt').count()) {
       const want = /girl or a boy/.test(title) ? 'Girl' : /government school/.test(title) && key === 'fatima' ? 'Yes' : /hostel/.test(title) ? 'Yes' : null;
-      const opt = want ? ask.locator('.sc-opt').filter({ hasText: want }) : ask.locator('.sc-opt').filter({ hasText: /^(No|Neither|None of these|CBSE)$/ });
+      const opt = want ? ask.locator('.sc-opt').filter({ hasText: want }) : ask.locator('.sc-opt').filter({ hasText: /^(No|No card|None of these|CBSE)$/ });
       await ((await opt.count()) ? opt.first() : ask.locator('.sc-opt').last()).click();
     } else await ask.locator('.link').filter({ hasText: 'Skip' }).click();
     await page.waitForTimeout(120);
@@ -155,26 +155,26 @@ for (const key of ['asha', 'ravi', 'fatima', 'arjun', 'meera']) {
     row.count = await page.locator('.sa, .sa-none, .sa-said').first().innerText();
     await page.locator('.aid-sheet-h').filter({ hasText: 'How many students get it' }).scrollIntoViewIfNeeded();
     await shot('15-count');
-    row.covers = await page.locator('.aid-sheet .sg').innerText();
-    await page.locator('.aid-sheet .sg').scrollIntoViewIfNeeded();
+    row.covers = await page.locator('.aid-sheet .sg-head').innerText();
+    await page.locator('.aid-sheet .sg-head').scrollIntoViewIfNeeded();
     await shot('15-covers');
-    const all = page.locator('.aid-sheet .sg > .btn');
+    const all = page.locator('.aid-sheet .sg-open');
     if (await all.count()) {
       await all.click();
       await shot('15-all');
       await page.locator('.sheet').last().locator('input').fill('institute');
       await page.waitForTimeout(150);
-      row.found = (await page.locator('.sheet').last().locator('.sg-more').innerText()).slice(-30);
-      await page.locator('.sheet').last().locator('.sheet-foot .btn').click();
-      if (await page.locator('.sheet').count() !== 1) errors.push(`${key}: closing the college list left the wrong sheets`);
-    }
-    if (await page.locator('.aid-sheet button.sg-row').count()) {
-      await page.locator('.aid-sheet button.sg-row').first().click();
+      row.found = (await page.locator('.sheet').last().locator('.sg-more').first().innerText()).slice(-30);
+      await page.locator('.sheet').last().locator('input').fill('');
+      await page.waitForTimeout(150);
+      await page.locator('.sheet').last().locator('button.sg-row').first().click();
       await page.waitForTimeout(500);
       if (await page.locator('.sheet').count()) errors.push(`${key}: the college page did not open`);
       await page.locator('.topbar .icon-btn').first().click();
       await page.waitForTimeout(400);
-      if (!(await page.locator('.sheet-head h2').count()) || await page.locator('.sheet-head h2').innerText() !== name) errors.push(`${key}: Back from the college lost the scholarship`);
+      if (await page.locator('.sheet').count() !== 2 || await page.locator('.sheet-head h2').first().innerText() !== name) errors.push(`${key}: Back from the college lost the scholarship`);
+      await page.locator('.sheet').last().locator('.sheet-foot .btn').click();
+      if (await page.locator('.sheet').count() !== 1) errors.push(`${key}: closing the college list left the wrong sheets`);
     }
     await page.locator('.sheet-foot .btn').click();
     // Home, then Alerts.

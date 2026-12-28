@@ -1,5 +1,5 @@
-// The colleges a scholarship works at, on its sheet: a count for the student's state and stream, a few by name with the
-// student's own first, and the whole list to search.
+// The colleges a scholarship works at: on its sheet only the count for the student's state and stream, and behind a tap the
+// whole list to search, the student's own first (Shourya, 28 Dec: "college list can be big.. hence it can be behind the click").
 import { useMemo, useState } from 'react';
 import { Check, ChevronRight, CircleHelp, School, Search, X } from 'lucide-react';
 import { givenAt, type CoveredCollege, type CoverSummary } from '../lib/covers';
@@ -8,7 +8,7 @@ import { matchesCollege, shortName } from '../lib/names';
 import type { College, Scholarship } from '../lib/types';
 import { Empty, Sheet } from './ui';
 
-const FIT = { yes: 'Covered', no: 'Not covered', ask: 'Ask the college' } as const;
+const FIT = { yes: 'Covered', no: 'Not covered', ask: 'Not confirmed' } as const;
 const TAG = { list: 'On your list', reach: 'Within your reach' } as const;
 
 function Row({ x, onCollege }: { x: CoveredCollege; onCollege?: (id: number) => void }) {
@@ -23,15 +23,15 @@ function Row({ x, onCollege }: { x: CoveredCollege; onCollege?: (id: number) => 
   return onCollege ? <button type="button" className="sg-row" onClick={() => onCollege(x.c.id)}>{body}</button> : <div className="sg-row">{body}</div>;
 }
 
-/** The count, what to check, and up to six colleges by name. */
-export function CoverList({ v, onAll, onCollege }: { v: CoverSummary; onAll: () => void; onCollege?: (id: number) => void }) {
+/** The count, and the way to the list. */
+export function CoverList({ v, onAll }: { v: CoverSummary; onAll: () => void }) {
+  if (!v.all.length && !v.examples.length) return <div className="sg"><div className="sg-head"><School size={18} /><strong>{v.head}</strong></div></div>;
   return (
-    <div className="sg">
-      <div className="sg-head"><School size={18} /><strong>{v.head}</strong></div>
-      {v.more.length > 0 && <p className="sg-more">{v.more.join(' ')}</p>}
-      {v.examples.map((x) => <Row key={x.c.id} x={x} onCollege={onCollege} />)}
-      {v.all.length > v.examples.length && <button type="button" className="btn btn-soft btn-block" onClick={onAll}>See all {v.all.length.toLocaleString('en-IN')} colleges</button>}
-    </div>
+    <button type="button" className="sg-head sg-open" onClick={onAll}>
+      <School size={18} />
+      <span><strong>{v.head}</strong><small>{v.examples.some((x) => x.tag) ? 'See the colleges, yours first' : 'See the colleges'}</small></span>
+      <ChevronRight size={18} />
+    </button>
   );
 }
 
@@ -47,12 +47,18 @@ const PAGE = 30;
 export function CoverSheet({ s, v, onClose, onCollege }: { s: Scholarship; v: CoverSummary; onClose: () => void; onCollege?: (id: number) => void }) {
   const [q, setQ] = useState('');
   const [n, setN] = useState(PAGE);
+  // Their own list and the ones in reach come first, until they search.
+  const mine = q.trim().length < 2 ? v.examples.filter((x) => x.tag) : [];
   const rows = useMemo(() => (q.trim().length < 2 ? v.all : v.all.filter((x) => matchesCollege(x.c, q) || x.c.state.toLowerCase().startsWith(q.trim().toLowerCase()))), [q, v]);
   return (
     <Sheet open onClose={onClose} title="Colleges it covers" footer={<button className="btn btn-primary btn-block" onClick={onClose}>Back to the scholarship</button>}>
       <div className="search-box"><Search size={18} /><input value={q} placeholder="A college, city or state" aria-label="Find a college it covers" onChange={(e) => { setQ(e.target.value); setN(PAGE); }} /></div>
-      <p className="sg-more">{s.name.replace(/ \(company\/trust\)$/, '')}. {rows.length.toLocaleString('en-IN')} college{rows.length === 1 ? '' : 's'}{v.here && v.here < v.all.length && !q ? ', your state first' : ''}.</p>
+      <p className="sg-more">{s.name.replace(/ \(company\/trust\)$/, '')}. {rows.length.toLocaleString('en-IN')} college{rows.length === 1 ? '' : 's'}{v.here && v.here < v.all.length && !q ? ', your state first' : ''}.{q ? '' : ` ${v.more.join(' ')}`}</p>
+      {rows.some((x) => x.fit === 'ask') && <p className="sg-more sg-what"><CircleHelp size={14} /><span><strong>Not confirmed</strong> means the rules don't say whether that college takes part, so check with its scholarship office.</span></p>}
       <div className="sg">
+        {mine.length > 0 && <h3 className="aid-sheet-h">Your colleges</h3>}
+        {mine.map((x) => <Row key={`m${x.c.id}`} x={x} onCollege={onCollege} />)}
+        {mine.length > 0 && <h3 className="aid-sheet-h">All colleges</h3>}
         {rows.slice(0, n).map((x) => <Row key={x.c.id} x={x} onCollege={onCollege} />)}
         {rows.length > n && <button type="button" className="btn btn-soft btn-block" onClick={() => setN(n + PAGE * 2)}>Show more</button>}
         {!rows.length && <Empty icon={<Search size={28} />}>No college it covers matches "{q}".</Empty>}
