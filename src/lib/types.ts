@@ -54,8 +54,11 @@ export interface Scholarship {
   /** Its application rounds, one a year (scholarship_rounds): when each opens and closes, and who says so. */
   rounds?: Round[];
   howto?: HowTo;
+  about?: About;
   awards?: Awards;
 }
+/** A scheme in short, plain lines (scholarship_about): the courses it works for, for how long it is paid, and what is good to know. */
+export interface About { courses: string; years?: string; know?: string[] }
 /** How many students get a scheme (scholarship_awards): new awards planned a year, how many got it in the latest year known, and the
  *  dates of the 2026-27 round that come after the last date to apply. basis news: a newspaper gives the figure, not an official page. */
 export interface Awards {

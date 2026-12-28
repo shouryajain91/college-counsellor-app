@@ -21,7 +21,7 @@ const walk = async (key) => {
     if (wide > 0) errors.push(`${key} ${name}: ${wide}px wider than the phone`);
   };
   const hero = async () => (await page.locator('.sc-hero').innerText()).replace(/\s+/g, ' ');
-  /** Opens one of a scheme sheet's four lines, if it isn't open. */
+  /** Opens one of a scheme sheet's lines, if it isn't open. */
   const part = async (id) => { const b = page.locator(`.sk-${id} > .sk-head`); if (await b.count() && await b.getAttribute('aria-expanded') !== 'true') { await b.click(); await page.waitForTimeout(350); } };
   const row = log[key] = { asked: [] };
   await page.goto(`file://${path.resolve(file)}#${key}`);
@@ -119,9 +119,9 @@ const walk = async (key) => {
     await card.first().scrollIntoViewIfNeeded();
     await shot(`12-card-${k}`);
     await card.first().click();
-    // Closed, the four lines and nothing else: who, dates, what, colleges, all on one phone screen.
+    // Closed, the five lines and nothing else: who, courses, dates, what, colleges, all on one phone screen.
     row[`lines-${k}`] = await page.locator('.sk-head').allInnerTexts();
-    if (row[`lines-${k}`].length !== 4) errors.push(`${key}: ${row[`lines-${k}`].length} lines on a sheet`);
+    if (row[`lines-${k}`].length !== 5) errors.push(`${key}: ${row[`lines-${k}`].length} lines on a sheet`);
     if (await page.locator('.sheet-body').evaluate((el) => el.scrollHeight - el.clientHeight) > 60) errors.push(`${key}: a closed sheet (${k}) does not fit one screen`);
     await shot(`12-lines-${k}`);
     await part('dates');
@@ -136,7 +136,7 @@ const walk = async (key) => {
     const c = page.locator('.sc-card:not(.g-no)').nth(n);
     if (!(await c.count())) break;
     await c.click();
-    for (const id of ['who', 'dates', 'gives', 'colleges']) { await part(id); if (n === 0) await shot(`14-open-${id}`); }
+    for (const id of ['who', 'courses', 'dates', 'gives', 'colleges']) { await part(id); if (n === 0) await shot(`14-open-${id}`); }
     await page.locator('.sk-body').evaluateAll((xs) => xs.forEach((x) => { x.hidden = false; }));
     const said = (await page.locator('.aid-sheet').evaluate((el) => { const hide = [...el.querySelectorAll('.sg-row')]; hide.forEach((x) => { x.style.display = 'none'; }); const t = el.innerText; hide.forEach((x) => { x.style.display = ''; }); return t; })).split('\n').map((x) => x.trim()).filter((x) => x.length > 24);
     const twice = said.filter((x, i) => said.indexOf(x) !== i);

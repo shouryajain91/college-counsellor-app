@@ -590,10 +590,10 @@ export function lastingNote(note?: string): string {
   return parts.map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(' ');
 }
 /** The sentences of a text that say something the lines around it don't: one whose words are nearly all there already goes. */
-export function unsaid(text: string, around: string[]): string {
+export function unsaid(text: string, around: string[], most = 0.8): string {
   const words = (x: string) => (x.toLowerCase().match(/[a-z]{3,}|\d[\d,.]*/g) ?? []).filter((w) => !/^(the|and|for|from|with|are|you|your|this|that|its|not|can|has|have|who|will|per|rs)$/.test(w)).map((w) => w.replace(/s$/, ''));
   const have = new Set(around.flatMap(words));
-  return text.split(/(?<=[.;])\s+/).filter((x) => { const w = words(x); return w.length && w.filter((y) => have.has(y)).length / w.length < 0.8; }).join(' ');
+  return text.split(/(?<=[.;])\s+/).filter((x) => { const w = words(x); return w.length && w.filter((y) => have.has(y)).length / w.length < most; }).join(' ');
 }
 
 /** Given by a company or a trust, not a government. */

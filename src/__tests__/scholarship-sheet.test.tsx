@@ -6,6 +6,7 @@ import { SchemeAwards, countInRules } from '../components/SchemeAwards';
 import { SchemeDates } from '../components/SchemeDates';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { checkScheme } from '../lib/check';
+import { plainCourses } from '../lib/courseWords';
 import { alongWith, giveDetail, giveShort, giveSub, giveWords, leftToPay } from '../lib/giveWords';
 import { followPayload } from '../lib/alerts';
 import { screensForLink } from '../lib/applink';
@@ -32,16 +33,29 @@ const scheme = (over: Partial<Scholarship> = {}): Scholarship => ({
 });
 const text = (h: string) => h.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
+const tierOf = (label: string, course: string): Tier => ({ label, type: 'fixed_inr', value: 10000, period: 'year', conds: [['course', null, null, null, course]] });
+
 describe('the sheet', () => {
-  it('is four short lines, each with its details closed until a tap', () => {
+  it('is five short lines, each with its details closed until a tap', () => {
     const s = scheme({ tiers: [{ label: '', type: 'fixed_inr', value: 10000, period: 'year', conds: [['gender', null, null, null, 'female'], ['income_inr', null, null, 800000, null]] }] });
     const h = renderToString(<SchemeSheet l={checkScheme(s, p)!} p={p} onClose={() => {}} onAnswer={() => {}} />);
-    expect(h.match(/class="sk sk-/g)).toHaveLength(4);
+    expect(h.match(/class="sk sk-/g)).toHaveLength(5);
     expect(h.match(/class="sk-body"[^>]*hidden/g)).toHaveLength(4);
     const heads = [...h.matchAll(/<button type="button" class="sk-head".*?<\/button>/g)].map((m) => text(m[0]));
     expect(heads[0]).toContain('Who can get it|Girls · Income up to ₹8 lakh');
     expect(heads[0]).toContain('1 criterion - data not available');
     expect(heads[2]).toContain('What you get|₹10,000 every year');
+  });
+  it('gives the courses a line of their own, apart from the amount and the other rules', () => {
+    const eng = tierOf('BTech, MBBS, law, design (Group 1)', 'BE/BTech, engineering; MBBS, BDS; LLB, law; BDes'), arts = tierOf('BA, BSc, BCom', 'BA, BSc, BCom');
+    const s = scheme({ tiers: [eng, arts], about: { courses: 'Any course after Class 10 or 12', years: 'Paid every year of the course', know: ['Bring your own form', 'It comes late'] } });
+    const h = text(renderToString(<SchemeSheet l={checkScheme(s, p)!} p={p} onClose={() => {}} onAnswer={() => {}} />));
+    expect(h).toContain('Courses it works for|Any course after Class 10 or 12|This amount is for: ');
+    expect(h).toContain('For how long|Paid every year of the course|Good to know|Bring your own form|It comes late');
+    expect(h).not.toContain('Course:');
+    expect(giveSub(eng)).toBe('');
+    expect(giveSub(tierOf('PCM 85% or more: CSE, AI&DS', 'CSE (all kinds) or AI&DS branches only'))).toBe('For: PCM 85% or more');
+    expect(plainCourses('BE/BTech, engineering; MBBS, BDS; LLB, law')).toBe('Engineering, MBBS, BDS, law');
   });
 });
 

@@ -384,6 +384,25 @@ export async function addHowTo(f: Fetch, scholarships: Scholarship[], signal?: A
   }
 }
 
+interface AboutRow { scheme_id: number; courses: string | null; years: string | null; know: unknown }
+export function toAbout(r: AboutRow): About | null {
+  if (!r.courses) return null;
+  const a: About = { courses: r.courses };
+  if (r.years) a.years = r.years;
+  if (words(r.know).length) a.know = words(r.know);
+  return a;
+}
+/** Courses, years and notes in plain lines. Optional: without the table the coverage's own texts show as before. */
+export async function addAbout(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
+  try {
+    const rows = await getAll<AboutRow>(f, 'scholarship_about?select=scheme_id,courses,years,know&order=scheme_id', signal);
+    const byId = new Map(rows.map((r) => [r.scheme_id, toAbout(r)]));
+    for (const s of scholarships) { const a = byId.get(s.id); if (a) s.about = a; }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
+}
+
 interface AwardsRow { scheme_id: number; seats: number | null; seats_note: string | null; got: number | null; got_year: string | null; got_note: string | null; basis: string | null; url: string | null; after: unknown }
 /** How many students get it, and the dates after applying. A count with no year it belongs to is left out. */
 export function toAwards(r: AwardsRow): Awards | null {
@@ -436,6 +455,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   await addRounds(f, scholarships, signal);
   await addHowTo(f, scholarships, signal);
   await addAwards(f, scholarships, signal);
+  await addAbout(f, scholarships, signal);
 
   const events = (await getAll<EventRow>(f, 'calendar_events?select=id,kind,date,conf,label,exams&order=date,id', signal))
     .map(toEvent).filter((e): e is CalEvent => e != null);

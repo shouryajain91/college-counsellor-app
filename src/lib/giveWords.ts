@@ -1,6 +1,7 @@
 // What a level of a scholarship gives, as one plain sentence (Shourya, 28 Dec 2026: "What you get is not very clear for user..
 // make it simple to understand"): how much, for what, how often. "Your full tuition fee is paid, every year."
 import { levelName, unsaid } from './scholarships';
+import { withoutCourses } from './courseWords';
 import type { Scholarship, Tier } from './types';
 
 const rs = (n: number) => `₹${n.toLocaleString('en-IN')}`;
@@ -106,7 +107,9 @@ export function giveDetail(t: Tier, s?: Pick<Scholarship, 'level'>): string {
 
 /** The line under it: that a loan is still a loan, what a level with no figure says of itself, or whom this amount is for. */
 export function giveSub(t: Tier, s?: Pick<Scholarship, 'level'> & { name?: string }): string {
-  const { who, gives } = split(t), main = giveWords(t, s);
+  const { who: named, gives } = split(t), main = giveWords(t, s);
+  // The courses stand on a line of their own.
+  const who = withoutCourses(named, t);
   if (isLoan(t)) return 'You have to pay the loan back';
   const same = (x: string) => !unsaid(plain(x), [main, 'full fee fees free paid year years once']);
   if (noSum(t, main)) return "We don't have the exact amount";
