@@ -37,6 +37,7 @@ if start:
     shot("2-name-step")
     notes["box_before"] = box and box["b"]
     if box:
+        notes["dbg0"] = [n["text"] for n in nodes() if "kbdbg" in n["text"]]
         tap(box); time.sleep(4)
         shot("3-keyboard-open")
         adb("shell", "input", "text", "Test")
@@ -45,6 +46,7 @@ if start:
         time.sleep(3)
         shot("5-later")
         notes["note"] = [n["text"] for n in nodes() if "install the new app" in n["text"].lower()]
+        notes["dbg"] = [n["text"] for n in nodes() if "kbdbg" in n["text"]]
         ns = nodes()
         notes["webview"] = [n["b"] for n in ns if n["cls"] == "android.webkit.WebView"]
         notes["box_after"] = [n["b"] for n in ns if n["cls"] == "android.widget.EditText"]
