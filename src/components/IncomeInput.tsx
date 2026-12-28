@@ -5,7 +5,7 @@ import { clearIncome, INCOME_MIN, INCOMES, incomeBand, incomeDigits, incomeTyped
 import type { Profile } from '../lib/types';
 
 /** Where the answer goes, said under it. Keep in step with screens/Privacy.tsx. */
-export const INCOME_USE = 'Used only to suggest scholarships and colleges for you, and for our own analytics. Never sold, and never given to colleges or advertisers. The AI counsellor reads it when you chat.';
+export const INCOME_USE = 'Not shared with colleges or advertisers. Used only for recommendations and analytics.';
 
 /** `set` follows every tap and keystroke, for a sheet with its own Save. `onDone` gets the finished answer: a tap on a
  *  range, or the typed amount with its button. */
