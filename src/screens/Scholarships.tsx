@@ -6,7 +6,7 @@ import { Building2, CalendarDays, ChevronDown, ChevronRight, CircleHelp, ListChe
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
 import { FollowBell } from '../components/FollowScheme';
-import { GiverLabel, GiverMark, giverOf } from '../components/GiverMark';
+import { GiverMark, giverOf } from '../components/GiverMark';
 import { QuickAsk } from '../components/QuickAsk';
 import { RoundRibbon } from '../components/RoundTag';
 import { SchemeSheet } from '../components/SchemeSheet';
@@ -64,7 +64,6 @@ function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: strin
       {r.group !== 'no' && <RoundRibbon s={r.s} season={joinYear(p)} />}
       <GiverMark g={giverOf(r.s)} />
       <span className="sc-card-main">
-        <GiverLabel g={giverOf(r.s)} />
         <strong className="sc-name">{nameOf(r.s)}</strong>
         <span className="sc-amt">{amount(r.tier)}{r.save && r.group !== 'no' && (r.tier.type !== 'fixed_inr' || r.tier.period === 'year' || r.tier.period === 'semester') ? ` · ${r.upTo ? 'up to' : 'about'} ${rupees(r.save)} in all` : ''}</span>
         {why && <small className="sc-reason">{why}</small>}
@@ -327,7 +326,7 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
             <button key={r.s.id} type="button" className="sc-card" onClick={() => onScheme(r.s.id)}>
               {r.group !== 'no' && <RoundRibbon s={r.s} season={joinYear(p)} />}
               <GiverMark g={giverOf(r.s)} />
-              <span className="sc-card-main"><GiverLabel g={giverOf(r.s)} /><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small></span>
+              <span className="sc-card-main"><strong className="sc-name">{nameOf(r.s)}</strong><span className="sc-amt">{amount(r.tier)}</span><small className="sc-reason sc-from">{r.c ? shortName(r.c) : r.s.state ?? 'All India'}</small></span>
               <span className={`sc-pill g-${r.group}`}>{PILL[r.group]}</span>
             </button>
           ))}
