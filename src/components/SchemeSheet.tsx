@@ -106,7 +106,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   // The courses it works for have their own line, apart from the other rules and from the amount.
   const asks = rules.filter(({ cond }) => !isCourse(cond)), byCourse = mine.conds.filter(isCourse).map((cond) => ({ cond, r: checkCond(cond, p, { ...ctx, tier: mine }) }));
   const courses = coursesOf(l.s, mine);
-  const forCourses = courses.amount && fewCourses(courses.amount, 34);
+  const forCourses = courses.amount && fewCourses(courses.amount, 24);
   const allCourses = fewCourses(courses.main, 52) !== courses.main;
   const courseMore = byCourse.filter(({ cond, r }) => r.ok === null || !!unsaid(plainCourses(cond[4] ?? ''), [courses.main, forCourses ?? '']));
   const said2 = [...counts, gives, levelName(mine), ...also.flatMap((t) => [giveWords(t, l.s), levelName(t)]), l.s.about ? '' : cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])];
@@ -164,7 +164,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         </SheetTile>
 
         {!no && (
-          <SheetTile id="dates" icon={CalendarDays} label="Dates to apply" main={<span className={`sk-when w-${tag.kind}`}>{tag.text}</span>} {...row('dates')}
+          <SheetTile id="dates" icon={CalendarDays} label="Dates" main={<span className={`sk-when w-${tag.kind}`}>{tag.text}</span>} {...row('dates')}
             sub={[tag.day ? `${tag.day}${tag.news ? ', per news reports' : ''}` : null, applyAt(l.s)].filter(Boolean).join(' · ')}>
             <SchemeDates s={l.s} season={season} ribbon={false} />
             <HowToApply s={l.s} p={p} />

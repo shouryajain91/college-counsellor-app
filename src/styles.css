@@ -1310,7 +1310,7 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .no-dates > .sk-gives > .sk-head { order: 4; } .no-dates > .sk-gives > .sk-body { order: 5; }
 .sk-who { --sk-l: #d2c7f6; --sk-t: #f2eefc; --sk-u: #e0d8f9; --sk-a: #8f74e8; --sk-b: #5a3fb8; } .sk-courses { --sk-l: #f5c5db; --sk-t: #fceef4; --sk-u: #f8d7e6; --sk-a: #e56fa6; --sk-b: #a32a68; } .sk-dates { --sk-l: #b7d7f6; --sk-t: #e9f3fc; --sk-u: #cde3f9; --sk-a: #4b9be8; --sk-b: #17579a; } .sk-gives { --sk-l: #ace3d0; --sk-t: #e6f7f1; --sk-u: #c5ebde; --sk-a: #2fb98a; --sk-b: #0a6146; } .sk-colleges { --sk-l: #f9dbb1; --sk-t: #fdf4e8; --sk-u: #fbe6c8; --sk-a: #f0a63c; --sk-b: #b05f00; }
 .sk-head > strong { font-size: 15px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
-.sk:not(.on) > .sk-head > strong:not(.sk-bad) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sk:not(.on) > .sk-head > strong:not(.sk-bad) { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .sk-sub { font-size: 12.2px; line-height: 1.36; color: #4b5d73; display: flex; flex-wrap: wrap; gap: 1px 8px; } .sk-sub:empty { display: none; } .sk-sub > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; }
 .sk-met { color: #0d7350; } .sk-ask { color: #8a5a00; } .sk-no, .sk-bad { color: #8a1c3b; } .sk-ask .rule-q { width: 16px; height: 16px; margin: 0; font-size: 11px; } .sk-amt { color: var(--green-dark); }
 .w-soon { color: #a14e00; } .w-far, .w-open { color: #0b6a4c; } .w-opens, .w-later { color: #17579a; } .w-admission, .w-own { color: #573cae; }
