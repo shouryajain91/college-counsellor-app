@@ -6,7 +6,7 @@ import { paysFee, questionFor, rupees, type AidLine, type Odds } from '../lib/ai
 import { whyNot } from '../lib/check';
 import { checkCond, coverageAt, ctxFor, evalTier, lastingNote, levelName, roundOf, roundTag, unsaid } from '../lib/scholarships';
 import { coverSummary, givenAt } from '../lib/covers';
-import { alongName, alongWith, giveSub, giveWords, leftToPay } from '../lib/giveWords';
+import { alongName, alongWith, giveDetail, giveSub, giveWords, leftToPay } from '../lib/giveWords';
 import { briefOf, ruleOf } from '../lib/ruleWords';
 import { canFollow } from '../lib/schemeDates';
 import { joinYear } from '../lib/season';
@@ -91,7 +91,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   const host = url ? hostOf(url) : '';
   const college = c ? shortName(c) : '';
   const saves = l.save != null && l.save > 0 ? `You save ${l.upTo ? 'up to' : 'about'} ${rupees(l.save)} here, over the whole course` : null;
-  const gives = giveWords(mine, l.s), givesTo = giveSub(mine, l.s), left = no ? null : leftToPay(l.s, mine);
+  const gives = giveWords(mine, l.s), givesTo = giveSub(mine, l.s), detail = giveDetail(mine, l.s), left = no ? null : leftToPay(l.s, mine);
   // What comes with it under the very same rules, then the levels that aren't theirs, those that give the same under one line.
   const also = no ? [] : alongWith(mine, l.s);
   const others = [...levels.filter(({ t }) => t !== mine && !also.includes(t)).reduce((m, x) => { const g = giveWords(x.t, l.s); return m.set(g, [...(m.get(g) ?? []), x]); }, new Map<string, typeof levels>())];
@@ -102,7 +102,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
     .filter(({ cond }) => !(said && cond[0] === 'selection' && cond[4] === said))
     .filter(({ cond, r }) => !(cond[0] === 'selection' && r.ok === null && counts.length && !unsaid(r.why, counts)))
     .sort((x, y) => Number(x.r.ok === true) - Number(y.r.ok === true));
-  const note = unsaid(lastingNote(cover?.note), [...counts, gives, levelName(mine), cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
+  const note = unsaid(lastingNote(cover?.note), [...counts, gives, levelName(mine), ...also.flatMap((t) => [giveWords(t, l.s), levelName(t)]), cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])]);
   // The four lines (Shourya, 28 Dec 2026): who can get it, dates and how to apply, what you get, which colleges. One opens at a time.
   const row = (id: Part) => ({ open: part === id, onToggle: () => setPart(part === id ? null : id) });
   const isTheirs = (cond: Cond, r: { ok: boolean | null }) => r.ok === null && (cond[0] === 'selection' || cond[0] === 'need_based');
@@ -156,8 +156,8 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
 
         <SheetRow id="gives" icon={IndianRupee} label="What you get" main={<span className="sk-amt">{saves ?? gives}</span>} {...row('gives')}
           sub={saves ? gives : also.length ? `Also: ${also.map((t) => alongName(t, l.s)).join('; ')}` : givesTo}>
-          <dl className="gv">
-            {(saves || also.length > 0) && givesTo && <><dt>This amount</dt><dd><Plain text={givesTo} /></dd></>}
+          <dl className="yg">
+            {(detail || ((saves || also.length > 0) && givesTo)) && <><dt>This amount</dt><dd><Plain text={detail || givesTo} /></dd></>}
             {also.length > 0 && <><dt>You also get</dt><dd><ul>{also.map((t, i) => <li key={i}><strong>{giveWords(t, l.s)}</strong> <small><Plain text={levelName(t)} /></small></li>)}</ul></dd></>}
             {left && <><dt>Not included</dt><dd>{left}</dd></>}
             {cover?.study && <><dt>Course and years</dt><dd><Plain text={cap(cover.study)} /></dd></>}

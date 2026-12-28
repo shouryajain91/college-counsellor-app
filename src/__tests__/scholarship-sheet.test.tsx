@@ -6,7 +6,7 @@ import { SchemeAwards, countInRules } from '../components/SchemeAwards';
 import { SchemeDates } from '../components/SchemeDates';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { checkScheme } from '../lib/check';
-import { alongWith, giveShort, giveSub, giveWords, leftToPay } from '../lib/giveWords';
+import { alongWith, giveDetail, giveShort, giveSub, giveWords, leftToPay } from '../lib/giveWords';
 import { followPayload } from '../lib/alerts';
 import { screensForLink } from '../lib/applink';
 import { coverSummary } from '../lib/covers';
@@ -65,7 +65,8 @@ describe('what the student gets, in plain words', () => {
   });
   it('says a loan is to be paid back, and that an amount is not known', () => {
     expect(giveSub(tier({ type: 'loan_interest_pct', value: 100, applies: ['loan_interest'], label: 'full interest paid' }))).toBe('You have to pay the loan back');
-    expect(giveSub(tier({ type: 'unknown', applies: ['tuition'], label: 'Minority student: tuition fee help at the state rate' }))).toContain("We don't have the exact amount");
+    expect(giveSub(tier({ type: 'unknown', applies: ['tuition'], label: 'Minority student: tuition fee help at the state rate' }))).toBe("We don't have the exact amount");
+    expect(giveDetail(tier({ type: 'unknown', applies: ['tuition'], label: 'Minority student: tuition fee help at the state rate' }))).toBe('Minority student: tuition fee help at the state rate');
   });
   it('names whom it is for only where that says something new', () => {
     const t = tier({ value: 50000, applies: ['any'], label: 'Pragati' });

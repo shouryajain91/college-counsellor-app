@@ -96,16 +96,20 @@ export const isLoan = (t: Tier) => t.type === 'loan_interest_pct' || /\bloan\b/i
 const WHAT = /^(?!.*\b(students?|income)\b).*\b(allowance|maintenance|expenses|books|laptop|rent|food|bill|transport|instruments?|lump sum|stipend|fees|grant)\b/i;
 const NO_SUM = /;?,? ?\(?(the )?amounts? (is |are )?(not (stated|given|published|on the page|there)|unclear on the page|isn't on the pages we read)\)?|\((no percent or limit|amount) (stated|not stated)[^)]*\)/gi;
 
+const noSum = (t: Tier, main: string) => t.type === 'unknown' && !/\d|laptop|scooter/i.test(main);
+/** What a level with no figure says of itself: "Private college: paid up to the highest state government college fee". */
+export function giveDetail(t: Tier, s?: Pick<Scholarship, 'level'>): string {
+  if (!noSum(t, giveWords(t, s))) return '';
+  const { who, gives } = split(t), x = plain((who && gives ? `${who}: ${gives}` : gives || who).replace(NO_SUM, '').trim().replace(/[;,:]$/, ''));
+  return x.length > 3 ? x : '';
+}
+
 /** The line under it: that a loan is still a loan, what a level with no figure says of itself, or whom this amount is for. */
 export function giveSub(t: Tier, s?: Pick<Scholarship, 'level'> & { name?: string }): string {
   const { who, gives } = split(t), main = giveWords(t, s);
   if (isLoan(t)) return 'You have to pay the loan back';
   const same = (x: string) => !unsaid(plain(x), [main, 'full fee fees free paid year years once']);
-  // No figure in the data: what the level says of itself, then that the amount isn't known.
-  if (t.type === 'unknown' && !/\d|laptop|scooter/i.test(main)) {
-    const x = plain([who && gives ? `${who}: ${gives}` : gives || who].join('').replace(NO_SUM, '').trim().replace(/[;,:]$/, ''));
-    return `${x && x.length > 3 ? `${x}. ` : ''}We don't have the exact amount`;
-  }
+  if (noSum(t, main)) return "We don't have the exact amount";
   // A share said again in the name ("SC/ST, 25%") adds nothing.
   const w = plain(who.replace(/[:,] \d+(\.\d+)?%$/, '').replace(/^(\d+%( off)?( for|:)|(full )?tuition( Rs [\d,]+)?( \([^)]*\))?:|scholarship,) /i, ''));
   if (who && /^(per|every|each) (year|month)\b|^TFW$/i.test(who)) return '';
