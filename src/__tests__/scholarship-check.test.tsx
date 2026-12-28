@@ -295,7 +295,8 @@ describe('questions', () => {
     const next = runCheck(p, [], [], list).next;
     expect(next).toEqual([{ id: 'quick', ids: ['ration', 'fits', 'defence', 'disability', 'community'], n: 3 }]);
     const html = renderToString(<QuickSet ids={next[0].ids!} p={p} onDone={() => {}} />);
-    expect(html.match(/<em>No</g)).toHaveLength(5);
+    expect(html.match(/<em>No</g)).toHaveLength(4);
+    expect(html.match(/<em>No card</g)).toHaveLength(1);
     const done = next[0].ids!.reduce((x, id) => usual(askById.get(id)!, x), p);
     expect(done).toMatchObject({ rationCard: 'none', defenceWard: false, disabilityPct: 0, local: { sports: 2, fits: [], community: 'none' } });
     expect(runCheck(done, [], [], list).next).toEqual([]);
