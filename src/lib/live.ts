@@ -7,7 +7,7 @@ import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
 import { useSyncExternalStore } from 'react';
 import { bundled, collegeById, data, EXAM_INPUTS, reindex, setCollegeCourses, stateName } from './data';
 import { headlinePattern, routeInStream, setListedStreams, streamOf } from './streams';
-import type { Awards, CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
+import type { About, Awards, CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
