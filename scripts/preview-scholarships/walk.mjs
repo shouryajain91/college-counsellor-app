@@ -21,6 +21,8 @@ const walk = async (key) => {
     if (wide > 0) errors.push(`${key} ${name}: ${wide}px wider than the phone`);
   };
   const hero = async () => (await page.locator('.sc-hero').innerText()).replace(/\s+/g, ' ');
+  /** Opens one of a scheme sheet's four lines, if it isn't open. */
+  const part = async (id) => { const b = page.locator(`.sk-${id} > .sk-head`); if (await b.count() && await b.getAttribute('aria-expanded') !== 'true') { await b.click(); await page.waitForTimeout(350); } };
   const row = log[key] = { asked: [] };
   await page.goto(`file://${path.resolve(file)}#${key}`);
   await page.waitForSelector('.sc-hero', { timeout: 60000 });
@@ -117,6 +119,12 @@ const walk = async (key) => {
     await card.first().scrollIntoViewIfNeeded();
     await shot(`12-card-${k}`);
     await card.first().click();
+    // Closed, the four lines and nothing else: who, dates, what, colleges, all on one phone screen.
+    row[`lines-${k}`] = await page.locator('.sk-head').allInnerTexts();
+    if (row[`lines-${k}`].length !== 4) errors.push(`${key}: ${row[`lines-${k}`].length} lines on a sheet`);
+    if (await page.locator('.sheet-body').evaluate((el) => el.scrollHeight - el.clientHeight) > 60) errors.push(`${key}: a closed sheet (${k}) does not fit one screen`);
+    await shot(`12-lines-${k}`);
+    await part('dates');
     row[`sheet-${k}`] = await page.locator('.rd-box').innerText();
     if (k === 'soon' || k === 'far') { if (!(await page.locator('.rd-box .sd-big').filter({ hasText: 'Last date to apply' }).count())) errors.push(`${key}: no last date on an open scheme's sheet`); }
     await shot(`12-sheet-${k}`);
@@ -128,6 +136,8 @@ const walk = async (key) => {
     const c = page.locator('.sc-card:not(.g-no)').nth(n);
     if (!(await c.count())) break;
     await c.click();
+    for (const id of ['who', 'dates', 'gives', 'colleges']) { await part(id); if (n === 0) await shot(`14-open-${id}`); }
+    await page.locator('.sk-body').evaluateAll((xs) => xs.forEach((x) => { x.hidden = false; }));
     const said = (await page.locator('.aid-sheet').evaluate((el) => { const hide = [...el.querySelectorAll('.sg-row')]; hide.forEach((x) => { x.style.display = 'none'; }); const t = el.innerText; hide.forEach((x) => { x.style.display = ''; }); return t; })).split('\n').map((x) => x.trim()).filter((x) => x.length > 24);
     const twice = said.filter((x, i) => said.indexOf(x) !== i);
     if (twice.length) errors.push(`${key}: said twice on one sheet: ${twice[0]}`);
@@ -151,13 +161,14 @@ const walk = async (key) => {
     await shot('15-bell');
     await card.locator('.sc-card').click();
     const name = await page.locator('.sheet-head h2').innerText();
+    await part('dates');
     if (!/Alerts on/.test(await page.locator('.fs-btn').innerText())) errors.push(`${key}: the sheet doesn't know the alerts are on`);
     row.dates = await page.locator('.rd-box').innerText();
+    await part('gives');
     row.count = await page.locator('.sa, .sa-said').count() ? await page.locator('.sa, .sa-said').first().innerText() : null;
-    await page.locator('.aid-sheet-h').first().scrollIntoViewIfNeeded();
     await shot('15-count');
-    row.covers = await page.locator('.aid-sheet .sg-head').innerText();
-    await page.locator('.aid-sheet .sg-head').scrollIntoViewIfNeeded();
+    await part('colleges');
+    row.covers = await page.locator('.sk-colleges').innerText();
     await shot('15-covers');
     const all = page.locator('.aid-sheet .sg-open');
     if (await all.count()) {

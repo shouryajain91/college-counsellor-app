@@ -24,13 +24,13 @@ import type { College, Profile, Scholarship, Tier } from '../lib/types';
 import { ASKS, askById, AskInput, KeptLine } from './scholarAsk';
 import { SEASON_QUESTION, scoreQuestion, type Question } from './questions';
 
-const GROUPS: { g: Group; title: string; sub: string }[] = [
-  { g: 'sure', title: 'You meet every rule', sub: 'Apply for these first. The scheme makes the final decision.' },
-  { g: 'likely', title: 'Likely yours', sub: 'You fit so far. One thing still has to come true.' },
-  { g: 'apply', title: 'You can apply', sub: 'You fit, but only some of those who apply are picked.' },
-  { g: 'ask', title: 'Waiting for an answer', sub: 'Tap one to see what it needs from you.' },
-  { g: 'open', title: 'Check one thing yourself', sub: "The app can't settle this one. Open it to see what to check." },
-  { g: 'later', title: 'Closed', sub: 'You fit, but this round is over. Look again when the next one opens.' },
+const GROUPS: { g: Group; title: string; sub?: string }[] = [
+  { g: 'sure', title: 'You meet every rule' },
+  { g: 'likely', title: 'Likely yours' },
+  { g: 'apply', title: 'You can apply', sub: 'Only some who apply are picked' },
+  { g: 'ask', title: 'Waiting for an answer' },
+  { g: 'open', title: 'Check one thing yourself' },
+  { g: 'later', title: 'Closed', sub: 'You fit, for the next round' },
 ];
 const PILL: Record<Group, string> = { sure: 'Meets every rule', likely: 'Likely', apply: 'Can apply', ask: 'Needs an answer', open: 'May qualify', later: 'Closed', no: 'Not for you' };
 const nameOf = (s: Scholarship) => s.name.replace(/ \(company\/trust\)$/, '');
@@ -76,7 +76,7 @@ function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: strin
   return r.group !== 'no' && canFollow(r.s, joinYear(p)) ? <div className="sc-with-bell">{card}<FollowBell s={r.s} /></div> : card;
 }
 
-const FIRST = 4;
+const FIRST = 3;
 function GroupList({ rows, p, where, onOpen }: { rows: Row[]; p: Profile; where?: (r: Row) => string | null; onOpen: (r: Row) => void }) {
   const [all, setAll] = useState<Partial<Record<Group, boolean>>>({});
   const [noOpen, setNoOpen] = useState(false);
@@ -89,7 +89,7 @@ function GroupList({ rows, p, where, onOpen }: { rows: Row[]; p: Profile; where?
         const shown = all[g] ? list : list.slice(0, FIRST);
         return (
           <section key={g} className="sc-group" id={`sc-${g}`}>
-            <div className="sc-group-head"><span className={`sc-dot g-${g}`} /><div><h2>{title} <em>{list.length}</em></h2><small>{sub}</small></div></div>
+            <div className="sc-group-head"><span className={`sc-dot g-${g}`} /><div><h2>{title} <em>{list.length}</em></h2>{sub && <small>{sub}</small>}</div></div>
             {shown.map((r) => <SchemeCard key={`${r.s.id}-${r.c?.id ?? 0}`} r={r} p={p} where={where?.(r)} onOpen={() => onOpen(r)} />)}
             {list.length > shown.length && <button type="button" className="btn btn-soft btn-block" onClick={() => setAll({ ...all, [g]: true })}>Show all {list.length}</button>}
           </section>
@@ -168,7 +168,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
   const season = joinYear(p);
   const tags = v.anywhere.filter((r) => r.group !== 'no').map((r) => roundTag(r.s, new Date(), season));
   const openNow = tags.filter((t) => t.kind === 'soon' || t.kind === 'far' || (t.kind === 'open' && t.day)).length;
-  const lead = `Government and trust scholarships, best chance first, then the bigger amount. Most take forms after you join a college.${openNow ? ` ${openNow} ${openNow === 1 ? 'is' : 'are'} open now.` : ''}${tags.some((t) => t.likely) ? ' Dates marked likely go by the last round.' : ''}`;
+  const lead = [`${openNow || 'None'} open now.`, tags.some((t) => t.likely) ? 'Likely dates go by the last round.' : ''].filter(Boolean).join(' ');
 
   const answers = ASKS.map((a) => ({ a, said: a.said(p) })).filter((x) => x.said && !(x.a.id === 'marks10' && p.classLevel === '11'));
   const next = v.next[0];

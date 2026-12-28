@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { SchemeAwards, countInRules } from '../components/SchemeAwards';
 import { SchemeDates } from '../components/SchemeDates';
+import { SchemeSheet } from '../components/SchemeSheet';
+import { checkScheme } from '../lib/check';
 import { followPayload } from '../lib/alerts';
 import { screensForLink } from '../lib/applink';
 import { coverSummary } from '../lib/covers';
@@ -28,6 +30,19 @@ const scheme = (over: Partial<Scholarship> = {}): Scholarship => ({
   awards: { seats: 82000, seatsNote: 'half for girls', got: 76214, gotYear: '2024-25', basis: 'official', url: 'https://example.gov.in/x', after: [{ what: 'College checks your form by', date: '2027-01-15', basis: 'official' }] }, ...over,
 });
 const text = (h: string) => h.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+
+describe('the sheet', () => {
+  it('is four short lines, each with its details closed until a tap', () => {
+    const s = scheme({ tiers: [{ label: '', type: 'fixed_inr', value: 10000, period: 'year', conds: [['gender', null, null, null, 'female'], ['income_inr', null, null, 800000, null]] }] });
+    const h = renderToString(<SchemeSheet l={checkScheme(s, p)!} p={p} onClose={() => {}} onAnswer={() => {}} />);
+    expect(h.match(/class="sk sk-/g)).toHaveLength(4);
+    expect(h.match(/class="sk-body"[^>]*hidden/g)).toHaveLength(4);
+    const heads = [...h.matchAll(/<button type="button" class="sk-head".*?<\/button>/g)].map((m) => text(m[0]));
+    expect(heads[0]).toContain('Who can get it|Girls · Income up to ₹8 lakh');
+    expect(heads[0]).toContain('1 not checked yet');
+    expect(heads[2]).toContain('What you get|₹10,000 a year');
+  });
+});
 
 describe('dates for the student\'s own year', () => {
   it('are the round\'s own for this year, and moved on and tentative for the next', () => {

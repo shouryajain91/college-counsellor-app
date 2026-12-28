@@ -24,12 +24,13 @@ function Row({ x, onCollege }: { x: CoveredCollege; onCollege?: (id: number) => 
 }
 
 /** The count, and the way to the list. */
-export function CoverList({ v, onAll }: { v: CoverSummary; onAll: () => void }) {
+export function CoverList({ v, onAll, bare }: { v: CoverSummary; onAll: () => void; /** The count stands over it already. */ bare?: boolean }) {
+  if (bare && !v.all.length && !v.examples.length) return null;
   if (!v.all.length && !v.examples.length) return <div className="sg"><div className="sg-head"><School size={18} /><strong>{v.head}</strong></div></div>;
   return (
     <button type="button" className="sg-head sg-open" onClick={onAll}>
       <School size={18} />
-      <span><strong>{v.head}</strong><small>{v.examples.some((x) => x.tag) ? 'See the colleges, yours first' : 'See the colleges'}</small></span>
+      {bare ? <span><strong>{v.examples.some((x) => x.tag) ? 'See the colleges, yours first' : 'See the colleges'}</strong></span> : <span><strong>{v.head}</strong><small>{v.examples.some((x) => x.tag) ? 'See the colleges, yours first' : 'See the colleges'}</small></span>}
       <ChevronRight size={18} />
     </button>
   );

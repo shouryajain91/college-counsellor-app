@@ -12,7 +12,7 @@ import { RoundRibbon } from './RoundTag';
 const longDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 interface Step { what: string; date?: string; words?: string; tentative?: boolean; big?: boolean }
 
-export function SchemeDates({ s, season, now = new Date(), follow = true }: { s: Scholarship; season: number; now?: Date; follow?: boolean }) {
+export function SchemeDates({ s, season, now = new Date(), follow = true, ribbon = true }: { s: Scholarship; season: number; now?: Date; follow?: boolean; /** Off where the line over it already says it. */ ribbon?: boolean }) {
   const t = roundTag(s, now, season), x = roundFor(s, season), d = schemeDates(s, season, now);
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const running = t.kind === 'soon' || t.kind === 'far' || t.kind === 'open';
@@ -38,7 +38,7 @@ export function SchemeDates({ s, season, now = new Date(), follow = true }: { s:
   if (!steps.length && !lines.length && x?.r.state === 'varies') lines.push("Each state prints its own dates, so go by your state's scholarship page.");
   return (
     <section className={`rd-box rd-box-${t.kind}`}>
-      <RoundRibbon s={s} season={season} now={now} bare />
+      {ribbon && <RoundRibbon s={s} season={season} now={now} bare />}
       {steps.length > 0 && (
         <>
           <p className="sd-for">Dates for joining college in {seasonWords(season)}</p>

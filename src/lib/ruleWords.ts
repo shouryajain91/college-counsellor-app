@@ -107,3 +107,55 @@ function wordsOf(cond: Cond, p: Profile, ctx?: CondCtx): Rule {
     default: return { name, need: text ?? YES[field] ?? checkCond(cond, p, ctx).why };
   }
 }
+
+/** Whose child a scheme is for, from the words of its rule. */
+const WORK: [RegExp, string][] = [
+  [/freedom fighter/i, "Freedom fighter's family"], [/construction/i, "Construction worker's child"], [/fisher|fishes/i, 'Fishing family'], [/sanitation|cleaning work|sanitary/i, "Sanitation worker's child"],
+  [/beedi|\bmine\b/i, "Beedi, cine or mine worker's child"], [/driver|drives/i, "Driver's child"], [/unorgani[sz]ed/i, "Unorganised worker's child"], [/weaver|artisan/i, "Weaver or artisan's child"], [/RPF|RPSF/, "Railway police staff's child"],
+  [/factory|industrial|labour welfare|shop/i, "Factory or shop worker's child"], [/motor transport/i, "Transport worker's child"], [/tractor/i, "Tractor mechanic's child"], [/CM-KISAN|farmer|farming/i, "Farmer's child"], [/disabled|disability|widowed/i, 'A parent who is disabled or widowed'],
+  [/not in government/i, 'Parents not in government jobs'],
+];
+
+/** What a rule says in a few words that stand on their own ("Girls", "Income up to ₹8 lakh"), or null when it takes a sentence. */
+function shortly(cond: Cond, p: Profile, ctx?: CondCtx): string | null {
+  const { need } = ruleOf(cond, p, ctx), bare = need.replace(/ \((?:[^()]|\([^()]*\))*\)/g, '').trim(), few = (n: number) => (bare.length <= n && !/[;]/.test(bare) ? bare : null);
+  switch (cond[0]) {
+    case 'gender': return cap(bare);
+    case 'category': return few(34) && cap(bare);
+    case 'income_inr': return `Income ${bare.replace(/ a year$/, '')}`;
+    case 'income_rule': return 'Family income limit';
+    case 'class12_pct': return few(34) && /\d/.test(bare) ? `${cap(bare)} in Class 12` : 'Class 12 passed';
+    case 'prev_exam_pct': return few(34) && /\d/.test(bare) ? `${cap(bare)} in your last exam` : null;
+    case 'class12_pcm_pct': return few(34) ? `${cap(bare)} in Physics, Chemistry and Maths` : null;
+    case 'class10_pct': return few(34) ? `${cap(bare)} in Class 10` : null;
+    case 'class12_board_percentile':
+    case 'class12_percentile': return few(20) ? `${cap(bare)} of your Class 12 board` : null;
+    case 'disability_pct':
+    case 'disability':
+    case 'disability_type': return cond[2] && cond[2] !== 40 ? `Disability of ${cond[2]}% or more` : 'Students with a disability';
+    case 'rank':
+    case 'percentile': return cond[1] ? `${cond[1]} ${cond[0]} ${bare}` : null;
+    case 'domicile_state': return few(34) && !/such as/.test(bare) ? `From ${bare}` : `From ${bare.replace(/,? such as.*$/, '')}`;
+    case 'course': return few(30) ? cap(bare) : 'Some courses only';
+    case 'defence_ward': return 'Defence or police family';
+    case 'orphan': case 'parent_loss': return 'Lost a parent';
+    case 'single_girl_child': return 'Only girl child';
+    case 'first_graduate': return 'First graduate in the family';
+    case 'nfsa_card': case 'bpl_card': return few(24) ? cap(bare.replace(/^an? /, '')) : 'Ration card';
+    case 'parent_work': case 'labour_card': case 'farmer_family': return WORK.find(([re]) => re.test(need))?.[1] ?? null;
+    case 'community': case 'religion': case 'minority': return few(34) ? cap(bare) : 'Some communities only';
+    case 'govt_school': return 'Government school';
+    case 'sports': return 'Sports record';
+    default: return null;
+  }
+}
+/** The rules most students are ruled in or out by come first. */
+const FIRST = ['gender', 'category', 'community', 'religion', 'minority', 'disability_pct', 'disability', 'disability_type', 'defence_ward', 'orphan', 'parent_loss', 'single_girl_child', 'parent_work', 'labour_card', 'farmer_family', 'domicile_state', 'income_inr', 'income_rule', 'rank', 'percentile', 'class12_pct', 'class12_pcm_pct', 'class12_board_percentile', 'class12_percentile', 'prev_exam_pct', 'class10_pct', 'course'];
+/** Who a scholarship is for in one line: its main rules, and how many more there are. */
+export function briefOf(conds: Cond[], p: Profile, ctx?: CondCtx, most = 3): string {
+  const at = (c: Cond) => { const i = FIRST.indexOf(c[0]); return i < 0 ? FIRST.length : i; };
+  const said = [...new Set([...conds].sort((a, b) => at(a) - at(b)).map((c) => shortly(c, p, ctx)).filter((x): x is string => !!x))].slice(0, most);
+  if (said.length) return said.join(' · ');
+  const r = conds.length ? ruleOf(conds[0], p, ctx) : null;
+  return r ? `${r.name}: ${r.need}` : 'No conditions listed';
+}

@@ -13,7 +13,7 @@ import { joinYear, seasonChoices, seasonFor, seasonWords, withClass } from '../l
 import { checkCond, lastingNote, roundOf, roundTag, unsaid } from '../lib/scholarships';
 import { freshState, getState, setState } from '../lib/store';
 import { phoneOnly, saveAll, shareable } from '../lib/private';
-import { band, ruleOf } from '../lib/ruleWords';
+import { band, briefOf, ruleOf } from '../lib/ruleWords';
 import { GIVER_WORD, giverOf } from '../components/GiverMark';
 import { IncomeInput } from '../components/IncomeInput';
 import { incomeBand, incomeDigits, incomeSaid, moneyWords, pickIncome, typeIncome, withCommas } from '../lib/income';
@@ -402,6 +402,15 @@ describe('a rule in words', () => {
     expect(say(cond('family_limit', { text: 'at most two children per family' }))).toBe('Children per family: at most two children');
     expect(say(cond('hosteller', { text: 'yes, in a hostel attached to the college' }))).toBe('Where you stay: in a hostel attached to the college');
     expect(band(51, 200, '', Infinity)).toBe('51 to 200');
+  });
+});
+
+describe('who can get it, in one line', () => {
+  it('puts the main rules first and stays short', () => {
+    expect(briefOf([cond('course', { text: 'BE/BTech, engineering' }), cond('income_inr', { max: 800000 }), cond('gender', { text: 'female' }), cond('admission_route', { text: 'merit seat' })], student())).toBe('Girls · Income up to ₹8 lakh · BE/BTech, engineering');
+    expect(briefOf([cond('parent_work', { text: 'a parent is a registered construction worker' }), cond('class12_pct', { min: 60 })], student())).toBe("Construction worker's child · At least 60% in Class 12");
+    expect(briefOf([cond('local_area', { text: 'Permanent resident of Assam' })], student())).toBe('Place: Permanent resident of Assam');
+    expect(briefOf([], student())).toBe('No conditions listed');
   });
 });
 
