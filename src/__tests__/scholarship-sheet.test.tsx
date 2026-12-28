@@ -52,7 +52,9 @@ describe('the sheet', () => {
     const h = text(renderToString(<SchemeSheet l={checkScheme(s, p)!} p={p} onClose={() => {}} onAnswer={() => {}} />));
     expect(h).toContain('Courses|Any course after Class 10 or 12|');
     expect(h).toContain('For how long|Paid every year of the course|Good to know|Bring your own form|It comes late');
-    expect(h).not.toContain('Course:');
+    // The whole course rule opens under its own tile, never under who can get it.
+    expect(h.split('|Courses|')[0]).not.toContain('Course:');
+    expect(h.split('|Courses|')[1].split('|Dates|')[0]).toContain('Course:');
     expect(giveSub(eng)).toBe('');
     expect(giveSub(tierOf('PCM 85% or more: CSE, AI&DS', 'CSE (all kinds) or AI&DS branches only'))).toBe('For: PCM 85% or more');
     expect(plainCourses('BE/BTech, engineering; MBBS, BDS; LLB, law')).toBe('Engineering, MBBS, BDS, law');
