@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import also from '../data/college-also.json';
 import raw from '../data/joined.json';
 import { onCurrentPages, pageOf } from '../lib/joined';
+import { noCutoffYet } from '../lib/pool';
 import { freshState } from '../lib/store';
-import type { AppState, Profile } from '../lib/types';
+import { STREAM_IDS } from '../lib/streams';
+import type { AppState, College, Profile } from '../lib/types';
 
 const [goneText, stays] = Object.entries(raw)[0];
 const gone = Number(goneText);
@@ -28,5 +31,18 @@ describe('colleges joined into one page', () => {
     const s = { ...freshState(), shortlist: [5, 7] };
     expect(onCurrentPages(s).shortlist).toBe(s.shortlist);
     expect(pageOf(5)).toBe(5);
+  });
+});
+
+describe('a college joined from pages in two streams', () => {
+  it('is listed in both streams', () => {
+    for (const [id, streams] of Object.entries(also as Record<string, string[]>)) {
+      const c = { id: Number(id) } as College;
+      for (const s of streams) {
+        expect(STREAM_IDS).toContain(s);
+        expect(noCutoffYet(c, s)).toBe(true);
+      }
+      expect(noCutoffYet(c, 'Medical')).toBe(false);
+    }
   });
 });

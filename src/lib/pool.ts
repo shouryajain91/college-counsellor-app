@@ -1,4 +1,5 @@
 import { nirfSortKey } from './nirf';
+import alsoRaw from '../data/college-also.json';
 import listedRaw from '../data/college-streams.json';
 import { cutoffsByCollege, data, EXAM_INPUTS } from './data';
 import { fmtNum } from './format';
@@ -11,6 +12,10 @@ export const NOUN: Record<string, string> = { Engineering: 'engineering', Medica
 /** Every college in college-finder, by id: the stream it belongs to (built from data/raw/college-streams.json). */
 const listed = listedRaw as Record<string, string>;
 
+/** Other streams a college teaches too: set when its pages in two streams were joined into one (src/data/college-also.json). */
+const also = alsoRaw as Record<string, string[]>;
+const isListed = (id: number, stream: string) => listed[id] === stream || (also[id] ?? []).includes(stream);
+
 /** The stream college-finder puts a college in, if any. */
 export const listedStream = (id: number): string | undefined => listed[id];
 
@@ -18,11 +23,11 @@ export const listedStream = (id: number): string | undefined => listed[id];
 export const hasStreamCutoff = (c: College, stream: string) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream as never));
 
 /** True when the college is in this stream but no cutoff is known for it yet, so lists can say so. */
-export const noCutoffYet = (c: College, stream: string) => listed[c.id] === stream && !hasStreamCutoff(c, stream);
+export const noCutoffYet = (c: College, stream: string) => isListed(c.id, stream) && !hasStreamCutoff(c, stream);
 
 /** Colleges in this stream: those with at least one cutoff on its routes, and every college college-finder puts in it. */
 export function streamPool(stream: string): College[] {
-  return data.colleges.filter((c) => hasStreamCutoff(c, stream) || listed[c.id] === stream);
+  return data.colleges.filter((c) => hasStreamCutoff(c, stream) || isListed(c.id, stream));
 }
 
 /** The stream's colleges, best NIRF first. */
