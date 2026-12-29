@@ -1,6 +1,7 @@
 // Live data from the college-finder database (Supabase), read-only.
 // The publishable key is meant to ship inside apps: the database's access rules only let it read
 // public reference columns of colleges, cutoffs, exams and scholarships, and nothing about students.
+import type { KindRule, Owner } from './types';
 import type { AcceptedExam } from './accepted';
 import { parseRoutes, type AdmissionRoute } from './howIn';
 import { resetNirf, setLiveNirf, type NirfRow } from './nirf';
@@ -16,7 +17,7 @@ export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
 // v6 (26 Dec): a copy saved before build 91 had no scheme links, and a copy before this build no college coverage.
 // v8 (29 Dec): a copy saved before the scholarship dates, steps, counts and plain lines went live has none of them.
-const CACHE_KEY = 'cc-live-v8';
+const CACHE_KEY = 'cc-live-v9';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
@@ -181,6 +182,7 @@ interface CollegeRow {
 }
 // The server does not share ownership; keep what the bundled list knows (government medical colleges, design and law schools).
 const ownershipOf = new Map(bundled.colleges.filter((c) => c.ownership).map((c) => [c.id, c.ownership]));
+const bundledById = new Map(bundled.colleges.map((c) => [c.id, c]));
 const n = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 export function toCollege(r: CollegeRow): College {
   const name = (r.name ?? '').replace(/\s+/g, ' ').replace(/`/g, "'").trim();
@@ -192,6 +194,25 @@ export function toCollege(r: CollegeRow): College {
     salaryLpa: n(r.median_salary_lpa), placementPct: pl == null ? null : Math.min(100, pl),
     fee4yLakh: n(r.fee_4yr_lakh), ownership: ownershipOf.get(r.id) ?? null, kind: kindOf(name),
   };
+}
+
+interface OwnRow { own: string; tech: boolean | null; ids: number[] }
+/** Who runs each college (College.own), kept on the server as one row for each kind with its colleges. */
+export function applyOwn(colleges: College[], rows: OwnRow[]): void {
+  const byId = new Map(colleges.map((c) => [c.id, c]));
+  for (const r of rows) {
+    if (!/^[CGSAPU]$/.test(r.own ?? '') || !Array.isArray(r.ids)) continue;
+    for (const id of r.ids) { const c = byId.get(id); if (c) { c.own = r.own as Owner; if (r.tech) c.tech = true; } }
+  }
+}
+/** Optional: without it, colleges keep the kind the bundled list gives them. */
+export async function addOwn(f: Fetch, colleges: College[], signal?: AbortSignal) {
+  try {
+    applyOwn(colleges, await getAll<OwnRow>(f, 'college_own_groups?select=own,tech,ids&order=own,tech', signal));
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    for (const c of colleges) { const b = bundledById.get(c.id); if (b?.own) c.own = b.own; if (b?.tech) c.tech = true; }
+  }
 }
 
 /** Fee labels kept beside each college: how sure the fee is, the years it covers, where it comes from, and, for
@@ -292,9 +313,11 @@ export function toScholarship(r: ScholarshipRow): Scholarship | null {
 
 interface CoverageRow {
   scheme_id: number; scope: string; who: string | null; not_who: string | null; study: string | null; apply: string | null; note: string | null;
-  outside: boolean | null; yes_ids: number[] | null; no_ids: number[] | null; ask_ids: number[] | null;
+  outside: boolean | null; kinds?: unknown; yes_ids: number[] | null; no_ids: number[] | null; ask_ids: number[] | null;
   url: string | null; url_official: boolean | null; list_url: string | null; relax: unknown; checked_on: string | null;
 }
+const toKinds = (x: unknown): KindRule[] => (Array.isArray(x) ? x : []).filter((r): r is KindRule => !!r && (r.fit === 'yes' || r.fit === 'no')
+  && (r.o == null || typeof r.o === 'string') && (r.s == null || Array.isArray(r.s)) && (r.name == null || typeof r.name === 'string'));
 const ids = (x: unknown): number[] => (Array.isArray(x) ? x.filter((n): n is number => typeof n === 'number') : []);
 export function toCoverage(r: CoverageRow): Coverage | null {
   if (!['any', 'kind', 'list', 'closed'].includes(r.scope) || !r.who) return null;
@@ -304,6 +327,8 @@ export function toCoverage(r: CoverageRow): Coverage | null {
   if (r.apply) c.apply = r.apply;
   if (r.note) c.note = r.note;
   if (r.outside) c.outside = true;
+  const kinds = toKinds(r.kinds);
+  if (kinds.length) c.kinds = kinds;
   if (isUrl(r.url)) { c.url = r.url.trim(); c.urlOfficial = r.url_official !== false; }
   if (isUrl(r.list_url)) c.listUrl = r.list_url.trim();
   if (Array.isArray(r.relax)) c.relax = r.relax.filter((x): x is { field: string; category: string; min: number } => !!x && typeof x.field === 'string' && typeof x.category === 'string' && typeof x.min === 'number');
@@ -315,7 +340,7 @@ export function toCoverage(r: CoverageRow): Coverage | null {
  *  schemes show as before. */
 export async function addCoverage(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
   try {
-    const rows = await getAll<CoverageRow>(f, 'scholarship_coverage?select=scheme_id,scope,who,not_who,study,apply,note,outside,yes_ids,no_ids,ask_ids,url,url_official,list_url,relax,checked_on&order=scheme_id', signal);
+    const rows = await getAll<CoverageRow>(f, 'scholarship_coverage?select=scheme_id,scope,who,not_who,study,apply,note,outside,kinds,yes_ids,no_ids,ask_ids,url,url_official,list_url,relax,checked_on&order=scheme_id', signal);
     const byId = new Map(rows.map((r) => [r.scheme_id, toCoverage(r)]));
     for (const s of scholarships) { const c = byId.get(s.id); if (c) s.cover = c; }
   } catch (err) {
@@ -515,6 +540,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     colleges.push(...got.map(toCollege).filter((c) => c.name));
   }
   await addFees(f, colleges, signal);
+  await addOwn(f, colleges, signal);
   const known = new Set(colleges.map((c) => c.id));
   const nirf = await fetchNirf(f, signal);
   return {
@@ -758,6 +784,7 @@ export async function ensureColleges(ids: number[], f: Fetch = fetch): Promise<v
     const rows = await getJson<CollegeRow[]>(f, `colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&id=${q(inList(missing))}`);
     const got = rows.map(toCollege).filter((c) => c.name);
     await addFees(f, got);
+    await addOwn(f, got);
     for (const c of got) { fetchedForChat.set(c.id, c); data.colleges.push(c); collegeById.set(c.id, c); }
   } catch { /* offline: the chat shows the name without the page */ }
 }

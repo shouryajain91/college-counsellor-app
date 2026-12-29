@@ -26,6 +26,7 @@ import { admissionGuide, directColleges, modeShort, type DirectCollege } from '.
 import { fullName, matchesCollege, shortName } from '../lib/names';
 import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
+import { runByGovt, runPrivately } from '../lib/owner';
 export { NOUN, noMatchReason, streamPool };
 
 type CollegesProps = { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string };
@@ -369,8 +370,8 @@ type Sort = 'nirf' | 'fee' | 'salary' | 'chance';
 const SORTS: { v: Sort; label: string }[] = [{ v: 'chance', label: 'My chances' }, { v: 'nirf', label: 'NIRF rank' }, { v: 'fee', label: 'Lowest fees' }, { v: 'salary', label: 'Highest salary' }];
 
 function kindMatch(c: College, kind: string) {
-  if (kind === 'Government') return c.kind === 'Government' || c.ownership === 'Public/Government';
-  if (kind === 'Private') return c.kind === 'Private' || c.ownership === 'Private';
+  if (kind === 'Government') return c.kind === 'Government' || runByGovt(c);
+  if (kind === 'Private') return runPrivately(c);
   return c.kind === kind;
 }
 

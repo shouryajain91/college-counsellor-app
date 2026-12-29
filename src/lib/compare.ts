@@ -11,6 +11,7 @@ import { branchCut, branchName, cutsFromCourses, cutsFromRows, inSameGroup, pick
 import { routeInStream, routeStream, streamInfo, streamOf } from './streams';
 import { data } from './data';
 import type { Chance, Course, Profile, Unit } from './types';
+import { ownerWords } from './owner';
 
 export const MAX_COMPARE = 3;
 
@@ -98,7 +99,7 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
   rows.push({ key: 'seats', label: 'Seats a year', cells: seats.map((s) => (s != null ? fmt(s) : 'Not known')), best: bestOf(seats, 'high') });
 
   rows.push({ key: 'place', label: 'City, state', cells: cols.map((c) => `${c!.city}, ${c!.state}`), best: [] });
-  rows.push({ key: 'owner', label: 'Ownership', cells: cols.map((c) => c!.ownership ?? c!.kind ?? 'Not known'), best: [] });
+  rows.push({ key: 'owner', label: 'Ownership', cells: cols.map((c) => ownerWords(c!) ?? c!.kind ?? 'Not known'), best: [] });
 
   // The profile has a home state but no home town, so distance is from the nearest listed city in that state.
   const pts = p.homeState ? placePoints(p.homeState, data.colleges) : [];

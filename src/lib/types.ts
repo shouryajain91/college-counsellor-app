@@ -7,6 +7,12 @@ export interface College {
   id: number; name: string; city: string; state: string; tier: string;
   nirf: number | null; nirfBand: string | null; salaryLpa: number | null; placementPct: number | null;
   fee4yLakh: number | null; ownership: string | null; kind: string;
+  /** Who runs it, from the government's college list (db table college_own): C central government, G state government,
+   *  S government or aided but not known which, A government-aided, P private, U private or deemed university.
+   *  Missing where not known. */
+  own?: Owner;
+  /** An engineering college affiliated to a state university, so one the technical council (AICTE) approves. */
+  tech?: true;
   /** How sure the fee is: the college's or counselling body's own figure, a figure listed online, or an estimate from
    *  similar colleges nearby. Missing on older data, which shows the fee as before. */
   feeConf?: FeeConf;
@@ -19,6 +25,7 @@ export interface College {
   /** Tuition alone, in rupees a year, when the college or its fee regulator publishes it. Most fee waivers are a share of this. */
   tuitionYear?: number;
 }
+export type Owner = 'C' | 'G' | 'S' | 'A' | 'P' | 'U';
 export type FeeConf = 'official' | 'listed' | 'estimate';
 export interface Route { name: string; unit: Unit; year: number }
 /** a = most lenient branch closing, m = typical (median) branch closing, s = closing for the stream's headline programme (e.g. Computer Science).
@@ -87,12 +94,18 @@ export interface Coverage {
   /** A state scheme that also pays for study outside the state. */
   outside?: boolean;
   yes: number[]; no: number[]; ask: number[];
+  /** For scope kind: which kinds of college it covers. A college no line fits is still to ask. */
+  kinds?: KindRule[];
   /** The official notice or page, and whether it is official. Takes the place of the scheme's own url. */
   url?: string; urlOfficial?: boolean; listUrl?: string;
   /** Lower marks for some categories, e.g. 55% instead of 60% for SC/ST. */
   relax?: { field: string; category: string; min: number }[];
   checkedOn?: string;
 }
+/** One line of a scheme's rules on kinds of college; the first line that fits a college settles it. o: owner letters (College.own),
+ *  t: an AICTE-approved college, s: streams in lower case, nirf: has a NIRF rank, name: a word in the college's name.
+ *  at: a state scheme's line counts in its own state unless this says outside it, or both. */
+export interface KindRule { fit: 'yes' | 'no'; o?: string; t?: 1; s?: string[]; nirf?: 1; name?: string; at?: 'out' | 'all' }
 export interface Dataset {
   snapshot: string; source: string; colleges: College[]; routes: Route[]; cutoffs: Cutoff[];
   exams: Exam[]; events: CalEvent[]; scholarships: Scholarship[];

@@ -19,9 +19,9 @@ export interface CoverSummary {
   examples: CoveredCollege[];
 }
 
-/** Rules that take in government (and perhaps aided) colleges only. Which college is one isn't known for most, so no count is given. */
-const governmentOnly = (v: Coverage) => v.scope === 'kind' && !v.yes.length && /\bgovernment\b/i.test(v.who) && !/private|self-financ|unaided|any college|affiliated institutions|NIRF|accredited/i.test(v.who);
-const isGovernment = (c: College) => c.ownership === 'Public/Government' || /\b(government|govt)\b|\b(indian|national) institute of technology\b/i.test(c.name);
+/** Rules that take in government (and perhaps aided) colleges only. For those without kind rules, which college is one isn't known, so no count is given. */
+const governmentOnly = (v: Coverage) => v.scope === 'kind' && !v.yes.length && !v.kinds && /\bgovernment\b/i.test(v.who) && !/private|self-financ|unaided|any college|affiliated institutions|NIRF|accredited/i.test(v.who);
+const isGovernment = (c: College) => (c.own ? 'CGS'.includes(c.own) : c.ownership === 'Public/Government' || /\b(government|govt)\b|\b(indian|national) institute of technology\b/i.test(c.name));
 const STREAM_WORDS: Record<Stream, RegExp> = {
   Engineering: /engineering|b\.?\s?tech|technical|professional (course|degree|program)|\bSTEM\b|technology/i, Medical: /medic|mbbs|\bbds\b|professional (course|degree|program)/i, Design: /design|professional (course|degree|program)/i,
   Law: /\blaw\b|professional (course|degree|program)/i, Sciences: /scien|\bb\.?sc\b|general degree|\bSTEM\b|three-year/i, Commerce: /commerce|\bb\.?com\b|\bbba\b|management|business|general degree|three-year/i,

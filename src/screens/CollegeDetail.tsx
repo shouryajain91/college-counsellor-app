@@ -43,6 +43,7 @@ import { collegeFacts, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
+import { ownerWords } from '../lib/owner';
 
 const UNIT_LABEL: Record<Unit, string> = {
   rank: 'Closing rank', pct: 'Closing percentile', mark: 'Closing mark', score390: 'Closing score', score250: 'Closing score', score400: 'Closing score',
@@ -195,7 +196,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         <div className="cp-hero">
           <div className="cp-pills">
             {c.kind !== 'Other' && <Badge tone="blue">{c.kind}</Badge>}
-            {c.ownership && <Badge>{c.ownership}</Badge>}
+            {ownerWords(c) && ownerWords(c) !== c.kind && <Badge>{ownerWords(c)}</Badge>}
             {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
             {listed && <Badge tone="red"><Heart size={11} fill="currentColor" /> Shortlisted</Badge>}
             <ApplicationPill cid={id} />

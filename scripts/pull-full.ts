@@ -4,7 +4,7 @@
 // scripts/build-data.mjs bundles the sample as before. Run: npx vite-node scripts/pull-full.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { EXAM_INPUTS } from '../src/lib/data';
-import { addAbout, addAwards, addCoverage, addHowTo, addRounds, aggregateCutoffs, applyFees, FEE_SELECT, LIVE_KEY, LIVE_URL, toCollege, toEvent, toExam, toScholarship, type CutoffRow, type FeeRow } from '../src/lib/live';
+import { addAbout, addAwards, addCoverage, addHowTo, addOwn, addRounds, aggregateCutoffs, applyFees, FEE_SELECT, LIVE_KEY, LIVE_URL, toCollege, toEvent, toExam, toScholarship, type CutoffRow, type FeeRow } from '../src/lib/live';
 import type { CalEvent, Route, Scholarship, Unit } from '../src/lib/types';
 
 const PAGE = 1000;
@@ -64,6 +64,9 @@ try {
 } catch {
   console.log('no fee labels on the server yet; fees stay as they were');
 }
+
+// Who runs each college, for the schemes that cover only some kinds of college.
+await addOwn(fetch, colleges);
 
 const catFilter = inList(CATS.flatMap((k) => [k, `${k}|H`, `${k}|O`, `${k}|S`]));
 const routes: Route[] = [];

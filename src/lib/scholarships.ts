@@ -1,7 +1,8 @@
 import { collegeById, cutoffsByCollege, data, stateName } from './data';
+import { listedStream } from './pool';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import { seasonFor, seasonWords } from './season';
-import type { College, Cond, Profile, Round, Scholarship, Tier } from './types';
+import type { College, Cond, KindRule, Profile, Round, Scholarship, Tier } from './types';
 import { FIELD_WORDS } from './schemeWords';
 import { incomeSaid } from './income';
 import { bcListFits, boardFits, communityFits, familyFits, incomeFits, isBcListWord, isMinorityWord, areaFits, isNote, NOTE_FIELDS, outsideStates, relativeFits, sportsFits, stateListFits, talentFits, workerFits } from './personalRules';
@@ -380,6 +381,21 @@ export function evalTier(tier: Tier, p: Profile, ctx?: CondCtx): TierResult {
 /** Whether a government or trust scheme covers this college, by its official rules (lib/types Coverage):
  *  yes, no, or ask (the rules name a kind of college, and we don't know whether this one is it). Null when the data
  *  holds no coverage for the scheme, or it is a college's own scheme. */
+/** What the scheme's rules on kinds of college say of this one: the first line that fits it. Null when none does, or when
+ *  the line needs something we don't know of the college. */
+function kindFit(rules: KindRule[] | undefined, c: College, away: boolean): 'yes' | 'no' | null {
+  const stream = listedStream(c.id)?.toLowerCase();
+  for (const r of rules ?? []) {
+    if (r.at !== 'all' && away !== (r.at === 'out')) continue;
+    if (r.o && !(c.own && r.o.includes(c.own))) continue;
+    if (r.t && !c.tech) continue;
+    if (r.s && !(stream && r.s.includes(stream))) continue;
+    if (r.nirf && c.nirf == null) continue;
+    if (r.name && !c.name.toLowerCase().includes(r.name)) continue;
+    return r.fit;
+  }
+  return null;
+}
 export type CoverFit = 'yes' | 'no' | 'ask';
 export function coverageAt(s: Scholarship, c: College): CoverFit | null {
   const v = s.cover;
@@ -387,11 +403,12 @@ export function coverageAt(s: Scholarship, c: College): CoverFit | null {
   if (v.scope === 'closed') return 'no';
   if (v.no.includes(c.id)) return 'no';
   if (v.yes.includes(c.id)) return 'yes';
+  const away = s.level === 'state' && !!s.state && stateName(c.state) !== stateName(s.state);
+  if (away && !v.outside) return 'no';
+  const kind = v.scope === 'kind' && !v.ask.includes(c.id) ? kindFit(v.kinds, c, away) : null;
+  if (kind) return kind;
   // A state scheme that pays for study elsewhere: outside the state only the colleges its rules name are sure.
-  if (s.level === 'state' && s.state && stateName(c.state) !== stateName(s.state)) {
-    if (!v.outside) return 'no';
-    return v.scope === 'any' ? 'yes' : v.scope === 'list' && !v.ask.includes(c.id) ? 'no' : 'ask';
-  }
+  if (away) return v.scope === 'any' ? 'yes' : v.scope === 'list' && !v.ask.includes(c.id) ? 'no' : 'ask';
   if (v.scope === 'any') return 'yes';
   if (v.scope === 'list') return v.ask.includes(c.id) ? 'ask' : 'no';
   return 'ask';

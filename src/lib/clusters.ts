@@ -4,6 +4,7 @@ import { nirfSortKey } from './nirf';
 import { cutoffsByCollege, routeByName, ROUTE_EXAM } from './data';
 import { fmtNum } from './format';
 import { kmFrom, NEAR_KM, placePoints } from './geo';
+import { runByGovt, runPrivately } from './owner';
 import { streamPool } from './pool';
 import { routeInStream, streamInfo, streamOf, type Stream } from './streams';
 import { rowView } from './cutoffs';
@@ -12,8 +13,8 @@ import type { College, Cutoff, Profile } from './types';
 
 export interface Cluster { key: string; title: string; note?: string; colleges: College[]; km?: Map<number, number> }
 
-const isGovt = (c: College) => c.ownership === 'Public/Government' || ['IIT', 'NIT', 'IIIT', 'IISc', 'IISER', 'NID', 'NIFT', 'NLU', 'AIIMS', 'Government'].includes(c.kind);
-const isPrivate = (c: College) => c.kind === 'Private' || c.ownership === 'Private';
+const isGovt = (c: College) => runByGovt(c) || ['IIT', 'NIT', 'IIIT', 'IISc', 'IISER', 'NID', 'NIFT', 'NLU', 'AIIMS', 'Government'].includes(c.kind);
+const isPrivate = runPrivately;
 
 /** Streams where students choose on placements. For law, design and sciences, other things matter more. */
 export const placementsMatter = (stream: Stream) => stream === 'Engineering' || stream === 'Commerce';
