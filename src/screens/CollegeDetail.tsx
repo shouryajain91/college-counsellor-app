@@ -18,6 +18,7 @@ import { listedStream } from '../lib/pool';
 import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from '../lib/admission';
 import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships';
 import { getState, useStore } from '../lib/store';
+import { useKept, useTabJumps } from '../lib/visit';
 import type { Unit } from '../lib/types';
 import { routeStream, streamOf, wantsHeadline } from '../lib/streams';
 import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
@@ -53,11 +54,6 @@ const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Oth
 
 type Tab = 'overview' | 'cutoffs' | 'admissions';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['cutoffs', 'Cutoffs'], ['admissions', 'Admissions']];
-/** The tab and exam open on each college page. Kept outside the page, which redraws when the student comes back from
- *  another screen, so they land where they were (Shourya's rule, 14 Dec: bring the student back to the first view). */
-const openTab = new Map<number, Tab>();
-const openCut = new Map<number, string>();
-
 /** The exam a cutoff route belongs to ("JoSAA (NIT/IIIT/GFTI)" is JEE Main). */
 const examOfRoute = (route: string) => ROUTE_EXAM.get(route) ?? route.replace(/ \(.*\)$/, '');
 
@@ -65,9 +61,12 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const nav = useNav();
   const [scoreOpen, setScoreOpen] = useState(false);
   const [feeOpen, setFeeOpen] = useState(false);
-  const [tab, setTabState] = useState<Tab>(() => openTab.get(id) ?? 'overview');
-  const [cut, setCutState] = useState<string | null>(() => openCut.get(id) ?? null);
+  // The tab and exam open here. Kept for Back, so the student lands where they were (Shourya's rule, 14 Dec: bring the
+  // student back to the first view); a page opened by a link starts on its first tab (30 Dec).
+  const [tab, openTab] = useKept<Tab>('tab', 'overview');
+  const [cut, setCut] = useKept<string | null>('cut', null);
   const tabsTop = useRef<HTMLDivElement>(null);
+  const jumps = useTabJumps<Tab>(tab, openTab, () => tabsTop.current?.scrollIntoView?.({ block: 'start' }));
   const s = useStore((x) => x);
   // Read every course's closing for this college, so each number can name its exact course.
   useLiveStatus();
@@ -157,19 +156,18 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const predExam = pred ? examOfRoute(pred.route) : null;
   const cutSel = cut && (cutExams.includes(cut) || emptyExams.includes(cut)) ? cut : (predExam && cutExams.includes(predExam) ? predExam : cutExams[0] ?? null);
 
-  const setTab = (t: Tab) => {
-    openTab.set(id, t);
-    setTabState(t);
+  const pickTab = (t: Tab) => {
+    jumps.pick(t);
     // Switching tabs from far down the page: start the new tab at its top.
     const el = tabsTop.current;
     if (el && typeof el.getBoundingClientRect === 'function' && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
   };
-  const setCut = (e: string) => { openCut.set(id, e); setCutState(e); };
+  // A link in the page that leads to another tab opens it at its start; Back returns to the spot it was tapped on.
+  const setTab = (t: Tab) => jumps.jump(t);
   const toCutoffs = (exam?: string | null) => { if (exam && cutExams.includes(exam)) setCut(exam); setTab('cutoffs'); };
   const toFees = () => {
     setFeeOpen(false);
-    setTab('overview');
-    setTimeout(() => document.getElementById(`cp-fees-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    jumps.jump('overview', () => document.getElementById(`cp-fees-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
   const follow = () => {
@@ -222,7 +220,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         <div ref={tabsTop} className="cp-tabs-top" />
         <div className="cp-tabs" role="tablist" aria-label={`${short} details`}>
           {TABS.map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pickTab(k)}>{label}</button>
           ))}
         </div>
 
@@ -565,8 +563,9 @@ function CutTable({ rows, p, predictorOn, picked, word, stream, mainKeys, loadin
 
 /** A search box and filters over every course behind one exam's cutoffs. */
 function CourseSearch({ rows, profile, predictorOn, word }: { rows: Cutoff[]; profile: Profile; predictorOn: boolean; word: string }) {
-  const [q, setQ] = useState('');
-  const [onlyMine, setOnlyMine] = useState(false);
+  const at = rows[0]?.r ?? ''; // one search box per exam
+  const [q, setQ] = useKept(`course-q:${at}`, '');
+  const [onlyMine, setOnlyMine] = useKept(`course-mine:${at}`, false);
   if (!rows.some((r) => rowView(r).courses.length)) return null;
   const picked = pickedBranches(profile);
   return (

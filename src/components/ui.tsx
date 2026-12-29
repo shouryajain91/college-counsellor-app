@@ -1,18 +1,28 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, Check, CircleAlert, ExternalLink, Info, Lock, Minus, Sparkles, X } from 'lucide-react';
 import { hostOf } from '../lib/sources';
+import { useBackStep } from '../lib/visit';
 import type { Chance } from '../lib/types';
 import { CHANCE_LABEL, type Reason } from '../lib/why';
 
 export type Screen =
   | { name: 'home' } | { name: 'colleges'; mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string } | { name: 'college'; id: number; from?: 'chat' | 'alerts' }
   | { name: 'exams' } | { name: 'exam'; exam: string; from?: 'chat' | 'alerts' } | { name: 'scholarships'; from?: 'chat' | 'alerts'; /** Opens this one over the list. */ scheme?: number } | { name: 'alerts' }
-  | { name: 'chat'; prompt?: string; from?: 'alerts'; college?: { id: number; name: string } } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'privacy' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
+  | { name: 'chat'; prompt?: string; from?: 'alerts'; college?: { id: number; name: string }; /** The exam page it was opened from. */ exam?: string } | { name: 'profile'; why?: string } | { name: 'paywall'; reason?: string } | { name: 'admin' } | { name: 'about' } | { name: 'privacy' } | { name: 'serverAdmin' } | { name: 'review' } | { name: 'shortlist' }
   | { name: 'similar'; id: number; route?: string; key?: string } | { name: 'compare' } | { name: 'choices' }
   | { name: 'prep'; from?: 'home' } | { name: 'prepSubject'; subject: string } | { name: 'prepProgress' } | { name: 'prepExams' } | { name: 'prepPapers' } | { name: 'prepImport' }
   | { name: 'prepPractice'; mode: 'daily' | 'chapter' | 'mistakes'; subject?: string; chapter?: string; cls?: '11' | '12' } | { name: 'prepMock' } | { name: 'prepChapters' } | { name: 'domicile' };
 
-export interface Nav { push: (s: Screen) => void; back: () => void; tab: (s: Screen) => void; toast: (msg: string) => void }
+export interface Nav {
+  push: (s: Screen) => void;
+  /** Leaves this screen for the one before it. */
+  back: () => void;
+  tab: (s: Screen) => void; toast: (msg: string) => void;
+  /** The Back arrow: first closes what is open or undoes a jump inside the page (lib/visit.tsx), then goes back. */
+  userBack?: () => void;
+  /** This is a tab opened by a link in another screen, so it shows a Back arrow. */
+  linked?: boolean;
+}
 export const NavContext = createContext<Nav>({ push: () => {}, back: () => {}, tab: () => {}, toast: () => {} });
 export const useNav = () => useContext(NavContext);
 
@@ -20,7 +30,7 @@ export function TopBar({ title, back, right, sub }: { title: string; back?: bool
   const nav = useNav();
   return (
     <header className="topbar">
-      {back && <button className="icon-btn" aria-label="Back" onClick={nav.back}><ArrowLeft size={22} /></button>}
+      {(back || nav.linked) && <button className="icon-btn" aria-label="Back" onClick={nav.userBack ?? nav.back}><ArrowLeft size={22} /></button>}
       <div className="topbar-title"><h1>{title}</h1>{sub && <small>{sub}</small>}</div>
       <div className="topbar-right">{right}</div>
     </header>
@@ -143,6 +153,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [open, onClose]);
+  useBackStep(open, onClose, 1);
   if (!open) return null;
   return (
     <div className="sheet-wrap" onClick={onClose}>

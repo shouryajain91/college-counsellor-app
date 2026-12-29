@@ -1,7 +1,7 @@
 // Scholarships: the check (lib/check.ts). It answers "which ones can I get?" from what the app already knows, sorted by
 // what the student can do about each, and asks one question at a time, only while the answer changes something. Nothing
 // here leaves the screen: a question, a scheme and a college's list all open over it and close back to it.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Building2, CalendarDays, ChevronDown, ChevronRight, CircleHelp, ListChecks, School, Search, Wallet } from 'lucide-react';
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
@@ -25,6 +25,7 @@ import { setState, useStore } from '../lib/store';
 import type { College, Profile, Scholarship } from '../lib/types';
 import { ASKS, askById, AskInput, KeptLine } from './scholarAsk';
 import { SEASON_QUESTION, scoreQuestion, type Question } from './questions';
+import { useKept, useTabJumps } from '../lib/visit';
 
 const GROUPS: { g: Group; title: string; sub?: string }[] = [
   { g: 'sure', title: 'You meet every rule' },
@@ -70,9 +71,9 @@ function SchemeCard({ r, p, where, onOpen }: { r: Row; p: Profile; where?: strin
 }
 
 const FIRST = 3;
-function GroupList({ rows, p, where, onOpen }: { rows: Row[]; p: Profile; where?: (r: Row) => string | null; onOpen: (r: Row) => void }) {
-  const [all, setAll] = useState<Partial<Record<Group, boolean>>>({});
-  const [noOpen, setNoOpen] = useState(false);
+function GroupList({ id = 'list', rows, p, where, onOpen }: { id?: string; rows: Row[]; p: Profile; where?: (r: Row) => string | null; onOpen: (r: Row) => void }) {
+  const [all, setAll] = useKept<Partial<Record<Group, boolean>>>(`${id}-all`, {});
+  const [noOpen, setNoOpen] = useKept(`${id}-no`, false);
   const no = rows.filter((r) => r.group === 'no');
   return (
     <>
@@ -102,27 +103,27 @@ function GroupList({ rows, p, where, onOpen }: { rows: Row[]; p: Profile; where?
 
 type Tab = 'any' | 'mine' | 'find';
 /** Where the student was, kept while the app is open: the screen is drawn again when fresh data arrives. */
-const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean; /** Answered in this sitting. */ done: number; /** The scheme that was open when they went on to a college's page, so Back finds it open again. */ back?: { id: number; c?: number; /** They went from its list of colleges. */ list?: boolean } } = { tab: 'any', q: '', kind: 'all', hidden: false, done: 0 };
+const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; hidden: boolean; /** Answered in this sitting. */ done: number } = { tab: 'any', q: '', kind: 'all', hidden: false, done: 0 };
 /** After this many answers in one sitting the questions fold away, so they never feel like a form. */
 const ENOUGH = 5;
-export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; kept.done = 0; kept.back = undefined; };
+export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; kept.done = 0; };
 
 export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A scheme to open over the list: from an alert or a link. */ open?: number } = {}) {
   const nav = useNav();
   const s = useStore((x) => x);
   const p = s.profile!;
-  const [tab, setTabState] = useState<Tab>(kept.tab);
+  const [tab, setTabState] = useKept<Tab>('tab', kept.tab);
   const setTab = (t: Tab) => { kept.tab = t; setTabState(t); };
+  const jumps = useTabJumps(tab, setTab, () => window.scrollTo(0, 0));
   const [hidden, setHiddenState] = useState(kept.hidden);
   const setHidden = (v: boolean) => { kept.hidden = v; kept.done = 0; setHiddenState(v); };
-  const [scheme, setScheme] = useState<{ id: number; c?: number; list?: boolean } | null>(() => kept.back ?? (open != null ? { id: open } : null));
-  useEffect(() => { kept.back = undefined; }, []);
-  // Opened from Alerts, closing it goes back there; opened by a link, the list stays, and Back won't open it again.
-  const closeScheme = () => { setScheme(null); if (open == null || scheme?.id !== open) return; if (from) nav.back(); else nav.tab({ name: 'scholarships' }); };
-  const [college, setCollege] = useState<number | null>(null);
+  const [scheme, setScheme] = useKept<{ id: number; c?: number; list?: boolean } | null>('scheme', open != null ? { id: open } : null);
+  // The scheme (and its list of colleges) stays open for Back from a college's page. Opened from Alerts, closing it goes back there; opened by a link, the list stays, and Back won't open it again.
+  const closeScheme = () => { setScheme(null); if (from && open != null && scheme?.id === open) nav.back(); };
+  const [college, setCollege] = useKept<number | null>('college', null);
   const [asking, setAsking] = useState<string | null>(null);
   const [score, setScore] = useState<Question | null>(null);
-  const [used, setUsed] = useState(false);
+  const [used, setUsed] = useKept('used', false);
   const [news, setNews] = useState<string | null>(null);
 
   const ownIds = useMemo(() => ownColleges(s, p), [s.shortlist, s.follows.colleges, p.applications]);
@@ -198,9 +199,9 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
         )}
 
         <div className="seg sc-seg">
-          <button className={tab === 'any' ? 'on' : ''} onClick={() => setTab('any')}>Anywhere <em>{v.anywhere.filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
-          <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My colleges <em>{v.colleges.flatMap((x) => x.rows).filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
-          <button className={tab === 'find' ? 'on' : ''} onClick={() => setTab('find')}>Search</button>
+          <button className={tab === 'any' ? 'on' : ''} onClick={() => jumps.pick('any')}>Anywhere <em>{v.anywhere.filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
+          <button className={tab === 'mine' ? 'on' : ''} onClick={() => jumps.pick('mine')}>My colleges <em>{v.colleges.flatMap((x) => x.rows).filter((r) => OPEN_TO_YOU.includes(r.group)).length}</em></button>
+          <button className={tab === 'find' ? 'on' : ''} onClick={() => jumps.pick('find')}>Search</button>
         </div>
 
         {tab === 'any' && (
@@ -225,7 +226,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
                 <small className="muted">Course fee minus the scholarships that are sure or likely for you. Tap a college to see all of them.</small>
               </div>
             )}
-            <CollegeList list={v.colleges} onOpen={setCollege} own={own.length > 0} onFind={() => setTab('find')} />
+            <CollegeList list={v.colleges} onOpen={setCollege} own={own.length > 0} onFind={() => jumps.jump('find')} />
           </>
         )}
 
@@ -234,8 +235,8 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
         <p className="fine">Read the official page before you apply. Amounts and rules can change each year, and the scheme or college decides.</p>
       </div>
 
-      {openC && <CollegeSheet c={openC} p={p} onClose={() => setCollege(null)} onScheme={(id) => setScheme({ id, c: openC.id })} onPage={() => { setCollege(null); nav.push({ name: 'college', id: openC.id }); }} />}
-      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} reach={reach} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : from === 'alerts' && openRow.s.id === open ? 'Back to alerts' : 'Back to scholarships'} onClose={closeScheme} onAnswer={openAsk} listOpen={scheme?.list} onCollege={(id, list) => { kept.back = { ...scheme!, list }; nav.push({ name: 'college', id }); }} />}
+      {openC && <CollegeSheet c={openC} p={p} onClose={() => setCollege(null)} onScheme={(id) => setScheme({ id, c: openC.id })} onPage={() => { nav.push({ name: 'college', id: openC.id }); }} />}
+      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} reach={reach} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : from === 'alerts' && openRow.s.id === open ? 'Back to alerts' : 'Back to scholarships'} onClose={closeScheme} onAnswer={openAsk} listOpen={scheme?.list} onCollege={(id, list) => { setScheme({ ...scheme!, list }); nav.push({ name: 'college', id }); }} />}
       {askNow && (
         <Sheet open onClose={() => setAsking(null)} title={askNow.title(p)}>
           <p className="q-hint">{askNow.why}</p>
@@ -250,7 +251,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
 
 const bestLine = (rows: Row[]) => { const r = rows[0]; return `${giveShort(r.tier, r.s)}: ${nameOf(r.s)}`; };
 function CollegeList({ list, own, onOpen, onFind }: { list: CollegeRows[]; own: boolean; onOpen: (id: number) => void; onFind: () => void }) {
-  const [n, setN] = useState(10);
+  const [n, setN] = useKept('near-n', 10);
   if (!list.length) return <Empty icon={<School size={28} />}>{own ? 'None of your colleges lists a scholarship of its own that fits you yet.' : 'Save a college, or add your exam score, to see which ones have their own scholarships for you.'} <button type="button" className="link" onClick={onFind}>Look one up</button></Empty>;
   const row = (x: CollegeRows) => {
     const open = x.rows.filter((r) => OPEN_TO_YOU.includes(r.group)).length, rest = x.rows.filter((r) => r.group === 'ask' || r.group === 'open').length;
@@ -283,7 +284,7 @@ function CollegeSheet({ c, p, onClose, onScheme, onPage }: { c: College; p: Prof
   return (
     <Sheet open onClose={onClose} title={shortName(c)} footer={<button className="btn btn-primary btn-block" onClick={onClose}>Back to scholarships</button>}>
       <p className="sc-lead">{open ? `You can go for ${open} scholarship${open === 1 ? '' : 's'} here.` : 'Nothing here is open to you for sure yet.'}{theirs.length ? '' : " We haven't found a scholarship of the college's own."}</p>
-      <GroupList rows={rows} p={p} onOpen={(r) => onScheme(r.s.id)} />
+      <GroupList id={`c${c.id}`} rows={rows} p={p} onOpen={(r) => onScheme(r.s.id)} />
       <button type="button" className="link" onClick={onPage}>Open the college page <ChevronRight size={14} /></button>
     </Sheet>
   );
@@ -294,7 +295,7 @@ const PAGE = 15;
 function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) => void; onCollege: (id: number) => void }) {
   const [q, setQ] = useState(kept.q);
   const [kind, setKind] = useState(kept.kind);
-  const [n, setN] = useState(PAGE);
+  const [n, setN] = useKept('find-n', PAGE);
   const text = q.trim().toLowerCase();
   const withOwn = useMemo(() => new Set(data.scholarships.flatMap((x) => (x.level === 'college' ? x.college_ids ?? [] : []))), []);
   const colleges = useMemo(() => (text.length < 2 || kind === 'govt' || kind === 'trust' ? [] : data.colleges.filter((c) => matchesCollege(c, q)).sort((a, b) => Number(withOwn.has(b.id)) - Number(withOwn.has(a.id))).slice(0, 8)), [q, kind]); // eslint-disable-line

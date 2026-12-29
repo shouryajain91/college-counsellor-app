@@ -16,6 +16,7 @@ import { setState, useStore } from '../lib/store';
 import { openWhatsApp } from '../lib/share';
 import { ScoreSheet, sheetExams } from './ScoreSheet';
 import type { Category } from '../lib/types';
+import { useKept } from '../lib/visit';
 
 export function Choices() {
   const nav = useNav();
@@ -23,9 +24,9 @@ export function Choices() {
   const p = s.profile!;
   const routes = useMemo(() => routesWithScore(p), [p]);
   const saved = s.choices;
-  const [route, setRoute] = useState<string | null>(saved && routes.includes(saved.route) ? saved.route : routes[0] ?? null);
+  const [route, setRoute] = useKept<string | null>('route', saved && routes.includes(saved.route) ? saved.route : routes[0] ?? null);
   const [busy, setBusy] = useState(false);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useKept('q', '');
   const [scoreOpen, setScoreOpen] = useState(false);
   const predictorOn = canUse(s, 'predictor');
   const list = saved && saved.route === route ? saved : null;

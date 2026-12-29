@@ -12,6 +12,7 @@ import { useStore } from '../lib/store';
 import { routeStream } from '../lib/streams';
 import { rowView } from '../lib/cutoffs';
 import type { Course } from '../lib/types';
+import { useKept } from '../lib/visit';
 
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
 
@@ -23,8 +24,8 @@ export function Similar({ id, route, branch }: { id: number; route?: string; bra
   const c = collegeById.get(id);
   const rows = useMemo(() => (c ? mainRows(collegeRows(id, p), p.category) : []), [c, id, p]);
   const picked = pickedBranches(p);
-  const [rowAt, setRowAt] = useState(() => Math.max(0, rows.findIndex((r) => r.r === route)));
-  const [key, setKey] = useState<string | null>(branch && picked.includes(branch) ? branch : picked[0] ?? null);
+  const [rowAt, setRowAt] = useKept('row', () => Math.max(0, rows.findIndex((r) => r.r === route)));
+  const [key, setKey] = useKept<string | null>('branch', branch && picked.includes(branch) ? branch : picked[0] ?? null);
   const row = rows[rowAt];
   const [courses, setCourses] = useState<Course[] | null>(null);
   useEffect(() => {

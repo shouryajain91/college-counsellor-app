@@ -27,6 +27,7 @@ import { fullName, matchesCollege, shortName } from '../lib/names';
 import { clusters, entryLine, placementsMatter } from '../lib/clusters';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 import { runByGovt, runPrivately } from '../lib/owner';
+import { useKept, useTabJumps, useVisit } from '../lib/visit';
 export { NOUN, noMatchReason, streamPool };
 
 type CollegesProps = { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string };
@@ -39,9 +40,12 @@ export function Colleges(props: CollegesProps) {
 
 function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
   // Coming back from a college page (or reopening the app) keeps the tab the student was on.
-  const [tab, setTabState] = useState<'foryou' | 'explore'>(exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
+  const [tab, setTabState] = useKept<'foryou' | 'explore'>('tab', exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
   const setTab = (t: 'foryou' | 'explore') => { setTabState(t); setUi({ collegesTab: t }); };
-  useEffect(() => { if (mode || exam) setUi({ collegesTab: exam ? 'explore' : mode }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Explore all" at the foot of For you opens the other tab at its top, and Back returns to that spot.
+  const jumps = useTabJumps(tab, setTab, () => window.scrollTo(0, 0));
+  const { back } = useVisit();
+  useEffect(() => { if ((mode || exam) && !back) setUi({ collegesTab: exam ? 'explore' : mode }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const nav = useNav();
   const picked = useStore((x) => (x.compare ?? []).length);
   return (
@@ -51,10 +55,10 @@ function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
       } />
       <div className="page">
         <div className="seg">
-          <button className={tab === 'foryou' ? 'on' : ''} onClick={() => setTab('foryou')}><Sparkles size={15} /> For you</button>
-          <button className={tab === 'explore' ? 'on' : ''} onClick={() => setTab('explore')}><Search size={15} /> Explore all</button>
+          <button className={tab === 'foryou' ? 'on' : ''} onClick={() => jumps.pick('foryou')}><Sparkles size={15} /> For you</button>
+          <button className={tab === 'explore' ? 'on' : ''} onClick={() => jumps.pick('explore')}><Search size={15} /> Explore all</button>
         </div>
-        {tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => setTab('explore')} /> : <Explore exam={exam} />}
+        {tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => jumps.jump('explore')} /> : <Explore exam={exam} />}
       </div>
     </>
   );
@@ -334,7 +338,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
  *  in the matches above or in a choice list. Shown here so the student knows to apply to them separately. */
 function DirectList({ p, unlocked }: { p: Profile; unlocked: boolean }) {
   const list = useMemo(() => directColleges(p), [p]);
-  const [shown, setShown] = useState(8);
+  const [shown, setShown] = useKept('direct-shown', 8);
   if (!list.length) return null;
   return (
     <section className="section direct-list">

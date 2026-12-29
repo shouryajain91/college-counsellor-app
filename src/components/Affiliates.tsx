@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { loadAffiliates, type Affiliate } from '../lib/live';
 import { Card, Section, useNav } from './ui';
+import { useKept } from '../lib/visit';
 
 const FIRST = 8;
 
 export function Affiliates({ id, name }: { id: number; name: string }) {
   const [list, setList] = useState<Affiliate[] | null>(null);
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useKept('affiliates-all', false);
   const nav = useNav();
   useEffect(() => {
     let live = true;

@@ -11,6 +11,8 @@ import { refreshPremiumOpen, usePremiumOpen } from './lib/openAccess';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
 import { screensForLink } from './lib/applink';
+import { linked, newVisit, numbered, pushed, showsTabs, tabbed, type Entry } from './lib/trail';
+import { forgetAllVisits, forgetVisit, undoStep, VisitContext } from './lib/visit';
 import { STAFF } from './lib/staff';
 import { About } from './screens/About';
 import { KeyboardNote } from './components/KeyboardNote';
@@ -79,7 +81,7 @@ function render(s: Screen) {
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
     case 'scholarships': return <Scholarships from={s.from} open={s.scheme} />;
     case 'alerts': return <Alerts />;
-    case 'chat': return <Chat prompt={s.prompt} from={s.from} college={s.college} />;
+    case 'chat': return <Chat prompt={s.prompt} from={s.from} college={s.college} exam={s.exam} />;
     case 'profile': return <Profile why={s.why} />;
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return staffOnly(Admin);
@@ -104,6 +106,29 @@ function render(s: Screen) {
   }
 }
 
+interface Spot { y: number; /** How tall the page was. */ h: number }
+/** Puts the page at a spot and holds it there while the screen is still drawing its data, until the student touches it.
+ *  A page that comes back is given its old height first, so the spot exists before the data does. */
+function holdAt(spot: Spot, el: HTMLElement | null, ms = spot.y ? 4000 : 1200): () => void {
+  let on = true;
+  const stop = () => {
+    if (!on) return;
+    on = false;
+    for (const e of TOUCH) window.removeEventListener(e, stop, true);
+  };
+  const put = () => { if (on && Math.abs(window.scrollY - spot.y) > 2) window.scrollTo(0, spot.y); };
+  // The height stays a little longer than the hold, or the page would jump up under a student who starts reading.
+  const tall = el && spot.h > window.innerHeight ? el : null;
+  if (tall) { tall.style.minHeight = `${spot.h}px`; setTimeout(() => { tall.style.minHeight = ''; }, 4000); }
+  window.scrollTo(0, spot.y);
+  for (const e of TOUCH) window.addEventListener(e, stop, { capture: true, passive: true });
+  const until = Date.now() + ms;
+  const tick = () => { put(); if (!on) return; if (Date.now() > until) stop(); else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick); else stop(); };
+  tick();
+  return stop;
+}
+const TOUCH = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
+
 export default function App() {
   const hasProfile = useStore((x) => x.profile != null);
   const classLevel = useStore((x) => x.profile?.classLevel);
@@ -114,79 +139,114 @@ export default function App() {
   const routesKey = useStore((x) => routesKeyFor(x.profile));
   const dataVersion = useLiveStatus().version;
   usePremiumOpen(); // every screen draws again when the switch changes
-  const [stack, setStack] = useState<Screen[]>(() => savedStack() ?? [{ name: 'home' }]);
+  const [stack, setStack] = useState<Entry[]>(() => numbered(savedStack() ?? [{ name: 'home' }]));
   const [toast, setToast] = useState<string | null>(null);
   const [adminFromWelcome, setAdminFromWelcome] = useState(false);
   const [tips, setTips] = useState<string[]>(() => getUi().tips ?? []);
   const stackRef = useRef(stack);
   stackRef.current = stack;
-  const keyRef = useRef(0);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2400);
   }, []);
 
-  // Where each screen in the stack was scrolled to. A new screen opens at the top; going back returns the student to
-  // the spot they left (tester, 21 Dec: an exam opened at the bottom of the next page, because the scroll carried over).
-  // Kept in sessionStorage too, so a screen restored after Android reloads the app (the stack is saved) still opens
-  // where the student left it.
-  const scrolls = useRef<number[]>((() => { try { const v = JSON.parse(sessionStorage.getItem('cc-scrolls') ?? '[]'); return Array.isArray(v) ? v.map(Number) : []; } catch { return []; } })());
-  const keepScrolls = () => { try { sessionStorage.setItem('cc-scrolls', JSON.stringify(scrolls.current)); } catch { /* private mode */ } };
-  const scrollTo = useRef<'top' | 'restore' | null>(null);
-  const nav: Nav = useMemo(() => ({
-    push: (s) => { scrolls.current[stackRef.current.length - 1] = window.scrollY; keepScrolls(); scrollTo.current = 'top'; keyRef.current++; setStack((st) => [...st, s]); },
-    back: () => {
+  // Where each screen in the trail was scrolled to, by visit. A new screen opens at the top; going back returns the
+  // student to the spot they left (tester, 21 Dec: an exam opened at the bottom of the next page, because the scroll
+  // carried over). Kept in sessionStorage too, in the trail's order, so a trail restored after Android reloads the app
+  // still opens where the student left it.
+  const spots = useRef<Map<number, Spot>>(new Map());
+  const [firstSpot] = useState(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem('cc-spots') ?? '[]') as Spot[];
+      if (Array.isArray(v) && v.length === stack.length) stack.forEach((e, i) => { const x = v[i]; if (x && Number.isFinite(x.y)) spots.current.set(e.visit!, { y: x.y, h: Number(x.h) || 0 }); });
+    } catch { /* none saved */ }
+    return true;
+  });
+  const keepSpots = (st: Entry[]) => { try { sessionStorage.setItem('cc-spots', JSON.stringify(st.map((e) => spots.current.get(e.visit!) ?? null))); } catch { /* private mode */ } };
+  const leave = () => { const e = stackRef.current[stackRef.current.length - 1]; if (e?.visit) spots.current.set(e.visit, { y: window.scrollY, h: document.documentElement.scrollHeight }); };
+  const scrollTo = useRef<'top' | 'back' | null>(firstSpot && spots.current.size ? 'back' : null);
+  const returning = useRef(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const go = useCallback((next: (st: Entry[]) => Entry[], how: 'top' | 'back') => {
+    if (how === 'top') leave();
+    const was = stackRef.current, now = next(was);
+    if (now === was) return;
+    stackRef.current = now; // two quick taps build on each other
+    const kept = new Set(now.map((e) => e.visit));
+    for (const e of was) if (e.visit && !kept.has(e.visit)) { forgetVisit(e.visit); spots.current.delete(e.visit); }
+    keepSpots(now);
+    scrollTo.current = how;
+    returning.current = how === 'back';
+    setStack(now);
+  }, []);
+  const startOver = useCallback(() => {
+    forgetAllVisits(); spots.current.clear();
+    go(() => [{ name: 'home', visit: newVisit(), tab: true }], 'top');
+  }, [go]);
+  const nav: Nav = useMemo(() => {
+    const back = () => {
       if (adminFromWelcome && stackRef.current.length <= 1) { setAdminFromWelcome(false); return; }
-      scrollTo.current = 'restore';
-      setStack((st) => (st.length > 1 ? st.slice(0, -1) : st));
-    },
-    tab: (s) => { scrolls.current = []; keepScrolls(); scrollTo.current = 'top'; keyRef.current++; setStack([s]); },
-    toast: showToast,
-  }), [showToast, adminFromWelcome]);
+      if (stackRef.current.length > 1) go((st) => st.slice(0, -1), 'back');
+    };
+    return {
+      push: (s) => go((st) => pushed(st, s), 'top'),
+      back,
+      // the student's own Back: close what is open over the page, or undo a jump inside it, before leaving it
+      userBack: () => { if (!undoStep()) back(); },
+      tab: (s) => go((st) => tabbed(st, s, true), 'top'),
+      toast: showToast,
+    };
+  }, [go, showToast, adminFromWelcome]);
+  // The last place the page was scrolled to, for when fresh data redraws the same screen.
+  const lastY = useRef(0);
+  useEffect(() => {
+    const on = () => { lastY.current = window.scrollY; };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const holding = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     const how = scrollTo.current;
     scrollTo.current = null;
-    if (how === 'top') window.scrollTo(0, 0);
-    else if (how === 'restore') {
-      const y = scrolls.current[stack.length - 1] ?? 0;
-      scrolls.current.length = stack.length;
-      keepScrolls();
-      // The screen is drawn again from scratch and may still be laying out its data, so keep trying for about a
-      // second until the page is tall enough to reach the old spot (persona test, 22 Dec: Back landed at the top).
-      let tries = 0;
-      const go = () => {
-        window.scrollTo(0, y);
-        if (Math.abs(window.scrollY - y) > 4 && tries++ < 60) requestAnimationFrame(go);
-      };
-      go();
-    }
-  }, [stack]);
+    holding.current?.(); // a scroll still being put right belongs to the screen before
+    holding.current = null;
+    const top = stack[stack.length - 1];
+    const spot = how === 'back' ? spots.current.get(top.visit!) ?? { y: 0, h: 0 } : how === 'top' ? { y: 0, h: 0 } : { y: lastY.current, h: 0 };
+    // The chat opens on its newest message, and puts itself there; coming back to it finds the spot, briefly held.
+    if (top.name === 'chat' && how !== 'back') { if (how) window.scrollTo(0, 0); return; }
+    if (!hasProfile) return;
+    holding.current = holdAt(spot, mainRef.current, top.name === 'chat' ? 500 : undefined);
+    lastY.current = spot.y;
+  }, [stack, dataVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => holding.current?.(), []);
 
   // Android back button: go back a screen, or leave the app from the first screen.
   useEffect(() => {
     const sub = CapApp.addListener('backButton', () => {
+      if (undoStep()) return;
       if (stackRef.current.length > 1 || adminFromWelcome) nav.back();
-      else if (stackRef.current[0].name !== 'home') nav.tab({ name: 'home' });
+      else if (stackRef.current[0].name !== 'home') startOver();
       else void CapApp.exitApp();
     });
     return () => { void sub.then((h) => h.remove()); };
-  }, [nav, adminFromWelcome]);
+  }, [nav, startOver, adminFromWelcome]);
 
   // A link from a WhatsApp message (https://<site>/app/...) opens the matching screen, both when it starts the app
   // and when the app is already open. Before sign-up there is nothing to show, so the link is ignored.
   const linkCtx = useRef({ hasProfile, prep: TABS.some((t) => t.name === 'prep') });
   linkCtx.current = { hasProfile, prep: TABS.some((t) => t.name === 'prep') };
   useEffect(() => {
-    const open = (url?: string) => {
+    const open = (url: string | undefined, cold: boolean) => {
       if (!url || !linkCtx.current.hasProfile) return;
       const screens = screensForLink(url, linkCtx.current.prep);
-      if (screens) { scrolls.current = []; scrollTo.current = 'top'; keyRef.current++; setStack(screens); }
+      if (!screens) return;
+      go((st) => linked(cold ? null : st, screens), 'top');
     };
-    void CapApp.getLaunchUrl().then((r) => open(r?.url)).catch(() => {});
-    const sub = CapApp.addListener('appUrlOpen', (e) => open(e.url));
+    void CapApp.getLaunchUrl().then((r) => open(r?.url, true)).catch(() => {});
+    const sub = CapApp.addListener('appUrlOpen', (e) => open(e.url, false));
     return () => { void sub.then((h) => h.remove()); };
-  }, []);
+  }, [go]);
 
   // Load live college-finder data for the student's exams; the bundled sample stays in use if this fails.
   useEffect(() => {
@@ -245,29 +305,36 @@ export default function App() {
 
   // Remember where the student is, so reopening the app carries on from the same screen.
   useEffect(() => { if (hasProfile) setUi({ stack }); }, [stack, hasProfile]);
+  const visit = useMemo(() => ({ id: stack[stack.length - 1].visit ?? 0, back: returning.current }), [stack]);
 
   const top = stack[stack.length - 1];
-  const rootTab = stack[0].name;
-  const tip = stack.length === 1 && tips.includes(rootTab) ? TIP[rootTab as TabName] : undefined;
+  const bar = showsTabs(stack);
+  const rootTab = top.name;
+  const tip = bar && tips.includes(rootTab) ? TIP[rootTab as TabName] : undefined;
   const dropTip = (name: string) => { const left = tips.filter((t) => t !== name); if (left.length !== tips.length) { setTips(left); setUi({ tips: left }); } };
+
+  // a tab opened by a link inside another screen gets a Back arrow, like any screen
+  const navNow = useMemo(() => ({ ...nav, linked: !!top.link && stack.length > 1 }), [nav, top.link, stack.length]);
 
   let body;
   if (!hasProfile) {
-    body = adminFromWelcome && Admin ? staffOnly(Admin) : <Onboarding onAdmin={() => { if (STAFF) setAdminFromWelcome(true); }} onDone={() => { keyRef.current++; setStack([{ name: 'home' }]); setTips(getUi().tips ?? []); }} onRestored={() => { keyRef.current++; setStack([{ name: 'home' }]); setTips([]); showToast('Your saved data is back on this phone'); }} />;
+    body = adminFromWelcome && Admin ? staffOnly(Admin) : <Onboarding onAdmin={() => { if (STAFF) setAdminFromWelcome(true); }} onDone={() => { startOver(); setTips(getUi().tips ?? []); }} onRestored={() => { startOver(); setTips([]); showToast('Your saved data is back on this phone'); }} />;
   } else {
     body = (
       <>
-        <main className={`screen ${stack.length > 1 ? 'slide-in' : 'fade-in'}`} key={`${stack.length}-${keyRef.current}-${dataVersion}`}>{render(top)}</main>
+        <VisitContext.Provider value={visit}>
+          <main ref={mainRef} className={`screen ${bar ? 'fade-in' : 'slide-in'}`} key={`${visit.id}-${dataVersion}`}>{render(top)}</main>
+        </VisitContext.Provider>
         {tip && (
           <div className="tab-tip" role="status">
             <span>{tip}</span>
             <button className="btn btn-sm" onClick={() => dropTip(rootTab)}>Got it</button>
           </div>
         )}
-        {stack.length === 1 && (
+        {bar && (
           <nav className="tabbar">
             {TABS.map((t) => (
-              <button key={t.name} className={rootTab === t.name ? 'on' : ''} onClick={() => { dropTip(rootTab); nav.tab({ name: t.name }); }}>
+              <button key={t.name} className={rootTab === t.name ? 'on' : ''} onClick={() => { dropTip(rootTab); go((st) => tabbed(st, { name: t.name }), 'top'); }}>
                 <t.Icon size={22} strokeWidth={rootTab === t.name ? 2.4 : 1.8} aria-hidden />{t.label}
               </button>
             ))}
@@ -278,7 +345,7 @@ export default function App() {
   }
 
   return (
-    <NavContext.Provider value={nav}>
+    <NavContext.Provider value={navNow}>
       <div className="app">
         {body}
         {toast && <div className="toast" role="status">{toast}</div>}
