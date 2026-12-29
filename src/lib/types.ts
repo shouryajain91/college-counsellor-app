@@ -13,6 +13,10 @@ export interface College {
   own?: Owner;
   /** An engineering college affiliated to a state university, so one the technical council (AICTE) approves. */
   tech?: true;
+  /** Quality tests it meets today, one letter each, only for matching scholarships (never shown): a NAAC A or above, n any NAAC
+   *  grade, b an NBA-accredited degree course, o NIRF overall list, r NIRF top 100 of a list, v any NIRF list. A letter
+   *  missing means not known, not a no. */
+  q?: string;
   /** How sure the fee is: the college's or counselling body's own figure, a figure listed online, or an estimate from
    *  similar colleges nearby. Missing on older data, which shows the fee as before. */
   feeConf?: FeeConf;
@@ -103,9 +107,9 @@ export interface Coverage {
   checkedOn?: string;
 }
 /** One line of a scheme's rules on kinds of college; the first line that fits a college settles it. o: owner letters (College.own),
- *  t: an AICTE-approved college, s: streams in lower case, nirf: has a NIRF rank, name: a word in the college's name.
+ *  t: an AICTE-approved college, s: streams in lower case, q: meets any of these quality tests (College.q), nirf: has a NIRF rank, name: a word in the college's name.
  *  at: a state scheme's line counts in its own state unless this says outside it, or both. */
-export interface KindRule { fit: 'yes' | 'no'; o?: string; t?: 1; s?: string[]; nirf?: 1; name?: string; at?: 'out' | 'all' }
+export interface KindRule { fit: 'yes' | 'no'; o?: string; t?: 1; s?: string[]; nirf?: 1; q?: string; name?: string; at?: 'out' | 'all' }
 export interface Dataset {
   snapshot: string; source: string; colleges: College[]; routes: Route[]; cutoffs: Cutoff[];
   exams: Exam[]; events: CalEvent[]; scholarships: Scholarship[];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import listed from '../data/college-streams.json';
 import { coverSummary } from '../lib/covers';
-import { applyOwn, toCoverage } from '../lib/live';
+import { applyOwn, applyQuality, toCoverage } from '../lib/live';
 import { ownerWords, runByGovt, runPrivately } from '../lib/owner';
 import { coverageAt } from '../lib/scholarships';
 import type { College, Coverage, KindRule, Profile, Scholarship } from '../lib/types';
@@ -71,9 +71,18 @@ describe('who runs a college', () => {
     expect([ownerWords(c), runByGovt(c), runPrivately(c)]).toEqual(['Government-aided', false, false]);
     expect([runByGovt(college({ ownership: 'Public/Government' })), runPrivately(college({ ownership: 'Private' }))]).toEqual([true, true]);
   });
+  it('adds the quality tests it meets, and a rule can ask for any of them', () => {
+    const cs = [college({ id: 1 }), college({ id: 2, own: 'G' }), college({ id: 3 })];
+    applyQuality(cs, [{ q: 'a', ids: [1] }, { q: 'n', ids: [1, 2, 2] }, { q: 'bad', ids: [3] }]);
+    expect(cs.map((c) => c.q)).toEqual(['an', 'n', undefined]);
+    const s = scheme([{ o: 'G', q: 'nb', fit: 'yes' }, { q: 'ao', fit: 'yes' }]);
+    expect(cs.map((c) => coverageAt(s, c))).toEqual(['yes', 'yes', 'ask']);
+    expect(coverageAt(scheme([{ q: 'ao', fit: 'yes' }]), cs[1])).toBe('ask');
+  });
   it('drops scheme rules it cannot read', () => {
     const row = { scheme_id: 1, scope: 'kind', who: 'x', not_who: null, study: null, apply: null, note: null, outside: null, yes_ids: null, no_ids: null, ask_ids: null, url: null, url_official: null, list_url: null, relax: null, checked_on: null };
     expect(toCoverage({ ...row, kinds: [{ o: 'G', fit: 'yes' }, { fit: 'maybe' }, null] })!.kinds).toEqual([{ o: 'G', fit: 'yes' }]);
     expect(toCoverage(row)!.kinds).toBeUndefined();
+    expect(toCoverage({ ...row, kinds: [{ fit: 'yes', newTest: 1 }], quality_kinds: [{ q: 'a', fit: 'yes' }] })!.kinds).toEqual([{ q: 'a', fit: 'yes' }]);
   });
 });

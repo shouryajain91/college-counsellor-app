@@ -17,7 +17,7 @@ export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
 export const LIVE_KEY = 'sb_publishable_clPCm08CwBXEgfj-mO3xBg_J-T2us8f';
 // v6 (26 Dec): a copy saved before build 91 had no scheme links, and a copy before this build no college coverage.
 // v8 (29 Dec): a copy saved before the scholarship dates, steps, counts and plain lines went live has none of them.
-const CACHE_KEY = 'cc-live-v9';
+const CACHE_KEY = 'cc-live-v10';
 const MAX_AGE_MS = 24 * 3600 * 1000;
 const PAGE = 1000;
 const CATS: Category[] = ['OPEN', 'OBC', 'SC', 'ST', 'EWS'];
@@ -205,6 +205,23 @@ export function applyOwn(colleges: College[], rows: OwnRow[]): void {
     for (const id of r.ids) { const c = byId.get(id); if (c) { c.own = r.own as Owner; if (r.tech) c.tech = true; } }
   }
 }
+/** The quality tests each college meets (College.q), one row for each test with its colleges. */
+export function applyQuality(colleges: College[], rows: { q: string; ids: number[] }[]): void {
+  const byId = new Map(colleges.map((c) => [c.id, c]));
+  for (const r of rows) {
+    if (!/^[a-z]$/.test(r.q ?? '') || !Array.isArray(r.ids)) continue;
+    for (const id of r.ids) { const c = byId.get(id); if (c && !c.q?.includes(r.q)) c.q = (c.q ?? '') + r.q; }
+  }
+}
+/** Optional: without it, a scheme that asks for a NAAC grade says to check. */
+export async function addQuality(f: Fetch, colleges: College[], signal?: AbortSignal) {
+  try {
+    applyQuality(colleges, await getAll<{ q: string; ids: number[] }>(f, 'college_quality_groups?select=q,ids&order=q', signal));
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    for (const c of colleges) { const b = bundledById.get(c.id); if (b?.q) c.q = b.q; }
+  }
+}
 /** Optional: without it, colleges keep the kind the bundled list gives them. */
 export async function addOwn(f: Fetch, colleges: College[], signal?: AbortSignal) {
   try {
@@ -313,11 +330,13 @@ export function toScholarship(r: ScholarshipRow): Scholarship | null {
 
 interface CoverageRow {
   scheme_id: number; scope: string; who: string | null; not_who: string | null; study: string | null; apply: string | null; note: string | null;
-  outside: boolean | null; kinds?: unknown; yes_ids: number[] | null; no_ids: number[] | null; ask_ids: number[] | null;
+  outside: boolean | null; kinds?: unknown; quality_kinds?: unknown; yes_ids: number[] | null; no_ids: number[] | null; ask_ids: number[] | null;
   url: string | null; url_official: boolean | null; list_url: string | null; relax: unknown; checked_on: string | null;
 }
-const toKinds = (x: unknown): KindRule[] => (Array.isArray(x) ? x : []).filter((r): r is KindRule => !!r && (r.fit === 'yes' || r.fit === 'no')
-  && (r.o == null || typeof r.o === 'string') && (r.s == null || Array.isArray(r.s)) && (r.name == null || typeof r.name === 'string'));
+/** A line with a test this version doesn't know is dropped: read without it, it would fit too many colleges. */
+const RULE_KEYS = new Set(['fit', 'o', 't', 's', 'nirf', 'q', 'name', 'at']);
+const toKinds = (x: unknown): KindRule[] => (Array.isArray(x) ? x : []).filter((r): r is KindRule => !!r && typeof r === 'object' && Object.keys(r).every((k) => RULE_KEYS.has(k)) && (r.fit === 'yes' || r.fit === 'no')
+  && (r.o == null || typeof r.o === 'string') && (r.q == null || typeof r.q === 'string') && (r.s == null || Array.isArray(r.s)) && (r.name == null || typeof r.name === 'string'));
 const ids = (x: unknown): number[] => (Array.isArray(x) ? x.filter((n): n is number => typeof n === 'number') : []);
 export function toCoverage(r: CoverageRow): Coverage | null {
   if (!['any', 'kind', 'list', 'closed'].includes(r.scope) || !r.who) return null;
@@ -327,7 +346,7 @@ export function toCoverage(r: CoverageRow): Coverage | null {
   if (r.apply) c.apply = r.apply;
   if (r.note) c.note = r.note;
   if (r.outside) c.outside = true;
-  const kinds = toKinds(r.kinds);
+  const kinds = [...toKinds(r.kinds), ...toKinds(r.quality_kinds)];
   if (kinds.length) c.kinds = kinds;
   if (isUrl(r.url)) { c.url = r.url.trim(); c.urlOfficial = r.url_official !== false; }
   if (isUrl(r.list_url)) c.listUrl = r.list_url.trim();
@@ -340,7 +359,7 @@ export function toCoverage(r: CoverageRow): Coverage | null {
  *  schemes show as before. */
 export async function addCoverage(f: Fetch, scholarships: Scholarship[], signal?: AbortSignal) {
   try {
-    const rows = await getAll<CoverageRow>(f, 'scholarship_coverage?select=scheme_id,scope,who,not_who,study,apply,note,outside,kinds,yes_ids,no_ids,ask_ids,url,url_official,list_url,relax,checked_on&order=scheme_id', signal);
+    const rows = await getAll<CoverageRow>(f, 'scholarship_coverage?select=scheme_id,scope,who,not_who,study,apply,note,outside,kinds,quality_kinds,yes_ids,no_ids,ask_ids,url,url_official,list_url,relax,checked_on&order=scheme_id', signal);
     const byId = new Map(rows.map((r) => [r.scheme_id, toCoverage(r)]));
     for (const s of scholarships) { const c = byId.get(s.id); if (c) s.cover = c; }
   } catch (err) {
@@ -541,6 +560,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   }
   await addFees(f, colleges, signal);
   await addOwn(f, colleges, signal);
+  await addQuality(f, colleges, signal);
   const known = new Set(colleges.map((c) => c.id));
   const nirf = await fetchNirf(f, signal);
   return {
@@ -785,6 +805,7 @@ export async function ensureColleges(ids: number[], f: Fetch = fetch): Promise<v
     const got = rows.map(toCollege).filter((c) => c.name);
     await addFees(f, got);
     await addOwn(f, got);
+    await addQuality(f, got);
     for (const c of got) { fetchedForChat.set(c.id, c); data.colleges.push(c); collegeById.set(c.id, c); }
   } catch { /* offline: the chat shows the name without the page */ }
 }

@@ -6,7 +6,7 @@ import type { Scholarship } from '../../src/lib/types';
 
 const file = new URL('../../src/data/dataset.json', import.meta.url);
 const d = JSON.parse(readFileSync(file, 'utf8')) as { scholarships: Scholarship[] };
-const add = JSON.parse(readFileSync(process.argv[process.argv.length - 1], 'utf8')) as { rounds: Parameters<typeof toRound>[0][]; texts: Record<string, string>; howto?: Parameters<typeof toHowTo>[0][]; awards?: Parameters<typeof toAwards>[0][]; about?: Parameters<typeof toAbout>[0][] };
+const add = JSON.parse(readFileSync(process.argv[process.argv.length - 1], 'utf8')) as { rounds: Parameters<typeof toRound>[0][]; texts: Record<string, string>; howto?: Parameters<typeof toHowTo>[0][]; awards?: Parameters<typeof toAwards>[0][]; about?: Parameters<typeof toAbout>[0][]; yes?: Record<string, number[]> };
 const bad = add.rounds.filter((r) => !toRound(r));
 if (bad.length) throw new Error(`${bad.length} rounds don't read, such as scheme ${bad[0].scheme_id}`);
 const how = new Map((add.howto ?? []).map((r) => [r.scheme_id, toHowTo(r)]));
@@ -22,6 +22,7 @@ for (const s of d.scholarships) {
   if (a) { s.awards = a; m++; }
   const x = about.get(s.id);
   if (x) { s.about = x; b++; }
+  if (add.yes?.[s.id] && s.cover) s.cover.yes = add.yes[s.id];
   if (add.texts[s.id] && s.cover) s.cover.apply = add.texts[s.id];
 }
 writeFileSync(file, JSON.stringify(d));

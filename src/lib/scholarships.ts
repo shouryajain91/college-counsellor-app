@@ -389,6 +389,7 @@ function kindFit(rules: KindRule[] | undefined, c: College, away: boolean): 'yes
     if (r.at !== 'all' && away !== (r.at === 'out')) continue;
     if (r.o && !(c.own && r.o.includes(c.own))) continue;
     if (r.t && !c.tech) continue;
+    if (r.q && ![...r.q].some((x) => c.q?.includes(x))) continue;
     if (r.s && !(stream && r.s.includes(stream))) continue;
     if (r.nirf && c.nirf == null) continue;
     if (r.name && !c.name.toLowerCase().includes(r.name)) continue;
