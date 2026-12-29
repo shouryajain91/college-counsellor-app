@@ -54,7 +54,7 @@ jobs:
           gzip -c src/data/dataset.json > /tmp/out/dataset.json.gz
           npx vite-node scripts/preview-scholarships/rules.ts > /tmp/out/rules.txt
           npx vite-node scripts/preview-scholarships/count-kinds.ts > /tmp/out/kinds.txt
-          npx vite-node scripts/preview-scholarships/count-quality.ts /tmp/rounds.json > /tmp/out/quality.txt
+          npx vite-node scripts/preview-scholarships/count-quality.ts > /tmp/out/quality.txt
       - name: Build the page and walk it
         run: |
           if [ -d scripts/preview-scholarships ]; then
