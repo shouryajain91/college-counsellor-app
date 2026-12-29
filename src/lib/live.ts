@@ -791,6 +791,9 @@ export async function fetchCollegeFacts(collegeId: number, f: Fetch = fetch, sig
   return { ...(r?.parts ?? {}), ...(r?.usp?.length ? { usp: r.usp } : {}), ...(r?.site ? { site: r.site } : {}) };
 }
 
+/** NAAC, NBA and fees with their sources (lib/trust.ts reads the answer). Fails until the server has the function. */
+export const readTrust = (collegeId: number, f: Fetch = fetch) => getJson<unknown>(f, `rpc/college_trust?cid=${collegeId}`);
+
 /** Colleges read one by one because the counsellor chat named them (kept when live data is applied again). */
 const fetchedForChat = new Map<number, College>();
 /**

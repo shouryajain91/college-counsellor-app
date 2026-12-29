@@ -25,7 +25,10 @@ const profile = { name: 'Asha', stream: 'Engineering', classLevel: '12', homeSta
 const old = Array.from({ length: 14 }, (_, i) => ({ id: `m${i}`, from: i % 2 ? 'bot' : 'me', text: i % 2 ? `An older answer about VIT Vellore, number ${i}. It has a few lines so that the chat is taller than the phone and has to scroll.` : `Tell me about VIT Vellore ${i}`, at: new Date(Date.now() - (20 - i) * 6e4).toISOString(), ...(i === 5 ? { colleges: [3] } : {}) }));
 
 const browser = await chromium.launch();
-async function phone({ chat = 'down', plain = true } = {}) {
+const TRUST = { naac: { grade: 'A+', cgpa: 3.4, on: '2025-06-14', part: false }, nba: [{ program: 'Electrical Engineering', level: 'UG', till: '2030-06-30' }, { program: 'Civil Engineering', level: 'UG', till: '2030-06-30' }],
+  fees: [{ courses: 'B.Tech (sample)', type: 'Engineering', years: 4, quota: 'all', year: '2026-27', first: 250000, total: 1100000, tuition: 170000, parts: [{ name: 'Tuition fee', amount: 170000 }, { name: 'Other fees', amount: 79000 }, { name: 'Joining fee', amount: 1000, per: 'once' }], source: 'Sample Site', official: false }],
+  hostel: [{ room: '3 sharing', who: 'any', total: 86000, mess: true, year: '2026-27', source: 'College website', official: true }, { room: 'Single', who: 'any', total: 95000, mess: true, year: '2026-27', source: 'College website', official: true }] }; // made up, for the walk only
+async function phone({ chat = 'down', plain = true, who = profile } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const asked = [], opened = [];
   let linked = false;
@@ -34,7 +37,7 @@ async function phone({ chat = 'down', plain = true } = {}) {
     window.open = (u) => { window.__opened(String(u)); return null; };
     if (localStorage.getItem('college-counsellor:v1')) return;
     localStorage.setItem('college-counsellor:v1', JSON.stringify({ profile: p, follows: { exams: ['JEE Main'], colleges: [] }, shortlist: [3], inbox: [], plan: { installedAt: new Date().toISOString(), premiumUntil: null, premiumKind: null, usage: { date: '2026-01-01', searches: 0, chats: 0 } }, chat: c, account: { id: 'walk', token: 'walk', phone: '+919000000101' } }));
-  }, [profile, old]);
+  }, [who, old]);
   await ctx.route('**/*', async (route) => {
     const req = route.request(), u = new URL(req.url());
     if (u.hostname === '127.0.0.1') return route.continue();
@@ -42,6 +45,7 @@ async function phone({ chat = 'down', plain = true } = {}) {
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     const json = (o, status = 200) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(o) });
+    if (u.pathname.endsWith('/rpc/college_trust')) return json(u.searchParams.get('cid') === String(DTU) ? TRUST : {});
     if (u.pathname !== '/api/app-chat') return route.abort();
     if (req.method() === 'GET') return json({ ready: chat !== 'down' });
     const b = JSON.parse(req.postData() || '{}');
@@ -95,66 +99,80 @@ walk('Back and links', async () => { // 1 and 2
   await page.locator('.seg button', { hasText: 'Explore all' }).click(); await wait();
   await page.locator('main input[type=search]').fill('Delhi Technological'); await wait(500);
   await page.locator('.row-card').first().click(); await wait(800);
-  check('a college opens at its top, on Overview', (await y()) === 0 && (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Overview', await y());
+  const answers = () => page.locator('.ca-hero').isVisible();
+  check('a college opens at its top, on its answers', (await y()) === 0 && await answers(), await y());
   await shot('college-top');
   await page.screenshot({ path: path.join(out, 'college-full.png'), fullPage: true });
-  const see = page.locator('.cp-hero button', { hasText: /^See (it|them all|how)/ }).first();
-  if (await see.count()) {
-    const box = await page.locator('.cp-high-aid').first().boundingBox();
-    await page.mouse.click(box.x + 40, box.y + 14); await wait(1500); // the box, away from its link
-    const feesTop = await page.evaluate(() => Math.round(document.querySelector('.cp-anchor[id^=cp-fees]').getBoundingClientRect().top));
-    check('a tap anywhere on the scholarship box goes to the fees and scholarships', feesTop >= 0 && feesTop < 140, feesTop);
-    await back();
-    check('Back from there returns to the top of the page, on the same college', (await title()) === 'DTU' && (await y()) === 0, [await title(), await y()]);
-    await page.locator('.cp-scheme').first().click(); await wait(400);
-    check('a college scholarship opens in full', await page.locator('.sheet').count() === 1);
-    await shot('scheme-open');
-    await page.locator('.sheet button[aria-label="Close"]').click(); await wait(300);
-    check('closing it stays on the college page', (await title()) === 'DTU' && await page.locator('.sheet').count() === 0, await title());
-    await scroll(0);
-  } else check('the scholarship box has its link', false);
-  const link = page.locator('.cp-panel:not([hidden]) button', { hasText: /See the cutoffs|cutoff/i }).first();
-  await link.scrollIntoViewIfNeeded(); await scroll(await y()); const at = await y();
-  await link.click(); await wait();
-  const tabTop = () => page.evaluate(() => Math.round(document.querySelector('.cp-tabs').getBoundingClientRect().top));
-  check('"See the cutoffs" opens the Cutoffs tab', (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Cutoffs');
-  check('at the start of that tab', (await tabTop()) <= 80, await tabTop());
+  check('it answers "Can I get in?" for this rank', /^(Yes, for|Not on)/.test(await page.locator('.ca-a').first().innerText()), await page.locator('.ca-a').first().innerText());
+  check('NAAC, NBA and the fee source show when the server has them', await page.locator('.ca-naac').count() === 1 && /NBA approved/.test(await page.locator('.ca').innerText()) && /listed by Sample Site/.test(await page.locator('.ca').innerText()));
+  const aid = page.locator('.ca-aid');
+  await aid.scrollIntoViewIfNeeded(); await scroll(await y()); const aidAt = await y();
+  const box = await aid.boundingBox();
+  await page.mouse.click(box.x + 40, box.y + 14); await wait(600);
+  const aidTop = await page.evaluate(() => Math.round(document.querySelector('.cp-anchor[id^=cp-aid]').getBoundingClientRect().top));
+  check('a tap anywhere on the scholarship box opens the scholarships', aidTop >= 0 && aidTop < 200, aidTop);
+  await shot('scholarships');
+  await page.locator('.cp-scheme').first().click(); await wait(400);
+  check('a college scholarship opens in full', await page.locator('.sheet').count() === 1);
+  await page.locator('.sheet button[aria-label="Close"]').click(); await wait(300);
+  check('closing it stays with the scholarships', await page.locator('.ca-subhead').isVisible() && await page.locator('.sheet').count() === 0);
   await back();
-  check('Back returns to the Overview tab and the spot', (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Overview' && near(await y(), at), { at, now: await y() });
-  await page.locator('.cp-tabs button', { hasText: 'Admissions' }).click(); await wait();
-  await page.locator('.cp-tabs button', { hasText: 'Overview' }).click(); await wait();
+  check('Back returns to the scholarship box', await answers() && near(await y(), aidAt), { aidAt, now: await y() });
+  const open = async (words, head) => {
+    const b = page.locator('.ca .ca-more', { hasText: words }).first();
+    await b.scrollIntoViewIfNeeded(); await scroll(await y()); const at = await y();
+    await b.click(); await wait();
+    check(`"${head}" opens at its start`, (await page.locator('.ca-subhead h2').innerText()) === head && (await y()) === 0, [await page.locator('.ca-subhead h2').innerText(), await y()]);
+    return at;
+  };
+  let at = await open('See each part', 'Fees and scholarships');
+  await shot('fees');
+  await page.locator('.ca-subhead .btn').click(); await wait();
+  check('"All answers" returns to the spot', await answers() && near(await y(), at), { at, now: await y() });
+  at = await open('All steps', 'Steps, dates and documents');
+  await back(); check('Back from the steps returns to the spot', await answers() && near(await y(), at), { at, now: await y() });
   const chip = page.locator('.cp-panel:not([hidden]) .chips button.chip', { hasText: 'JEE Main' }).first();
   await chip.scrollIntoViewIfNeeded(); await scroll(await y()); const deep = await y();
   await chip.click(); await wait();
   check('an exam opened from far down a college page opens at its top', (await y()) === 0, await y());
   await back(); await wait(300);
   check('Back returns to the spot on the college page', near(await y(), deep), { deep, now: await y() });
-  // a tap made while the page is still being put back must not drag the next page down
-  await page.locator('.cp-tabs button', { hasText: 'Cutoffs' }).click(); await wait(300);
+  at = await open('See all', 'Every branch and exam');
+  await shot('branches');
   const sim = page.locator('.cp-panel:not([hidden]) .similar-btn').first();
-  if (await sim.count()) {
-    await sim.scrollIntoViewIfNeeded(); await sim.click(); await wait();
-    check('Similar cutoffs opens at its top', (await y()) === 0, await y());
-    await page.locator('main .topbar button[aria-label="Back"]').first().click();
-    await page.waitForTimeout(60);
-    check('Back lands on the Cutoffs tab it was opened from', (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Cutoffs');
-    await page.locator('.cp-bottom button', { hasText: 'Ask about' }).click(); await wait();
-    await back();
-  }
-  // a sheet closes before the page does
-  await page.locator('.cp-tabs button', { hasText: 'Overview' }).click(); await scroll(0);
-  const kpi = page.locator('.cp-kpi-btn').first();
-  if (await kpi.count()) {
-    await kpi.click(); await wait(300);
-    await page.evaluate(() => window.dispatchEvent(new Event('x')));
-    check('the fee sheet is open', await page.locator('.sheet').count() === 1);
-    await page.locator('.sheet button[aria-label="Close"]').click(); await wait(200);
-  }
+  await sim.scrollIntoViewIfNeeded(); await sim.click(); await wait();
+  check('Similar cutoffs opens at its top', (await y()) === 0, await y());
+  await page.locator('main .topbar button[aria-label="Back"]').first().click();
+  await page.waitForTimeout(60);
+  check('Back lands on the branches it was opened from', (await page.locator('.ca-subhead h2').innerText()) === 'Every branch and exam');
+  await page.locator('.cp-bottom button', { hasText: 'Ask about' }).click(); await wait();
+  await back();
+  check('Back from the chat returns to the branches', (await page.locator('.ca-subhead h2').innerText()) === 'Every branch and exam');
+  await back();
+  check('Back again returns to the answers', await answers());
   await back();
   check('Back from the college returns to the search', (await page.locator('main input[type=search]').inputValue()) === 'Delhi Technological');
   await tab('Exams'); await tab('Home');
   await page.reload(); await page.waitForSelector('main.screen'); await wait();
   check('the app reopens where the student was', (await page.locator('.tabbar .on').innerText()).trim() === 'Home');
+  await ctx.close();
+});
+
+walk('no rank', async () => { // the page for a student who hasn't shared a rank
+  const { ctx, page, wait, back, tab, y } = await phone({ who: { ...profile, scores: {} } });
+  await tab('Colleges'); await page.locator('.seg button', { hasText: 'Explore all' }).click();
+  await page.locator('main input[type=search]').fill('Delhi Technological'); await wait(500);
+  await page.locator('.row-card').first().click(); await wait(800);
+  check('no rank: it says what rank they need', /^A rank inside [\d,]+ opens every branch/.test(await page.locator('.ca-a').first().innerText()), await page.locator('.ca-a').first().innerText());
+  await page.screenshot({ path: path.join(out, 'no-rank.png'), fullPage: true });
+  const said = () => page.locator('.ca-try strong').innerText(), first = await said();
+  await page.locator('.ca-try input').fill(await page.locator('.ca-try input').getAttribute('min')); await wait(200);
+  check('no rank: the slider changes the answer', (await said()) !== first && /all \d+ branches/.test(await said()), [first, await said()]);
+  await page.locator('.ca .btn-primary', { hasText: 'Add my' }).click(); await wait(400);
+  check('no rank: adding a score opens over the page', await page.locator('.sheet').count() === 1);
+  await back(); check('no rank: Back closes it first', await page.locator('.sheet').count() === 0 && await page.locator('.ca-hero').isVisible());
+  await page.locator('.ca .ca-more', { hasText: 'See all' }).first().click(); await wait(); await back();
+  check('no rank: the slider is where they left it', /all \d+ branches/.test(await said()), await said());
   await ctx.close();
 });
 

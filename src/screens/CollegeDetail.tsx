@@ -2,13 +2,13 @@
 // then three tabs. Overview has the student's chances, the facts, fees and scholarships; Cutoffs has last year's
 // closings, one exam at a time; Admissions has every way in with its dates, cutoff, steps, documents and fees.
 // Everything the page showed before stays: it has only moved into a tab.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Award, Bell, BellRing, Briefcase, Check, ChevronRight, Columns3, ExternalLink, Gauge, Globe, GraduationCap, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
-import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonList, Section, Sheet, TopBar, useNav } from '../components/ui';
+import { useEffect, useState } from 'react';
+import { Bell, BellRing, ChevronRight, Columns3, DoorOpen, Heart, MapPin, MessageCircle, Scale, Search, Share2 } from 'lucide-react';
+import { Badge, Card, ChanceBadge, EstimatedTag, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName, ROUTE_EXAM } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
 import { fmtNum, placeOf } from '../lib/format';
-import { feeAmount, feeSourceLine, feeWords, fmtYears, isEstimate } from '../lib/fees';
+import { feeSourceLine, feeWords, fmtYears, isEstimate } from '../lib/fees';
 import { hasNumber } from '../lib/scores';
 import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
@@ -29,21 +29,22 @@ import { branchCut, branchName, collegeRows, groupMates, mainRows, pickedBranche
 import { loadAcceptedExams, loadAdmissionRoutes, loadApplyWindows, loadCollegeCourses, loadCollegeFacts, useLiveStatus, type ApplyWindow } from '../lib/live';
 import { CoursesOffered } from '../components/CoursesOffered';
 import { Affiliates } from '../components/Affiliates';
-import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
+import { collegeStanding } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
+import { Answer, CanTrust, Cost, FeeParts, GetIn, More, NeedRank, NextSteps, SubHead, Worth } from '../components/CollegeAnswers';
+import { useTrust } from '../lib/trust';
 import { CostAfterAid, costLine } from '../components/CostAfterAid';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { costAfterAid } from '../lib/aid';
 import { checkScheme } from '../lib/check';
 import { StateSeatsTag } from '../components/StateSeats';
 import { ApplicationCard, ApplicationPill } from '../components/ApplicationSheet';
-import { HowInBody, nextForCollege, nextWords, RemindButton, type DateEntry } from './HowToGetIn';
+import { comingDates, HowInBody } from './HowToGetIn';
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
 import { fullName, shortName } from '../lib/names';
 import { nirfOf } from '../lib/nirf';
 import { collegeFacts, officialSite, type CollegeFacts } from '../lib/info';
-import { openExternal } from '../lib/sources';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
@@ -54,22 +55,24 @@ const UNIT_LABEL: Record<Unit, string> = {
 };
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
 
-type Tab = 'overview' | 'cutoffs' | 'admissions';
-const TABS: [Tab, string][] = [['overview', 'Overview'], ['cutoffs', 'Cutoffs'], ['admissions', 'Admissions']];
+/** The five answers, or one of the detail views they open. Back from a detail view returns to the answer it was opened from. */
+type Tab = 'overview' | 'cutoffs' | 'admissions' | 'fees';
 /** The exam a cutoff route belongs to ("JoSAA (NIT/IIIT/GFTI)" is JEE Main). */
+/** "rank", "percentile", "marks" or "score": what this route's closings are in. */
+const wantsNumber = (r: Cutoff) => ({ rank: 'rank', pct: 'percentile', mark: 'marks' } as Record<string, string>)[routeByName.get(r.r)?.unit ?? 'rank'] ?? 'score';
 const examOfRoute = (route: string) => ROUTE_EXAM.get(route) ?? route.replace(/ \(.*\)$/, '');
 
 export function CollegeDetail({ id, from, today = new Date() }: { id: number; from?: 'chat' | 'alerts'; today?: Date }) {
   const nav = useNav();
   const [scoreOpen, setScoreOpen] = useState(false);
-  const [feeOpen, setFeeOpen] = useState(false);
   const [schemeOpen, setSchemeOpen] = useState<number | null>(null);
   // The tab and exam open here. Kept for Back, so the student lands where they were (Shourya's rule, 14 Dec: bring the
   // student back to the first view); a page opened by a link starts on its first tab (30 Dec).
   const [tab, openTab] = useKept<Tab>('tab', 'overview');
   const [cut, setCut] = useKept<string | null>('cut', null);
-  const tabsTop = useRef<HTMLDivElement>(null);
-  const jumps = useTabJumps<Tab>(tab, openTab, () => tabsTop.current?.scrollIntoView?.({ block: 'start' }));
+  const jumps = useTabJumps<Tab>(tab, openTab, () => window.scrollTo(0, 0));
+  // NAAC, NBA, and fees with where each was read.
+  const trust = useTrust(id);
   const s = useStore((x) => x);
   // Read every course's closing for this college, so each number can name its exact course.
   useLiveStatus();
@@ -150,7 +153,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const elig = commonElig(routes);
   // Exams the student said they are taking or applying for (a score or an expected score), and exams they follow.
   const mine = [...new Set([...Object.keys(p.scores ?? {}), ...s.follows.exams])];
-  const next = nextForCollege(routes, apply, mine, today);
+  const dates = comingDates(routes, apply, mine, today);
   const intent = listed || (!!pred && (pred.chance === 'Safe' || pred.chance === 'Good'));
   const fees = feeLines(c, facts);
   const site = officialSite(id);
@@ -161,19 +164,13 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const predExam = pred ? examOfRoute(pred.route) : null;
   const cutSel = cut && (cutExams.includes(cut) || emptyExams.includes(cut)) ? cut : (predExam && cutExams.includes(predExam) ? predExam : cutExams[0] ?? null);
 
-  const pickTab = (t: Tab) => {
-    jumps.pick(t);
-    // Switching tabs from far down the page: start the new tab at its top.
-    const el = tabsTop.current;
-    if (el && typeof el.getBoundingClientRect === 'function' && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
-  };
-  // A link in the page that leads to another tab opens it at its start; Back returns to the spot it was tapped on.
+  // A link in the page opens its details at their start; Back returns to the answer and spot it was tapped on.
   const setTab = (t: Tab) => jumps.jump(t);
   const toCutoffs = (exam?: string | null) => { if (exam && cutExams.includes(exam)) setCut(exam); setTab('cutoffs'); };
-  const toFees = () => {
-    setFeeOpen(false);
-    jumps.jump('overview', () => document.getElementById(`cp-fees-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  };
+  const toAid = () => jumps.jump('fees', () => document.getElementById(`cp-aid-${id}`)?.scrollIntoView({ block: 'start' }));
+  const toAnswers = () => { if (nav.userBack) nav.userBack(); else jumps.pick('overview'); };
+  const scoreExams = exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG'];
+  const leadExam = firstMain ? examOfRoute(firstMain.r) : exams[0] ?? null;
 
   const follow = () => {
     const r = toggleFollow('colleges', id);
@@ -198,99 +195,60 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
       <div className="page cp-page">
         {from === 'chat' && <p className="note profile-why">From your chat. Shortlist it (the heart) or get its alerts (the bell) and you go back to the chat, or tap back any time.</p>}
         {from === 'alerts' && <p className="note profile-why">From your inbox. Shortlist it (the heart) or get its alerts (the bell) and you go back to the inbox, or tap back any time.</p>}
-        <div className="cp-hero">
-          <div className="cp-pills">
-            {c.kind !== 'Other' && <Badge tone="blue">{c.kind}</Badge>}
-            {ownerWords(c) && ownerWords(c) !== c.kind && <Badge>{ownerWords(c)}</Badge>}
-            {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
-            {listed && <Badge tone="red"><Heart size={11} fill="currentColor" /> Shortlisted</Badge>}
-            <ApplicationPill cid={id} />
-            <StateSeatsTag collegeId={id} withCourses />
+        {tab !== 'overview' && <SubHead {...{
+          cutoffs: { title: guide ? 'How it picks' : `Every ${word} and exam`, sub: `Can I get into ${short}?` },
+          fees: { title: 'Fees and scholarships', sub: `What will ${short} cost me?` },
+          admissions: { title: 'Steps, dates and documents', sub: `What do I do next for ${short}?` },
+        }[tab]} onBack={toAnswers} />}
+
+        <div className="cp-panel ca" hidden={tab !== 'overview'}>
+          <div className="cp-hero ca-hero">
+            <h2 className="detail-title cp-name">{fullName(c)}</h2>
+            <p className="cp-place"><MapPin size={14} /> {placeOf(c)}{ownerWords(c) ? `, ${ownerWords(c)!.charAt(0).toLowerCase()}${ownerWords(c)!.slice(1)}` : ''}</p>
+            <div className="cp-pills">
+              {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
+              {trust.naac && <Badge tone="amber">NAAC {trust.naac.grade}</Badge>}
+              {c.kind !== 'Other' && c.kind !== ownerWords(c) && <Badge tone="blue">{c.kind}</Badge>}
+              {listed && <Badge tone="red"><Heart size={11} fill="currentColor" /> Shortlisted</Badge>}
+              <ApplicationPill cid={id} />
+              <StateSeatsTag collegeId={id} withCourses />
+            </div>
           </div>
-          <h2 className="detail-title cp-name">{short}</h2>
-          {short !== fullName(c) && <p className="full-name">{fullName(c)}</p>}
-          <p className="muted cp-place"><MapPin size={14} /> {placeOf(c)}</p>
-          {site && (
-            <button type="button" className="cp-site" onClick={() => openExternal(site.url)} aria-label={`${site.label}, ${site.host}. Opens in your browser`}>
-              <span className="cp-site-ic"><Globe size={16} /></span>
-              <span className="cp-site-text"><strong>{site.label}</strong><small>{site.host}, opens in your browser</small></span>
-              <ExternalLink size={15} />
-            </button>
-          )}
-          <Kpis c={c} stream={stream} facts={facts} standing={standing} onFee={fees.length ? () => setFeeOpen(true) : undefined} />
-          {next && <NextStrip cid={id} next={next} today={today} onMore={() => setTab('admissions')} />}
-          <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} cost={costLine(c, p)} onScholarships={toFees} />
-        </div>
 
-        <div ref={tabsTop} className="cp-tabs-top" />
-        <div className="cp-tabs" role="tablist" aria-label={`${short} details`}>
-          {TABS.map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pickTab(k)}>{label}</button>
-          ))}
-        </div>
-
-        {/* Overview */}
-        <div className="cp-panel" role="tabpanel" hidden={tab !== 'overview'}>
-          <Section title="Why it fits you">
+          <Answer icon={<DoorOpen size={17} />} q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
             {!predictorOn ? (
               <LockCard title="See your chances and why it fits" body="Premium compares your rank with last year's closing ranks here and explains what works for you and what doesn't." reason="predictor" />
-            ) : pred ? (
-              <Card className="why-card cp-chance">
-                <div className="college-top"><span className="muted small">Admission{pred.expected ? ' (from your expected score)' : ''}</span><ChanceBadge chance={pred.chance} estimated={!!pred.estimated} /></div>
-                <div className="cp-for">
-                  <GraduationCap size={17} />
-                  <span><small>Your chance is for</small><strong>{chanceCourse ?? `A typical ${word} here`}</strong><small>through {!pred.exam || pred.route.includes(pred.exam) ? pred.route : `${pred.exam}, ${pred.route}`}</small></span>
-                </div>
-                <ChanceMeter chance={pred.chance} />
-                <ReasonList reasons={whyFits(p, pred)} />
-                <small className="muted">Through {pred.route}, {pred.category === 'OPEN' ? 'General' : pred.category} {QUOTA[pred.quota]?.toLowerCase()} seats, {cutoffsByCollege.get(pred.college.id)?.find((r) => r.r === pred.route && r.k === pred.category && r.q === pred.quota)?.y ?? routeByName.get(pred.route)?.year} {pred.estimated ? 'cutoffs, estimated for this college' : 'cutoffs'}.</small>
-                <div className="cp-chance-btns">
-                  <button className="link small cp-link" onClick={() => setScoreOpen(true)}>Change my score</button>
-                  <button className="link small cp-link" onClick={() => toCutoffs(predExam)}>See the cutoffs <ChevronRight size={14} /></button>
-                </div>
-              </Card>
+            ) : pred && predRow ? (
+              <GetIn row={predRow} pred={pred} p={p} word={word} chanceCourse={chanceCourse} loading={loadingCourses} onAll={() => toCutoffs(predExam)} onScore={() => setScoreOpen(true)}>
+                <details className="cp-fold"><summary>Why we say this</summary><ReasonList reasons={whyFits(p, pred)} /></details>
+              </GetIn>
             ) : !(cutoffsByCollege.get(id) ?? []).length ? (
-              <NoCutoffFit c={c} p={p} exams={exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG']} guideMode={guide ? modeShort(guide) : null}
+              <NoCutoffFit c={c} p={p} exams={scoreExams} guideMode={guide ? modeShort(guide) : null}
                 onHow={() => setTab(guide ? 'cutoffs' : 'admissions')} onScore={() => setScoreOpen(true)} />
+            ) : exams.some((e) => hasNumber(p.scores?.[e])) && (!firstMain || scoreForRoute(p, firstMain.r, firstMain.k !== 'OPEN') != null) ? (
+              // The score is in, but none of this college's published cutoffs is for the student's stream, category,
+              // quota or branch. Saying "add a score" again only sent them round in a loop (tester, 21 Dec).
+              <>
+                <p className="ca-sub">We have your {exams.filter((e) => hasNumber(p.scores?.[e])).join(', ')} score, but {short}'s published cutoffs are for other seats (another category, state quota or course), so we can't work out your chance here.</p>
+                <More onClick={() => toCutoffs(predExam)}>See the cutoffs it has</More>
+              </>
+            ) : firstMain ? (
+              <NeedRank row={firstMain} p={p} word={word} loading={loadingCourses} onAll={() => toCutoffs(leadExam)} onScore={() => setScoreOpen(true)} scoreFor={leadExam ?? ''} />
             ) : (
-              exams.some((e) => hasNumber(p.scores?.[e])) ? (
-                // The score is in, but none of this college's published cutoffs is for the student's stream, category,
-                // quota or branch. Saying "add a score" again only sent them round in a loop (tester, 21 Dec).
-                <Card>
-                  <span>We have your {exams.filter((e) => hasNumber(p.scores?.[e])).join(', ')} score, but {short}'s published cutoffs are for other seats (another category, state quota or course), so we can't work out your chance here.</span>
-                  <button className="link small cp-link" onClick={() => toCutoffs(predExam)}>See the cutoffs it has <ChevronRight size={14} /></button>
-                </Card>
-              ) : (
-                <Card onClick={() => setScoreOpen(true)}><span>Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</span></Card>
-              )
+              <>
+                <p className="ca-sub">Add a score or an expected score for {exams.join(', ') || 'an exam this college uses'} to see your chances here.</p>
+                <button className="btn btn-primary btn-block" onClick={() => setScoreOpen(true)}>Add my score</button>
+                <More onClick={() => toCutoffs()}>See the cutoffs it has</More>
+              </>
             )}
-          </Section>
+          </Answer>
 
-          <AtAGlance word={word} first={firstMain} elig={elig} ways={ways.map((w) => w.label)} loading={routeList == null}
-            onCutoffs={() => toCutoffs(firstMain ? examOfRoute(firstMain.r) : null)} onAdmissions={() => setTab('admissions')} />
-
-          {hasStanding(standing) && <StandingCard s={standing} />}
+          <Cost c={c} p={p} facts={facts} trust={trust} stream={stream} cost={costLine(c, p)} own={schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
+          <Worth c={c} facts={facts} standing={standing} stream={stream} trust={trust} />
+          <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} today={today} />
+          <NextSteps cid={id} dates={dates} today={today} elig={elig} ways={ways.map((w) => w.label)} loading={routeList == null} onAll={() => setTab('admissions')} />
 
           <AboutCollege facts={facts} stream={stream} />
-
-          {(fees.length > 0 || schemes.length > 0 || aidCount > 0) && (
-            <Section title="Fees and scholarships">
-              <div id={`cp-fees-${id}`} className="cp-anchor" />
-              <CostAfterAid c={c} p={p} />
-              {fees.length > 0 && <Card className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card>}
-              {schemes.map((x) => {
-                const r = evalScholarship(x, p);
-                return (
-                  <Card key={x.id} className="cp-scheme" onClick={checkScheme(x, p, c) ? () => setSchemeOpen(x.id) : undefined}>
-                    <div className="college-top"><strong>{x.name}</strong><span className="cp-scheme-end"><VerdictBadge v={r.verdict} /><ChevronRight size={16} /></span></div>
-                    {x.tiers.slice(0, 3).map((t, i) => <small key={i} className="muted">{t.label}: {describeTier(t)}</small>)}
-                    {r.verdict !== 'Eligible' && r.best && (r.best.unknowns[0] || r.best.reasons[0]) && <small className="cp-catch">{r.verdict === 'Possibly' ? `Depends on: ${r.best.unknowns[0] ?? r.best.reasons[0]}` : `Why not: ${r.best.reasons[0]}`}</small>}
-                  </Card>
-                );
-              })}
-            </Section>
-          )}
-
           <CoursesOffered id={id} profile={p} />
           <Affiliates id={id} name={short} />
 
@@ -315,8 +273,31 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           )}
         </div>
 
+        {/* Fees and scholarships */}
+        <div className="cp-panel" hidden={tab !== 'fees'}>
+          <FeeParts trust={trust} stream={stream} />
+          {fees.length > 0 && <Card className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card>}
+          <p className="fine">Fees change each year. The college's fee notice for your year has the final figure.</p>
+          {(schemes.length > 0 || aidCount > 0) && (
+            <Section title="Scholarships">
+              <div id={`cp-aid-${id}`} className="cp-anchor" />
+              <CostAfterAid c={c} p={p} />
+              {schemes.map((x) => {
+                const r = evalScholarship(x, p);
+                return (
+                  <Card key={x.id} className="cp-scheme" onClick={checkScheme(x, p, c) ? () => setSchemeOpen(x.id) : undefined}>
+                    <div className="college-top"><strong>{x.name}</strong><span className="cp-scheme-end"><VerdictBadge v={r.verdict} /><ChevronRight size={16} /></span></div>
+                    {x.tiers.slice(0, 3).map((t, i) => <small key={i} className="muted">{t.label}: {describeTier(t)}</small>)}
+                    {r.verdict !== 'Eligible' && r.best && (r.best.unknowns[0] || r.best.reasons[0]) && <small className="cp-catch">{r.verdict === 'Possibly' ? `Depends on: ${r.best.unknowns[0] ?? r.best.reasons[0]}` : `Why not: ${r.best.reasons[0]}`}</small>}
+                  </Card>
+                );
+              })}
+            </Section>
+          )}
+        </div>
+
         {/* Cutoffs */}
-        <div className="cp-panel" role="tabpanel" hidden={tab !== 'cutoffs'}>
+        <div className="cp-panel" hidden={tab !== 'cutoffs'}>
           <Section title={guide ? 'How it picks' : "Last year's cutoffs"}>
             {rows.length === 0 && (guide
               ? <AdmissionGuideCard g={guide} />
@@ -358,7 +339,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         </div>
 
         {/* Admissions */}
-        <div className="cp-panel" role="tabpanel" hidden={tab !== 'admissions'}>
+        <div className="cp-panel" hidden={tab !== 'admissions'}>
           <ApplicationCard cid={id} ways={[...new Set([...ways.filter((w) => w.kind !== 'nri').map((w) => w.label), ...exams, 'own'])]} />
           {routeList == null ? <p className="muted small cp-wait">Getting the ways into {short}…</p>
             : routes.length ? <HowInBody cid={id} routes={routes} apply={apply} category={p.category ?? 'OPEN'} mine={mine} today={today} intent={intent} onCutoffs={toCutoffs} />
@@ -376,26 +357,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
       </div>
       {schemeRow && <SchemeSheet l={schemeRow} c={c} p={p} no={schemeRow.no} onClose={() => setSchemeOpen(null)} />}
       <ScoreSheet open={scoreOpen} only={exams} onClose={() => setScoreOpen(false)} />
-      <Sheet open={feeOpen} onClose={() => setFeeOpen(false)} title={`Fees at ${short}`}
-        footer={<button className="btn btn-soft btn-block" onClick={toFees}>{schemes.length ? `See the ${schemes.length} scholarship${schemes.length === 1 ? '' : 's'} here` : 'See fees and scholarships'}</button>}>
-        <div className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</div>
-        <p className="fine">Fees change each year. The college's fee notice for your year has the final figure.</p>
-      </Sheet>
     </>
-  );
-}
-
-/** The next date that matters, under the hero numbers, with a reminder. */
-function NextStrip({ cid, next, today, onMore }: { cid: number; next: DateEntry; today: Date; onMore: () => void }) {
-  const w = nextWords(next, today);
-  return (
-    <div className={`cp-next${w.open ? ' is-open' : ''}`}>
-      <button className="cp-next-text" onClick={onMore}>
-        <i className="cp-pulse" />
-        <span><strong>{w.head}</strong><small>{w.sub}{next.cd?.tentative ? ". Tentative: last cycle's date" : ''}</small></span>
-      </button>
-      <RemindButton cid={cid} exam={next.exam} small />
-    </div>
   );
 }
 
@@ -417,77 +379,6 @@ function NoCutoffFit({ c, p, exams, guideMode, onHow, onScore }: { c: College; p
 
 function VerdictBadge({ v }: { v: Verdict }) {
   return v === 'Eligible' ? <Badge tone="green">You qualify</Badge> : v === 'Possibly' ? <Badge tone="amber">You may qualify</Badge> : <Badge>Not for you</Badge>;
-}
-
-/** Top of the page, highlighted (Shourya, 19 Dec): what stands out about the college, then its scholarships, with the
- *  best one for the student or the biggest offer here. Shows nothing when the college has neither. */
-function Highlights({ points, p, schemes, cost, onScholarships }: { points: string[]; p: Profile; schemes: typeof data.scholarships; cost: string | null; onScholarships: () => void }) {
-  const nav = useNav();
-  if (!points.length && !schemes.length && !cost) return null;
-  const res = schemes.map((x) => evalScholarship(x, p));
-  const best = res.find((r) => r.verdict === 'Eligible') ?? res.find((r) => r.verdict === 'Possibly') ?? null;
-  const top = Math.max(0, ...schemes.flatMap((x) => x.tiers.filter((t) => t.type === 'pct_of_fee').map((t) => t.value ?? 0)));
-  const missing = p.incomeInr == null || p.class12Pct == null;
-  const n = schemes.length;
-  return (
-    <div className="cp-high">
-      {points.length > 0 && (
-        <>
-          <div className="cp-high-head"><Sparkles size={16} /> <strong>Why it stands out</strong></div>
-          <ul className="cp-high-list">
-            {points.slice(0, 3).map((x, i) => <li key={i}><Check size={14} strokeWidth={3} /><span>{x.charAt(0).toUpperCase() + x.slice(1)}</span></li>)}
-          </ul>
-        </>
-      )}
-      {n === 0 && cost && (
-        <div className="cp-high-aid">
-          <div className="college-top"><span className="cp-high-aid-title"><Award size={15} /> Scholarships for you here</span></div>
-          <small>{cost}</small>
-          <div className="cp-chance-btns"><button className="link small cp-link cp-high-open" onClick={onScholarships}>See how <ChevronRight size={14} /></button></div>
-        </div>
-      )}
-      {n > 0 && (
-        <div className="cp-high-aid">
-          <div className="college-top"><span className="cp-high-aid-title"><Award size={15} /> {n} scholarship{n === 1 ? '' : 's'} here</span>{best ? <VerdictBadge v={best.verdict} /> : !missing ? <Badge>None for you yet</Badge> : null}</div>
-          <small>{best ? `${best.s.name}${best.best ? `: ${describeTier(best.best.tier)}` : ''}` : top > 0 ? `Up to ${top}% of fees off for students who qualify.` : `${schemes[0].name}${n > 1 ? ` and ${n - 1} more` : ''}.`}</small>
-          {cost && <small className="cp-high-cost">{cost}</small>}
-          <div className="cp-chance-btns">
-            <button className="link small cp-link cp-high-open" onClick={onScholarships}>See {n === 1 ? 'it' : 'them all'} <ChevronRight size={14} /></button>
-            {missing && <button className="link small cp-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check</button>}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** A short admissions snapshot: the easiest closing, who can apply, and how many ways in, each leading to its tab. */
-function AtAGlance({ word, first, elig, ways, loading, onCutoffs, onAdmissions }: {
-  word: string; first: Cutoff | undefined; elig: { class12: string | null; marks: string | null }; ways: string[]; loading: boolean; onCutoffs: () => void; onAdmissions: () => void;
-}) {
-  const v = first ? rowView(first) : null;
-  const unit = first ? routeByName.get(first.r)?.unit ?? 'rank' : 'rank';
-  if (!first && !ways.length && !elig.class12 && !elig.marks) return null;
-  return (
-    <Section title="Admissions at a glance">
-      <Card className="facts-card cp-glance">
-        {first && v && (
-          <button className="fact-row cp-row-btn" onClick={onCutoffs}>
-            <small className="muted">Easiest {word}, {first.r} {first.y ?? routeByName.get(first.r)?.year}</small>
-            <span><strong>{fmtNum(v.a)}</strong> {UNIT_LABEL[unit].toLowerCase()}{v.an ? `, ${v.an}` : ''}{first.e ? ' (estimated)' : ''}<ChevronRight size={15} /></span>
-          </button>
-        )}
-        {elig.class12 && <div className="fact-row"><small className="muted">Class 12 subjects</small><span>{elig.class12}</span></div>}
-        {elig.marks && <div className="fact-row"><small className="muted">Marks to apply</small><span>{elig.marks}</span></div>}
-        {ways.length > 0 ? (
-          <button className="fact-row cp-row-btn" onClick={onAdmissions}>
-            <small className="muted">{ways.length > 1 ? `${ways.length} ways in` : 'Way in'}</small>
-            <span>{ways.join(', ')}<ChevronRight size={15} /></span>
-          </button>
-        ) : loading ? <div className="fact-row"><small className="muted">Ways in</small><span className="muted">Getting them…</span></div> : null}
-      </Card>
-    </Section>
-  );
 }
 
 /** Last year's closings for one exam: one number per picked branch, each with its exact course. */
@@ -631,64 +522,6 @@ function CourseLists({ rows, profile, predictorOn, word, q = '', onlyMine = fals
         );
       })}
     </div>
-  );
-}
-
-/** Up to three numbers at the top of a college page, picked by what matters in the stream and shown only when we
- *  have them. Placements lead for engineering and commerce; for law, medicine, design and sciences the course's own
- *  standing, seats and how hard it is to get in matter more. */
-function Kpis({ c, stream, facts, standing, onFee }: { c: College; stream: ReturnType<typeof streamOf>; facts: CollegeFacts | null; standing: Standing; onFee?: () => void }) {
-  type Tile = { icon: ReactNode; value: string; label: string };
-  const fee = c.fee4yLakh ?? facts?.fee ?? null;
-  const yrs = c.fee4yLakh != null ? c.feeYears ?? (stream === 'Engineering' || stream === 'Design' ? 4 : null) : facts?.feeYears ?? null;
-  const tiles: (Tile | null)[] = [];
-  const est = c.fee4yLakh != null && isEstimate(c);
-  const feeTile: Tile | null = fee != null
-    ? { icon: <IndianRupee size={16} />, value: `${est ? '~' : ''}${feeAmount(fee).replace('₹', '')}`, label: `${yrs ? `${fmtYears(yrs)}-year fees` : 'Total fees'}${est ? ', estimate' : ''}` }
-    : null;
-  const salary: Tile | null = c.salaryLpa != null ? { icon: <TrendingUp size={16} />, value: fmtNum(c.salaryLpa), label: 'Median LPA' } : null;
-  const placed: Tile | null = c.placementPct != null ? { icon: <Briefcase size={16} />, value: `${fmtNum(c.placementPct)}%`, label: 'Placed' } : null;
-  const seats: Tile | null = facts?.intake ? { icon: <Users size={16} />, value: fmtNum(facts.intake), label: 'Seats a year' } : null;
-  const rating: Tile | null = facts?.rating ? { icon: <Award size={16} />, value: facts.rating.replace('/5', ''), label: 'Student rating /5' } : null;
-  const study: Tile | null = facts?.higherStudies ? { icon: <TrendingUp size={16} />, value: `${facts.higherStudies}%`, label: 'Go on to study' } : null;
-  const nr = nirfOf(c.id, stream);
-  const nirf: Tile | null = nr ? { icon: <Award size={16} />, value: nr.rank != null ? `#${nr.rank}` : nr.band!, label: `NIRF ${nr.list === stream ? `${stream.toLowerCase()} rank` : `${nr.list.toLowerCase()} list`} ${nr.year}` } : null;
-  const hard: Tile | null = standing.hardness ? { icon: <Gauge size={16} />, value: standing.hardness.line.replace(/ of .*/, ''), label: standing.hardness.line.replace(/^.*? of /, 'of ') } : null;
-  const cl = standing.closing;
-  const closingTile: Tile | null = cl && cl.unit === 'rank' ? { icon: <Gauge size={16} />, value: fmtNum(cl.value), label: `${cl.course ? courseLabel(cl.course) : 'General'} closing rank` } : null;
-  const pr = standing.peers;
-  const peerTile: Tile | null = pr ? { icon: <Trophy size={16} />, value: `#${pr.place} of ${pr.total}`, label: `hardest on ${pr.exam}` } : null;
-  const length: Tile | null = facts?.yrs ? { icon: <Award size={16} />, value: `${facts.yrs} yrs`, label: 'Course length' } : null;
-  if (placementsMatter(stream)) tiles.push(feeTile, salary, placed, seats, peerTile, rating);
-  else if (stream === 'Law' || stream === 'Medical') tiles.push(feeTile, nirf, seats, hard, closingTile, peerTile, rating, length);
-  else if (stream === 'Sciences') tiles.push(feeTile, nirf, study, seats, rating, hard, peerTile, length);
-  else tiles.push(feeTile, nirf, rating, seats, hard, peerTile, length);
-  const shown = tiles.filter((t): t is Tile => t != null).slice(0, 3);
-  if (!shown.length) return null;
-  return (
-    <div className={`kpis cp-kpis kpis-${shown.length}`}>
-      {shown.map((t) => (t === feeTile && onFee
-        ? <button key={t.label} className="cp-kpi-btn" onClick={onFee} aria-label={`${t.value} ${t.label}. See the fee breakdown`}>{t.icon}<strong>{t.value}</strong><small>{t.label}</small><span className="cp-kpi-more">Breakdown</span></button>
-        : <div key={t.label}>{t.icon}<strong>{t.value}</strong><small>{t.label}</small></div>))}
-    </div>
-  );
-}
-
-/** How hard it is to get in, where it ranks among peers, its NIRF standing and labels, each with what it rests on. */
-function StandingCard({ s }: { s: Standing }) {
-  const rows: { icon: ReactNode; line: string; detail?: string }[] = [];
-  if (s.hardness) rows.push({ icon: <Gauge size={18} />, ...s.hardness });
-  if (s.peers) rows.push({ icon: <Trophy size={18} />, ...s.peers });
-  if (s.nirf) rows.push({ icon: <Award size={18} />, line: s.nirf, detail: s.nirfNote ? `${s.nirfNote} NIRF is India's government ranking of colleges.` : "India's government ranking of colleges." });
-  return (
-    <Section title="Standing">
-      <Card className="facts-card standing-card">
-        {s.tags.length > 0 && <div className="stats">{s.tags.map((t) => <Badge key={t} tone="purple"><Landmark size={13} /> {t}</Badge>)}</div>}
-        {rows.map((r) => (
-          <div key={r.line} className="standing-row">{r.icon}<div><strong>{r.line}</strong>{r.detail && <small className="muted">{r.detail}</small>}</div></div>
-        ))}
-      </Card>
-    </Section>
   );
 }
 

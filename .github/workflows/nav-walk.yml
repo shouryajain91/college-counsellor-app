@@ -1,14 +1,14 @@
-name: Back, links and chat walk (smoother-nav branch only)
+name: Back, links and chat walk (smoother-nav and college-answers only)
 
 # Builds the web app and walks Back, links and the "Ask about" chat in headless Chrome. Saves the pictures and the list of
 # checks on preview-smoother-nav. android-apk.yml builds only main, so students never get any of this.
 on:
   push:
-    branches: [smoother-nav]
+    branches: [smoother-nav, college-answers]
   workflow_dispatch:
 
 concurrency:
-  group: nav-walk
+  group: nav-walk-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -44,4 +44,4 @@ jobs:
           rm -rf /tmp/save && git init -q /tmp/save && cp -r /tmp/out/. /tmp/save/ && cd /tmp/save
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
           git add . && git commit -qm "Walk of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/preview-smoother-nav"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/walk-${GITHUB_REF_NAME}"

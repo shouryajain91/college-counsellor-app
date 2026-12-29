@@ -1,0 +1,95 @@
+// NAAC and NBA approvals, and fees part by part with where each figure was read (Shourya, 29 Dec 2026: NAAC and NBA go
+// in with the college page restructure; fees need their source "also in system"). Read through one read-only function on
+// the server, college_trust(cid). Until that function exists, or when it can't be reached, everything here is empty and
+// the page leaves those parts out.
+import { useEffect, useState } from 'react';
+import { readTrust } from './live';
+import type { Stream } from './streams';
+
+export interface Naac { grade: string; cgpa: number | null; /** "2025-06-14" */ on: string | null; /** The grade is of the university this college is part of. */ part: boolean }
+export interface Nba { program: string; level: string; /** "2028-06-30" */ till: string | null }
+export interface FeeRow {
+  courses: string; type: string; years: number | null; quota: string | null; year: string | null;
+  first: number | null; total: number | null; tuition: number | null;
+  parts: { name: string; amount: number; per: 'once' | 'semester' | null }[];
+  source: string; official: boolean;
+}
+export interface HostelRow { room: string; who: string | null; total: number; mess: boolean; year: string | null; source: string; official: boolean }
+export interface Trust { naac: Naac | null; nba: Nba[]; fees: FeeRow[]; hostel: HostelRow[] }
+export const NO_TRUST: Trust = { naac: null, nba: [], fees: [], hostel: [] };
+
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+const list = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+
+/** The server's answer, checked field by field: a row without its main figure or source is left out. */
+export function parseTrust(raw: unknown): Trust {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return NO_TRUST;
+  const o = raw as Record<string, unknown>, n = (o.naac ?? null) as Record<string, unknown> | null;
+  const grade = n && str(n.grade);
+  return {
+    naac: grade ? { grade, cgpa: num(n!.cgpa), on: str(n!.on), part: n!.part === true } : null,
+    nba: list(o.nba).flatMap((x) => { const program = str(x.program); return program ? [{ program, level: str(x.level) ?? 'UG', till: str(x.till) }] : []; }),
+    fees: list(o.fees).flatMap((x) => {
+      const source = str(x.source), courses = str(x.courses), first = num(x.first), total = num(x.total), tuition = num(x.tuition);
+      if (!source || !courses || (first == null && total == null && tuition == null)) return [];
+      return [{ courses, type: str(x.type) ?? '', years: num(x.years), quota: str(x.quota), year: str(x.year), first, total, tuition, source, official: x.official === true,
+        parts: list(x.parts).flatMap((q) => { const name = str(q.name), amount = num(q.amount); return name && amount ? [{ name, amount, per: q.per === 'once' || q.per === 'semester' ? q.per : null }] : []; }) }];
+    }),
+    hostel: list(o.hostel).flatMap((x) => {
+      const room = str(x.room), total = num(x.total), source = str(x.source);
+      return room && total && source ? [{ room, who: str(x.who), total, mess: x.mess === true, year: str(x.year), source, official: x.official === true }] : [];
+    }),
+  };
+}
+
+const seen = new Map<number, Trust>();
+export async function loadTrust(id: number, read: (id: number) => Promise<unknown> = readTrust): Promise<Trust> {
+  const had = seen.get(id);
+  if (had) return had;
+  try { const t = parseTrust(await read(id)); seen.set(id, t); return t; } catch { return NO_TRUST; }
+}
+export function useTrust(id: number): Trust {
+  const [t, set] = useState<Trust>(() => seen.get(id) ?? NO_TRUST);
+  useEffect(() => { let on = true; set(seen.get(id) ?? NO_TRUST); void loadTrust(id).then((x) => { if (on) set(x); }); return () => { on = false; }; }, [id]);
+  return t;
+}
+
+const TYPE: Partial<Record<Stream, RegExp>> = {
+  Engineering: /engineer|b\.?tech|b\.?e\b/i, Medical: /medic|mbbs|health/i, Law: /law/i, Design: /design/i, Commerce: /commerce|management|bba/i, Sciences: /scien/i,
+};
+/** The student's own stream's fees first; every fee we have when none is filed under it. */
+export function feesFor(t: Trust, stream: Stream): FeeRow[] {
+  const re = TYPE[stream];
+  const mine = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : [], own = mine.length ? mine : t.fees;
+  // the newest year only, when the college has given more than one
+  const y = (f: FeeRow) => Number(f.year?.slice(0, 4)) || 0, top = Math.max(0, ...own.map(y));
+  return own.filter((f) => y(f) === top);
+}
+const everyone = (f: FeeRow) => !f.quota || /^(all|general|any)$/i.test(f.quota);
+/** Course totals that differ by course, for every quota: "₹16.61 to 19.01 lakh". */
+export function feeRange(t: Trust, stream: Stream): { low: FeeRow; high: FeeRow } | null {
+  const own = feesFor(t, stream);
+  if (own.length < 2 || !own.every((f) => everyone(f) && f.total != null)) return null;
+  const by = [...own].sort((a, b) => a.total! - b.total!);
+  return { low: by[0], high: by[by.length - 1] };
+}
+/** One fee that answers for the whole stream here: a single row, for every quota, with its course total. */
+export function mainFee(t: Trust, stream: Stream): FeeRow | null {
+  const own = feesFor(t, stream);
+  return own.length === 1 && own[0].total != null && everyone(own[0]) ? own[0] : null;
+}
+
+const month = (d: string) => { const x = new Date(`${d}T00:00:00`); return Number.isNaN(x.getTime()) ? null : x.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); };
+export const naacWhen = (n: Naac) => (n.on ? month(n.on) : null);
+/** NBA approvals still running, bachelor's courses first, those ending together on one line. */
+export function nbaLines(t: Trust, today: Date): { courses: string; till: string }[] {
+  const now = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`, by = new Map<string, string[]>();
+  const live = t.nba.filter((x) => x.till && x.till >= now);
+  const ug = live.filter((x) => /ug|bachelor/i.test(x.level));
+  for (const x of [...(ug.length ? ug : live)].sort((a, b) => (b.till ?? '').localeCompare(a.till ?? ''))) {
+    const k = month(x.till!); if (!k) continue;
+    by.set(k, [...(by.get(k) ?? []), x.program]);
+  }
+  return [...by].map(([till, l]) => ({ till, courses: l.length > 3 ? `${l.slice(0, 2).join(', ')} and ${l.length - 2} more` : l.join(', ') }));
+}

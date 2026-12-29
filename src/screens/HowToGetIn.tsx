@@ -74,6 +74,21 @@ export function nextForCollege(routes: AdmissionRoute[], apply: ApplyWindow[], m
   return (own.length ? pick(own) : null) ?? pick(ways);
 }
 
+/** The next few dates for the page's "What do I do next?": open forms first, then what comes, results last to matter. */
+export function comingDates(routes: AdmissionRoute[], apply: ApplyWindow[], mine: string[], today: Date, max = 3): DateEntry[] {
+  const ways = waysIn(routes), forWay = applyForWay(ways, apply);
+  const of = (list: WayIn[]) => {
+    const seen = new Set<string>();
+    return list.flatMap((w) => wayDates(w, forWay(w), today)).filter((x) => {
+      if (!x.cd || x.cd.status === 'past' || x.kind === 'result') return false;
+      const k = `${x.title}|${x.cd.start.getTime()}`;
+      return seen.has(k) ? false : (seen.add(k), true);
+    }).sort((a, b) => Number(b.cd!.status === 'now') - Number(a.cd!.status === 'now') || (a.cd!.status === 'now' ? a.cd!.end.getTime() - b.cd!.end.getTime() : a.cd!.start.getTime() - b.cd!.start.getTime()));
+  };
+  const own = of(ways.filter((w) => w.db && mine.includes(w.db)));
+  return (own.length ? own : of(ways)).slice(0, max);
+}
+
 const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 export const daysUntil = (d: Date, today: Date) => Math.max(0, Math.round((day0(d) - day0(today)) / 86400000));
 const dayMonth = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });

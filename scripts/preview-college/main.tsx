@@ -10,6 +10,8 @@ const saved = recorded as unknown as { at: string; payload: unknown; seen: Recor
 try { localStorage.clear(); } catch { /* private mode */ }
 globalThis.fetch = (async (input: RequestInfo | URL) => {
   const url = String(input instanceof Request ? input.url : input);
+  const trust = /rpc\/college_trust\?cid=(\d+)/.exec(url);
+  if (trust) return new Response(JSON.stringify((window as unknown as { __TRUST__?: Record<string, unknown> }).__TRUST__?.[trust[1]] ?? {}), { status: 200, headers: { 'content-type': 'application/json' } });
   const hit = saved.seen[keyOf(url)];
   return new Response(JSON.stringify(hit ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
 }) as typeof fetch;
@@ -20,6 +22,7 @@ const SCREEN_WORDS: Record<string, string> = {
 };
 
 async function boot() {
+  const { undoStep } = await import('../../src/lib/visit');
   const live = await import('../../src/lib/live');
   const store = await import('../../src/lib/store');
   const ui = await import('../../src/components/ui');
@@ -49,15 +52,18 @@ async function boot() {
     const listFrom = useRef(location.hash === '#list');
     const version = live.useLiveStatus().version;
     const showToast = useCallback((m: string) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 3200); }, []);
+    const navRef = useRef<{ back: () => void } | null>(null);
     const nav = useMemo(() => ({
       push: (s: { name: string; id?: number }) => {
         if (s.name === 'college' && typeof s.id === 'number') { setList(false); setStack((x) => [...x, s.id!]); window.scrollTo(0, 0); return; }
         showToast(`In the app this opens ${SCREEN_WORDS[s.name] ?? 'another screen'}, and Back brings you here. This preview shows only college pages.`);
       },
       back: () => setStack((x) => { if (x.length > 1) { window.scrollTo(0, 0); return x.slice(0, -1); } if (listFrom.current) { setList(true); return x; } showToast('In the app, Back goes to the screen you came from.'); return x; }),
+      userBack: () => { if (!undoStep()) navRef.current?.back(); },
       tab: (s: { name: string }) => showToast(`In the app this opens ${SCREEN_WORDS[s.name] ?? 'another tab'}. This preview shows only college pages.`),
       toast: showToast,
     }), [showToast]);
+    navRef.current = nav;
     const id = stack[stack.length - 1];
     return (
       <>
@@ -73,7 +79,7 @@ async function boot() {
             const st = STUDENTS.find(([k]) => k === e.target.value)!;
             store.setState((s) => ({ ...s, profile: st[2] })); setWho(st[0]); setList(false); listFrom.current = false; setStack([st[3]]); window.scrollTo(0, 0);
           }}>{STUDENTS.map(([k, words]) => <option key={k} value={k}>{words}</option>)}</select></label>
-          <small>Preview with real data from {new Date(saved.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}. The students are made up. The scholarship card is under Fees and scholarships.</small>
+          <small>Preview with real data from {new Date(saved.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}. The students are made up. Try "No rank yet" too.</small>
         </div>
         <ui.NavContext.Provider value={nav as never}>
           <div className="app">
