@@ -886,7 +886,7 @@ p { margin: 0; }
 /* Overview */
 .cp-chance-btns { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
 .cp-link { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; }
-.cp-aid { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #a7f3d0; }
+.cp-aid { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
 .cp-aid strong { color: var(--cp-green); font-size: 14px; }
 .cp-scheme { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 .cp-catch { color: var(--cp-amber); }
@@ -953,7 +953,7 @@ p { margin: 0; }
 .cp-high-open::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
 .cp-high-aid:has(.cp-high-open:active) { transform: scale(.985); } .cp-high-aid .cp-link:not(.cp-high-open) { position: relative; z-index: 1; }
 .cp-scheme-end { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--muted); }
-.cp-high-aid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
+.cp-high-aid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid #a7f3d0; }
 .cp-high-aid-title { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 13.5px; color: var(--cp-green); }
 
 /* Scholarship predictor: cost after scholarships (rich, with gradient and sheen, per Shourya's rule 19 Dec). */
