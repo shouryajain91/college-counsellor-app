@@ -28,6 +28,7 @@ const browser = await chromium.launch();
 const TRUST = { naac: { grade: 'A+', cgpa: 3.4, on: '2025-06-14', part: false }, nba: [{ program: 'Electrical Engineering', level: 'UG', till: '2030-06-30' }, { program: 'Civil Engineering', level: 'UG', till: '2030-06-30' }],
   fees: [{ courses: 'B.Tech (sample)', type: 'Engineering', years: 4, quota: 'all', year: '2026-27', first: 250000, total: 1100000, tuition: 170000, parts: [{ name: 'Tuition fee', amount: 170000 }, { name: 'Other fees', amount: 79000 }, { name: 'Joining fee', amount: 1000, per: 'once' }], source: 'Sample Site', official: false }],
   hostel: [{ room: '3 sharing', who: 'any', total: 86000, mess: true, year: '2026-27', source: 'College website', official: true }, { room: 'Single', who: 'any', total: 95000, mess: true, year: '2026-27', source: 'College website', official: true }] }; // made up, for the walk only
+const CUTS = 'Computer Science and Engineering:14806;Information Technology:20595;Software Engineering:26336;Mathematics and Computing:28082;Electronics and Communication Engineering:30467;Electrical Engineering:44534;Mechanical Engineering:57589;Chemical Engineering:74005;Civil Engineering:81143;Bio-Technology:88822'.split(';').map((x) => x.split(':')).map(([program, closing]) => ({ route: 'JAC Delhi', college_id: DTU, program, quota: 'H', category: 'OPEN', closing, unit: 'rank', year: 2026 }));
 async function phone({ chat = 'down', plain = true, who = profile } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const asked = [], opened = [];
@@ -46,6 +47,7 @@ async function phone({ chat = 'down', plain = true, who = profile } = {}) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     const json = (o, status = 200) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(o) });
     if (u.pathname.endsWith('/rpc/college_trust')) return json(u.searchParams.get('cid') === String(DTU) ? TRUST : {});
+    if (u.pathname.endsWith('/cutoffs') && u.searchParams.get('college_id') === `eq.${DTU}`) return json(Number(u.searchParams.get('offset') || 0) || /^[1-9]/.test(req.headers().range || '') ? [] : CUTS);
     if (u.pathname !== '/api/app-chat') return route.abort();
     if (req.method() === 'GET') return json({ ready: chat !== 'down' });
     const b = JSON.parse(req.postData() || '{}');
@@ -104,6 +106,7 @@ walk('Back and links', async () => { // 1 and 2
   await shot('college-top');
   await page.screenshot({ path: path.join(out, 'college-full.png'), fullPage: true });
   check('it answers "Can I get in?" for this rank', /^(Yes, for|Not on)/.test(await page.locator('.ca-a').first().innerText()), await page.locator('.ca-a').first().innerText());
+  check('the chance named is for the branch the student picked, by its own closing', !/Strong|Good/.test(await page.locator('.ca-own').first().innerText()) && /Computer Science/.test(await page.locator('.ca-own').first().innerText()), await page.locator('.ca-own').first().innerText());
   check('NAAC, NBA and the fee source show when the server has them', await page.locator('.ca-naac').count() === 1 && /NBA approved/.test(await page.locator('.ca').innerText()) && /listed by Sample Site/.test(await page.locator('.ca').innerText()));
   const aid = page.locator('.ca-aid');
   await aid.scrollIntoViewIfNeeded(); await scroll(await y()); const aidAt = await y();

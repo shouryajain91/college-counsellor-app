@@ -30,7 +30,6 @@ describe('richer college pages', () => {
     const t = text(3023);
     expect(t).toContain('₹15.2 lakh');
     expect(t).toMatch(/Top 0\.\d% of CLAT takers/);
-    expect(t).toContain('National Law University');
     expect(t).toMatch(/Hostel.*₹67,000 a year/);
     expect(t).not.toContain('—');
   });

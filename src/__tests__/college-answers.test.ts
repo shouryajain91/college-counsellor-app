@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { passes, pickRungs, trySpec, type Rung } from '../lib/getIn';
+import { setCollegeCourses } from '../lib/data';
+import type { Cutoff, Profile } from '../lib/types';
+import { ownChances, passes, pickRungs, trySpec, type Rung } from '../lib/getIn';
 import { feeRange, feesFor, mainFee, naacWhen, nbaLines, parseTrust } from '../lib/trust';
 
 const rungs = (n: number): Rung[] => Array.from({ length: n }, (_, i) => ({ name: `B${i}`, v: 5000 + i * 3000 }));
@@ -54,5 +56,16 @@ describe('can I trust it, and fees with sources', () => {
       { program: 'Civil Engineering', level: 'UG', till: '2027-06-30' }, { program: 'Power Systems', level: 'PG', till: '2028-06-30' }, { program: 'Old Engineering', level: 'UG', till: '2025-06-30' }] });
     expect(nbaLines(t, new Date(2026, 11, 30))).toEqual([{ till: 'June 2027', courses: 'Civil Engineering' }]);
     expect(naacWhen(t.naac!)).toBe('June 2025');
+  });
+});
+
+describe('the chance named on the page', () => {
+  it('is for each branch the student picked, by that branch\'s own closing', () => {
+    setCollegeCourses(138, [['Computer Science and Engineering', 14806], ['Mechanical Engineering', 57589], ['Bio-Technology', 88822]].map(([n, v]) => ({ c: 138, r: 'JAC Delhi', k: 'OPEN', q: 'H', n: n as string, v: v as number })));
+    const row = { c: 138, r: 'JAC Delhi', k: 'OPEN', q: 'H', m: 44534, s: 14806, a: 88822 } as unknown as Cutoff;
+    const got = ownChances(row, { branches: ['Computer Science', 'Mechanical'] } as Profile, 30000);
+    expect(got[0].name).toContain('Computer Science');
+    expect(['Reach', 'Unlikely']).toContain(got[0].chance);
+    expect(got[1]?.chance).toBe('Safe');
   });
 });

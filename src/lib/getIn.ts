@@ -2,7 +2,8 @@
 // Counts the courses last year's closing would have given the student, and picks a few to show, hardest first.
 import { courseLabel } from './courses';
 import { preferredCourse, rowView } from './cutoffs';
-import type { Cutoff, Profile, Unit } from './types';
+import { chanceForRow } from './predict';
+import type { Chance, Cutoff, Profile, Unit } from './types';
 
 export interface Rung { name: string; v: number }
 /** For ranks a lower number is better; for percentiles and marks a higher one. */
@@ -39,4 +40,15 @@ export function trySpec(rungs: Rung[], unit: Unit): { min: number; max: number; 
   const top = unit === 'pct' ? 100 : Math.max(hard * 1.1, hard + 5), step = unit === 'pct' && easy > 80 ? 0.1 : 0.5;
   const round = (x: number) => Number((Math.round(x / step) * step).toFixed(1));
   return { min: Math.max(0, round(easy - (hard - easy || 10) * 0.4 - 2)), max: unit === 'pct' ? 100 : round(top), step, start: round(mid) };
+}
+
+/** Each branch the student picked, by its exact course here, with that course's own chance (never the college's typical one). */
+export function ownChances(row: Cutoff, p: Profile, mine: number, max = 3): { name: string; v: number; chance: Chance }[] {
+  const { unit } = rowView(row), out: { name: string; v: number; chance: Chance }[] = [];
+  for (const b of p.branches.filter((x) => x !== 'Any')) {
+    const c = preferredCourse(row, { ...p, branches: [b] })?.course, name = c && courseLabel(c.n);
+    if (c && name && !out.some((x) => x.name === name)) out.push({ name, v: c.v, chance: chanceForRow(unit, mine, c.v, row) });
+    if (out.length === max) break;
+  }
+  return out;
 }

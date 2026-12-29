@@ -9,7 +9,7 @@ import { rowView } from '../lib/cutoffs';
 import { routeByName } from '../lib/data';
 import { feeSourceLine, feeWords, fmtYears, isEstimate } from '../lib/fees';
 import { fmtNum } from '../lib/format';
-import { ownCourseName, passes, pickRungs, rungsOf, trySpec, type Rung } from '../lib/getIn';
+import { ownChances, ownCourseName, passes, pickRungs, rungsOf, trySpec, type Rung } from '../lib/getIn';
 import type { CollegeFacts } from '../lib/info';
 import type { Prediction } from '../lib/predict';
 import { scoreForRoute } from '../lib/predict';
@@ -63,6 +63,8 @@ export function GetIn({ row, pred, p, word, chanceCourse, loading, onAll, onScor
   const all = rungsOf(row), n = all.length, k = all.filter((r) => passes(unit, mine, r.v)).length;
   const words = many(word), num = `${NOUN[unit]} of ${fmtNum(mine)}`;
   const on = pred.expected ? 'expected ' : '';
+  const own = ownChances(row, p, mine), miss = own.filter((x) => !passes(unit, mine, x.v));
+  const chips = own.length ? own : [{ name: chanceCourse ?? `A typical ${word} here`, chance: pred.chance }];
   return (
     <>
       <Say>{n < 2 ? `${CHANCE_LABEL[pred.chance]} on your ${on}${NOUN[unit]}`
@@ -71,10 +73,10 @@ export function GetIn({ row, pred, p, word, chanceCourse, loading, onAll, onScor
         : `Not on last year's cutoffs`}</Say>
       <p className="ca-sub">{n < 2 ? (loading ? `Getting the ${words}…` : `${unit === 'rank' ? 'It closed at rank' : 'The last seat went at'} ${fmtNum(rowView(row).a)} last year. You have ${fmtNum(mine)}.`)
         : k === n ? `Your ${on}${num} is inside last year's last seat in every ${word}.`
-        : k > 0 ? `Your ${on}${num} is inside last year's last seat there.`
+        : k > 0 ? `Your ${on}${num} is inside last year's last seat there${miss.length ? `, but not for ${miss.map((x) => x.name).join(' or ')}` : ''}.`
         : `The easiest ${word}, ${all[n - 1].name}, went at ${fmtNum(all[n - 1].v)}. Your ${on}${NOUN[unit]} is ${fmtNum(mine)}.`}{pred.estimated ? ' These cutoffs are estimated.' : ''}</p>
-      {(chanceCourse || n < 2) && <div className="ca-own"><span><small>Your chance is for</small><strong>{chanceCourse ?? `A typical ${word} here`}</strong></span><ChanceBadge chance={pred.chance} estimated={!!pred.estimated} /></div>}
-      {n > 1 && <><Ladder rungs={pickRungs(all, chanceCourse ?? ownCourseName(row, p))} unit={unit} mine={mine} /><small className="ca-fine">The dark line is your {NOUN[unit]}. {where(row)}, seats open to all.</small></>}
+      <div className="ca-owns"><small>Your chance is for</small>{chips.map((x) => <div key={x.name} className="ca-own"><strong>{x.name}</strong><ChanceBadge chance={x.chance} estimated={!!pred.estimated} /></div>)}</div>
+      {n > 1 && <><Ladder rungs={pickRungs(all, ownCourseName(row, p) ?? chanceCourse)} unit={unit} mine={mine} /><small className="ca-fine">The dark line is your {NOUN[unit]}. {where(row)}, seats open to all.</small></>}
       {children}
       <div className="ca-acts"><More onClick={onAll}>{n > 1 ? `See all ${n} ${words}` : 'See the cutoffs'}</More><button className="ca-more quiet" onClick={onScore}>Change my score</button></div>
     </>
@@ -105,7 +107,7 @@ export function NeedRank({ row, p, word, loading, onAll, onScore, scoreFor }: { 
           <small>Only a try. It isn't saved to your profile.</small>
         </div>
       )}
-      <button className="btn btn-primary btn-block" onClick={onScore}>Add my {scoreFor} score or expected score</button>
+      <button className="btn btn-primary btn-block" onClick={onScore}>Add my {scoreFor} score</button>
       <More onClick={onAll}>{n > 1 ? `See all ${n} ${words}` : 'See the cutoffs'}</More>
     </>
   );
@@ -155,7 +157,7 @@ export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { 
       <AidBox c={c} p={p} own={own} onOpen={onAid} />
       {(p.incomeInr == null || p.class12Pct == null) && <button className="ca-more quiet" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check scholarships</button>}
       <div className="ca-srcs">
-        {f || span ? <FeeSource what="Course fee" r={(f ?? span?.high)!} /> : total != null && feeSourceLine(c) ? <Src ok={/official|college's own/i.test(feeSourceLine(c)!)}>Course fee: {feeSourceLine(c)}</Src> : null}
+        {f || span ? <FeeSource what="Course fee" r={(f ?? span?.high)!} /> : total != null && feeSourceLine(c) ? <Src ok={/official|college's own/i.test(feeSourceLine(c)!)}>Course fee: {feeSourceLine(c)!.replace(/^Listed online: Third-party$/i, "listed online, not on the college's own site").replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}</Src> : null}
         {hasHostel && <FeeSource what="Hostel" r={h[0]} />}
       </div>
       <More onClick={onAll}>{rows.length || hasHostel ? 'See each part, room and source' : 'See the fees in full'}</More>
@@ -198,7 +200,7 @@ export function FeeParts({ trust, stream }: { trust: Trust; stream: Stream }) {
 export function Worth({ c, facts, standing, stream, trust }: { c: College; facts: CollegeFacts | null; standing: Standing; stream: Stream; trust: Trust }) {
   const jobs = placementsMatter(stream), pay = c.salaryLpa, placed = c.placementPct;
   const f = mainFee(trust, stream), fee = f ? f.total! / 1e5 : c.fee4yLakh ?? null, years = f ? f.years : c.feeYears;
-  const points = (facts?.standsOut ?? []).slice(0, 3).map((x) => x.charAt(0).toUpperCase() + x.slice(1));
+  const points = (facts?.standsOut ?? []).filter((x) => !standing.nirf || !/\bNIRF\b/.test(x)).slice(0, 3).map((x) => x.charAt(0).toUpperCase() + x.slice(1));
   const tiles: [ReactNode, string, string][] = [];
   if (jobs && pay != null) tiles.push([<TrendingUp size={16} />, feeWords(pay), 'middle salary a year']);
   if (jobs && placed != null) tiles.push([<Briefcase size={16} />, `${fmtNum(placed)}%`, 'placed']);
@@ -245,7 +247,6 @@ export function CanTrust({ trust, nirf, site, today }: { trust: Trust; nirf: { l
 }
 
 export function NextSteps({ cid, dates, today, elig, ways, loading, onAll }: { cid: number; dates: DateEntry[]; today: Date; elig: { class12: string | null; marks: string | null }; ways: string[]; loading: boolean; onAll: () => void }) {
-  if (!dates.length && !ways.length && !elig.class12 && !elig.marks && !loading) return null;
   return (
     <Answer icon={<CalendarDays size={17} />} q="What do I do next?">
       {dates.map((d) => {
@@ -257,7 +258,7 @@ export function NextSteps({ cid, dates, today, elig, ways, loading, onAll }: { c
           </div>
         );
       })}
-      {!dates.length && <p className="ca-sub">{loading ? 'Getting the dates…' : 'Its next dates are not out yet.'}</p>}
+      {!dates.length && <p className="ca-sub">{loading ? 'Getting the dates…' : 'No coming dates for it in the app yet.'}</p>}
       {dates[0] && <RemindButton cid={cid} exam={dates[0].exam} />}
       {(ways.length > 0 || elig.class12 || elig.marks) && (
         <div>

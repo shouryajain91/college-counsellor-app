@@ -204,7 +204,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         <div className="cp-panel ca" hidden={tab !== 'overview'}>
           <div className="cp-hero ca-hero">
             <h2 className="detail-title cp-name">{fullName(c)}</h2>
-            <p className="cp-place"><MapPin size={14} /> {placeOf(c)}{ownerWords(c) ? `, ${ownerWords(c)!.charAt(0).toLowerCase()}${ownerWords(c)!.slice(1)}` : ''}</p>
+            <p className="cp-place"><MapPin size={14} /> {placeOf(c)}{ownerWords(c) ? `, ${ownerWords(c)!.toLowerCase()}` : ''}</p>
             <div className="cp-pills">
               {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
               {trust.naac && <Badge tone="amber">NAAC {trust.naac.grade}</Badge>}
