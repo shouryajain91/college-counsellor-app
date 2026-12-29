@@ -130,7 +130,7 @@ function examReply(t: string, exam: string, p: Profile | null, now: string): Bot
   const mine = streamOf(p), stream = examStreams(exam).includes(mine) ? mine : examStreams(exam)[0];
   const f = examFacts(exam, mine), dates = dateLines([exam], now, 5);
   const colleges = exampleColleges(exam, stream).filter((c) => collegeById.has(c.id)).map((c) => c.id);
-  const say = (lines: (string | null | false)[], ids?: number[]): BotReply => ({ text: lines.filter(Boolean).join('\n'), ...(ids?.length ? { colleges: ids } : {}), chips: [`Alert me for ${exam}`] });
+  const say = (lines: (string | null | undefined | false)[], ids?: number[]): BotReply => ({ text: lines.filter(Boolean).join('\n'), ...(ids?.length ? { colleges: ids } : {}), chips: [`Alert me for ${exam}`] });
   if (has(t, DATES) || has(t, /\bapply\b|\bapplication\b/)) return say(dates.length ? [`Next dates for ${exam}:`, ...dates] : [`No upcoming ${exam} dates are out yet. Turn on its alerts and you hear when they are.`]);
   if (has(t, COLLEGES)) return say([f.colleges ? `${f.colleges}.` : `I don't have a count of the colleges that take ${exam} yet.`, colleges.length > 0 && 'Some of them:'], colleges);
   if (has(t, HARD)) return say([f.hard ?? (f.takers ? `${f.takers}. I don't have closing ranks to say how hard it is.` : `I don't have enough data to say how hard ${exam} is.`)]);

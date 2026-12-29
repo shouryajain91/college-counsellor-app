@@ -29,7 +29,7 @@ describe('the trail Back walks', () => {
     expect(names(st)).toEqual(['exams', 'exam', 'colleges']);
     expect(showsTabs(st)).toBe(true);
     expect(st[2].link).toBe(true);
-    expect(names(st.slice(0, -1)).at(-1)).toBe('exam');
+    expect(names(st.slice(0, -1)).pop()).toBe('exam');
   });
   test('switching tabs is remembered; tapping the open tab again adds nothing', () => {
     let st = numbered([{ name: 'home' }]);
@@ -105,11 +105,11 @@ describe('what goes to the online counsellor', () => {
     setAiFetch(async (_u, init) => { bodies.push(JSON.parse(String(init?.body ?? '{}'))); return new Response(JSON.stringify({ text: 'ok' }), { status: 200 }); });
     const acct = { id: 'i', token: 't', phone: '9876543210' };
     await aiAsk(acct, 'when', null, { exam: 'JEE Main' });
-    expect(bodies.at(-1)?.exam).toEqual({ name: 'JEE Main' });
-    expect(bodies.at(-1)?.college).toBeUndefined();
+    expect(bodies[bodies.length - 1]?.exam).toEqual({ name: 'JEE Main' });
+    expect(bodies[bodies.length - 1]?.college).toBeUndefined();
     setAiFetch(async (_u, init) => { bodies.push(JSON.parse(String(init?.body ?? '{}'))); return new Response(JSON.stringify({ text: LINK_WORDS, number: '919876543210' }), { status: 200 }); });
     expect(await aiLink(acct)).toEqual({ text: LINK_WORDS, number: '919876543210' });
-    expect(bodies.at(-1)?.plain).toBe(true);
+    expect(bodies[bodies.length - 1]?.plain).toBe(true);
     expect(LINK_WORDS).not.toMatch(/\d|LINK/);
   });
 });
