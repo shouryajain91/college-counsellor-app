@@ -1,0 +1,371 @@
+{
+ "log": {
+  "asha": {
+   "asked": [
+    "Settles 70 scholarships: What is your family's yearly income? -> 7 more you can go for, 8 ruled out.",
+    "Settles 30 scholarships: What did you score, or expect, in Class 12? -> 7 more you can go for, 1 ruled out.",
+    "Settles 22 scholarships: Are you a girl or a boy? -> 10 more you can go for, 1 ruled out.",
+    "Settles 7 scholarships: What did you score in Class 10? -> 6 more you can go for.",
+    "Settles 26 scholarships: A few quick ones: we've set them to No. Change any that fit you. -> 24 ruled out.",
+    "Settles 1 scholarship: Did you study in a government school? -> 1 ruled out.",
+    "Settles 1 scholarship: Will you stay in a hostel at college? -> 1 settled, nothing new for you.",
+    "Settles 1 scholarship: Is your community on one of these Maharashtra lists? -> 1 ruled out."
+   ],
+   "start": "Asha, you can go for 4 scholarships For joining college in 2027-28 Change 90 more wait for an answer from you.",
+   "lead": "None open now. Likely dates go by the last round.",
+   "tapMs": 440,
+   "folded": 1,
+   "end": "Asha, you can go for 34 scholarships For joining college in 2027-28 Change 1 ruled out.",
+   "scheme": "Free higher education for EWS, EBC, SEBC and OBC girls (Maharashtra, 2024 order)\nLikely\nState government scheme, Maharashtra\nWhat you get\nYour full tuition and exam fees are paid, every year\nWho can get it\nGirls\nEWS, OBC, EBC, SEBC\nIncome up to ₹8 lakh\n+3 more\n3 met\n?\n3 criteria - data not available\nCourses\nNo course limit is given\nColleges\nUp to 397 colleges in Maharashtra\nTotal we list: up to 397, all in Maharashtra\nApplication process\nDates not out yet\n\nOfficial notice\nLast checked on 26 Dec 2026.\n\nBack to scholarships",
+   "college": "K. J. Somaiya College of Engineering\n\nYou can go for 11 scholarships here.\n\nYou can apply 11\nOnly some who apply are picked\nNot open yet\nShri Tulsi Tanti Scholarship, by Suzlon\n₹1,20,000 every year · about ₹4.8 lakh in all\nGirls · From 9 states\nDates not out yet\nLegrand Empowering Scholarship\n80% of college fee, up to ₹80,000 a year · about ₹3.2 lakh in all\nGirls · Income below ₹5 lakh\nDates not out yet\nLIC Golden Jubilee Scholarship\n₹50,000 every year · about ₹2 lakh in all\nIncome up to ₹4.5 lakh · At least 60% in Class 12\nShow all 11\nCheck one thing yourself 23\nDates not out yet\nAICTE Tuition Fee Waiver (TFW)\nFull tuition fee · up to ₹22.7 lakh in all\nIncome up to ₹8 lakh\nDates not out yet\nFree higher education for EWS, EBC, SEBC and OBC girls (Maharashtra, 2024 order)\nFull tuition and exam fees · about ₹22.7 lakh in all\nGirls · EWS, OBC, EBC, SEBC\nDates not out yet\nRajarshi Chhatrapat",
+   "collegeCards": 6,
+   "find": "the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity University, Mohali\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity University, Jaipur\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nA quarter of college fee, first year\nAmity University Patna\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity University, Lucknow Campus\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nA quarter of college fee, first year\nAmity Law School, Gurugram\nCan apply\nShow more\n\nRead the official page before you apply. Amounts and rules can change each year, and the scheme or college decides.",
+   "tags": {
+    "Dates not out yet": 5,
+    "Not open yet": 4
+   },
+   "lines-later": [
+    "What you get\nYour full college fee is paid, every year\nAlso: A laptop",
+    "Who can get it\nIncome up to ₹6 lakh\nAt least 60% in Class 12\n+4 more\n3 met\n?\n3 criteria - data not available",
+    "Courses\nEngineering\nWorks for your course",
+    "Colleges\nUp to 65 colleges in Maharashtra\nTotal we list: up to 99 engineering colleges across India",
+    "Application process\nNot open yet"
+   ],
+   "sheet-later": "The dates for 2027-28 aren't out yet. The 2026-27 round had closed by 2026-27.\n\nGet date alerts",
+   "lines-unknown": [
+    "What you get\nYour full tuition and exam fees are paid, every year",
+    "Who can get it\nGirls\nEWS, OBC, EBC, SEBC\nIncome up to ₹8 lakh\n+3 more\n3 met\n?\n3 criteria - data not available",
+    "Courses\nNo course limit is given",
+    "Colleges\nUp to 397 colleges in Maharashtra\nTotal we list: up to 397, all in Maharashtra",
+    "Application process\nDates not out yet"
+   ],
+   "sheet-unknown": "We couldn't find the dates. Check the official page, or ask your college's scholarship office.\n\nGet date alerts",
+   "sheet": [
+    "State government scheme, Maharashtra",
+    "Your full tuition and exam fees are paid, every year",
+    "Other college fees, hostel and food",
+    "It is paid through the Shahu and OBC schemes, not on top of them.",
+    "3 criteria - data not available",
+    "How you get your seat: a seat through CAP, Maharashtra's own admission rounds, not a management one",
+    "Kind of college: government, aided or private unaided college; not a private deemed or self-financed university",
+    "Children per family: at most two children",
+    "Category: EWS, OBC, OPEN (EBC, SEBC)",
+    "Family income: up to ₹8 lakh a year",
+    "Other scholarships: not taking any other government scholarship for the same course",
+    "Up to 397 colleges in Maharashtra",
+    "Total we list: up to 397, all in Maharashtra",
+    "See the colleges, yours first",
+    "Government, aided and unaided colleges in Maharashtra. Professional courses need a CAP seat (Maharashtra's centralised admission rounds).",
+    "Private deemed and self-financed universities, management and institute-level seats, and part-time or evening courses.",
+    "We couldn't find the dates. Check the official page, or ask your college's scholarship office.",
+    "It is paid through the existing MahaDBT schemes (mahadbt.maharashtra.gov.in).",
+    "Last checked on 26 Dec 2026."
+   ],
+   "dates": "Dates for joining college in 2027-28\n\nForms open\nNot known yet\nLast date to apply\n3 January 2028\nTentative\n\nThe dates for 2027-28 aren't out yet. These go by the 2026-27 round.\n\nAlerts on",
+   "count": null,
+   "covers": "Colleges\nUp to 406 colleges in Maharashtra\nTotal we list: up to 2,738 engineering colleges across India\nSee the colleges, yours first\nTHE RULE\nDegree students, any course and any year, at a college in a place where the company TP has an office.\nNOT COVERED\nColleges in other places; children of TP and Buddy4Study staff.",
+   "found": "rship Program. 1,015 colleges.",
+   "alerts": "My dates\nInbox\nFollowing\nTP (Teleperformance) Scholarship Program\nNot open yet\nStop alerts\n\nPhone reminders work in the Android app. Here you see them in this list.\n\nWhatsApp alerts\nComing up\n3 Jan\n2028\nLast date to apply: TP (Teleperformance) Scholarship Program\nScholarshipTentative\nSource: buddy4study.com",
+   "season": "For joining college in 2027-28\nChange",
+   "joined": {
+    "season": "For joining college in 2026-27\nChange",
+    "lead": "4 open now.",
+    "tags": {
+     "Dates not known yet": 7,
+     "Not open yet": 1,
+     "Open, closes in 2 days": 1,
+     "Closed for 2026-27": 3
+    }
+   },
+   "page": "Your cost here, after scholarships\nCourse fee\n₹22.7 lakh\n\nAlso open to you:\n\nCan apply\nShri Tulsi Tanti Scholarship, by Suzlon\nWorth ₹4.8 lakh · picked on marks and family income, number not published\nCan apply\nLegrand Empowering Scholarship\nWorth ₹3.2 lakh · number and method not published; the special group comes first; renewed each year on results\nCan apply\nReliance Foundation Undergraduate Scholarship\nWorth ₹2 lakh · they look at what your family can afford\nCan apply\nLIC Golden Jubilee Scholarship\nWorth ₹2 lakh · a limited number are picked in each LIC division\nAnd 3 more you can go for, and 28 you may qualify for. The Scholarships page has them all.\n\nWorked out from each scheme's own rules and this college's fee. Government fee schemes don't add up with each other, so only the best one counts. Tap a scholarship to see what it needs."
+  },
+  "ravi": {
+   "asked": [
+    "Settles 5 scholarships: What did you score in Class 10? -> 2 more you can go for.",
+    "Settles 4 scholarships: Will you stay in a hostel at college? -> 1 more you can go for.",
+    "Settles 25 scholarships: A few quick ones: we've set them to No. Change any that fit you. -> 21 ruled out.",
+    "Settles 5 scholarships: What is your average in Physics, Chemistry and Maths? -> 2 more you can go for.",
+    "Settles 1 scholarship: Did you study in a government school? -> 1 ruled out."
+   ],
+   "start": "Ravi, you can go for 29 scholarships For joining college in 2027-28 Change 36 more wait for an answer from you.",
+   "lead": "None open now. Likely dates go by the last round.",
+   "tapMs": 416,
+   "end": "Ravi, you can go for 34 scholarships For joining college in 2027-28 Change 1 ruled out.",
+   "scheme": "Post Matric Scholarship (SC/SCA/ST, SC/SCA converted Christians)\nSure\nState government scheme, Tamil Nadu\nWhat you get\nYour college fee is paid, up to ₹50,000 a year\nWho can get it\nSC, ST\nIncome up to ₹2.5 lakh\n2 met\nCourses\nEngineering, BArch\nWorks for your course\nColleges\nAll 447 colleges in Tamil Nadu\nTotal we list: 447, all in Tamil Nadu\nApplication process\nDates not out yet\n\nOfficial notice\nLast checked on 26 Dec 2026.\n\nBack to scholarships",
+   "college": "EXCEL ENGINEERING COLLEGE\n\nYou can go for 9 scholarships here.\n\nYou meet every rule 1\nDates not out yet\nPost Matric Scholarship (SC/SCA/ST, SC/SCA converted Christians)\nFull college fee, up to ₹50,000 a year · about ₹2 lakh in all\nSC, ST · Income up to ₹2.5 lakh\nLikely yours 1\nAsk the college for dates\nMerit Scholarship for first-year BE/BTech\n₹20,000 off your tuition fee, for the first year\nAt least 72.5% in Physics, Chemistry and Maths\nYou can apply 7\nOnly some who apply are picked\nNot open yet\nLikely closes Dec 2027\nFederal Bank Hormis Memorial Foundation Scholarship\nFull college fee, up to ₹1,00,000 a year · about ₹2.2 lakh in all\nFrom 7 states · Income up to ₹3 lakh\nDates not out yet\nLIC Golden Jubilee Scholarship\n₹50,000 every year · about ₹2 lakh in all\nIncome up to ₹4.5 lakh · At least 60% in Class 12\nDates not out yet\nReliance Foundation Undergraduate Scholarship\n₹2,00,000, paid",
+   "collegeCards": 8,
+   "find": "ege for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nA quarter of college fee, first year\nAmity Law School, Jaipur\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nA quarter of college fee, first year\nAmity University, Gwalior\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nA quarter of college fee, first year\nAmity University, Jaipur\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nA quarter of college fee, first year\nAmity University, Kolkata\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nA quarter of college fee, first year\nAmity University, Patna\nCan apply\nShow more\n\nRead the official page before you apply. Amounts and rules can change each year, and the scheme or college decides.",
+   "tags": {
+    "Dates not out yet": 6,
+    "Not open yet": 4
+   },
+   "lines-later": [
+    "What you get\nYour college fee is paid, up to ₹1,00,000 a year",
+    "Who can get it\nFrom 7 states\nIncome up to ₹3 lakh\n+1 more\n2 met\n?\n1 criterion - data not available",
+    "Courses\nMBBS, BDS, BVSc, engineering, BArch, BSc Nursing and more\nWorks for your course",
+    "Colleges\nUp to 447 colleges in Tamil Nadu\nTotal we list: up to 2,738 engineering colleges across India",
+    "Application process\nNot open yet\nLikely closes Dec 2027"
+   ],
+   "sheet-later": "Dates for joining college in 2027-28\n\nForms open\nNot known yet\nLast date to apply\n31 December 2027\nTentative\n\nThe dates for 2027-28 aren't out yet. These go by the 2026-27 round.\n\nGet date alerts",
+   "lines-unknown": [
+    "What you get\nYour college fee is paid, up to ₹50,000 a year",
+    "Who can get it\nSC, ST\nIncome up to ₹2.5 lakh\n2 met",
+    "Courses\nEngineering, BArch\nWorks for your course",
+    "Colleges\nAll 447 colleges in Tamil Nadu\nTotal we list: 447, all in Tamil Nadu",
+    "Application process\nDates not out yet"
+   ],
+   "sheet-unknown": "We couldn't find the dates. Check the official page, or ask your college's scholarship office.\n\nGet date alerts",
+   "sheet": [
+    "State government scheme, Tamil Nadu",
+    "Your college fee is paid, up to ₹50,000 a year",
+    "There is also a yearly allowance of Rs 3,000 to Rs 13,500 by course and hostel stay. Family income up to Rs 2.5 lakh. The allowance rates are from 2024-25.",
+    "Other amounts in this scholarship",
+    "Help with your college fee",
+    "Other courses: compulsory fees, at the rate set by the state's fee committee",
+    "Category: SC (including SCA and SC families who became Christian), ST",
+    "Family income: up to ₹2.5 lakh a year",
+    "All 447 colleges in Tamil Nadu",
+    "Total we list: 447, all in Tamil Nadu",
+    "See the colleges, yours first",
+    "Recognised colleges in Tamil Nadu.",
+    "Deemed universities and colleges outside Tamil Nadu are not named on the state page, so ask the college.",
+    "We couldn't find the dates. Check the official page, or ask your college's scholarship office.",
+    "Through your college, on the state scholarship portal.",
+    "Last checked on 26 Dec 2026."
+   ],
+   "dates": "Dates for joining college in 2027-28\n\nForms open\nNot known yet\nLast date to apply\n31 December 2027\nTentative\n\nThe dates for 2027-28 aren't out yet. These go by the 2026-27 round.\n\nAlerts on",
+   "count": null,
+   "covers": "Colleges\nUp to 447 colleges in Tamil Nadu\nTotal we list: up to 2,738 engineering colleges across India\nSee the colleges, yours first\nTHE RULE\nStudents from seven states in medical, veterinary, engineering, architecture, nursing or agriculture degrees. Students with a speech, sight or hearing disability can be in any degree.\nNOT COVERED\nStudents from other states; students in other courses, unless they have a speech, sight or hearing disability.",
+   "found": "n Scholarship. 1,015 colleges.",
+   "alerts": "My dates\nInbox\nFollowing\nFederal Bank Hormis Memorial Foundation Scholarship\nNot open yet\nStop alerts\n\nPhone reminders work in the Android app. Here you see them in this list.\n\nWhatsApp alerts\nComing up\n31 Dec\n2027\nLast date to apply: Federal Bank Hormis Memorial Foundation Scholarship\nScholarshipTentative\nSource: federal.bank.in",
+   "season": "For joining college in 2027-28\nChange",
+   "joined": {
+    "season": "For joining college in 2026-27\nChange",
+    "lead": "4 open now.",
+    "tags": {
+     "Dates not known yet": 9,
+     "Open, closes in 2 days": 1,
+     "Closed for 2026-27": 3
+    }
+   }
+  },
+  "meera": {
+   "asked": [
+    "Settles 33 scholarships: What is your family's yearly income? -> 4 more you can go for, 5 ruled out.",
+    "Settles 13 scholarships: A few quick ones: we've set them to No. Change any that fit you. -> 13 ruled out.",
+    "Settles 3 scholarships: What did you score in Class 10? -> 3 settled, nothing new for you.",
+    "Settles 1 scholarship: Did you study in a government school? -> 1 ruled out."
+   ],
+   "start": "Meera, you can go for 1 scholarship For joining college in 2028-29 Change 40 more wait for an answer from you.",
+   "lead": "None open now. Likely dates go by the last round.",
+   "tapMs": 81,
+   "end": "Meera, you can go for 5 scholarships For joining college in 2028-29 Change 1 ruled out.",
+   "scheme": "PM Vidyalaxmi (education loan support)\nLikely\nCentral government scheme\nWhat you get\nThe interest on your education loan is paid for you\nYou have to pay the loan back\nWho can get it\nIncome up to ₹4.5 lakh\n+2 more\n1 met\n?\n2 criteria - data not available\nCourses\nEngineering, MBBS, BDS, law, BDes and more\nWorks for your course\nColleges\n6 colleges in Karnataka\nTotal we list: 104 commerce colleges across India. 1,661 more not confirmed\nApplication process\nDates not out yet\n\nOfficial notice\nLast checked on 26 Dec 2026.\n\nBack to scholarships",
+   "find": " merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity Institute of Information Technology, Noida\nNeeds an answer\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity University, Mohali\nNeeds an answer\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity University, Gurugram\nNeeds an answer\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity University, Bengaluru\nNeeds an answer\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity University, Gwalior\nNeeds an answer\nShow more\n\nRead the official page before you apply. Amounts and rules can change each year, and the scheme or college decides.",
+   "tags": {
+    "Dates not out yet": 6,
+    "Not open yet": 1
+   },
+   "lines-later": [
+    "What you get\n₹15,000, paid once\nFor: Women",
+    "Who can get it\nGirls\nIncome up to ₹5 lakh\n2 met",
+    "Courses\nBCom, BBA, BA, BSc or BBI in commerce, economics and more\nWorks for your course",
+    "Colleges\nAll 109 colleges in Karnataka\nTotal we list: 1,765 commerce colleges across India",
+    "Application process\nNot open yet\nLikely closes Jan 2029"
+   ],
+   "sheet-later": "Dates for joining college in 2028-29\n\nForms open\nNot known yet\nLast date to apply\n7 January 2029\nTentative\n\nThe dates for 2028-29 aren't out yet. These go by the 2026-27 round.\n\nGet date alerts",
+   "lines-unknown": [
+    "What you get\nThe interest on your education loan is paid for you\nYou have to pay the loan back",
+    "Who can get it\nIncome up to ₹4.5 lakh\n+2 more\n1 met\n?\n2 criteria - data not available",
+    "Courses\nEngineering, MBBS, BDS, law, BDes and more\nWorks for your course",
+    "Colleges\n6 colleges in Karnataka\nTotal we list: 104 commerce colleges across India. 1,661 more not confirmed",
+    "Application process\nDates not out yet"
+   ],
+   "sheet-unknown": "We couldn't find the dates. Check the official page, or ask your college's scholarship office.\n\nGet date alerts",
+   "sheet": [
+    "Central government scheme",
+    "The interest on your education loan is paid for you",
+    "You have to pay the loan back",
+    "Any course at a listed college",
+    "Loans with no collateral or guarantor. That is the PM-USP interest subsidy, so count it once.",
+    "Other amounts in this scholarship",
+    "3% off the interest on your education loan",
+    "Family income up to Rs 8 lakh: 3% off the interest on up to Rs 10 lakh of loan",
+    "An education loan without giving any security",
+    "Any income: loan with no collateral; government guarantees 75% of a loan up to Rs 7.5 lakh",
+    "2 criteria - data not available",
+    "Kind of college: one on the government's yearly quality list",
+    "How you get your seat: a merit seat, not a management-quota one",
+    "Family income: up to ₹4.5 lakh a year",
+    "Loan: interest is paid on up to Rs 10 lakh of loan",
+    "Other scholarships: no other central or state scholarship, fee reimbursement or interest support",
+    "Engineering, MBBS, BDS, law, BDes and more",
+    "Engineering, MBBS, BDS, law, BDes, BBA or another technical or professional course",
+    "Total we list: 104 commerce colleges across India. 1,661 more not confirmed",
+    "Only colleges on the government's yearly list of quality institutions (about 1,400): NIRF top 100 in any list, the top 200 state-run colleges, and all central government colleges.",
+    "Management and similar quota seats. For the interest help, also students with another government scholarship, fee reimbursement or interest support.",
+    "See the official list of colleges (education.gov.in)",
+    "We couldn't find the dates. Check the official page, or ask your college's scholarship office.",
+    "Apply for an education loan through the PM Vidyalaxmi portal (pmvidyalaxmi.co.in) with a bank.",
+    "Last checked on 26 Dec 2026."
+   ],
+   "dates": "Dates for joining college in 2028-29\n\nForms open\nNot known yet\nLast date to apply\n7 January 2029\nTentative\n\nThe dates for 2028-29 aren't out yet. These go by the 2026-27 round.\n\nAlerts on",
+   "count": null,
+   "covers": "Colleges\nAll 109 colleges in Karnataka\nTotal we list: 1,765 commerce colleges across India\nSee the colleges\nTHE RULE\nWomen, SC and ST students, students with a disability and transgender students in commerce, finance, management, statistics and similar degrees.\nNOT COVERED\nEveryone else, and children of staff of Tata AIA Life Insurance and Buddy4Study.",
+   "found": "RAS Scholarship. 310 colleges.",
+   "alerts": "My dates\nInbox\nFollowing\nTata AIA PARAS Scholarship\nNot open yet\nStop alerts\n\nPhone reminders work in the Android app. Here you see them in this list.\n\nWhatsApp alerts\nComing up\n7 Jan\n2029\nLast date to apply: Tata AIA PARAS Scholarship\nScholarshipTentative\nSource: buddy4study.com",
+   "season": "For joining college in 2028-29\nChange",
+   "joined": {
+    "season": "For joining college in 2026-27\nChange",
+    "lead": "4 open now.",
+    "tags": {
+     "Dates not known yet": 6,
+     "Closed for 2026-27": 1
+    }
+   }
+  },
+  "fatima": {
+   "asked": [
+    "Settles 3 scholarships: What did you score in Class 10? -> 1 more you can go for.",
+    "Settles 11 scholarships: A few quick ones: we've set them to No. Change any that fit you. -> 11 ruled out.",
+    "Settles 1 scholarship: Did you study in a government school? -> 1 settled, nothing new for you.",
+    "Settles 1 scholarship: Will you stay in a hostel at college? -> 1 settled, nothing new for you."
+   ],
+   "start": "Fatima, you can go for 25 scholarships For joining college in 2027-28 Change 16 more wait for an answer from you.",
+   "lead": "None open now. Likely dates go by the last round.",
+   "tapMs": 88,
+   "end": "Fatima, you can go for 26 scholarships For joining college in 2027-28 Change 1 settled, nothing new for you.",
+   "scheme": "PM YASASVI Post Matric Scholarship for OBC, EBC and DNT students\nLikely\nCentral government scheme\nWhat you get\n₹20,000 every year\nFor: Group 1: degree professional (BTech, MBBS, MBA, law)\nWho can get it\nOBC-NCL, OBC, EBC or DNT\nIncome up to ₹2.5 lakh\n+1 more\n2 met\n?\n1 criterion - data not available\nCourses\nNo course limit is given\nColleges\nUp to 54 colleges in Uttar Pradesh\nTotal we list: up to 523 medical colleges across India\nApplication process\nDates not out yet\n\nOfficial notice\nLast checked on 26 Dec 2026.\n\nBack to scholarships",
+   "find": "ly\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity University, Gwalior\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity University, Jaipur\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity University, Kolkata\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity Law School, Lucknow\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity University, Lucknow Campus\nCan apply\nShow more\n\nRead the official page before you apply. Amounts and rules can change each year, and the scheme or college decides.",
+   "tags": {
+    "Dates not out yet": 7,
+    "Not open yet": 2
+   },
+   "lines-later": [
+    "What you get\n₹80,000 every year\nFor: Women in BSc, BTech or MBBS at listed top colleges",
+    "Who can get it\nGirls\n+2 more\n2 met\n?\n1 criterion - data not available",
+    "Courses\nBSc in pure or natural sciences, engineering, MBBS\nWorks for your course",
+    "Colleges\nUp to 97 colleges in Uttar Pradesh\nTotal we list: up to 911 medical colleges across India",
+    "Application process\nNot open yet"
+   ],
+   "sheet-later": "The dates for 2027-28 aren't out yet. The 2026-27 round had closed by 2026-27.\n\nGet date alerts",
+   "lines-unknown": [
+    "What you get\n₹20,000 every year\nFor: Group 1: degree professional (BTech, MBBS, MBA, law)",
+    "Who can get it\nOBC-NCL, OBC, EBC or DNT\nIncome up to ₹2.5 lakh\n+1 more\n2 met\n?\n1 criterion - data not available",
+    "Courses\nNo course limit is given",
+    "Colleges\nUp to 54 colleges in Uttar Pradesh\nTotal we list: up to 523 medical colleges across India",
+    "Application process\nDates not out yet"
+   ],
+   "sheet-unknown": "We couldn't find the dates. Check the official page, or ask your college's scholarship office.\n\nGet date alerts",
+   "sheet": [
+    "Central government scheme",
+    "For: Group 1: degree professional (BTech, MBBS, MBA, law)",
+    "Class 11 onward: any post-matric course",
+    "Pays an allowance and part of the tuition each year, by course group. Family income up to Rs 2.5 lakh.",
+    "Other amounts in this scholarship",
+    "Group 2: other professional (BPharm, BSc Nursing)",
+    "1 criterion - data not available",
+    "How you get your seat: a counselling seat, not a management, NRI or spot-round one",
+    "Category: OBC-NCL, OBC, EBC or DNT",
+    "Family income: up to ₹2.5 lakh a year",
+    "Up to 54 colleges in Uttar Pradesh",
+    "Total we list: up to 523 medical colleges across India",
+    "See the colleges, yours first",
+    "Recognised colleges with an AISHE code (the government register of colleges). From 2025-26 the college also needs NAAC or NBA accreditation.",
+    "Seats taken through management, NRI or spot rounds.",
+    "We couldn't find the dates. Check the official page, or ask your college's scholarship office.",
+    "Through your home state's scholarship portal or the National Scholarship Portal.",
+    "Last checked on 26 Dec 2026."
+   ],
+   "dates": "Dates for joining college in 2027-28\n\nForms open\nNot known yet\nLast date to apply\n31 December 2027\nTentative\n\nThe dates for 2027-28 aren't out yet. These go by the 2026-27 round.\n\nAlerts on",
+   "count": null,
+   "covers": "Colleges\nUp to 97 colleges in Uttar Pradesh\nTotal we list: up to 911 medical colleges across India\nSee the colleges, yours first\nTHE RULE\nFirst-year MBBS students at government or private colleges recognised by the National Medical Commission.\nNOT COVERED\nBDS and other courses, later years, anyone with a similar scholarship, and children of Buddy4Study India Foundation staff.",
+   "found": "BBS Scholarship. 199 colleges.",
+   "alerts": "My dates\nInbox\nFollowing\nAarohan MBBS Scholarship\nNot open yet\nStop alerts\n\nPhone reminders work in the Android app. Here you see them in this list.\n\nWhatsApp alerts\nComing up\n31 Dec\n2027\nLast date to apply: Aarohan MBBS Scholarship\nScholarshipTentative\nSource: buddy4study.com",
+   "season": "For joining college in 2027-28\nChange",
+   "joined": {
+    "season": "For joining college in 2026-27\nChange",
+    "lead": "7 open now.",
+    "tags": {
+     "Dates not known yet": 8,
+     "Closed for 2026-27": 4
+    }
+   }
+  },
+  "arjun": {
+   "asked": [
+    "Settles 28 scholarships: A few quick ones: we've set them to No. Change any that fit you. -> 14 ruled out.",
+    "Settles 1 scholarship: What did you score in Class 10? -> 1 settled, nothing new for you.",
+    "Settles 1 scholarship: Which board is your Class 12 from? -> 1 more you can go for."
+   ],
+   "start": "Arjun, you can go for 6 scholarships For joining college in 2027-28 Change 30 more wait for an answer from you.",
+   "lead": "None open now. Likely dates go by the last round.",
+   "tapMs": 540,
+   "end": "Arjun, you can go for 7 scholarships For joining college in 2027-28 Change 1 more you can go for.",
+   "scheme": "PM Vidyalaxmi (education loan support)\nLikely\nCentral government scheme\nWhat you get\nAn education loan without giving any security\nYou have to pay the loan back\nWho can get it\nOne on the government's yearly quality list\n+1 more\n?\n2 criteria - data not available\nCourses\nNo course limit is given\nColleges\n8 colleges in Delhi\nTotal we list: 147 engineering colleges across India. 2,591 more not confirmed\nApplication process\nDates not out yet\n\nOfficial notice\nLast checked on 26 Dec 2026.\n\nBack to scholarships",
+   "college": "DTU\n\nYou can go for 1 scholarship here.\n\nLikely yours 1\nDates not out yet\nPM Vidyalaxmi (education loan support)\nAn education loan without giving any security\nOne on the government's yearly quality list\nCheck one thing yourself 2\nDates not out yet\nReliance Foundation Undergraduate Scholarship\n₹2,00,000, paid once\nIncome up to ₹15 lakh · At least 60% in Class 12\nNot open yet\nSwami Dayanand Education Foundation India Scholarship\nUp to ₹50,000 every year\nIncome up to ₹12 lakh · JEE Main rank within 50,000\nNot for you 81\nSee which rule leaves you out\nOpen the college page\nBack to scholarships",
+   "collegeCards": 3,
+   "find": "pply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAMITY UNIVERSITY, RAIPUR\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity University, Mohali\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nHalf of college fee, first year\nAmity International Business School, Noida\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity Law School, Kolkata\nCan apply\nAsk the college for dates\nAmity merit scholarship (Class 12 marks or entrance score)\nFull college fee, first year\nAmity University, Gurugram\nCan apply\nShow more\n\nRead the official page before you apply. Amounts and rules can change each year, and the scheme or college decides.",
+   "tags": {
+    "Dates not out yet": 2,
+    "Not open yet": 2
+   },
+   "lines-later": [
+    "What you get\n₹2,00,000 every year\nFor: AI or data science BTech at a top-25 college",
+    "Who can get it\nIncome up to ₹15 lakh\nAt least 75% in Class 12\nAt least 75% in Class 10\n+1 more\n2 met\n?\n2 criteria - data not available",
+    "Courses\nBE/BTech in computer science, IT and more\nWorks for your course",
+    "Colleges\nUp to 2 colleges in Delhi\nTotal we list: up to 29 engineering colleges across India",
+    "Application process\nNot open yet"
+   ],
+   "sheet-later": "The dates for 2027-28 aren't out yet. The 2026-27 round had closed by 2026-27.\n\nGet date alerts",
+   "lines-unknown": [
+    "What you get\nAn education loan without giving any security\nYou have to pay the loan back",
+    "Who can get it\nOne on the government's yearly quality list\n+1 more\n?\n2 criteria - data not available",
+    "Courses\nNo course limit is given",
+    "Colleges\n8 colleges in Delhi\nTotal we list: 147 engineering colleges across India. 2,591 more not confirmed",
+    "Application process\nDates not out yet"
+   ],
+   "sheet-unknown": "We couldn't find the dates. Check the official page, or ask your college's scholarship office.\n\nGet date alerts",
+   "sheet": [
+    "Central government scheme",
+    "An education loan without giving any security",
+    "You have to pay the loan back",
+    "Any course at a listed college",
+    "Loans with no collateral or guarantor. That is the PM-USP interest subsidy, so count it once.",
+    "Other amounts in this scholarship",
+    "The interest on your education loan is paid for you",
+    "Family income up to Rs 4.5 lakh, technical or professional course: full interest paid",
+    "3% off the interest on your education loan",
+    "Family income up to Rs 8 lakh: 3% off the interest on up to Rs 10 lakh of loan",
+    "One on the government's yearly quality list",
+    "2 criteria - data not available",
+    "Kind of college: one on the government's yearly quality list",
+    "How you get your seat: a merit seat, not a management-quota one",
+    "Total we list: 147 engineering colleges across India. 2,591 more not confirmed",
+    "See the colleges, yours first",
+    "Only colleges on the government's yearly list of quality institutions (about 1,400): NIRF top 100 in any list, the top 200 state-run colleges, and all central government colleges.",
+    "Management and similar quota seats. For the interest help, also students with another government scholarship, fee reimbursement or interest support.",
+    "See the official list of colleges (education.gov.in)",
+    "We couldn't find the dates. Check the official page, or ask your college's scholarship office.",
+    "Apply for an education loan through the PM Vidyalaxmi portal (pmvidyalaxmi.co.in) with a bank.",
+    "Last checked on 26 Dec 2026."
+   ],
+   "dates": "We couldn't find the dates. Check the official page, or ask your college's scholarship office.\n\nAlerts on",
+   "count": null,
+   "covers": "Colleges\n8 colleges in Delhi\nTotal we list: 147 engineering colleges across India. 2,591 more not confirmed\nSee the colleges, yours first\nTHE RULE\nOnly colleges on the government's yearly list of quality institutions (about 1,400): NIRF top 100 in any list, the top 200 state-run colleges, and all central government colleges.\nNOT COVERED\nManagement and similar quota seats. For the interest help, also students with another government scholarship, fee reimbursement or interest support.\nSee the official list of colleges (education.gov.in)",
+   "found": "loan support). 1,015 colleges.",
+   "alerts": "My dates\nInbox\nFollowing\nPM Vidyalaxmi (education loan support)\nDates not out yet\nStop alerts\n\nPhone reminders work in the Android app. Here you see them in this list.\n\nWhatsApp alerts\nComing up\n\nNothing coming up for what you follow.",
+   "season": "For joining college in 2027-28\nChange",
+   "joined": {
+    "season": "For joining college in 2026-27\nChange",
+    "lead": "None open now.",
+    "tags": {
+     "Dates not known yet": 2,
+     "Closed for 2026-27": 2
+    }
+   },
+   "page": "Your cost here, after scholarships\nCourse fee\n₹14.4 lakh\n\nAlso open to you:\n\nLikely\nDelhi Merit-cum-Means Linked Financial Assistance Scheme\nUp to ₹3.6 lakh · if your Class 12 result matches the marks you entered\nLikely\nPM Vidyalaxmi (education loan support)\nFull interest support on education loan · if you get a merit seat, not a management-quota one\nCan apply\nBharti Airtel Scholarship\nWorth ₹14.4 lakh · shortlist and interview; number not stated; preference for girls, disability, single-parent, orphaned and transgender students\nCan apply\nSBI Platinum Jubilee Asha Scholarship for undergraduates\nWorth ₹3 lakh · students are picked from all who apply\nAnd 5 more you can go for, and 14 you may qualify for. The Scholarships page has them all.\n\nTuition waivers show as \"up to\" because we don't have this college's tuition on its own yet, so they aren't taken off the fee above.\n\nWorked out from each scheme's own rules and this college's fee. Government fee schemes don't add up with each other, so only the best one counts. Tap a scholarship to see what it needs."
+  }
+ },
+ "errors": []
+}
