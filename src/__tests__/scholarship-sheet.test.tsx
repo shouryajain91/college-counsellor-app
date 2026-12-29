@@ -46,7 +46,7 @@ describe('the sheet', () => {
     // One criterion to a line.
     expect(heads[1]).toContain('Who can get it|Girls|Income up to ₹8 lakh|');
     expect(heads[1]).toContain('1 criterion - data not available');
-    expect(heads.slice(2).map((x) => x.split('|')[1])).toEqual(['Courses', 'Colleges', 'Application process']);
+    expect([...h.matchAll(/class="sk-top">.*?<small>(.*?)<\/small>/g)].map((m) => m[1])).toEqual(['What you get', 'Who can get it', 'Courses', 'Colleges', 'Application process']);
     expect(heads.join(' ')).not.toContain('Dates|');
   });
   it('gives the courses a line of their own, apart from the amount and the other rules', () => {
@@ -168,7 +168,8 @@ describe('the colleges it covers', () => {
   it('says up to where the rules go by the kind of college, and gives no count for a government-only scheme', () => {
     const v = coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Government colleges in Maharashtra.' }) }), p, [], [], pool)!;
     expect(v.head).toBe('Government engineering colleges in Maharashtra');
-    expect(v.total).toBe('Total in the app: up to 2, all in Maharashtra');
+    expect(v.total).toBe('Total in the app: up to 3 engineering colleges across India');
+    expect(coverSummary(scheme({ cover: cover({ scope: 'list', who: 'Listed colleges only', yes: [1, 2] }) }), p, [], [], pool)!.total).toBe('Total in the app: 2, all in Maharashtra');
     expect(v.examples.map((x) => [x.c.id, x.fit])).toEqual([[2, 'ask']]);
     expect(v.more.join(' ')).toContain('not all of them are run by the government');
     expect(coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Colleges approved by AICTE', no: [1] }) }), p, [], [], pool)!.head).toBe('Up to 2 engineering colleges in Maharashtra');
