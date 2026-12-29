@@ -10,6 +10,7 @@ import { SERVER, tenDigits } from './alerts';
 import { getPrep, setPrep, MAX_ATTEMPTS } from './prep/store';
 import type { Attempt, PrepState } from './prep/types';
 import type { MockRecord } from './prep/mock';
+import { onCurrentPages } from './joined';
 import { getState, setState } from './store';
 import type { AppState, InboxItem, Profile } from './types';
 import { shareable, withLocal } from './private';
@@ -138,7 +139,8 @@ export function applyDoc(doc: Doc) {
   const take = (k: SectionName) => { const sec = merged.sections[k]; return sec && sec.at !== cur.sections[k]?.at ? sec : null; };
   const profile = take('profile'), shortlist = take('shortlist'), follows = take('follows'), choices = take('choices'), compare = take('compare');
   if (profile || shortlist || follows || choices || compare) {
-    setState((s) => ({
+    // A copy saved by an older build can still name a page that has since been joined to another.
+    setState((s) => onCurrentPages({
       ...s,
       ...(profile && profile.data ? { profile: withLocal(profile.data as Profile, s.profile) } : {}),
       ...(shortlist && Array.isArray(shortlist.data) ? { shortlist: shortlist.data as number[] } : {}),
