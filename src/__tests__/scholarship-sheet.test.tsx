@@ -171,6 +171,7 @@ describe('the colleges it covers', () => {
     expect(v.head).toBe('Government engineering colleges in Maharashtra');
     expect(v.total).toBe('Total we list: up to 3 engineering colleges across India');
     expect(coverSummary(scheme({ cover: cover({ scope: 'list', who: 'Listed colleges only', yes: [1, 2] }) }), p, [], [], pool)!.total).toBe('Total we list: 2, all in Maharashtra');
+    expect(coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Colleges approved by AICTE', yes: [1], no: [4] }) }), p, [], [], pool)!.total).toBe('Total we list: 1, all in Maharashtra. 2 more not confirmed');
     expect(v.examples.map((x) => [x.c.id, x.fit])).toEqual([[2, 'ask']]);
     expect(v.more.join(' ')).toContain('not all of them are run by the government');
     expect(coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Colleges approved by AICTE', no: [1] }) }), p, [], [], pool)!.head).toBe('Up to 2 engineering colleges in Maharashtra');

@@ -14,7 +14,7 @@ export interface CoverSummary {
   head: string;
   /** The same in a few words, for a tile: "42 colleges in Tamil Nadu". */
   short: string;
-  /** How many in all, in every state: "Total we list: 450 engineering colleges across India, 2,288 not confirmed". Empty when there is none. */
+  /** How many in all, in every state: "Total we list: 450 engineering colleges across India. 2,288 more not confirmed". Empty when there is none. */
   total: string;
   /** What to do about it, and where else it works. */
   more: string[];
@@ -64,7 +64,7 @@ export function coverSummary(s: Scholarship, p: Profile, own: College[] = [], re
   let head: string;
   // The whole count, the ones not confirmed said apart (Shourya, 29 Dec: "total number of colleges the scholarship is applicable for").
   const sureAll = all.filter((x) => x.fit === 'yes').length, unsure = all.length - sureAll;
-  const total = !all.length ? '' : `Total we list: ${doubt || !sureAll ? `${all.length > 1 ? 'up to ' : 'maybe '}${n(all.length)}` : n(sureAll)}${place && !away ? '' : ` ${word(doubt || !sureAll ? all.length : sureAll)} across India`}${unsure && sureAll && !doubt ? `, ${n(unsure)} not confirmed` : ''}${place && !away ? `, all in ${place}` : ''}`;
+  const total = !all.length ? '' : `Total we list: ${doubt || !sureAll ? `${all.length > 1 ? 'up to ' : 'maybe '}${n(all.length)}` : n(sureAll)}${place && !away ? '' : ` ${word(doubt || !sureAll ? all.length : sureAll)} across India`}${place && !away ? `, all in ${place}` : ''}${unsure && sureAll && !doubt ? `. ${n(unsure)} more not confirmed` : ''}`;
   const everywhere = v.scope === 'any' && (s.level === 'central' || v.outside);
   if (!here.length) {
     if (!all.length) return { head: noun ? `No ${noun} college in the app is on its list` : 'No college in the app is on its list', short: 'None that we list', total, more, all, here: 0, examples: [] };
