@@ -886,9 +886,9 @@ p { margin: 0; }
 /* Overview */
 .cp-chance-btns { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
 .cp-link { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; }
-.cp-aid { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
+.cp-aid { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #a7f3d0; }
 .cp-aid strong { color: var(--cp-green); font-size: 14px; }
-.cp-scheme { display: flex; flex-direction: column; gap: 4px; }
+.cp-scheme { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 .cp-catch { color: var(--cp-amber); }
 .cp-row-btn { width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
 .cp-row-btn svg:last-child { color: var(--cp-ink3); }
@@ -948,6 +948,11 @@ p { margin: 0; }
 .cp-high-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cp-high-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.4; color: var(--cp-ink); }
 .cp-high-list li svg { flex-shrink: 0; margin-top: 2px; color: #b7791f; }
+.cp-high-aid { position: relative; background: linear-gradient(120deg, #dff6ec 0%, #f4fdf9 48%, #d8f2e7 100%); box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(19, 122, 90, .1); }
+/* The whole box opens the scholarships (Shourya, 30 Dec): its link reaches over all of it, other buttons stay on top. */
+.cp-high-open::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+.cp-high-aid:has(.cp-high-open:active) { transform: scale(.985); } .cp-high-aid .cp-link:not(.cp-high-open) { position: relative; z-index: 1; }
+.cp-scheme-end { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--muted); }
 .cp-high-aid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
 .cp-high-aid-title { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 13.5px; color: var(--cp-green); }
 

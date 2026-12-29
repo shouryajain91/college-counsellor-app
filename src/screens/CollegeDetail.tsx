@@ -33,7 +33,9 @@ import { collegeStanding, hasStanding, type Standing } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
 import { CostAfterAid, costLine } from '../components/CostAfterAid';
+import { SchemeSheet } from '../components/SchemeSheet';
 import { costAfterAid } from '../lib/aid';
+import { checkScheme } from '../lib/check';
 import { StateSeatsTag } from '../components/StateSeats';
 import { ApplicationCard, ApplicationPill } from '../components/ApplicationSheet';
 import { HowInBody, nextForCollege, nextWords, RemindButton, type DateEntry } from './HowToGetIn';
@@ -61,6 +63,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const nav = useNav();
   const [scoreOpen, setScoreOpen] = useState(false);
   const [feeOpen, setFeeOpen] = useState(false);
+  const [schemeOpen, setSchemeOpen] = useState<number | null>(null);
   // The tab and exam open here. Kept for Back, so the student lands where they were (Shourya's rule, 14 Dec: bring the
   // student back to the first view); a page opened by a link starts on its first tab (30 Dec).
   const [tab, openTab] = useKept<Tab>('tab', 'overview');
@@ -106,6 +109,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const predictorOn = canUse(s, 'predictor');
   const pred = predictCollege(p, id);
   const following = s.follows.colleges.includes(id);
+  const openScheme = schemeOpen == null ? undefined : data.scholarships.find((x) => x.id === schemeOpen);
+  const schemeRow = openScheme ? checkScheme(openScheme, p, c) : null;
   const listed = s.shortlist.includes(id);
   const comparing = (s.compare ?? []).includes(id);
   const compare = () => {
@@ -276,8 +281,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
               {schemes.map((x) => {
                 const r = evalScholarship(x, p);
                 return (
-                  <Card key={x.id} className="cp-scheme">
-                    <div className="college-top"><strong>{x.name}</strong><VerdictBadge v={r.verdict} /></div>
+                  <Card key={x.id} className="cp-scheme" onClick={checkScheme(x, p, c) ? () => setSchemeOpen(x.id) : undefined}>
+                    <div className="college-top"><strong>{x.name}</strong><span className="cp-scheme-end"><VerdictBadge v={r.verdict} /><ChevronRight size={16} /></span></div>
                     {x.tiers.slice(0, 3).map((t, i) => <small key={i} className="muted">{t.label}: {describeTier(t)}</small>)}
                     {r.verdict !== 'Eligible' && r.best && (r.best.unknowns[0] || r.best.reasons[0]) && <small className="cp-catch">{r.verdict === 'Possibly' ? `Depends on: ${r.best.unknowns[0] ?? r.best.reasons[0]}` : `Why not: ${r.best.reasons[0]}`}</small>}
                   </Card>
@@ -369,6 +374,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <button className="btn btn-primary" onClick={() => nav.push({ name: 'chat', college: { id, name: fullName(c) } })}><MessageCircle size={17} /> Ask about {short.length > 18 ? 'this college' : short}</button>
         </div>
       </div>
+      {schemeRow && <SchemeSheet l={schemeRow} c={c} p={p} no={schemeRow.no} onClose={() => setSchemeOpen(null)} />}
       <ScoreSheet open={scoreOpen} only={exams} onClose={() => setScoreOpen(false)} />
       <Sheet open={feeOpen} onClose={() => setFeeOpen(false)} title={`Fees at ${short}`}
         footer={<button className="btn btn-soft btn-block" onClick={toFees}>{schemes.length ? `See the ${schemes.length} scholarship${schemes.length === 1 ? '' : 's'} here` : 'See fees and scholarships'}</button>}>
@@ -437,7 +443,7 @@ function Highlights({ points, p, schemes, cost, onScholarships }: { points: stri
         <div className="cp-high-aid">
           <div className="college-top"><span className="cp-high-aid-title"><Award size={15} /> Scholarships for you here</span></div>
           <small>{cost}</small>
-          <div className="cp-chance-btns"><button className="link small cp-link" onClick={onScholarships}>See how <ChevronRight size={14} /></button></div>
+          <div className="cp-chance-btns"><button className="link small cp-link cp-high-open" onClick={onScholarships}>See how <ChevronRight size={14} /></button></div>
         </div>
       )}
       {n > 0 && (
@@ -446,7 +452,7 @@ function Highlights({ points, p, schemes, cost, onScholarships }: { points: stri
           <small>{best ? `${best.s.name}${best.best ? `: ${describeTier(best.best.tier)}` : ''}` : top > 0 ? `Up to ${top}% of fees off for students who qualify.` : `${schemes[0].name}${n > 1 ? ` and ${n - 1} more` : ''}.`}</small>
           {cost && <small className="cp-high-cost">{cost}</small>}
           <div className="cp-chance-btns">
-            <button className="link small cp-link" onClick={onScholarships}>See {n === 1 ? 'it' : 'them all'} <ChevronRight size={14} /></button>
+            <button className="link small cp-link cp-high-open" onClick={onScholarships}>See {n === 1 ? 'it' : 'them all'} <ChevronRight size={14} /></button>
             {missing && <button className="link small cp-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check</button>}
           </div>
         </div>
