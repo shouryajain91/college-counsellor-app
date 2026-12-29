@@ -28,6 +28,7 @@ const browser = await chromium.launch();
 const TRUST = { naac: { grade: 'A+', cgpa: 3.4, on: '2025-06-14', part: false }, nba: [{ program: 'Electrical Engineering', level: 'UG', till: '2030-06-30' }, { program: 'Civil Engineering', level: 'UG', till: '2030-06-30' }],
   fees: [{ courses: 'B.Tech (sample)', type: 'Engineering', years: 4, quota: 'all', year: '2026-27', first: 250000, total: 1100000, tuition: 170000, parts: [{ name: 'Tuition fee', amount: 170000 }, { name: 'Other fees', amount: 79000 }, { name: 'Joining fee', amount: 1000, per: 'once' }], source: 'Sample Site', official: false }],
   hostel: [{ room: '3 sharing', who: 'any', total: 86000, mess: true, year: '2026-27', source: 'College website', official: true }, { room: 'Single', who: 'any', total: 95000, mess: true, year: '2026-27', source: 'College website', official: true }] }; // made up, for the walk only
+const SEATS = { nba: [{ program: 'Civil Engineering', level: 'UG', till: '2030-06-30' }], fees: [['government', 530000, null], ['COMEDK', 1320000, null], ['management', null, 700000], ['management', null, 2400000]].map(([quota, total, tuition], i) => ({ ...TRUST.fees[0], courses: `BE (sample ${i + 1})`, quota, total, first: null, tuition, parts: [] })) }; // made up
 const CUTS = 'Computer Science and Engineering:14806;Information Technology:20595;Software Engineering:26336;Mathematics and Computing:28082;Electronics and Communication Engineering:30467;Electrical Engineering:44534;Mechanical Engineering:57589;Chemical Engineering:74005;Civil Engineering:81143;Bio-Technology:88822'.split(';').map((x) => x.split(':')).map(([program, closing]) => ({ route: 'JAC Delhi', college_id: DTU, program, quota: 'H', category: 'OPEN', closing, unit: 'rank', year: 2026 }));
 async function phone({ chat = 'down', plain = true, who = profile } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
@@ -46,7 +47,7 @@ async function phone({ chat = 'down', plain = true, who = profile } = {}) {
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     const json = (o, status = 200) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(o) });
-    if (u.pathname.endsWith('/rpc/college_trust')) return json(u.searchParams.get('cid') === String(DTU) ? TRUST : {});
+    if (u.pathname.endsWith('/rpc/college_trust')) return json(u.searchParams.get('cid') === String(DTU) ? TRUST : u.searchParams.get('cid') === '3' ? SEATS : {});
     if (u.pathname.endsWith('/cutoffs') && u.searchParams.get('college_id') === `eq.${DTU}`) return json(Number(u.searchParams.get('offset') || 0) || /^[1-9]/.test(req.headers().range || '') ? [] : CUTS);
     if (u.pathname !== '/api/app-chat') return route.abort();
     if (req.method() === 'GET') return json({ ready: chat !== 'down' });
@@ -176,6 +177,12 @@ walk('no rank', async () => { // the page for a student who hasn't shared a rank
   await page.locator('.sheet button[aria-label="Close"]').click(); await wait(300); check('no rank: closing it stays on the page', await page.locator('.sheet').count() === 0 && await page.locator('.ca-hero').isVisible());
   await page.locator('.ca .ca-more', { hasText: 'See all' }).first().click(); await wait(); await back();
   check('no rank: the slider is where they left it', /all \d+ branches/.test(await said()), await said());
+  await page.locator('.ca-hero').waitFor(); await back();
+  await page.locator('main input[type=search]').fill('Indian Institute of Technology Delhi'); await wait(500);
+  await page.locator('.row-card').first().click(); await wait(800);
+  const cost = await page.locator('.ca-card', { hasText: 'What will it cost me?' }).innerText();
+  check('fees that differ by seat are listed, not one figure', /It depends on your seat/.test(cost) && /From ₹7 lakh in the first year/.test(cost), cost);
+  await page.locator('.ca-card', { hasText: 'What will it cost me?' }).screenshot({ path: path.join(out, 'seats.png') });
   await ctx.close();
 });
 
