@@ -1,0 +1,75 @@
+colleges with a test 3241 a:1549 n:2554 b:835 o:85 r:423 v:830
+89 Post Matric Scholarship for SC students (PMS-SC) 
+  all yes 0>892  no 0>0  ask 7829>6937
+   Engineering yes 0>178  no 0>0  ask 2738>2560
+   Medical yes 0>11  no 0>0  ask 911>900
+   Law yes 0>103  no 0>0  ask 1233>1130
+   Sciences yes 0>228  no 0>0  ask 804>576
+   Commerce yes 0>363  no 0>0  ask 1764>1401
+   Design yes 0>9  no 0>0  ask 379>370
+190 Post Matric Scholarship for ST students (PMS-ST) 
+  all yes 1540>1540  no 0>0  ask 6289>6289
+   Engineering yes 430>430  no 0>0  ask 2308>2308
+   Medical yes 514>514  no 0>0  ask 397>397
+   Law yes 158>158  no 0>0  ask 1075>1075
+   Sciences yes 153>153  no 0>0  ask 651>651
+   Commerce yes 226>226  no 0>0  ask 1538>1538
+   Design yes 59>59  no 0>0  ask 320>320
+191 PM YASASVI Post Matric Scholarship for OBC, EBC and DNT students 
+  all yes 0>892  no 0>0  ask 7829>6937
+   Engineering yes 0>178  no 0>0  ask 2738>2560
+   Medical yes 0>11  no 0>0  ask 911>900
+   Law yes 0>103  no 0>0  ask 1233>1130
+   Sciences yes 0>228  no 0>0  ask 804>576
+   Commerce yes 0>363  no 0>0  ask 1764>1401
+   Design yes 0>9  no 0>0  ask 379>370
+201 PM-USP Special Scholarship Scheme for Jammu and Kashmir and Ladakh (PMSSS) 
+  all yes 0>0  no 0>0  ask 7829>7829
+   Engineering yes 0>0  no 0>0  ask 2738>2738
+   Medical yes 0>0  no 0>0  ask 911>911
+   Law yes 0>0  no 0>0  ask 1233>1233
+   Sciences yes 0>0  no 0>0  ask 804>804
+   Commerce yes 0>0  no 0>0  ask 1764>1764
+   Design yes 0>0  no 0>0  ask 379>379
+206 Bihar Student Credit Card (education loan) 
+  all yes 1754>3383  no 0>0  ask 6075>4446
+   Engineering yes 474>1378  no 0>0  ask 2264>1360
+   Medical yes 537>567  no 0>0  ask 374>344
+   Law yes 176>272  no 0>0  ask 1057>961
+   Sciences yes 204>385  no 0>0  ask 600>419
+   Commerce yes 288>670  no 0>0  ask 1476>1094
+   Design yes 75>111  no 0>0  ask 304>268
+   in Bihar yes 38>45  no 0>0  ask 50>43
+209 Kotak Kanya Scholarship (company/trust) 
+  all yes 517>2998  no 0>0  ask 7312>4831
+   Engineering yes 148>1150  no 0>0  ask 2590>1588
+   Medical yes 72>124  no 0>0  ask 839>787
+   Law yes 51>339  no 0>0  ask 1182>894
+   Sciences yes 102>433  no 0>0  ask 702>371
+   Commerce yes 104>857  no 0>0  ask 1660>907
+   Design yes 40>95  no 0>0  ask 339>284
+211 SBI Platinum Jubilee Asha Scholarship for undergraduates (company/trust) 
+  all yes 502>1863  no 0>0  ask 7327>5966
+   Engineering yes 148>767  no 0>0  ask 2590>1971
+   Medical yes 72>102  no 0>0  ask 839>809
+   Law yes 36>165  no 0>0  ask 1197>1068
+   Sciences yes 102>277  no 0>0  ask 702>527
+   Commerce yes 104>476  no 0>0  ask 1660>1288
+   Design yes 40>76  no 0>0  ask 339>303
+931 Guruji Student Credit Card (education loan) 
+  all yes 0>1821  no 0>0  ask 7829>6008
+   Engineering yes 0>741  no 0>0  ask 2738>1997
+   Medical yes 0>101  no 0>0  ask 911>810
+   Law yes 0>178  no 0>0  ask 1233>1055
+   Sciences yes 0>274  no 0>0  ask 804>530
+   Commerce yes 0>475  no 0>0  ask 1764>1289
+   Design yes 0>52  no 0>0  ask 379>327
+   in Jharkhand yes 0>11  no 0>0  ask 65>54
+944 PM-USP Central Sector Interest Subsidy (full interest on education loans) 
+  all yes 911>2310  no 0>0  ask 6918>5519
+   Engineering yes 0>1091  no 0>0  ask 2738>1647
+   Medical yes 911>911  no 0>0  ask 0>0
+   Law yes 0>308  no 0>0  ask 1233>925
+   Sciences yes 0>0  no 0>0  ask 804>804
+   Commerce yes 0>0  no 0>0  ask 1764>1764
+   Design yes 0>0  no 0>0  ask 379>379

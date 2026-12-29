@@ -1,0 +1,114 @@
+colleges 7829 with owner 6718 tech 1896
+pairs yes/no/ask before 376276/95402/280255 after 424777/123069/204087
+kind schemes 103 better 86 no college left to ask before 0 after 1
+86	central		yes 0>1896	no 145>145	ask 7684>5788	AICTE Pragati Scholarship for Girls (degree)
+88	central		yes 502>654	no 0>0	ask 7327>7175	PM Vidyalaxmi (education loan support)
+89	central		yes 0>892	no 0>0	ask 7829>6937	Post Matric Scholarship for SC students (PMS-SC)
+90	central		yes 0>1896	no 145>145	ask 7684>5788	AICTE Tuition Fee Waiver (TFW)
+91	state	Tamil Nadu	yes 0>360	no 44>44	ask 917>557	7.5% government-school reservation: full fee waiver
+92	state	Tamil Nadu	yes 0>360	no 44>44	ask 917>557	First Graduate Tuition Fee Concession
+94	state	Maharashtra	yes 0>808	no 36>69	ask 1091>250	Rajarshi Chhatrapati Shahu Maharaj fee scholarship (EBC, EWS, SEBC)
+95	state	Maharashtra	yes 0>808	no 43>43	ask 1084>276	OBC post-matric scholarship / OBC freeship
+96	state	Maharashtra	yes 0>808	no 43>43	ask 1084>276	SC post-matric scholarship / SC freeship
+97	state	Maharashtra	yes 0>0	no 0>0	ask 1127>1127	ST post-matric scholarship / ST freeship
+98	state	Maharashtra	yes 0>808	no 43>43	ask 1084>276	SBC / VJNT scholarship and freeship
+100	state	Maharashtra	yes 0>301	no 7>7	ask 1120>819	Minority community scholarship for professional courses (DTE)
+101	state	Maharashtra	yes 0>808	no 43>76	ask 1084>243	Dr Panjabrao Deshmukh Vasatigruh Nirvah Bhatta (hostel allowance)
+102	state	Maharashtra	yes 0>808	no 43>76	ask 1084>243	Free higher education for EWS, EBC, SEBC and OBC girls (Maharashtra, 2024 order)
+104	state	Gujarat	yes 0>0	no 0>0	ask 319>319	Chief Minister Scholarship Scheme (CMSS)
+110	state	Gujarat	yes 0>0	no 0>0	ask 319>319	PM YASASVI post-matric (OBC, EBC, DNT)
+111	state	Madhya Pradesh	yes 12>229	no 0>0	ask 489>272	Mukhyamantri Medhavi Vidyarthi Yojana (Meritorious Student Scheme)
+112	state	West Bengal	yes 0>58	no 6>6	ask 349>291	Swami Vivekananda Merit-cum-Means Scholarship (SVMCM): engineering
+113	state	Andhra Pradesh	yes 0>292	no 22>31	ask 368>67	Post Matric Scholarship RTF: fee reimbursement (earlier Vidya Deevena)
+114	state	Andhra Pradesh	yes 0>292	no 22>31	ask 368>67	Post Matric Scholarship MTF: food and hostel money (earlier Vasathi Deevena)
+115	state	Telangana	yes 0>0	no 0>0	ask 392>392	Telangana ePASS fee reimbursement (Post Matric Scholarship RTF)
+116	state	Karnataka	yes 0>172	no 7>7	ask 563>391	KEA fee concessions on KCET seats (SC/ST, Category-1, SNQ)
+117	state	Kerala	yes 0>87	no 6>6	ask 393>306	Kerala fee concessions on KEAM government seats in self-financing engineering colleges
+190	central		yes 188>1540	no 0>0	ask 7641>6289	Post Matric Scholarship for ST students (PMS-ST)
+191	central		yes 0>892	no 0>0	ask 7829>6937	PM YASASVI Post Matric Scholarship for OBC, EBC and DNT students
+194	central		yes 0>1896	no 145>145	ask 7684>5788	AICTE Saksham Scholarship for specially-abled students (degree)
+195	central		yes 0>1896	no 145>145	ask 7684>5788	AICTE Swanath Scholarship (orphans, Covid-bereaved, wards of martyrs)
+200	central		yes 173>1538	no 0>0	ask 7656>6291	Ishan Uday Special Scholarship for North Eastern Region
+201	central		yes 0>0	no 0>0	ask 7829>7829	PM-USP Special Scholarship Scheme for Jammu and Kashmir and Ladakh (PMSSS)
+204	state	Delhi	yes 60>60	no 136>136	ask 45>45	Delhi Merit-cum-Means Linked Financial Assistance Scheme
+206	state	Bihar	yes 7>45	no 0>0	ask 81>43	Bihar Student Credit Card (education loan)
+209	central		yes 517>2998	no 0>0	ask 7312>4831	Kotak Kanya Scholarship (company/trust)
+211	central		yes 502>1863	no 0>0	ask 7327>5966	SBI Platinum Jubilee Asha Scholarship for undergraduates (company/trust)
+907	state	Madhya Pradesh	yes 0>42	no 0>320	ask 501>139	Mukhyamantri Jan Kalyan (Shiksha Protsahan) Yojana: degree courses
+912	state	Tamil Nadu	yes 0>92	no 0>563	ask 961>306	BC, MBC and DNC Free Education for Three-Year Degrees (Tamil Nadu)
+915	state	Kerala	yes 0>120	no 0>259	ask 399>20	Kerala State Higher Education Council Scholarship
+916	state	Kerala	yes 0>295	no 0>57	ask 399>47	C.H. Muhammed Koya Scholarship (Kerala minority girls)
+921	state	Haryana	yes 0>16	no 0>116	ask 194>62	Consolidated Stipend and Free Books for SC Students in Government Colleges
+922	state	Haryana	yes 0>16	no 0>116	ask 194>62	State Merit Scholarship to UG Girls
+925	state	Himachal Pradesh	yes 0>19	no 0>0	ask 45>26	Kalpana Chawla Chhatravriti Yojana (Himachal Pradesh)
+926	state	Himachal Pradesh	yes 0>12	no 0>22	ask 45>11	Mukhya Mantri Vidyarthi Kalyan Yojana (for IRDP and Antyodaya families)
+927	state	Himachal Pradesh	yes 0>19	no 0>0	ask 45>26	Indira Gandhi Utkrisht Chhatravriti Yojana (after Class 12)
+931	state	Jharkhand	yes 0>11	no 0>0	ask 65>54	Guruji Student Credit Card (education loan)
+932	state	Jharkhand	yes 0>2	no 0>25	ask 65>38	Manki Munda Scholarship for girls in technical courses
+933	state	Odisha	yes 0>56	no 0>89	ask 188>43	Nirman Shramik Kalyan Yojana (education help for construction workers' children)
+934	state	Assam	yes 0>41	no 0>12	ask 63>10	Mukhya Mantri Nijut Moina (monthly help for girls)
+935	state	Assam	yes 0>28	no 0>25	ask 63>10	Mukhya Mantri Nijut Babu (monthly help for boys)
+936	state	Assam	yes 0>4	no 0>57	ask 63>2	Assam Fee Waiver Scheme (free admission)
+944	central		yes 0>2310	no 0>0	ask 7829>5519	PM-USP Central Sector Interest Subsidy (full interest on education loans)
+946	central		yes 0>1896	no 0>0	ask 7829>5933	AICTE YASHASVI Scholarship (core engineering branches)
+947	central		yes 0>0	no 0>0	ask 7829>7829	AICTE Saraswati Scholarship (girls in BBA, BCA, BMS)
+1215	state	Odisha	yes 0>107	no 0>0	ask 188>81	Kalinga Sikhya Sathi Yojana (education loan at 1% interest)
+1216	state	Bihar	yes 0>38	no 0>37	ask 88>13	Bihar construction workers' board: help with studies for workers' children
+1221	state	Tripura	yes 0>0	no 0>13	ask 20>7	Mukhyamantri Konya Atmonirbhor Yojana (scooter for top girls)
+1236	central		yes 0>1536	no 0>4485	ask 7829>1808	Aditya Birla Capital Scholarship for undergraduate girls (company/trust)
+1237	central		yes 0>44	no 0>0	ask 7829>7785	Colgate Keep India Smiling Scholarship for BDS students (company/trust)
+1239	central		yes 0>1045	no 0>0	ask 7829>6784	Infosys Foundation STEM Stars Scholarship (company/trust)
+1243	central		yes 0>911	no 0>0	ask 7829>6918	TSDPL Silver Jubilee Scholarship for MBBS and BDS (Tata Steel Downstream Products) (company/trust)
+1245	central		yes 0>867	no 0>44	ask 7829>6918	Aarohan MBBS Scholarship (company/trust)
+1246	central		yes 0>2738	no 0>0	ask 7829>5091	Schaeffler India Hope Engineering Scholarship for girls (company/trust)
+1248	central		yes 0>2738	no 0>0	ask 7829>5091	Amazon Future Engineer Scholarship for women in computer science (company/trust)
+1249	central		yes 0>404	no 23>4508	ask 7806>2917	Siemens Scholarship Program for engineering students (company/trust)
+1251	central		yes 0>1536	no 0>4485	ask 7829>1808	OakNorth Scholarship and Mentorship Programme for women in STEM (company/trust)
+1254	state	Kerala	yes 0>185	no 0>0	ask 399>214	Fee exemption for Other Eligible Communities (Kerala OEC, e-Grantz)
+1255	state	Kerala	yes 0>65	no 0>0	ask 399>334	Fee exemption for children of fishermen (Kerala)
+1256	state	Tamil Nadu	yes 0>260	no 0>563	ask 961>138	Higher Education Special Scholarship (Tamil Nadu SC, ST hostel students)
+1257	state	Tamil Nadu	yes 0>260	no 0>563	ask 961>138	Tuition fee exemption for SC, ST students (Tamil Nadu government and aided colleges)
+1262	state	Tamil Nadu	yes 0>574	no 0>0	ask 961>387	Tamil Nadu Labour Welfare Board educational scholarship
+1265	state	Haryana	yes 0>71	no 0>85	ask 194>38	Free tuition for girls and SC students in Haryana degree colleges
+1270	state	Haryana	yes 0>46	no 0>102	ask 194>46	Haryana Stipend for Grandchildren of Freedom Fighters
+1275	state	Rajasthan	yes 0>0	no 0>211	ask 325>114	Ambedkar DBT Voucher Yojana (rent help for Rajasthan college students)
+1286	state	Maharashtra	yes 0>279	no 0>595	ask 1127>253	Education Concession to the Children of Ex-Servicemen
+1287	state	Maharashtra	yes 0>279	no 0>595	ask 1127>253	Education Concession to the Children of Freedom Fighters
+1298	central		yes 0>0	no 0>0	ask 7829>7829	TP (Teleperformance) Scholarship Program (company/trust)
+1305	central		yes 0>0	no 0>0	ask 7829>7829	IDFC FIRST Bank Engineering Scholarship (company/trust)
+1306	central		yes 0>0	no 0>0	ask 7829>7829	Mohan T Advani Centennial Scholarship, by Blue Star Foundation (company/trust)
+1309	central		yes 0>0	no 0>0	ask 7829>7829	Dr. Reddy's Foundation Sashakt Scholarship (company/trust)
+1327	state	West Bengal	yes 0>140	no 0>0	ask 355>215	Aikyashree Merit-cum-Means Scholarship (minority students in professional courses)
+1330	central		yes 0>0	no 0>4485	ask 7829>3344	VYLOR Agritech Scholarship (company/trust)
+1331	central		yes 0>2233	no 0>4485	ask 7829>1111	vivo Punjab-Vidya Setu Scholarship (company/trust)
+1332	central		yes 0>192	no 0>0	ask 7829>7637	vivo KanyaGyaan Scholarship for girls in STEM (company/trust)
+1341	state	Karnataka	yes 0>0	no 0>0	ask 570>570	Arivu Education Loan (Karnataka minority students)
+1343	state	Kerala	yes 0>185	no 0>167	ask 399>47	Snehapoorvam (Kerala students who have lost a parent)
+1345	state	Kerala	yes 0>0	no 0>0	ask 399>399	Kerala Labour Welfare Fund Board higher education grant
+1799	state	Karnataka	yes 0>409	no 0>0	ask 570>161	Backward Classes Fee Reimbursement (Karnataka fee concession)
+1802	state	Pondicherry	yes 0>17	no 0>0	ask 28>11	Full fees for fishermen community students (Puducherry)
+1808	state	Kerala	yes 0>185	no 0>0	ask 399>214	Kerala Post-Matric Scholarship for SC students (e-Grantz)
+1809	state	Kerala	yes 0>309	no 0>0	ask 399>90	Kerala Post-Matric Scholarship for ST students (e-Grantz)
+1810	state	Bihar	yes 0>14	no 0>70	ask 88>4	Free admission and fees for girls and SC, ST students in general degrees (Bihar)
+1813	state	Bihar	yes 8>38	no 0>0	ask 80>50	Bihar Post-Matric Scholarship for SC and ST students
+1816	state	Jharkhand	yes 0>0	no 0>0	ask 65>65	Jharkhand Post Matric Scholarship for Scheduled Caste students (e-Kalyan)
+1817	state	Jharkhand	yes 0>0	no 0>0	ask 65>65	Jharkhand Post Matric Scholarship for Scheduled Tribe students (e-Kalyan)
+1818	state	Jharkhand	yes 0>0	no 0>0	ask 65>65	Jharkhand Post Matric Scholarship for Backward Class students (e-Kalyan)
+1819	state	Jharkhand	yes 0>65	no 0>0	ask 65>0	Valmiki Chhatravritti Yojana (orphans and students with disabilities, Jharkhand)
+1824	state	Odisha	yes 0>125	no 0>0	ask 188>63	Krishi Vidya Nidhi Yojana (children of CM-KISAN farmers)
+1826	state	Chhattisgarh	yes 0>8	no 0>85	ask 109>16	BPL Scholarship Scheme for College Students
+1827	state	Odisha	yes 0>34	no 0>117	ask 188>37	Mukhyamantri Medhabi Chhatra Protsahan Yojana for SC and ST students (national and state medical and engineering institutes)
+1830	state	Rajasthan	yes 0>63	no 0>210	ask 325>52	Devnarayan Chhatra Scooty Distribution and Incentive Scheme (Rajasthan)
+1848	state	Nagaland	yes 0>4	no 0>0	ask 7>3	Nagaland Post Matric Scholarship for ST students
+1850	state	Pondicherry	yes 0>8	no 0>7	ask 28>13	Free Education in Government and Society Colleges (Puducherry)
+1852	state	Sikkim	yes 0>0	no 0>0	ask 17>17	Sikkim Post Matric Scholarship for ST and SC students: fee limits
+1857	central		yes 0>2233	no 0>0	ask 7829>5596	Sitaram Jindal Foundation Scholarship (company/trust)
+1858	state	Madhya Pradesh	yes 0>181	no 0>0	ask 501>320	Mukhyamantri Jan Kalyan (Shiksha Protsahan) Yojana: engineering, medical, law and central institutes
+no owner [
+  [ 'Engineering', 296 ],
+  [ 'Design', 120 ],
+  [ 'Law', 190 ],
+  [ 'Sciences', 135 ],
+  [ 'Commerce', 350 ],
+  [ 'Medical', 20 ]
+]
