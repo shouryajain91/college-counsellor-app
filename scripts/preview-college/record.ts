@@ -25,7 +25,14 @@ async function main() {
   live.applyLive(payload);
   globalThis.fetch = recording;
   const ids = COLLEGES.map(([id]) => id);
-  await live.ensureColleges(ids, recording);
+  // The app opens with a small bundled copy; read these colleges afresh, a few at a time, so their fees are today's.
+  const { collegeById, data } = await import('../../src/lib/data');
+  for (let i = 0; i < COLLEGES.length; i += 9) {
+    const some = COLLEGES.slice(i, i + 9).map(([id]) => id);
+    data.colleges = data.colleges.filter((c) => !some.includes(c.id));
+    for (const id of some) collegeById.delete(id);
+    await live.ensureColleges(some, recording);
+  }
   for (const id of ids) {
     await live.loadCollegeCourses(id, DEMO, { f: recording });
     await live.loadCollegeFacts(id, { f: recording });

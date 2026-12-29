@@ -18,7 +18,7 @@ import { joinYear } from '../lib/season';
 import { openExternal } from '../lib/sources';
 import type { Standing } from '../lib/standing';
 import type { Stream } from '../lib/streams';
-import { feeRange, feesFor, mainFee, naacWhen, nbaLines, type FeeRow, type Trust } from '../lib/trust';
+import { feeBySeat, feeRange, feesFor, mainFee, naacWhen, nbaLines, type FeeRow, type Trust } from '../lib/trust';
 import type { College, Cutoff, Profile, Unit } from '../lib/types';
 import { useKept } from '../lib/visit';
 import { CHANCE_LABEL } from '../lib/why';
@@ -142,7 +142,7 @@ export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { 
   const f = mainFee(trust, stream), rows = feesFor(trust, stream);
   const total = f ? f.total! / 1e5 : c.fee4yLakh ?? facts?.fee ?? null;
   const yrs = f ? f.years : c.fee4yLakh != null ? c.feeYears ?? null : facts?.feeYears ?? null;
-  const span = f ? null : feeRange(trust, stream);
+  const span = f ? null : feeRange(trust, stream), seats = f || span ? [] : feeBySeat(trust, stream);
   const est = !f && c.fee4yLakh != null && isEstimate(c);
   const h = trust.hostel, hl = h.map((x) => x.total), hasHostel = hl.length > 0;
   const own1 = facts?.hostel ? facts.hostel + (facts.mess ?? 0) : null;
@@ -152,12 +152,13 @@ export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { 
     : own1 ? `Hostel${facts!.mess ? ' and food' : ''} add about ${lakh(own1)} a year.` : null;
   return (
     <Answer icon={<IndianRupee size={17} />} q="What will it cost me?">
-      <Say>{span ? `${feeWords(span.low.total! / 1e5).replace(' lakh', '')} to ${feeWords(span.high.total! / 1e5).replace('₹', '')}${span.high.years ? ` for ${fmtYears(span.high.years)} years, by course` : ', by course'}` : total != null ? `${est ? 'About ' : ''}${feeWords(total)}${yrs ? ` for ${fmtYears(yrs)} years` : ' in all'}` : rows.length > 1 ? 'It depends on the course and seat' : 'The fee is worked out each year'}</Say>
-      {(first || hostel || cost) && <p className="ca-sub">{[first && `${lakh(first)} in the first year.`, hostel, cost].filter(Boolean).join(' ')}</p>}
+      <Say>{seats.length ? 'It depends on your seat' : span ? `${feeWords(span.low.total! / 1e5).replace(' lakh', '')} to ${feeWords(span.high.total! / 1e5).replace('₹', '')}${span.high.years ? ` for ${fmtYears(span.high.years)} years, by course` : ', by course'}` : total != null ? `${est ? 'About ' : ''}${feeWords(total)}${yrs ? ` for ${fmtYears(yrs)} years` : ' in all'}` : rows.length > 1 ? 'It depends on the course and seat' : 'The fee is worked out each year'}</Say>
+      {(first || hostel || (cost && !seats.length)) && <p className="ca-sub">{[first && `${lakh(first)} in the first year.`, hostel, !seats.length && cost].filter(Boolean).join(' ')}</p>}
+      {seats.length > 0 && <div>{seats.slice(0, 4).map((x) => <div key={x.seat} className="ca-row"><span>{x.seat}</span><strong>{x.from ? 'From ' : ''}{x.total ? `${lakh(x.total)}${x.years ? ` for ${fmtYears(x.years)} years` : ''}` : `${lakh(x.first!)} in the first year`}</strong></div>)}</div>}
       <AidBox c={c} p={p} own={own} onOpen={onAid} />
       {(p.incomeInr == null || p.class12Pct == null) && <button className="ca-more quiet" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check scholarships</button>}
       <div className="ca-srcs">
-        {f || span ? <FeeSource what="Course fee" r={(f ?? span?.high)!} /> : total != null && feeSourceLine(c) ? <Src ok={/official|college's own/i.test(feeSourceLine(c)!)}>Course fee: {feeSourceLine(c)!.replace(/^Listed online: Third-party$/i, "listed online, not on the college's own site").replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}</Src> : null}
+        {f || span || seats.length ? <FeeSource what="Course fee" r={f ?? span?.high ?? rows[0]} /> : total != null && feeSourceLine(c) ? <Src ok={/official|college's own/i.test(feeSourceLine(c)!)}>Course fee: {feeSourceLine(c)!.replace(/^Listed online: Third-party(?: \((.*)\))?$/i, (_m, x?: string) => (x ? `listed by ${x}` : "listed online, not on the college's own site")).replace(/^Official: Official(?: \((.*)\))?$/i, (_m, x?: string) => (x ?? 'from the college')).replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}</Src> : null}
         {hasHostel && <FeeSource what="Hostel" r={h[0]} />}
       </div>
       <More onClick={onAll}>{rows.length || hasHostel ? 'See each part, room and source' : 'See the fees in full'}</More>
@@ -199,8 +200,9 @@ export function FeeParts({ trust, stream }: { trust: Trust; stream: Stream }) {
 /** Pay and placements where they matter; how hard it is to get and what stands out everywhere. */
 export function Worth({ c, facts, standing, stream, trust }: { c: College; facts: CollegeFacts | null; standing: Standing; stream: Stream; trust: Trust }) {
   const jobs = placementsMatter(stream), pay = c.salaryLpa, placed = c.placementPct;
-  const f = mainFee(trust, stream), fee = f ? f.total! / 1e5 : c.fee4yLakh ?? null, years = f ? f.years : c.feeYears;
-  const points = (facts?.standsOut ?? []).filter((x) => !standing.nirf || !/\bNIRF\b/.test(x)).slice(0, 3).map((x) => x.charAt(0).toUpperCase() + x.slice(1));
+  // c already carries the page's own fee; with fees that differ by seat there is no one figure to weigh against pay.
+  const fee = feeBySeat(trust, stream).length ? null : c.fee4yLakh ?? null, years = c.feeYears;
+  const points = (facts?.standsOut ?? []).filter((x) => !(standing.nirf && /\bNIRF\b/.test(x)) && !(jobs && placed != null && /\bplaced\b/.test(x))).slice(0, 3).map((x) => x.charAt(0).toUpperCase() + x.slice(1));
   const tiles: [ReactNode, string, string][] = [];
   if (jobs && pay != null) tiles.push([<TrendingUp size={16} />, feeWords(pay), 'middle salary a year']);
   if (jobs && placed != null) tiles.push([<Briefcase size={16} />, `${fmtNum(placed)}%`, 'placed']);
@@ -210,11 +212,12 @@ export function Worth({ c, facts, standing, stream, trust }: { c: College; facts
   if (!tiles.length && !rows.length && !points.length) return null;
   const r = jobs && pay && fee && !isEstimate(c) ? fee / pay : null, span = years ? `${fmtYears(years)} years of course fees` : 'The course fees';
   const lead = r != null ? (r <= 1 ? `${span} cost less than one year's middle salary` : r <= 4 ? `${span} equal about ${r < 1.25 ? 'one year' : `${(Math.round(r * 2) / 2).toString()} years`} of the middle salary` : 'The fees are high next to what graduates earn')
-    : jobs && placed != null ? `${fmtNum(placed)}% of students who sat for jobs got one` : standing.hardness?.line ?? points[0] ?? standing.peers?.line ?? '';
+    : jobs && placed != null ? `${fmtNum(placed)}% of students who sat for jobs got one` : standing.hardness?.line ?? points[0] ?? standing.peers?.line ?? `${tiles[0]?.[1]} ${tiles[0]?.[2]}`;
+  const only = tiles.length === 1 && lead === `${tiles[0][1]} ${tiles[0][2]}`;
   return (
     <Answer icon={<Briefcase size={17} />} q={jobs ? 'Is it worth it?' : 'What stands out?'}>
       <Say>{lead.charAt(0).toUpperCase() + lead.slice(1)}</Say>
-      {tiles.length > 0 && <div className="ca-tiles">{tiles.map(([i, v, l]) => <div key={l}>{i}<strong>{v}</strong><small>{l}</small></div>)}</div>}
+      {tiles.length > 0 && !only && <div className="ca-tiles">{tiles.map(([i, v, l]) => <div key={l}>{i}<strong>{v}</strong><small>{l}</small></div>)}</div>}
       {points.filter((x) => x !== lead).map((x) => <div key={x} className="ca-point"><Check size={16} strokeWidth={3} /><span>{x}</span></div>)}
       {rows.filter((x) => x.line !== lead).map((x) => <div key={x.line} className="ca-point">{x.icon}<span><strong>{x.line}</strong><small>{x.detail}</small></span></div>)}
     </Answer>
@@ -246,11 +249,14 @@ export function CanTrust({ trust, nirf, site, today }: { trust: Trust; nirf: { l
   );
 }
 
+/** The day a step is about: when an open form closes, otherwise when it starts. */
+const shown = (d: DateEntry) => (d.cd!.status === 'now' ? d.cd!.end : d.cd!.start);
+const Fact = ({ k, v }: { k: string; v: string }) => <div className={`ca-row${v.length > 44 ? ' long' : ''}`}><span>{k}</span><strong>{v}</strong></div>;
 export function NextSteps({ cid, dates, today, elig, ways, loading, onAll }: { cid: number; dates: DateEntry[]; today: Date; elig: { class12: string | null; marks: string | null }; ways: string[]; loading: boolean; onAll: () => void }) {
   return (
     <Answer icon={<CalendarDays size={17} />} q="What do I do next?">
-      {dates.map((d) => {
-        const w = nextWords(d, today), day = d.cd!.status === 'now' ? d.cd!.end : d.cd!.start;
+      {[...dates].sort((a, b) => shown(a).getTime() - shown(b).getTime()).map((d) => {
+        const w = nextWords(d, today), day = shown(d);
         return (
           <div key={`${d.title}${day.getTime()}`} className={`ca-step${w.open ? ' open' : ''}`}>
             <b><span>{day.getDate()}</span>{day.toLocaleDateString('en-IN', { month: 'short' })}</b>
@@ -262,9 +268,9 @@ export function NextSteps({ cid, dates, today, elig, ways, loading, onAll }: { c
       {dates[0] && <RemindButton cid={cid} exam={dates[0].exam} />}
       {(ways.length > 0 || elig.class12 || elig.marks) && (
         <div>
-          {ways.length > 0 && <div className="ca-row"><span>{ways.length > 1 ? `${ways.length} ways in` : 'Way in'}</span><strong>{ways.join(', ')}</strong></div>}
-          {elig.class12 && <div className="ca-row"><span>Class 12 subjects</span><strong>{elig.class12}</strong></div>}
-          {elig.marks && <div className="ca-row"><span>Marks to apply</span><strong>{elig.marks}</strong></div>}
+          {ways.length > 0 && <Fact k={ways.length > 1 ? `${ways.length} ways in` : 'Way in'} v={ways.join(', ')} />}
+          {elig.class12 && <Fact k="Class 12 subjects" v={elig.class12} />}
+          {elig.marks && <Fact k="Marks to apply" v={elig.marks} />}
         </div>
       )}
       <More onClick={onAll}>All steps, dates and documents</More>

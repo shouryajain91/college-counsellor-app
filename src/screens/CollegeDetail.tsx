@@ -32,8 +32,8 @@ import { Affiliates } from '../components/Affiliates';
 import { collegeStanding } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
-import { Answer, CanTrust, Cost, FeeParts, GetIn, More, NeedRank, NextSteps, SubHead, Worth } from '../components/CollegeAnswers';
-import { useTrust } from '../lib/trust';
+import { Answer, CanTrust, Cost, FeeParts, GetIn, More, NeedRank, NextSteps, Say, SubHead, Worth } from '../components/CollegeAnswers';
+import { feesFor, pricedWith, useTrust } from '../lib/trust';
 import { CostAfterAid, costLine } from '../components/CostAfterAid';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { costAfterAid } from '../lib/aid';
@@ -133,7 +133,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const guide = (cutoffsByCollege.get(id) ?? []).length ? null : admissionGuide(id);
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
   // Central, state and college schemes that can take money off the fee here (scholarship predictor).
-  const aidCount = costAfterAid(c, p).lines.length;
+  const priced = pricedWith(c, trust, stream);
+  const aidCount = costAfterAid(priced, p).lines.length;
   const picked = pickedBranches(p);
   const mains = mainRows(rows, p.category);
   const mainKeys = new Set(mains.map((r) => `${r.r}|${r.q}|${r.k}`));
@@ -208,7 +209,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             <div className="cp-pills">
               {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
               {trust.naac && <Badge tone="amber">NAAC {trust.naac.grade}</Badge>}
-              {c.kind !== 'Other' && c.kind !== ownerWords(c) && <Badge tone="blue">{c.kind}</Badge>}
+              {c.kind !== 'Other' && !(ownerWords(c) ?? '').toLowerCase().includes(c.kind.toLowerCase()) && <Badge tone="blue">{c.kind}</Badge>}
               {listed && <Badge tone="red"><Heart size={11} fill="currentColor" /> Shortlisted</Badge>}
               <ApplicationPill cid={id} />
               <StateSeatsTag collegeId={id} withCourses />
@@ -243,7 +244,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             )}
           </Answer>
 
-          <Cost c={c} p={p} facts={facts} trust={trust} stream={stream} cost={costLine(c, p)} own={schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
+          <Cost c={priced} p={p} facts={facts} trust={trust} stream={stream} cost={costLine(priced, p)} own={schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
           <Worth c={c} facts={facts} standing={standing} stream={stream} trust={trust} />
           <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} today={today} />
           <NextSteps cid={id} dates={dates} today={today} elig={elig} ways={ways.map((w) => w.label)} loading={routeList == null} onAll={() => setTab('admissions')} />
@@ -276,12 +277,13 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         {/* Fees and scholarships */}
         <div className="cp-panel" hidden={tab !== 'fees'}>
           <FeeParts trust={trust} stream={stream} />
-          {fees.length > 0 && <Card className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card>}
+          {/* With each part listed above, a second total from elsewhere would only disagree with it. */}
+          {fees.length > 0 && !feesFor(trust, stream).length && <Card className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card>}
           <p className="fine">Fees change each year. The college's fee notice for your year has the final figure.</p>
           {(schemes.length > 0 || aidCount > 0) && (
             <Section title="Scholarships">
               <div id={`cp-aid-${id}`} className="cp-anchor" />
-              <CostAfterAid c={c} p={p} />
+              <CostAfterAid c={priced} p={p} />
               {schemes.map((x) => {
                 const r = evalScholarship(x, p);
                 return (
@@ -364,16 +366,16 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
 /** Why it fits when the college publishes no cutoff (Shourya, 19 Dec): says so first, then what the app can still tell. */
 function NoCutoffFit({ c, p, exams, guideMode, onHow, onScore }: { c: College; p: Profile; exams: string[]; guideMode: string | null; onHow: () => void; onScore: () => void }) {
   const fit = fitsWithoutCutoff(p, c, exams);
+  // Fees, pay, placements, NIRF and scholarships have their own answers further down the page.
+  const reasons = fit.reasons.filter((r) => ['chance', 'admission', 'home', 'budget'].includes(r.kind));
   return (
-    <Card className="why-card cp-chance">
-      <div className="college-top"><span className="muted small">{guideMode ?? 'Admission'}</span><Badge>No cutoff published</Badge></div>
-      <p className="nocut-lead">{fit.lead}</p>
-      {fit.reasons.length > 0 && <ReasonList reasons={fit.reasons} />}
-      <div className="cp-chance-btns">
-        <button className="link small cp-link" onClick={onHow}>How it picks <ChevronRight size={14} /></button>
-        <button className="link small cp-link" onClick={onScore}>Add or change my score</button>
-      </div>
-    </Card>
+    <>
+      <Say>No cutoff published</Say>
+      {guideMode && <p className="ca-sub"><strong>{guideMode}.</strong></p>}
+      <p className="ca-sub">{fit.lead}</p>
+      {reasons.length > 0 && <ReasonList reasons={reasons} />}
+      <div className="ca-acts"><More onClick={onHow}>How it picks</More><button className="ca-more quiet" onClick={onScore}>Add or change my score</button></div>
+    </>
   );
 }
 

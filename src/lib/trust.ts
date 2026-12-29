@@ -4,6 +4,7 @@
 // the page leaves those parts out.
 import { useEffect, useState } from 'react';
 import { readTrust } from './live';
+import type { College } from './types';
 import type { Stream } from './streams';
 
 export interface Naac { grade: string; cgpa: number | null; /** "2025-06-14" */ on: string | null; /** The grade is of the university this college is part of. */ part: boolean }
@@ -74,6 +75,20 @@ export function feeRange(t: Trust, stream: Stream): { low: FeeRow; high: FeeRow 
   const by = [...own].sort((a, b) => a.total! - b.total!);
   return { low: by[0], high: by[by.length - 1] };
 }
+/** What each kind of seat pays (by quota, or by family income at an IIT), when one fee does not hold for everyone. */
+export function feeBySeat(t: Trust, stream: Stream): { seat: string; total: number | null; first: number | null; years: number | null; from: boolean }[] {
+  const own = feesFor(t, stream).filter((f) => f.total != null || f.first != null || f.tuition != null);
+  if (own.length < 2 || own.every(everyone)) return [];
+  const by = new Map<string, { seat: string; total: number | null; first: number | null; years: number | null; from: boolean }>();
+  for (const f of own) {
+    const k = everyone(f) ? 'Everyone' : f.quota!.replace(/^management$/i, 'management seats').replace(/^government\b/i, 'government seats');
+    const row = { seat: k.charAt(0).toUpperCase() + k.slice(1), total: f.total, first: f.first ?? f.tuition, years: f.years, from: false }, had = by.get(k);
+    const pay = (x: { total: number | null; first: number | null }) => x.total ?? x.first ?? 0;
+    // several fees for one kind of seat: show where they start
+    if (!had) by.set(k, row); else if (pay(row) !== pay(had)) by.set(k, { ...(pay(row) < pay(had) ? row : had), from: true });
+  }
+  return [...by.values()];
+}
 /** One fee that answers for the whole stream here: a single row, for every quota, with its course total. */
 export function mainFee(t: Trust, stream: Stream): FeeRow | null {
   const own = feesFor(t, stream);
@@ -92,4 +107,10 @@ export function nbaLines(t: Trust, today: Date): { courses: string; till: string
     by.set(k, [...(by.get(k) ?? []), x.program]);
   }
   return [...by].map(([till, l]) => ({ till, courses: l.length > 3 ? `${l.slice(0, 2).join(', ')} and ${l.length - 2} more` : l.join(', ') }));
+}
+
+/** The college with that one fee as its fee, so every figure on the page starts from the same number. */
+export function pricedWith(c: College, t: Trust, stream: Stream): College {
+  const f = mainFee(t, stream) ?? feeRange(t, stream)?.high; // fees that differ by course: the higher one, so no one plans on too little
+  return f ? { ...c, fee4yLakh: f.total! / 1e5, feeConf: f.official ? 'official' : 'listed', ...(f.years ? { feeYears: f.years } : {}), ...(f.tuition ? { tuitionYear: f.tuition } : {}) } : c;
 }

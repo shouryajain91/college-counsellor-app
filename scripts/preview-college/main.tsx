@@ -30,7 +30,14 @@ async function boot() {
   const { MatchCard } = await import('../../src/components/MatchCard');
   const { predictCollege } = await import('../../src/lib/predict');
   live.applyLive(saved.payload as Parameters<typeof live.applyLive>[0]);
-  await live.ensureColleges(COLLEGES.map(([id]) => id));
+  // The app opens with a small bundled copy; read these colleges afresh, a few at a time, so their fees are today's.
+  const { collegeById, data } = await import('../../src/lib/data');
+  for (let i = 0; i < COLLEGES.length; i += 9) {
+    const some = COLLEGES.slice(i, i + 9).map(([id]) => id);
+    data.colleges = data.colleges.filter((c) => !some.includes(c.id));
+    for (const id of some) collegeById.delete(id);
+    await live.ensureColleges(some);
+  }
   // #aid: a student who has finished Class 12 with 92%, and the first scholarship card on the page opened.
   // #aid-dtu and #aid-iitd: a Delhi SC student with 57% and family income of Rs 2 lakh, at DTU with the Delhi scheme opened
   // (covered, 55% for SC/ST), and at IIT Delhi, where the Delhi scheme no longer shows.

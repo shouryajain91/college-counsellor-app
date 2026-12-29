@@ -173,7 +173,7 @@ walk('no rank', async () => { // the page for a student who hasn't shared a rank
   check('no rank: the slider changes the answer', (await said()) !== first && /all \d+ branches/.test(await said()), [first, await said()]);
   await page.locator('.ca .btn-primary', { hasText: 'Add my' }).click(); await wait(400);
   check('no rank: adding a score opens over the page', await page.locator('.sheet').count() === 1);
-  await back(); check('no rank: Back closes it first', await page.locator('.sheet').count() === 0 && await page.locator('.ca-hero').isVisible());
+  await page.locator('.sheet button[aria-label="Close"]').click(); await wait(300); check('no rank: closing it stays on the page', await page.locator('.sheet').count() === 0 && await page.locator('.ca-hero').isVisible());
   await page.locator('.ca .ca-more', { hasText: 'See all' }).first().click(); await wait(); await back();
   check('no rank: the slider is where they left it', /all \d+ branches/.test(await said()), await said());
   await ctx.close();

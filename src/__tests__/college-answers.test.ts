@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { setCollegeCourses } from '../lib/data';
-import type { Cutoff, Profile } from '../lib/types';
+import type { College, Cutoff, Profile } from '../lib/types';
 import { ownChances, passes, pickRungs, trySpec, type Rung } from '../lib/getIn';
-import { feeRange, feesFor, mainFee, naacWhen, nbaLines, parseTrust } from '../lib/trust';
+import { feeBySeat, feeRange, feesFor, mainFee, naacWhen, nbaLines, parseTrust, pricedWith } from '../lib/trust';
 
 const rungs = (n: number): Rung[] => Array.from({ length: n }, (_, i) => ({ name: `B${i}`, v: 5000 + i * 3000 }));
 
@@ -47,6 +47,16 @@ describe('can I trust it, and fees with sources', () => {
     expect(feesFor(two, 'Engineering')).toHaveLength(2);
     expect(feeRange(two, 'Engineering')?.low.total).toBe(1100000);
     expect(feeRange(two, 'Engineering')?.high.total).toBe(1900000);
+  });
+  it('lists what each seat pays when one fee does not hold for everyone', () => {
+    const t = parseTrust({ fees: [fee({ quota: 'government (KCET)', total: 529640 }), fee({ quota: 'COMEDK', total: 1326840 }), fee({ quota: 'management', total: null, first: null, tuition: 700000 }), fee({ quota: 'management', total: null, first: null, tuition: 3600000 })] });
+    expect(feeBySeat(t, 'Engineering').map((x) => [x.seat, x.total ?? x.first])).toEqual([['Government seats (KCET)', 529640], ['COMEDK', 1326840], ['Management seats', 700000]]);
+    expect(feeBySeat(parseTrust({ fees: [fee({}), fee({ total: 1 })] }), 'Engineering')).toEqual([]);
+  });
+  it('uses that one fee for every figure on the page, and leaves the college alone without it', () => {
+    const c = { id: 1, fee4yLakh: 14.4 } as College;
+    expect(pricedWith(c, parseTrust({ fees: [fee({})] }), 'Engineering')).toMatchObject({ fee4yLakh: 11, feeYears: 4, tuitionYear: 170000 });
+    expect(pricedWith(c, parseTrust({}), 'Engineering')).toBe(c);
   });
   it('never shows a B.Tech fee to a law student', () => {
     expect(feesFor(parseTrust({ fees: [fee({})] }), 'Law')).toEqual([]);
