@@ -94,8 +94,10 @@ if (existsSync(fullFile)) {
   const byId = new Map(full.colleges.map((c) => [c.id, c]));
   // The sample's hand-checked rows win, but a fee the sample lacks keeps the full pull's fee and its labels.
   const FEE_KEYS = ['fee4yLakh', 'feeConf', 'feeYears', 'feeSrc', 'feeNote'];
+  // A sample college the full pull no longer has was joined to another page or taken off, so it is left out.
   for (const c of colleges) {
     const prev = byId.get(c.id);
+    if (!prev) continue;
     const keepFee = prev && c.fee4yLakh == null && prev.fee4yLakh != null;
     byId.set(c.id, { ...prev, ...c, ...(keepFee ? Object.fromEntries(FEE_KEYS.filter((k) => k in prev).map((k) => [k, prev[k]])) : {}) });
   }

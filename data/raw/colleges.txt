@@ -128,7 +128,7 @@
 911|Siddaganga Institute of Technology|Tumkur|Karnataka|Tier 2|150|7.75|99.0|16.88||
 966|New Horizon College of Engineering|Bengaluru|Karnataka|Tier 3|150|4.99|69.0|||
 1070|KLE Technological University|Dharwad|Karnataka|Tier 3|150|6.97|61.0|10.8||
-1094|Visvesvaraya Technological University|Belgaum|Karnataka|Tier 3|150|3.0|74.0|||
+1094|Visvesvaraya Technological University Regional Centre, Mysuru|Mysuru|Karnataka|Tier 3||||||
 1120|C M R Institute of Technology|Bengaluru|Karnataka|Tier 3|150|5.69|86.0|16.88||
 1244|Easwari Engineering College|Chennai|Tamil Nadu|Tier 3|150|5.33|90.0|||
 1258|Rajalakshmi Engineering College|Chennai|Tamil Nadu|Tier 3|150|4.89|87.0|||
