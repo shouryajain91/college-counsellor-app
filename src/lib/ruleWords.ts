@@ -160,7 +160,7 @@ const FIRST = ['gender', 'category', 'community', 'religion', 'minority', 'disab
 export function briefLines(conds: Cond[], p: Profile, ctx?: CondCtx, most = 4): { lines: string[]; from: Cond[] } {
   const at = (c: Cond) => { const i = FIRST.indexOf(c[0]); return i < 0 ? FIRST.length : i; };
   const said = [...conds].sort((a, b) => at(a) - at(b)).map((c) => ({ c, x: shortly(c, p, ctx) }));
-  const lines = [...new Set(said.map(({ x }) => x).filter((x): x is string => !!x))].slice(0, most);
+  const lines = [...new Set(said.map(({ x }) => x).filter((x): x is string => !!x))].filter((x, _, xs) => !(x === 'Family income limit' && xs.some((y) => /^Income /.test(y)))).slice(0, most);
   if (lines.length) return { lines, from: said.filter(({ x }) => !!x && lines.includes(x)).map(({ c }) => c) };
   const r = conds.length ? ruleOf(conds[0], p, ctx) : null;
   // A sentence stands on its own; a bare figure needs its heading.

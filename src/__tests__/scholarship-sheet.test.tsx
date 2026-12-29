@@ -161,15 +161,16 @@ describe('the colleges it covers', () => {
   it('counts them for the student\'s state and stream', () => {
     const v = coverSummary(scheme(), p, [], [], pool)!;
     expect(v.head).toBe('Works at all 3 engineering colleges we list in Maharashtra');
-    expect(v.total).toBe('Total in the app: 4 engineering colleges across India');
+    expect(v.total).toBe('Total we list: 4 engineering colleges across India');
+    expect(v.short).toBe('All 3 colleges in Maharashtra');
     expect(v.more).toEqual(['It works in every other state too.']);
     expect(v.all.map((x) => x.c.id).slice(0, 3).sort()).toEqual([1, 2, 3]);
   });
   it('says up to where the rules go by the kind of college, and gives no count for a government-only scheme', () => {
     const v = coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Government colleges in Maharashtra.' }) }), p, [], [], pool)!;
     expect(v.head).toBe('Government engineering colleges in Maharashtra');
-    expect(v.total).toBe('Total in the app: up to 3 engineering colleges across India');
-    expect(coverSummary(scheme({ cover: cover({ scope: 'list', who: 'Listed colleges only', yes: [1, 2] }) }), p, [], [], pool)!.total).toBe('Total in the app: 2, all in Maharashtra');
+    expect(v.total).toBe('Total we list: up to 3 engineering colleges across India');
+    expect(coverSummary(scheme({ cover: cover({ scope: 'list', who: 'Listed colleges only', yes: [1, 2] }) }), p, [], [], pool)!.total).toBe('Total we list: 2, all in Maharashtra');
     expect(v.examples.map((x) => [x.c.id, x.fit])).toEqual([[2, 'ask']]);
     expect(v.more.join(' ')).toContain('not all of them are run by the government');
     expect(coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Colleges approved by AICTE', no: [1] }) }), p, [], [], pool)!.head).toBe('Up to 2 engineering colleges in Maharashtra');

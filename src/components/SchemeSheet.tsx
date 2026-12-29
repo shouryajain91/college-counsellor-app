@@ -179,7 +179,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         </SheetTile>
 
         <SheetTile id="who" icon={UserCheck} label="Who can get it" bad={!!no} main={whoLines.map((x) => <span key={x} className="sk-crit">{x}</span>)} {...row('who')}
-          sub={no ? null : <>{moreRules > 0 && <span className="sk-more">and {moreRules} more {moreRules === 1 ? 'criterion' : 'criteria'}</span>}{met > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {met} met</span>}{open > 0 && <span className="sk-ask"><b className="rule-q">?</b> {open} {open === 1 ? 'criterion' : 'criteria'} - data not available</span>}{short > 0 && <span className="sk-no"><X size={13} strokeWidth={3.4} /> {short} not met</span>}</>}>
+          sub={no ? null : <>{moreRules > 0 && <span className="sk-more">+{moreRules} more</span>}{met > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {met} met</span>}{open > 0 && <span className="sk-ask"><b className="rule-q">?</b> {open} {open === 1 ? 'criterion' : 'criteria'} - data not available</span>}{short > 0 && <span className="sk-no"><X size={13} strokeWidth={3.4} /> {short} not met</span>}</>}>
           <ul className="aid-needs">
             {asks.length === 0 && <li className="ok"><Info size={16} /><span>{no ? 'No other rule is listed.' : 'No conditions are listed for this level.'}</span></li>}
             {asks.map(ruleLine)}
@@ -194,8 +194,8 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         </SheetTile>
 
         <SheetTile id="colleges" icon={School} label={own1 ? 'College' : 'Colleges'} {...row('colleges')}
-          main={own1 ? own1 : c ? (fit === 'yes' ? `${college} is covered` : `${college} is not confirmed`) : covers?.head ?? (cover ? shortWho(cover.who) : 'Ask the college')}
-          sub={own1 ? (atNames > 1 ? `Total: ${atNames} colleges` : 'Given only at this college') : c || no || counted?.here ? counted?.total : counted?.all.length ? `That is the total in the app.${counted.more[0]?.startsWith('None') ? ` ${counted.more[0]}` : ''}` : null}>
+          main={own1 ? own1 : c ? (fit === 'yes' ? `${college} is covered` : `${college} is not confirmed`) : covers?.short ?? (cover ? shortWho(cover.who) : 'Ask the college')}
+          sub={own1 ? (atNames > 1 ? `Total: ${atNames} colleges` : 'Given only at this college') : c || no || counted?.here ? counted?.total : counted?.all.length ? `That is the total we list.${counted.more[0]?.startsWith('None') ? ` ${counted.more[0]}` : ''}` : null}>
           {l.s.level === 'college' ? <GivenAt s={l.s} onCollege={onCollege} /> : (
             <>
               {c && fit !== 'yes' && <p className="aid-fine">{cover ? "We can't tell from the rules whether it takes part, so this saving isn't counted. Ask its scholarship office." : "We don't have this scheme's college rules yet. Ask its scholarship office whether it takes part."}</p>}
