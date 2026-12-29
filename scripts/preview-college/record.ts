@@ -1,6 +1,7 @@
 // Reads live data for the preview colleges once, in CI, and saves it so the preview page works with no server.
 // Run: npx vite-node scripts/preview-college/record.ts > scripts/preview-college/recorded.json
 import { COLLEGES, DEMO, keyOf } from './shared';
+import sites from './sites.json';
 
 const mem = new Map<string, string>();
 (globalThis as unknown as { localStorage: Storage }).localStorage = {
@@ -32,6 +33,12 @@ async function main() {
     await live.loadAdmissionRoutes(id, { f: recording });
     await live.loadApplyWindows(id, { f: recording });
     await live.loadOfferedCourses(id, { f: recording });
+  }
+  // Checked official sites that are not in the live answers yet: added so the preview shows the link.
+  for (const [k, v] of Object.entries(seen)) {
+    const id = /rpc\/college_facts\?cid=(\d+)/.exec(k)?.[1];
+    const site = id ? (sites as Record<string, unknown>)[id] : undefined;
+    if (site && v && typeof v === 'object') seen[k] = { ...(v as object), site };
   }
   process.stderr.write(`recorded ${Object.keys(seen).length} answers, ${payload.colleges.length} colleges\n`);
   process.stdout.write(JSON.stringify({ at: new Date().toISOString(), payload, seen }));

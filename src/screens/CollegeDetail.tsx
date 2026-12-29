@@ -3,7 +3,7 @@
 // closings, one exam at a time; Admissions has every way in with its dates, cutoff, steps, documents and fees.
 // Everything the page showed before stays: it has only moved into a tab.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Award, Bell, BellRing, Briefcase, Check, ChevronRight, Columns3, Gauge, GraduationCap, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
+import { Award, Bell, BellRing, Briefcase, Check, ChevronRight, Columns3, ExternalLink, Gauge, Globe, GraduationCap, Heart, IndianRupee, Landmark, MapPin, MessageCircle, Scale, Search, Share2, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
 import { Badge, Card, ChanceBadge, ChanceMeter, EstimatedTag, LockCard, ReasonList, Section, Sheet, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName, ROUTE_EXAM } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
@@ -39,7 +39,8 @@ import { HowInBody, nextForCollege, nextWords, RemindButton, type DateEntry } fr
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
 import { fullName, shortName } from '../lib/names';
 import { nirfOf } from '../lib/nirf';
-import { collegeFacts, type CollegeFacts } from '../lib/info';
+import { collegeFacts, officialSite, type CollegeFacts } from '../lib/info';
+import { openExternal } from '../lib/sources';
 import { placementsMatter } from '../lib/clusters';
 import type { College } from '../lib/types';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
@@ -148,6 +149,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const next = nextForCollege(routes, apply, mine, today);
   const intent = listed || (!!pred && (pred.chance === 'Safe' || pred.chance === 'Good'));
   const fees = feeLines(c, facts);
+  const site = officialSite(id);
 
   // Cutoffs, one exam at a time: exams with published closings, then exams the college takes that have none yet.
   const cutExams = [...new Set(rows.map((r) => examOfRoute(r.r)))];
@@ -205,6 +207,13 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <h2 className="detail-title cp-name">{short}</h2>
           {short !== fullName(c) && <p className="full-name">{fullName(c)}</p>}
           <p className="muted cp-place"><MapPin size={14} /> {placeOf(c)}</p>
+          {site && (
+            <button type="button" className="cp-site" onClick={() => openExternal(site.url)} aria-label={`${site.label}, ${site.host}. Opens in your browser`}>
+              <span className="cp-site-ic"><Globe size={16} /></span>
+              <span className="cp-site-text"><strong>{site.label}</strong><small>{site.host}, opens in your browser</small></span>
+              <ExternalLink size={15} />
+            </button>
+          )}
           <Kpis c={c} stream={stream} facts={facts} standing={standing} onFee={fees.length ? () => setFeeOpen(true) : undefined} />
           {next && <NextStrip cid={id} next={next} today={today} onMore={() => setTab('admissions')} />}
           <Highlights points={facts?.standsOut ?? []} p={p} schemes={schemes} cost={costLine(c, p)} onScholarships={toFees} />

@@ -765,10 +765,10 @@ function readFactsCache(): FactsCache {
 const factsInflight = new Map<number, Promise<void>>();
 const factsApplied = new Map<number, string>();
 
-/** The college's stored facts, through a read-only function that leaves out links and internal notes. */
+/** The college's stored facts, through a read-only function that leaves out internal notes and every link but the checked official site. */
 export async function fetchCollegeFacts(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<Entry> {
-  const r = await getJson<{ parts?: Entry; usp?: string[] } | null>(f, `rpc/college_facts?cid=${collegeId}`, signal);
-  return { ...(r?.parts ?? {}), ...(r?.usp?.length ? { usp: r.usp } : {}) };
+  const r = await getJson<{ parts?: Entry; usp?: string[]; site?: Entry['site'] } | null>(f, `rpc/college_facts?cid=${collegeId}`, signal);
+  return { ...(r?.parts ?? {}), ...(r?.usp?.length ? { usp: r.usp } : {}), ...(r?.site ? { site: r.site } : {}) };
 }
 
 /** Colleges read one by one because the counsellor chat named them (kept when live data is applied again). */

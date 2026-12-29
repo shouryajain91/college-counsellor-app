@@ -3,6 +3,7 @@
 // stands out. Bundled from college-finder's records, then refreshed live when a college page opens.
 import { nirfOf } from './nirf';
 import raw from '../data/college-info.json';
+import { hostOf, isUrl } from './sources';
 import type { Stream } from './streams';
 
 export interface Part {
@@ -22,7 +23,10 @@ export interface Part {
   /** MBBS internship stipend a month in rupees as the college told NMC, the state rate where it differs, and whether DA is added. */
   stipend?: number; stipendstate?: number; stipendda?: boolean; stipendsrc?: string;
 }
-export interface Entry { medical?: Part; law?: Part; design?: Part; science?: Part; commerce?: Part; usp?: string[]; feeinc?: string; feeyear?: string }
+/** The official website, only when we have opened it and it is this college's. of: 'university' when it is the site of the
+ *  university this college is part of. Read live only: an address can be taken over, so none is bundled in the app. */
+export interface Site { url: string; of?: 'college' | 'university' }
+export interface Entry { medical?: Part; law?: Part; design?: Part; science?: Part; commerce?: Part; usp?: string[]; site?: Site; feeinc?: string; feeyear?: string }
 
 const all = raw as unknown as Record<string, Entry>;
 /** Facts read live this session, which win over the bundled copy. */
@@ -37,7 +41,16 @@ export function setLiveFacts(id: number, e: Entry) {
     if (e[k]) merged[k] = { ...(base[k] ?? {}), ...e[k] };
   }
   if (e.usp?.length) merged.usp = e.usp;
+  if (e.site) merged.site = e.site; else delete merged.site;
   live.set(id, merged);
+}
+
+/** The college's official site, or null when we have none we trust. */
+export function officialSite(id: number): { url: string; host: string; label: string } | null {
+  const s = live.get(id)?.site;
+  if (!s || !isUrl(s.url)) return null;
+  const host = hostOf(s.url);
+  return host ? { url: s.url.trim(), host, label: s.of === 'university' ? "University's official site" : 'Official site' } : null;
 }
 
 export interface CollegeFacts {
