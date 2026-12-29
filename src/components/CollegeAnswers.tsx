@@ -23,7 +23,7 @@ import type { College, Cutoff, Profile, Unit } from '../lib/types';
 import { useKept } from '../lib/visit';
 import { CHANCE_LABEL } from '../lib/why';
 import { nextWords, RemindButton, type DateEntry } from '../screens/HowToGetIn';
-import { ChanceBadge, EstimatedTag } from './ui';
+import { ChanceBadge, EstimatedTag, useNav } from './ui';
 
 export function Answer({ icon, q, children, id }: { icon: ReactNode; q: string; children: ReactNode; id?: string }) {
   return <section className="ca-card" id={id}><h2 className="ca-q">{icon}{q}</h2>{children}</section>;
@@ -136,6 +136,7 @@ export function AidBox({ c, p, own, onOpen }: { c: College; p: Profile; own: num
 }
 
 export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { c: College; p: Profile; facts: CollegeFacts | null; trust: Trust; stream: Stream; cost: string | null; own: number; onAll: () => void; onAid: () => void }) {
+  const nav = useNav();
   const f = mainFee(trust, stream), rows = feesFor(trust, stream);
   const total = f ? f.total! / 1e5 : c.fee4yLakh ?? facts?.fee ?? null;
   const yrs = f ? f.years : c.fee4yLakh != null ? c.feeYears ?? null : facts?.feeYears ?? null;
@@ -152,6 +153,7 @@ export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { 
       <Say>{span ? `${feeWords(span.low.total! / 1e5).replace(' lakh', '')} to ${feeWords(span.high.total! / 1e5).replace('₹', '')}${span.high.years ? ` for ${fmtYears(span.high.years)} years, by course` : ', by course'}` : total != null ? `${est ? 'About ' : ''}${feeWords(total)}${yrs ? ` for ${fmtYears(yrs)} years` : ' in all'}` : rows.length > 1 ? 'It depends on the course and seat' : 'The fee is worked out each year'}</Say>
       {(first || hostel || cost) && <p className="ca-sub">{[first && `${lakh(first)} in the first year.`, hostel, cost].filter(Boolean).join(' ')}</p>}
       <AidBox c={c} p={p} own={own} onOpen={onAid} />
+      {(p.incomeInr == null || p.class12Pct == null) && <button className="ca-more quiet" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check scholarships</button>}
       <div className="ca-srcs">
         {f || span ? <FeeSource what="Course fee" r={(f ?? span?.high)!} /> : total != null && feeSourceLine(c) ? <Src ok={/official|college's own/i.test(feeSourceLine(c)!)}>Course fee: {feeSourceLine(c)}</Src> : null}
         {hasHostel && <FeeSource what="Hostel" r={h[0]} />}
@@ -230,7 +232,7 @@ export function CanTrust({ trust, nirf, site, today }: { trust: Trust; nirf: { l
           {nirf && <div className="ca-row"><span>{nirf.line}</span>{nirf.note && <strong>{nirf.note}</strong>}</div>}
         </div>
       )}
-      {(n || nba.length > 0) && <small className="ca-fine">{n ? 'NAAC checks the whole college. ' : ''}{nba.length ? 'NBA checks one course at a time. ' : ''}Both are government bodies' lists.</small>}
+      {(n || nba.length > 0) && <small className="ca-fine">{n ? 'NAAC checks the whole college. ' : ''}{nba.length ? 'NBA checks one course at a time. ' : ''}{n && nba.length ? "Both are government bodies' lists." : "It is a government body's list."}</small>}
       {site && (
         <button type="button" className="cp-site" onClick={() => openExternal(site.url)} aria-label={`${site.label}, ${site.host}. Opens in your browser`}>
           <span className="cp-site-ic"><Globe size={16} /></span>

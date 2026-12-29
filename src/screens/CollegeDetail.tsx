@@ -57,9 +57,9 @@ const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Oth
 
 /** The five answers, or one of the detail views they open. Back from a detail view returns to the answer it was opened from. */
 type Tab = 'overview' | 'cutoffs' | 'admissions' | 'fees';
-/** The exam a cutoff route belongs to ("JoSAA (NIT/IIIT/GFTI)" is JEE Main). */
 /** "rank", "percentile", "marks" or "score": what this route's closings are in. */
 const wantsNumber = (r: Cutoff) => ({ rank: 'rank', pct: 'percentile', mark: 'marks' } as Record<string, string>)[routeByName.get(r.r)?.unit ?? 'rank'] ?? 'score';
+/** The exam a cutoff route belongs to ("JoSAA (NIT/IIIT/GFTI)" is JEE Main). */
 const examOfRoute = (route: string) => ROUTE_EXAM.get(route) ?? route.replace(/ \(.*\)$/, '');
 
 export function CollegeDetail({ id, from, today = new Date() }: { id: number; from?: 'chat' | 'alerts'; today?: Date }) {

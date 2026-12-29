@@ -58,10 +58,10 @@ export function useTrust(id: number): Trust {
 const TYPE: Partial<Record<Stream, RegExp>> = {
   Engineering: /engineer|b\.?tech|b\.?e\b/i, Medical: /medic|mbbs|health/i, Law: /law/i, Design: /design/i, Commerce: /commerce|management|bba/i, Sciences: /scien/i,
 };
-/** The student's own stream's fees first; every fee we have when none is filed under it. */
+/** Fees filed under the student's own stream. Another stream's fee is never shown as theirs. */
 export function feesFor(t: Trust, stream: Stream): FeeRow[] {
   const re = TYPE[stream];
-  const mine = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : [], own = mine.length ? mine : t.fees;
+  const own = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : t.fees;
   // the newest year only, when the college has given more than one
   const y = (f: FeeRow) => Number(f.year?.slice(0, 4)) || 0, top = Math.max(0, ...own.map(y));
   return own.filter((f) => y(f) === top);
