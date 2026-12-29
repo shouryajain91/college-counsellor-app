@@ -1,17 +1,24 @@
 # Opens each college address once, like a browser would, and notes whether it answers and what the page calls itself.
 # Reads home pages only. A site whose security certificate is not valid counts as not opened.
 import json, sys, re, html, time, urllib.request, urllib.error, urllib.parse
-from concurrent.futures import ThreadPoolExecutor
 shard, n = int(sys.argv[1]), int(sys.argv[2])
 urls = json.load(open('urls.json'))[shard::n]
 UA = 'Mozilla/5.0 (compatible; CollegeSiteCheck/1.0)'
 BAD = re.compile(r'\b(slot\w*|casino\w*|gacor|judi|togel|betting|sbobet|poker|jackpot\w*|porn\w*|xxx|viagra|escorts?|satta|situs|1win|pin-?up|mostbet|jojobet|\w*bahis\w*|\w*bet giri[sş]\w*|hacklink|toto|rummy|aviator)\b', re.I)
 clean = lambda x: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x))).strip()
 
+def read(f, cap=600000, secs=25):
+    t0 = time.time(); parts = []; n = 0
+    while n < cap and time.time() - t0 < secs:
+        b = f.read1(65536)
+        if not b: break
+        parts.append(b); n += len(b)
+    return b''.join(parts)
+
 def get(u):
     r = urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'text/html,*/*;q=0.8', 'Accept-Language': 'en-IN,en;q=0.9'})
     with urllib.request.urlopen(r, timeout=20) as f:
-        return f.status, f.geturl(), f.headers.get('Content-Type', ''), f.read(1500000)
+        return f.status, f.geturl(), f.headers.get('Content-Type', ''), read(f)
 
 def words(b, ct):
     m = re.search(r'charset=["\']?([\w-]+)', ct)
@@ -50,8 +57,15 @@ def one(u):
     out['err'] = errs[-4:]
     return out
 
-t = time.time()
-with ThreadPoolExecutor(40) as p, open(f'out-{shard}.jsonl', 'w') as f:
-    for k, r in enumerate(p.map(one, urls)):
-        f.write(json.dumps(r, ensure_ascii=False) + '\n')
-        if k % 200 == 0: print(k, int(time.time() - t), flush=True)
+if __name__ == '__main__':
+    import multiprocessing as mp, os
+    t = time.time()
+    with open(f'out-{shard}.jsonl', 'w') as f:
+        p = mp.Pool(48)
+        jobs = [(u, p.apply_async(one, (u,))) for u in urls]
+        for k, (u, j) in enumerate(jobs):
+            try: r = j.get(timeout=max(5, 600 - (time.time() - t)))
+            except Exception as e: r = dict(u=u, err=['too slow ' + type(e).__name__])
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+            if k % 100 == 0: print(k, int(time.time() - t), flush=True)
+    os._exit(0)

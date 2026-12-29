@@ -12,11 +12,11 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [2]
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -36,4 +36,4 @@ jobs:
           mkdir save && cat out/*.jsonl | gzip -9 > save/out.jsonl.gz && cd save && git init -q .
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
           git add . && git commit -qm "College site check from ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/site-check-out"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/site-check-out-2"
