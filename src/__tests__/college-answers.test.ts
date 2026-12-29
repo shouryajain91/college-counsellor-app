@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { setCollegeCourses } from '../lib/data';
 import type { College, Cutoff, Profile } from '../lib/types';
 import { ownChances, passes, pickRungs, trySpec, type Rung } from '../lib/getIn';
-import { feeBySeat, feeRange, feesFor, mainFee, naacWhen, nbaLines, parseTrust, pricedWith } from '../lib/trust';
+import { feeBySeat, feeRange, feesFor, mainFee, naacOld, naacWhen, nbaLines, parseTrust, pricedWith } from '../lib/trust';
 
 const rungs = (n: number): Rung[] => Array.from({ length: n }, (_, i) => ({ name: `B${i}`, v: 5000 + i * 3000 }));
 
@@ -66,6 +66,8 @@ describe('can I trust it, and fees with sources', () => {
       { program: 'Civil Engineering', level: 'UG', till: '2027-06-30' }, { program: 'Power Systems', level: 'PG', till: '2028-06-30' }, { program: 'Old Engineering', level: 'UG', till: '2025-06-30' }] });
     expect(nbaLines(t, new Date(2026, 11, 30))).toEqual([{ till: 'June 2027', courses: 'Civil Engineering' }]);
     expect(naacWhen(t.naac!)).toBe('June 2025');
+    expect(naacOld(t.naac!, new Date(2026, 11, 30))).toBe(false);
+    expect(naacOld({ ...t.naac!, on: '2019-07-15' }, new Date(2026, 11, 30))).toBe(true);
   });
 });
 

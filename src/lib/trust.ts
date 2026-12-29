@@ -96,6 +96,8 @@ export function mainFee(t: Trust, stream: Stream): FeeRow | null {
 }
 
 const month = (d: string) => { const x = new Date(`${d}T00:00:00`); return Number.isNaN(x.getTime()) ? null : x.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); };
+/** NAAC grades run for five years (seven for a few), so an older one may have lapsed. */
+export const naacOld = (n: Naac, today: Date) => !!n.on && today.getTime() - new Date(`${n.on}T00:00:00`).getTime() > 5 * 365.25 * 864e5;
 export const naacWhen = (n: Naac) => (n.on ? month(n.on) : null);
 /** NBA approvals still running, bachelor's courses first, those ending together on one line. */
 export function nbaLines(t: Trust, today: Date): { courses: string; till: string }[] {

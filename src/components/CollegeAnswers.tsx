@@ -18,7 +18,7 @@ import { joinYear } from '../lib/season';
 import { openExternal } from '../lib/sources';
 import type { Standing } from '../lib/standing';
 import type { Stream } from '../lib/streams';
-import { feeBySeat, feeRange, feesFor, mainFee, naacWhen, nbaLines, type FeeRow, type Trust } from '../lib/trust';
+import { feeBySeat, feeRange, feesFor, mainFee, naacOld, naacWhen, nbaLines, type FeeRow, type Trust } from '../lib/trust';
 import type { College, Cutoff, Profile, Unit } from '../lib/types';
 import { useKept } from '../lib/visit';
 import { CHANCE_LABEL } from '../lib/why';
@@ -230,7 +230,7 @@ export function CanTrust({ trust, nirf, site, today }: { trust: Trust; nirf: { l
   if (!n && !nba.length && !nirf && !site) return null;
   return (
     <Answer icon={<ShieldCheck size={17} />} q="Can I trust it?">
-      {n && <div className="ca-naac"><b>{n.grade}</b><span><strong>NAAC grade {n.grade}{n.part ? ' for its university' : ''}</strong><small>{[n.cgpa && `${n.cgpa} out of 4`, naacWhen(n) && `given in ${naacWhen(n)}`].filter(Boolean).join(', ')}</small></span></div>}
+      {n && <div className="ca-naac"><b>{n.grade}</b><span><strong>NAAC grade {n.grade}{n.part ? ' for its university' : ''}</strong><small>{[n.cgpa && `${n.cgpa} out of 4`, naacWhen(n) && `given in ${naacWhen(n)}`].filter(Boolean).join(', ')}{naacOld(n, today) ? '. That is over 5 years ago, so check if it was renewed' : ''}</small></span></div>}
       {(nba.length > 0 || nirf) && (
         <div>
           {nba.map((x) => <div key={x.till} className="ca-row"><span>NBA approved: {x.courses}</span><strong>until {x.till}</strong></div>)}
