@@ -98,6 +98,14 @@ walk('Back and links', async () => { // 1 and 2
   check('a college opens at its top, on Overview', (await y()) === 0 && (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Overview', await y());
   await shot('college-top');
   await page.screenshot({ path: path.join(out, 'college-full.png'), fullPage: true });
+  const see = page.locator('.cp-hero button', { hasText: /^See (it|them all|how)/ }).first();
+  if (await see.count()) {
+    await see.click(); await wait(1500);
+    const feesTop = await page.evaluate(() => Math.round(document.querySelector('.cp-anchor[id^=cp-fees]').getBoundingClientRect().top));
+    check('"See it" on the scholarship box goes to the fees and scholarships', feesTop >= 0 && feesTop < 140, feesTop);
+    await back();
+    check('Back from there returns to the top of the page, on the same college', (await title()) === 'DTU' && (await y()) === 0, [await title(), await y()]);
+  } else check('the scholarship box has its link', false);
   const link = page.locator('.cp-panel:not([hidden]) button', { hasText: /See the cutoffs|cutoff/i }).first();
   await link.scrollIntoViewIfNeeded(); await scroll(await y()); const at = await y();
   await link.click(); await wait();
