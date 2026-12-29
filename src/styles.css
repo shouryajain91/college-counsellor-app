@@ -446,7 +446,7 @@ p { margin: 0; }
 .inbox-card .ic-row svg { color: var(--purple); }
 
 /* Chat */
-.chat { padding-bottom: 150px; gap: 12px; }
+.chat { padding-bottom: 66px; gap: 12px; } /* with the room .screen leaves for the tab bar, the newest answer ends just above the box to type in */
 .chat-intro { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 24px 12px 8px; }
 .chat-intro h2 { margin: 6px 0 0; font-size: 19px; }
 .msg { display: flex; gap: 8px; align-items: flex-end; animation: fadeIn .25s ease-out; }
@@ -1081,10 +1081,10 @@ p { margin: 0; }
 
 /* The college a chat opened from a college page is about. */
 .chat-about { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1 0 100%; min-width: 0; padding: 6px 8px 6px 14px; border-radius: 999px; border: 1px solid #cfe2f7; background: linear-gradient(115deg, #e3f0ff 0%, #f4f9ff 45%, #e6f7f1 100%); color: var(--brand-dark); font-size: 13px; box-shadow: var(--shadow-sm); }
-.composer:has(.chat-about) { flex-wrap: wrap; } .screen:has(.chat-about) .chat { padding-bottom: 200px; } .screen:has(.chat-about) .composer-note { bottom: calc(172px + var(--safe-bottom)); }
+.composer:has(.chat-about) { flex-wrap: wrap; } .screen:has(.chat-about) .chat { padding-bottom: 112px; } .screen:has(.chat-about) .composer-note { bottom: calc(172px + var(--safe-bottom)); }
 /* A chat opened from a page has no tab bar under it: the box to type in sits at the bottom, with nothing showing below it. */
 .no-tabs .composer { bottom: 0; padding-bottom: calc(10px + var(--safe-bottom)); background: linear-gradient(180deg, rgba(245, 247, 251, 0), var(--bg) 22%); }
-.no-tabs .chat { padding-bottom: 90px; } .no-tabs:has(.chat-about) .chat { padding-bottom: 134px; } .no-tabs .composer-note { bottom: calc(64px + var(--safe-bottom)); } .no-tabs:has(.chat-about) .composer-note { bottom: calc(108px + var(--safe-bottom)); }
+.screen.no-tabs:has(.composer) { padding-bottom: 0; } .no-tabs .chat { padding-bottom: calc(84px + var(--safe-bottom)); } .screen.no-tabs:has(.chat-about) .chat { padding-bottom: calc(130px + var(--safe-bottom)); } .no-tabs .composer-note { bottom: calc(64px + var(--safe-bottom)); } .no-tabs:has(.chat-about) .composer-note { bottom: calc(108px + var(--safe-bottom)); }
 .chat-about button { border: 0; background: transparent; color: inherit; display: grid; place-items: center; padding: 2px; }
 /* What a question was about, over the question. */
 .msg-about { display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 650; opacity: .85; }

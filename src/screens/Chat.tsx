@@ -65,7 +65,7 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
   // The chat keeps to its newest message, unless the student has scrolled up to read, or came back to a spot in it
   // (a college card they opened): new words never pull them away from there.
   const follow = useRef(!returned);
-  const toEnd = useRef(() => { if (follow.current) end.current?.scrollIntoView({ block: 'end' }); }).current;
+  const toEnd = useRef(() => { if (follow.current) window.scrollTo(0, document.documentElement.scrollHeight); }).current;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Only moving up stops it: a page that grows (an answer, a note at the top) leaves the end further away by itself.
@@ -81,7 +81,6 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
     return () => { window.removeEventListener('scroll', near); grows?.disconnect(); };
   }, []);
   const doneTyping = useRef(() => setTyping(null)).current;
-  const end = useRef<HTMLDivElement>(null);
   const allowed = canUse(s, 'chat');
   const showChances = canUse(s, 'predictor');
   const STARTERS = starters(s.profile);
@@ -291,7 +290,6 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
           <div className="chips suggest">{(last?.chips ?? STARTERS).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
         )}
         {!allowed && <LockCard title="That's today's free chats" body={`The free plan includes ${s.settings.freeChatsPerDay} questions a day. Premium gives unlimited chat.`} reason="chat" />}
-        <div ref={end} />
       </div>
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         {about && (

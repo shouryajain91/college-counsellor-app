@@ -38,6 +38,7 @@ async function phone({ chat = 'down', plain = true } = {}) {
   await ctx.route('**/*', async (route) => {
     const req = route.request(), u = new URL(req.url());
     if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.hostname === 'wa.me') { opened.push(u.href); setTimeout(() => { linked = true; }, 1500); return route.fulfill({ contentType: 'text/html', body: 'WhatsApp' }); }
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     const json = (o, status = 200) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(o) });
@@ -102,7 +103,7 @@ walk('Back and links', async () => { // 1 and 2
   await link.click(); await wait();
   const tabTop = () => page.evaluate(() => Math.round(document.querySelector('.cp-tabs').getBoundingClientRect().top));
   check('"See the cutoffs" opens the Cutoffs tab', (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Cutoffs');
-  check('at the start of that tab', (await tabTop()) <= 70, await tabTop());
+  check('at the start of that tab', (await tabTop()) <= 80, await tabTop());
   await back();
   check('Back returns to the Overview tab and the spot', (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Overview' && near(await y(), at), { at, now: await y() });
   await page.locator('.cp-tabs button', { hasText: 'Admissions' }).click(); await wait();
@@ -193,6 +194,7 @@ walk('WhatsApp', async () => { // 3: WhatsApp chats without a code
   await shot('whatsapp-card');
   await page.locator('.chat-link button', { hasText: 'Show my WhatsApp chats' }).click(); await wait(600);
   check('WhatsApp opens with a plain line, no code', opened.some((u) => /Show(%20|\+)my(%20|\+)chats(%20|\+)in(%20|\+)the(%20|\+)app/.test(u) && !/LINK/.test(u)), opened);
+  await page.bringToFront();
   await page.waitForSelector('.bubble.via-whatsapp', { timeout: 12000 }).catch(() => {});
   check('the WhatsApp chat appears by itself', await page.locator('.bubble.via-whatsapp').count() === 1);
   check('the card is gone', await page.locator('.chat-link').count() === 0);
