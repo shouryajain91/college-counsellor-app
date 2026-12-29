@@ -8,7 +8,7 @@ import { checkCond, coverageAt, ctxFor, evalTier, lastingNote, levelName, roundO
 import { coverSummary, givenAt } from '../lib/covers';
 import { coursesOf, fewCourses, isCourse, plainCourses } from '../lib/courseWords';
 import { alongName, alongWith, giveDetail, giveSub, giveWords, leftToPay } from '../lib/giveWords';
-import { briefOf, ruleOf } from '../lib/ruleWords';
+import { briefLines, ruleOf } from '../lib/ruleWords';
 import { canFollow } from '../lib/schemeDates';
 import { joinYear } from '../lib/season';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
@@ -79,7 +79,8 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
 }) {
   const [allOpen, setAllOpen] = useState(!!listOpen);
   const [part, setPart] = useState<Part | null>(listOpen ? 'colleges' : null);
-  const covers = useMemo(() => (no ? null : coverSummary(l.s, p, own.filter((x) => x.id !== c?.id), reach.filter((id) => id !== c?.id))), [l.s, p, own, reach, no, c]);
+  const counted = useMemo(() => coverSummary(l.s, p, own.filter((x) => x.id !== c?.id), reach.filter((id) => id !== c?.id)), [l.s, p, own, reach, c]);
+  const covers = no ? null : counted;
   const ctx = { ...ctxFor(l.s, c), ask: !!onAnswer };
   const levels = l.s.tiers.map((t) => ({ t, r: evalTier(t, p, ctx) }));
   const mine = l.tier;
@@ -111,13 +112,16 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   const courseMore = byCourse.filter(({ cond, r }) => r.ok === null || !!unsaid(plainCourses(cond[4] ?? ''), [courses.main, forCourses ?? '']));
   const said2 = [...counts, gives, levelName(mine), ...also.flatMap((t) => [giveWords(t, l.s), levelName(t)]), l.s.about ? '' : cover?.study ?? '', cover?.who ?? '', cover?.notWho ?? '', ...(no ?? []), ...asks.map(({ r }) => r.why), ...others.flatMap(([g, xs]) => [g, ...xs.map((x) => levelName(x.t))])];
   const know = l.s.about ? (l.s.about.know ?? []).filter((x) => unsaid(x, [gives, ...also.map((t) => giveWords(t, l.s)), ...asks.map(({ r }) => r.why)], 0.95)) : [unsaid(lastingNote(cover?.note), said2)].filter(Boolean);
-  // The lines (Shourya, 28 and 29 Dec 2026): who can get it, for which courses, dates and how to apply, what you get, which colleges. Tiles, one open at a time.
+  // The tiles in Shourya's order (29 Dec 2026): what you get, who can get it, courses, colleges, application process. One open at a time.
   const row = (id: Part) => ({ open: part === id, onToggle: () => setPart(part === id ? null : id) });
   const isTheirs = (cond: Cond, r: { ok: boolean | null }) => r.ok === null && (cond[0] === 'selection' || cond[0] === 'need_based');
   const ruled = asks.filter(({ cond, r }) => !r.note && !r.keep && !isTheirs(cond, r));
   const met = ruled.filter(({ r }) => r.ok === true).length, open = ruled.filter(({ r }) => r.ok === null).length, short = ruled.filter(({ r }) => r.ok === false).length;
+  // Who can get it, one criterion to a line (Shourya, 29 Dec), and how many more there are behind the tap.
+  const brief = briefLines(mine.conds.filter((x) => !isCourse(x)), p, { ...ctx, tier: mine });
+  const whoLines = no ? no.map((x) => whyNot([x])) : brief.lines, moreRules = no ? 0 : ruled.filter(({ cond }) => !brief.from.includes(cond)).length;
   const tag = roundTag(l.s, new Date(), season);
-  const at = l.s.level === 'college' ? givenAt(l.s) : [], own1 = l.s.level === 'college' ? (c ? college : at[0] ? shortName(at[0]) : 'One college') : null;
+  const at = l.s.level === 'college' ? givenAt(l.s) : [], atNames = new Set(at.map((x) => shortName(x))).size, own1 = l.s.level === 'college' ? (c ? college : at[0] ? shortName(at[0]) : 'One college') : null;
   const costLine = !c || no || onAnswer ? null : l.counted ? (l.replaced ? 'This is counted in your cost with the sure ones. If the bigger likely one comes through, that takes its place.' : 'This is counted in your cost here.')
     : `It isn't counted in your cost above: ${l.odds === 'Check' ? 'a detail still needs checking' : l.odds === 'Apply' ? 'it goes to a set number of the students who apply, so it could still be a no' : l.seat ? 'it depends on how you get your seat, or on a rule only you can confirm' : !paysFee(l.tier) ? 'it pays for hostel, mess or travel, not the course fee' : l.upTo ? "we don't have this college's tuition on its own yet" : 'schemes like this usually can\'t be added to the one counted'}.`;
   const sameUrl = !!l.s.howto?.url && l.s.howto.url === url;
@@ -148,29 +152,6 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         </div>
 
         <div className={`sk-grid${no ? ' no-dates' : ''}`}>
-        <SheetTile id="who" icon={UserCheck} label="Who can get it" bad={!!no} main={no ? whyNot(no) : briefOf(mine.conds.filter((x) => !isCourse(x)), p, { ...ctx, tier: mine })} {...row('who')}
-          sub={no ? null : <>{met > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {met} met</span>}{open > 0 && <span className="sk-ask"><b className="rule-q">?</b> {open} {open === 1 ? 'criterion' : 'criteria'} - data not available</span>}{short > 0 && <span className="sk-no"><X size={13} strokeWidth={3.4} /> {short} not met</span>}</>}>
-          <ul className="aid-needs">
-            {asks.length === 0 && <li className="ok"><Info size={16} /><span>{no ? 'No other rule is listed.' : 'No conditions are listed for this level.'}</span></li>}
-            {asks.map(ruleLine)}
-          </ul>
-        </SheetTile>
-
-        <SheetTile id="courses" icon={BookOpen} label="Courses" main={fewCourses(courses.main, 52)} {...row('courses')}
-          sub={byCourse.some(({ r }) => r.ok === false) ? <span className="sk-no"><X size={13} strokeWidth={3.4} /> Not for your course</span>
-            : byCourse.some(({ r }) => r.ok === null) ? <span className="sk-ask"><b className="rule-q">?</b> {forCourses ? `This amount: ${forCourses}` : 'Check your course'}</span>
-            : byCourse.length > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {forCourses ? `This amount: ${forCourses}` : 'Works for your course'}</span>}>
-          {(courseMore.length > 0 || allCourses) && <>{allCourses && <p className="sk-all"><strong>All its courses</strong> {courses.main}</p>}{courseMore.length > 0 && <ul className="aid-needs">{courseMore.map(ruleLine)}</ul>}</>}
-        </SheetTile>
-
-        {!no && (
-          <SheetTile id="dates" icon={CalendarDays} label="Dates" main={<span className={`sk-when w-${tag.kind}`}>{tag.text}</span>} {...row('dates')}
-            sub={[tag.day ? `${tag.day}${tag.news ? ', per news reports' : ''}` : null, applyAt(l.s)].filter(Boolean).join(' · ')}>
-            <SchemeDates s={l.s} season={season} ribbon={false} />
-            <HowToApply s={l.s} p={p} />
-          </SheetTile>
-        )}
-
         <SheetTile id="gives" icon={IndianRupee} label="What you get" main={<span className="sk-amt">{saves ?? gives}</span>} {...row('gives')}
           sub={saves ? gives : also.length ? `Also: ${also.map((t) => alongName(t, l.s)).join('; ')}` : givesTo}>
           <dl className="yg">
@@ -197,9 +178,24 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
           )}
         </SheetTile>
 
+        <SheetTile id="who" icon={UserCheck} label="Who can get it" bad={!!no} main={whoLines.map((x) => <span key={x} className="sk-crit">{x}</span>)} {...row('who')}
+          sub={no ? null : <>{moreRules > 0 && <span className="sk-more">and {moreRules} more {moreRules === 1 ? 'criterion' : 'criteria'}</span>}{met > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {met} met</span>}{open > 0 && <span className="sk-ask"><b className="rule-q">?</b> {open} {open === 1 ? 'criterion' : 'criteria'} - data not available</span>}{short > 0 && <span className="sk-no"><X size={13} strokeWidth={3.4} /> {short} not met</span>}</>}>
+          <ul className="aid-needs">
+            {asks.length === 0 && <li className="ok"><Info size={16} /><span>{no ? 'No other rule is listed.' : 'No conditions are listed for this level.'}</span></li>}
+            {asks.map(ruleLine)}
+          </ul>
+        </SheetTile>
+
+        <SheetTile id="courses" icon={BookOpen} label="Courses" main={fewCourses(courses.main, 52)} {...row('courses')}
+          sub={byCourse.some(({ r }) => r.ok === false) ? <span className="sk-no"><X size={13} strokeWidth={3.4} /> Not for your course</span>
+            : byCourse.some(({ r }) => r.ok === null) ? <span className="sk-ask"><b className="rule-q">?</b> {forCourses ? `This amount: ${forCourses}` : 'Check your course'}</span>
+            : byCourse.length > 0 && <span className="sk-met"><Check size={13} strokeWidth={3.4} /> {forCourses ? `This amount: ${forCourses}` : 'Works for your course'}</span>}>
+          {(courseMore.length > 0 || allCourses) && <>{allCourses && <p className="sk-all"><strong>All its courses</strong> {courses.main}</p>}{courseMore.length > 0 && <ul className="aid-needs">{courseMore.map(ruleLine)}</ul>}</>}
+        </SheetTile>
+
         <SheetTile id="colleges" icon={School} label={own1 ? 'College' : 'Colleges'} {...row('colleges')}
           main={own1 ? own1 : c ? (fit === 'yes' ? `${college} is covered` : `${college} is not confirmed`) : covers?.head ?? (cover ? shortWho(cover.who) : 'Ask the college')}
-          sub={own1 && at.length > 1 ? `and ${at.length - 1} more` : null}>
+          sub={own1 ? (atNames > 1 ? `Total: ${atNames} colleges` : 'Given only at this college') : c || no || counted?.here ? counted?.total : counted?.all.length ? `That is the total in the app.${counted.more[0]?.startsWith('None') ? ` ${counted.more[0]}` : ''}` : null}>
           {l.s.level === 'college' ? <GivenAt s={l.s} onCollege={onCollege} /> : (
             <>
               {c && fit !== 'yes' && <p className="aid-fine">{cover ? "We can't tell from the rules whether it takes part, so this saving isn't counted. Ask its scholarship office." : "We don't have this scheme's college rules yet. Ask its scholarship office whether it takes part."}</p>}
@@ -214,6 +210,14 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
             </>
           )}
         </SheetTile>
+
+        {!no && (
+          <SheetTile id="dates" icon={CalendarDays} label="Application process" main={<span className={`sk-when w-${tag.kind}`}>{tag.text}</span>} {...row('dates')}
+            sub={[tag.day ? `${tag.day}${tag.news ? ', per news reports' : ''}` : null, applyAt(l.s)].filter(Boolean).join(' · ')}>
+            <SchemeDates s={l.s} season={season} ribbon={false} />
+            <HowToApply s={l.s} p={p} />
+          </SheetTile>
+        )}
 
         </div>
 

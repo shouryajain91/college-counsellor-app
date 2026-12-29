@@ -12,6 +12,8 @@ export interface CoveredCollege { c: College; fit: CoverFit; tag?: 'list' | 'rea
 export interface CoverSummary {
   /** "Works at all 356 engineering colleges in Maharashtra". */
   head: string;
+  /** How many in all, in every state: "Total in the app: 2,431 engineering colleges across India". Empty when there is none. */
+  total: string;
   /** What to do about it, and where else it works. */
   more: string[];
   /** Every college it may cover in the student's stream, the home state's first, then by NIRF rank. */
@@ -58,10 +60,12 @@ export function coverSummary(s: Scholarship, p: Profile, own: College[] = [], re
   const word = (k: number) => `${noun ? `${noun} ` : ''}college${k === 1 ? '' : 's'}`;
   const more: string[] = [];
   let head: string;
+  // The whole count, the ones not confirmed said apart (Shourya, 29 Dec: "total number of colleges the scholarship is applicable for").
+  const sureAll = all.filter((x) => x.fit === 'yes').length, unsure = all.length - sureAll;
+  const total = !all.length ? '' : `Total in the app: ${doubt || !sureAll ? `${all.length > 1 ? 'up to ' : 'maybe '}${n(all.length)}` : n(sureAll)}${place && !away ? '' : ` ${word(doubt || !sureAll ? all.length : sureAll)} across India`}${unsure && sureAll && !doubt ? `, and maybe ${n(unsure)} more` : ''}${place && !away ? `, all in ${place}` : ''}`;
   const everywhere = v.scope === 'any' && (s.level === 'central' || v.outside);
   if (!here.length) {
-    if (!all.length) return { head: noun ? `No ${noun} college in the app is on its list` : 'No college in the app is on its list', more, all, here: 0, examples: [] };
-    const sureAll = all.filter((x) => x.fit === 'yes').length;
+    if (!all.length) return { head: noun ? `No ${noun} college in the app is on its list` : 'No college in the app is on its list', total, more, all, here: 0, examples: [] };
     head = `${sureAll === all.length && !doubt ? 'Works at' : all.length > 1 ? 'Up to' : 'Maybe'} ${n(all.length)} ${word(all.length)} across India`;
     if (place) more.push(`None of them is in ${place}.`);
   } else {
@@ -86,7 +90,7 @@ export function coverSummary(s: Scholarship, p: Profile, own: College[] = [], re
   const first = (x: CoveredCollege) => (inPlace(x.c) ? 0 : 2) + (x.fit === 'yes' ? 0 : 1);
   for (const x of near.map((y, k) => ({ y, k })).sort((a, b) => first(a.y) - first(b.y) || a.k - b.k).slice(0, 3)) put({ ...x.y, tag: 'reach' });
   all.filter(named).forEach(put);
-  return { head, more, all, here: here.length, examples: [...tagged.values()] };
+  return { head, total, more, all, here: here.length, examples: [...tagged.values()] };
 }
 /** The college(s) a college's own scholarship is given at. */
 export const givenAt = (s: Scholarship): College[] => (s.level === 'college' ? (s.college_ids ?? []).map((id) => collegeById.get(id)).filter((c): c is College => !!c) : []);

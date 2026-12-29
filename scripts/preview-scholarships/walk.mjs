@@ -119,7 +119,7 @@ const walk = async (key) => {
     await card.first().scrollIntoViewIfNeeded();
     await shot(`12-card-${k}`);
     await card.first().click();
-    // Closed, the five lines and nothing else: who, courses, dates, what, colleges, all on one phone screen.
+    // Closed, the five tiles and nothing else: what, who, courses, colleges, application process, all on one phone screen.
     row[`lines-${k}`] = await page.locator('.sk-head').allInnerTexts();
     if (row[`lines-${k}`].length !== 5) errors.push(`${key}: ${row[`lines-${k}`].length} lines on a sheet`);
     if (await page.locator('.sheet-body').evaluate((el) => { const last = [...el.querySelectorAll('.sk-head')].pop(); return last.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom; }) > 4) errors.push(`${key}: a closed sheet (${k}) does not fit one screen`);
@@ -136,7 +136,7 @@ const walk = async (key) => {
     const c = page.locator('.sc-card:not(.g-no)').nth(n);
     if (!(await c.count())) break;
     await c.click();
-    for (const id of ['who', 'courses', 'dates', 'gives', 'colleges']) { await part(id); if (n === 0) await shot(`14-open-${id}`); }
+    for (const id of ['gives', 'who', 'courses', 'colleges', 'dates']) { await part(id); if (n === 0) await shot(`14-open-${id}`); }
     await page.locator('.sk-body').evaluateAll((xs) => xs.forEach((x) => { x.hidden = false; }));
     const said = (await page.locator('.aid-sheet').evaluate((el) => { const hide = [...el.querySelectorAll('.sg-row')]; hide.forEach((x) => { x.style.display = 'none'; }); const t = el.innerText; hide.forEach((x) => { x.style.display = ''; }); return t; })).split('\n').map((x) => x.trim()).filter((x) => x.length > 24);
     const twice = said.filter((x, i) => said.indexOf(x) !== i);

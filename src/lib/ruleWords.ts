@@ -156,12 +156,16 @@ function shortly(cond: Cond, p: Profile, ctx?: CondCtx): string | null {
 }
 /** The rules most students are ruled in or out by come first. */
 const FIRST = ['gender', 'category', 'community', 'religion', 'minority', 'disability_pct', 'disability', 'disability_type', 'defence_ward', 'orphan', 'parent_loss', 'single_girl_child', 'parent_work', 'labour_card', 'farmer_family', 'domicile_state', 'income_inr', 'income_rule', 'rank', 'percentile', 'class12_pct', 'class12_pcm_pct', 'class12_board_percentile', 'class12_percentile', 'prev_exam_pct', 'class10_pct', 'course'];
-/** Who a scholarship is for in one line: its main rules, and how many more there are. */
-export function briefOf(conds: Cond[], p: Profile, ctx?: CondCtx, most = 3): string {
+/** Who a scholarship is for, one main rule to a line, and the rules those lines take in. */
+export function briefLines(conds: Cond[], p: Profile, ctx?: CondCtx, most = 4): { lines: string[]; from: Cond[] } {
   const at = (c: Cond) => { const i = FIRST.indexOf(c[0]); return i < 0 ? FIRST.length : i; };
-  const said = [...new Set([...conds].sort((a, b) => at(a) - at(b)).map((c) => shortly(c, p, ctx)).filter((x): x is string => !!x))].slice(0, most);
-  if (said.length) return said.join(' · ');
+  const said = [...conds].sort((a, b) => at(a) - at(b)).map((c) => ({ c, x: shortly(c, p, ctx) }));
+  const lines = [...new Set(said.map(({ x }) => x).filter((x): x is string => !!x))].slice(0, most);
+  if (lines.length) return { lines, from: said.filter(({ x }) => !!x && lines.includes(x)).map(({ c }) => c) };
   const r = conds.length ? ruleOf(conds[0], p, ctx) : null;
   // A sentence stands on its own; a bare figure needs its heading.
-  return !r ? 'No conditions listed' : r.need === 'as the college asks' ? r.name : /^(\d|above|below|at least|up to|within|in the top)/i.test(r.need) ? `${r.name}: ${r.need}` : cap(r.need);
+  const one = !r ? 'No conditions listed' : r.need === 'as the college asks' ? r.name : /^(\d|above|below|at least|up to|within|in the top)/i.test(r.need) ? `${r.name}: ${r.need}` : cap(r.need);
+  return { lines: [one], from: conds.slice(0, 1) };
 }
+/** The same in one line, for a card. */
+export const briefOf = (conds: Cond[], p: Profile, ctx?: CondCtx, most = 3): string => briefLines(conds, p, ctx, most).lines.join(' · ');

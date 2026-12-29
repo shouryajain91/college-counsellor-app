@@ -42,9 +42,12 @@ describe('the sheet', () => {
     expect(h.match(/class="sk sk-/g)).toHaveLength(5);
     expect(h.match(/class="sk-body"[^>]*hidden/g)).toHaveLength(4);
     const heads = [...h.matchAll(/<button type="button" class="sk-head".*?<\/button>/g)].map((m) => text(m[0]));
-    expect(heads[0]).toContain('Who can get it|Girls · Income up to ₹8 lakh');
-    expect(heads[0]).toContain('1 criterion - data not available');
-    expect(heads[2]).toContain('What you get|₹10,000 every year');
+    expect(heads[0]).toContain('What you get|₹10,000 every year');
+    // One criterion to a line.
+    expect(heads[1]).toContain('Who can get it|Girls|Income up to ₹8 lakh|');
+    expect(heads[1]).toContain('1 criterion - data not available');
+    expect(heads.slice(2).map((x) => x.split('|')[1])).toEqual(['Courses', 'Colleges', 'Application process']);
+    expect(heads.join(' ')).not.toContain('Dates|');
   });
   it('gives the courses a line of their own, apart from the amount and the other rules', () => {
     const eng = tierOf('BTech, MBBS, law, design (Group 1)', 'BE/BTech, engineering; MBBS, BDS; LLB, law; BDes'), arts = tierOf('BA, BSc, BCom', 'BA, BSc, BCom');
@@ -54,7 +57,7 @@ describe('the sheet', () => {
     expect(h).toContain('For how long|Paid every year of the course|Good to know|Bring your own form|It comes late');
     // The whole course rule opens under its own tile, never under who can get it.
     expect(h.split('|Courses|')[0]).not.toContain('Course:');
-    expect(h.split('|Courses|')[1].split('|Dates|')[0]).toContain('Course:');
+    expect(h.split('|Courses|')[1].split('|Colleges|')[0]).toContain('Course:');
     expect(giveSub(eng)).toBe('');
     expect(giveSub(tierOf('PCM 85% or more: CSE, AI&DS', 'CSE (all kinds) or AI&DS branches only'))).toBe('For: PCM 85% or more');
     expect(plainCourses('BE/BTech, engineering; MBBS, BDS; LLB, law')).toBe('Engineering, MBBS, BDS, law');
@@ -158,12 +161,14 @@ describe('the colleges it covers', () => {
   it('counts them for the student\'s state and stream', () => {
     const v = coverSummary(scheme(), p, [], [], pool)!;
     expect(v.head).toBe('Works at all 3 engineering colleges we list in Maharashtra');
+    expect(v.total).toBe('Total in the app: 4 engineering colleges across India');
     expect(v.more).toEqual(['It works in every other state too.']);
     expect(v.all.map((x) => x.c.id).slice(0, 3).sort()).toEqual([1, 2, 3]);
   });
   it('says up to where the rules go by the kind of college, and gives no count for a government-only scheme', () => {
     const v = coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Government colleges in Maharashtra.' }) }), p, [], [], pool)!;
     expect(v.head).toBe('Government engineering colleges in Maharashtra');
+    expect(v.total).toBe('Total in the app: up to 2, all in Maharashtra');
     expect(v.examples.map((x) => [x.c.id, x.fit])).toEqual([[2, 'ask']]);
     expect(v.more.join(' ')).toContain('not all of them are run by the government');
     expect(coverSummary(scheme({ cover: cover({ scope: 'kind', who: 'Colleges approved by AICTE', no: [1] }) }), p, [], [], pool)!.head).toBe('Up to 2 engineering colleges in Maharashtra');
