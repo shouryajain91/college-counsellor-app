@@ -37,8 +37,8 @@ async function boot() {
   const aid = location.hash === '#aid';
   const delhi = location.hash === '#aid-dtu' || location.hash === '#aid-iitd';
   // #match-top, #match-sc, #match-py: one of the made-up students, at a college where the matching fixes show.
-  const pick = STUDENTS.find(([k]) => location.hash === `#match-${k}`);
-  const first = pick ? pick[3] : location.hash === '#aid-dtu' ? 138 : location.hash === '#aid-iitd' ? 3 : COLLEGES[0][0];
+  const pick = STUDENTS.find(([k]) => location.hash.startsWith(`#match-${k}`));
+  const first = pick ? Number(/-(\d+)$/.exec(location.hash)?.[1]) || pick[3] : location.hash === '#aid-dtu' ? 138 : location.hash === '#aid-iitd' ? 3 : COLLEGES[0][0];
   store.setState((s) => ({ ...s, profile: pick ? pick[2] : aid ? { ...DEMO, classLevel: 'other', class12Pct: 92 } : delhi ? { ...DEMO, classLevel: 'other', class12Pct: 57, category: 'SC', incomeInr: 200000 } : DEMO }));
   if (aid) setTimeout(() => document.querySelector<HTMLButtonElement>('button.aid-line')?.click(), 2500);
   if (location.hash === '#aid-dtu') setTimeout(() => [...document.querySelectorAll<HTMLButtonElement>('button.aid-line')].find((b) => /Delhi Merit/.test(b.textContent ?? ''))?.click(), 2500);

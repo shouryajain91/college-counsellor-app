@@ -34,8 +34,10 @@ jobs:
           node scripts/preview-college/inline.mjs > /tmp/save/page.html
       - name: Pictures
         run: |
-          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --window-size=412,3200 --screenshot=/tmp/save/rank.png file:///tmp/save/page.html
-          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=8000 --window-size=412,3200 --screenshot=/tmp/save/none.png 'file:///tmp/save/page.html#match-none'
+          shot() { google-chrome --headless=new --no-sandbox --disable-gpu --user-data-dir=/tmp/ch-$1 --virtual-time-budget=8000 --window-size=412,3000 --screenshot=/tmp/save/$1.png "file:///tmp/save/page.html$2"; }
+          shot rank '' & shot none '#match-none' & shot law '#match-law' & wait
+          shot com '#match-com' & shot medical '#match-py' & shot nocut '#match-none-2311' & wait
+          shot kiit '#match-demo-2331' & shot rv '#match-demo-901' & shot iitd '#match-none-3' & wait
       - name: Save it
         run: |
           cd /tmp/save && git init -q . && git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"

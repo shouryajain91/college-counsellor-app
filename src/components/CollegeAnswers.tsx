@@ -117,7 +117,7 @@ const rs = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const lakh = (n: number) => feeWords(Math.round(n / 1000) / 100);
 /** "Course fee: DTU's own page, 2026-27", with a tick when it comes from the college or a government notice. */
 const FeeSource = ({ what, r }: { what: string; r: { source: string; official: boolean; year: string | null } }) => (
-  <Src ok={r.official}>{what}: {r.official ? '' : 'listed by '}{/^college website$/i.test(r.source) ? "the college's own site" : r.source}{r.year ? `, ${r.year}` : ''}{r.official ? '' : ". Not matched with the college's own site yet"}</Src>
+  <Src ok={r.official}>{what}: {r.official ? '' : 'listed by '}{/^(college|university) website$/i.test(r.source) ? "the college's own site" : r.source}{r.year ? `, ${r.year}` : ''}{r.official ? '' : ". Not matched with the college's own site yet"}</Src>
 );
 
 /** Scholarships the student can go for at this college. The whole box opens the list (Shourya, 30 Dec). */
