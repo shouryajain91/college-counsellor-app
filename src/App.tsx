@@ -323,7 +323,7 @@ export default function App() {
     body = (
       <>
         <VisitContext.Provider value={visit}>
-          <main ref={mainRef} className={`screen ${bar ? 'fade-in' : 'slide-in'}`} key={`${visit.id}-${dataVersion}`}>{render(top)}</main>
+          <main ref={mainRef} className={`screen ${bar ? 'fade-in' : 'slide-in no-tabs'}`} key={`${visit.id}-${dataVersion}`}>{render(top)}</main>
         </VisitContext.Provider>
         {tip && (
           <div className="tab-tip" role="status">

@@ -66,10 +66,19 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
   // (a college card they opened): new words never pull them away from there.
   const follow = useRef(!returned);
   const toEnd = useRef(() => { if (follow.current) end.current?.scrollIntoView({ block: 'end' }); }).current;
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const near = () => { follow.current = document.documentElement.scrollHeight - window.scrollY - window.innerHeight < 160; };
+    // Only moving up stops it: a page that grows (an answer, a note at the top) leaves the end further away by itself.
+    let was = window.scrollY;
+    const near = () => {
+      const y = window.scrollY, gap = document.documentElement.scrollHeight - y - window.innerHeight;
+      if (gap < 80) follow.current = true; else if (y < was - 2) follow.current = false;
+      was = y;
+    };
     window.addEventListener('scroll', near, { passive: true });
-    return () => window.removeEventListener('scroll', near);
+    const grows = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(toEnd);
+    if (box.current) grows?.observe(box.current);
+    return () => { window.removeEventListener('scroll', near); grows?.disconnect(); };
   }, []);
   const doneTyping = useRef(() => setTyping(null)).current;
   const end = useRef<HTMLDivElement>(null);
@@ -206,7 +215,7 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
   return (
     <>
       <TopBar title="Counsellor" back={from === 'alerts' || !!college || !!exam} sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
-      <div className="page chat">
+      <div ref={box} className="page chat">
         {why && (
           <div className="chat-fallback" role="status">
             <Info size={16} />
@@ -284,13 +293,13 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
         {!allowed && <LockCard title="That's today's free chats" body={`The free plan includes ${s.settings.freeChatsPerDay} questions a day. Premium gives unlimited chat.`} reason="chat" />}
         <div ref={end} />
       </div>
-      {about && (
-        <div className="chat-about">
-          <span>Asking about <b>{aboutName(about)}</b></span>
-          <button type="button" aria-label={`Stop asking about ${aboutName(about)}`} onClick={() => setAbout(null)}><X size={15} /></button>
-        </div>
-      )}
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
+        {about && (
+          <div className="chat-about">
+            <span>Asking about <b>{aboutName(about)}</b></span>
+            <button type="button" aria-label={`Stop asking about ${aboutName(about)}`} onClick={() => setAbout(null)}><X size={15} /></button>
+          </div>
+        )}
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={allowed ? (about ? `Ask about ${aboutName(about)}` : 'Ask about colleges, exams or scholarships') : 'Free chats used up for today'} disabled={!allowed} />
         <button className="send" aria-label="Send" disabled={!allowed || busy || !text.trim()}><SendHorizontal size={20} /></button>
       </form>

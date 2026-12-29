@@ -65,7 +65,10 @@ async function phone({ chat = 'down', plain = true } = {}) {
 }
 const near = (a, b, d = 12) => Math.abs(a - b) <= d;
 
-{ // 1 and 2: Back and links
+const walks = [];
+const walk = (name, f) => walks.push(f().catch((e) => check(`${name} ran to its end`, false, String(e).slice(0, 400))));
+
+walk('Back and links', async () => { // 1 and 2
   const { ctx, page, y, title, wait, back, tab, scroll, shot } = await phone();
   await tab('Exams');
   const left = await scroll(500);
@@ -93,6 +96,7 @@ const near = (a, b, d = 12) => Math.abs(a - b) <= d;
   await page.locator('.row-card').first().click(); await wait(800);
   check('a college opens at its top, on Overview', (await y()) === 0 && (await page.locator('.cp-tabs [aria-selected=true]').innerText()) === 'Overview', await y());
   await shot('college-top');
+  await page.screenshot({ path: path.join(out, 'college-full.png'), fullPage: true });
   const link = page.locator('.cp-panel:not([hidden]) button', { hasText: /See the cutoffs|cutoff/i }).first();
   await link.scrollIntoViewIfNeeded(); await scroll(await y()); const at = await y();
   await link.click(); await wait();
@@ -136,9 +140,9 @@ const near = (a, b, d = 12) => Math.abs(a - b) <= d;
   await page.reload(); await page.waitForSelector('main.screen'); await wait();
   check('the app reopens where the student was', (await page.locator('.tabbar .on').innerText()).trim() === 'Home');
   await ctx.close();
-}
+});
 
-for (const chat of ['down', 'up']) { // 4: Ask about, with the online counsellor off and on
+for (const chat of ['down', 'up']) walk(`chat ${chat}`, async () => { // 4: Ask about, with the online counsellor off and on
   const { ctx, page, asked, y, title, wait, back, tab, shot } = await phone({ chat });
   await tab('Colleges'); await page.locator('.seg button', { hasText: 'Explore all' }).click();
   await page.locator('main input[type=search]').fill('Delhi Technological'); await wait(500);
@@ -147,7 +151,7 @@ for (const chat of ['down', 'up']) { // 4: Ask about, with the online counsellor
   const atEnd = await page.evaluate(() => document.documentElement.scrollHeight - scrollY - innerHeight);
   check(`${chat}: the chat opens on its newest message`, atEnd < 40, atEnd);
   check(`${chat}: it says what it is about`, /Asking about DTU/.test(await page.locator('.chat-about').innerText()), await page.locator('.chat-about').innerText());
-  const say = async (t) => { await page.locator('.composer input').fill(t); await page.locator('.composer .send').click(); await page.waitForFunction((n) => document.querySelectorAll('.msg.bot .bubble').length > n && !document.querySelector('.typing-dots, .caret'), await page.locator('.msg.bot .bubble').count(), { timeout: 30000 }).catch(() => {}); await wait(300); return (await page.locator('.msg.bot .bubble').last().innerText()).replace(/\s+/g, ' '); };
+  const say = async (t) => { await page.locator('.composer input').fill(t); await page.locator('.composer .send').click(); await page.waitForFunction((n) => document.querySelectorAll('.msg.bot .bubble').length > n && !document.querySelector('.typing-dots, .caret'), await page.locator('.msg.bot .bubble').count(), { timeout: 15000 }).catch(() => {}); await wait(300); return (await page.locator('.msg.bot .bubble').last().innerText()).replace(/\s+/g, ' '); };
   const a = await say('placement');
   if (chat === 'down') check('down: "placement" is answered for DTU', /Placements at DTU/.test(a), a);
   else check('up: "placement" goes out with the college', asked.at(-1)?.college?.id === DTU, asked.at(-1));
@@ -171,7 +175,8 @@ for (const chat of ['down', 'up']) { // 4: Ask about, with the online counsellor
   else check('up: the exam goes out with the question', asked.at(-1)?.exam?.name === 'JEE Main', asked.at(-1));
   await shot(`chat-exam-${chat}`);
   // a card opened far up the chat: Back returns to it, not to the end
-  await back(); await tab('Counsellor'); await wait(500);
+  check(`${chat}: the newest answer is in view`, await page.evaluate(() => document.querySelector('.composer').getBoundingClientRect().top - [...document.querySelectorAll('.msg.bot .bubble')].pop().getBoundingClientRect().bottom) >= -2);
+  await back(); await back(); await tab('Counsellor'); await wait(500);
   const card = page.locator('.mini-college').first();
   await card.scrollIntoViewIfNeeded(); await page.mouse.wheel(0, 1); await wait(200); const spot = await y();
   await card.click(); await wait(600);
@@ -179,9 +184,9 @@ for (const chat of ['down', 'up']) { // 4: Ask about, with the online counsellor
   await back(); await wait(700);
   check(`${chat}: Back returns to that spot in the chat`, near(await y(), spot, 30), { spot, now: await y() });
   await ctx.close();
-}
+});
 
-{ // 3: WhatsApp chats without a code
+walk('WhatsApp', async () => { // 3: WhatsApp chats without a code
   const { ctx, page, opened, wait, tab, shot } = await phone({ chat: 'up' });
   await tab('Counsellor'); await wait(700);
   await page.evaluate(() => window.scrollTo(0, 0)); await wait(200);
@@ -193,7 +198,8 @@ for (const chat of ['down', 'up']) { // 4: Ask about, with the online counsellor
   check('the card is gone', await page.locator('.chat-link').count() === 0);
   await shot('whatsapp-joined');
   await ctx.close();
-}
+});
+await Promise.all(walks);
 await browser.close(); srv.close();
 writeFileSync(path.join(out, 'walk.txt'), `${results.join('\n')}\n\n${bad.length ? `${bad.length} failed` : 'all passed'}\n`);
 process.exit(bad.length ? 1 : 0);

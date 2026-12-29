@@ -101,7 +101,7 @@ function collegeReply(t: string, c: College, p: Profile, now: string): BotReply 
     const lines = rows.map((r) => {
       const v = rowView(r), unit = UNIT[routeByName.get(r.r)?.unit ?? 'rank'], est = r.e ? 'about ' : '';
       const seats = `${r.k === 'OPEN' ? 'General' : r.k}${r.q === 'H' ? ', home state' : r.q === 'O' ? ', other state' : ''}`;
-      return `• ${r.r} (${seats}): ${v.s != null && v.sn ? `${v.sn} closed at ${unit} ${est}${fmtNum(v.s)}; the easiest course${v.an ? `, ${v.an},` : ''} at ${est}${fmtNum(v.a)}` : `closed at ${unit} ${est}${fmtNum(r.e === 'model' ? r.m : v.a)}`}${r.e ? ' (estimated)' : ''}`;
+      return `• ${r.r} (${seats}): ${v.s != null && v.sn ? `${v.sn} closed at ${unit} ${est}${fmtNum(v.s)}; the easiest course${v.an ? `, ${v.an},` : ''} at ${est}${fmtNum(v.a)}` : r.e === 'model' ? `closed at ${unit} ${est}${fmtNum(r.m)}` : `the easiest course${v.an ? `, ${v.an},` : ''} closed at ${unit} ${est}${fmtNum(v.a)}`}${r.e ? ' (estimated)' : ''}`;
     });
     if (!lines.length) return [];
     return [`Last year's cutoffs at ${name}:`, ...lines, pred ? `Your chance there: ${CHANCE_LABEL[pred.chance].toLowerCase()}${pred.estimated ? ' (estimated)' : ''}.` : 'Add your score in your profile to see your chance.'];
