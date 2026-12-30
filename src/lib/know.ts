@@ -81,7 +81,7 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   }
   if (costs.length) b.push(...costs.slice(-3).map((h) => ({ c: 0.4, why: `You told me ₹${fmtNum(h.x!)} lakh is ${{ yes: 'fine', bit: 'a little high', low: 'too high' }[h.a] ?? 'noted'}`, at: h.at })));
   const savedFees = s.shortlist.map((id) => collegeById.get(id)?.fee4yLakh).filter((x): x is number => x != null);
-  if (savedFees.length >= 2) { b.push({ c: Math.min(0.3, savedFees.length * 0.1), why: `You saved ${savedFees.length} colleges of up to ₹${fmtNum(Math.max(...savedFees))} lakh`, at: '' }); ok ??= Math.max(...savedFees); }
+  if (savedFees.length >= 2 && !sig.rest['no:budget']) { b.push({ c: Math.min(0.3, savedFees.length * 0.1), why: `You saved ${savedFees.length} colleges of up to ₹${fmtNum(Math.max(...savedFees))} lakh`, at: '' }); ok ??= Math.max(...savedFees); }
   if (likes.includes('fee:low')) b.push({ c: 0.3, why: 'You asked for lower fees', at: '' });
   if (fresh(f.sort?.at, now, 60) && f.sort!.v === 'fee') b.push({ c: 0.2, why: 'You sorted by lowest fees', at: '' });
   const over = last('over'), open = over?.a === 'yes' ? 'yes' as const : over?.a === 'best' ? 'best' as const : undefined;
@@ -122,7 +122,7 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
     goal: known('goal', gl, names.length ? `After college: ${names.join(' or ')}` : gl.length ? 'Good placements matter to you' : null),
     kind: known('kind', kd, kindOf ? `You lean to ${shortTitle(kindOf, p)}` : null),
     branch: known('branch', [...(br.length ? [{ c: 0.9, why: `You picked ${br.map(label).join(', ')}` }] : []), ...(bg.length ? [{ c: 0.35, why: bg[0].because.join('. ') }] : [])], br.length ? `You want ${br.map(label).join(' or ')}` : bg.length ? `You may want ${bg[0].title}` : null),
-    score: known('score', top ? [{ c: top[1].band ? 0.55 : top[1].status === 'taken' ? 0.95 : 0.8, why: top[1].band ? `Your own rough guess for ${top[0]}` : `Your ${top[0]} number` }] : [], top ? (top[1].band ? `You expect to be in the ${bandLabel(top[1].band)} in ${top[0]}` : `Your ${top[0]} score is in`) : null),
+    score: known('score', top ? [{ c: top[1].band ? 0.55 : top[1].status === 'taken' ? 0.95 : 0.8, why: top[1].band ? `Your own rough guess for ${top[0]}` : `You added your ${top[0]} rank or score` }] : [], top ? (top[1].band ? `You expect to be in the ${bandLabel(top[1].band)} in ${top[0]}` : `Your ${top[0]} score is in`) : null),
     fees, ...(scope ? { scope } : {}),
   };
 }
@@ -163,7 +163,7 @@ export function forgetTopic(t: Topic) {
     p.picked = f;
     return { ...s, profile: p };
   });
-  setSignals((s) => ({ ...s, rest: Object.fromEntries(Object.entries(s.rest).filter(([k]) => k !== `ask:${t}` && k !== 'ask:any')) }));
+  setSignals((s) => ({ ...s, rest: { ...Object.fromEntries(Object.entries(s.rest).filter(([k]) => k !== `ask:${t}` && k !== 'ask:any')), ...(t === 'budget' ? { 'no:budget': '2999-12-31' } : {}) } }));
   remember();
 }
 /** A filter the student picked on Explore, the latest of each kind. */

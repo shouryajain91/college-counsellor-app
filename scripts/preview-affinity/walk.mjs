@@ -78,7 +78,7 @@ await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(
       if (!(await more.count())) break;
       await more.click(); await page.waitForTimeout(300); const t = (await text('.cn-card'))[0]; row.asked.push(t);
       await page.locator('.cn-card').scrollIntoViewIfNeeded(); await shot(`5-ask-${i + 1}`);
-      await page.locator('.cn-card .cn-choices .chip').nth(1).click(); await page.waitForTimeout(500); row.asked.push((await text('.cn-card'))[0]);
+      await page.locator('.cn-card .cn-choices .chip').nth(/school/.test(t) ? 0 : 1).click(); await page.waitForTimeout(500); row.asked.push((await text('.cn-card'))[0]);
       if (!(await page.locator('.seg').count())) bad(`Answering left the list: ${t}`);
     }
     if (row.asked.length < 6) bad(`Asked too little: ${row.asked.length / 2}`);
