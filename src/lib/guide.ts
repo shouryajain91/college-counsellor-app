@@ -19,9 +19,10 @@ import { admissionGuide, modeShort } from './admission';
 import { placesOf } from './collegeVersus';
 import { readFit, toldCount } from './fit';
 import { prefChoices } from './prefs';
+import { insteadFor, minded, talkedAbout, worriesOf, worryChoices, WORRY_WORD } from './worry';
 import { starterFor } from './starter';
 import { exampleColleges, examTileLine } from './examInfo';
-import { cutoffsByCollege, examByName, routeByName } from './data';
+import { collegeById, cutoffsByCollege, examByName, routeByName } from './data';
 import { feeWords, isEstimate } from './fees';
 import { fmtDate, fmtNum, sureTag, todayISO } from './format';
 import { ownChances, passes, rungsOf } from './getIn';
@@ -50,6 +51,7 @@ export type Act =
   | { t: 'topic'; q: Question } | { t: 'hereAsk'; q: HereAsk } | { t: 'first' } | { t: 'status'; id: number }
   /** Answered on the spot from the app's own data, and kept in the chat. */ | { t: 'answer'; text: string }
   /** Asked in the chat, where the online counsellor answers. */ | { t: 'chat'; text: string }
+  /** What worries them about a college, or keeps them from an exam (lib/worry). */ | { t: 'worry'; id: number } | { t: 'doubt'; exam: string }
   | { t: 'tell'; lines: string[] };
 /** What alerts to offer once it is done. */
 export interface Alert { kind: 'exams' | 'colleges'; key: string | number; name: string; what: string }
@@ -58,14 +60,14 @@ export interface Rec {
   /** Answered with one of these on the card itself. */ choices?: Choice[];
   /** Asked when they come back from a page outside the app. */ after?: { ask: string; exam?: string; college?: number };
 }
-export interface Verdict { head: string; line: string }
+export interface Verdict { head: string; line: string; /** What they were worried about before, held against this college. */ you?: string }
 export type On = { college: number } | { exam: string } | { home: true };
 export interface Ctx {
   s: AppState; u: Understanding; sig: Signals; matches: Prediction[]; today?: string; /** Colleges the lists would bring up, for Home. */ picks?: College[];
   /** Home: a card above already asks about an open form. */ formAsked?: boolean;
   /** College page only. */ accepted?: string[]; dates?: DateEntry[]; windows?: ApplyWindow[]; trust?: Trust; schemes?: number;
 }
-export interface Guidance { verdict: Verdict | null; way: EasiestWay | null; recs: Rec[] }
+export interface Guidance { verdict: Verdict | null; way: EasiestWay | null; recs: Rec[]; /** Home: what I know about them so far. */ say?: string; /** For answering a worry: what to aim for, the easiest seat, how it picks. */ tips?: { aim: string; easy: string; enter: string } }
 
 const examAlert = (exam: string): Alert => ({ kind: 'exams', key: exam, name: exam, what: 'forms, admit card or result' });
 const collegeAlert = (c: College): Alert => ({ kind: 'colleges', key: c.id, name: shortName(c), what: 'dates, rounds or news' });
@@ -205,7 +207,12 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   recs.push({ id: `q:in:${id}`, kind: 'question', w: 34, title: `How do I get into ${name}, step by step?`, why: '', cta: 'Tell me', act: { t: 'answer', text: 'How do I get in?' }, alert: collegeAlert(c) });
   if (fits[0]) recs.push({ id: `q:or:${id}`, kind: 'question', w: 46, title: `${name} or ${shortName(fits[0].c)}: which suits me better?`, why: 'We can talk it through in the chat.', cta: 'Ask in the chat', act: { t: 'chat', text: `${name} or ${shortName(fits[0].c)}: which suits me better${branch ? ` for ${branchName(stream, branch)}` : ''}?` } });
 
-  return { verdict: verdictOf(), way: sent ? null : way, recs };
+  // --- after the advice: what holds them back, before asking them to do anything about it
+  if (!sent && !talkedAbout(p, id)) recs.push({ id: `talk:${id}`, kind: 'question', w: 96.2, title: `Does anything worry you about ${name}?`, why: 'Tell me honestly, and we can look at it together.', cta: '', act: { t: 'worry', id }, choices: worryChoices(p, c) });
+
+  const verdict = verdictOf(), mind = sent ? null : minded(p, c), same = { fees: 'fees', far: 'place', jobs: 'placements' }[mind?.kind as string];
+  if (verdict && mind && !(same && read?.off.some((o) => o.word === same))) verdict.you = mind.say;
+  return { verdict, way: sent ? null : way, recs, tips: { aim: pred ? '' : aimLine(), easy: easyEnd(), enter: howIn() } };
 
   function verdictOf(): Verdict | null {
     if (app && ['offer', 'joined'].includes(app.status)) return { head: `You have a seat at ${name}. Let's decide it well`, line: app.status === 'joined' ? 'You have paid here, so I will help with what comes next.' : 'Before you pay, check the refund rule and what else is still coming.' };
@@ -294,7 +301,19 @@ export function homeGuide(ctx: Ctx): Guidance {
   if (p.incomeInr == null) recs.push({ id: 'income', kind: 'profile', w: 42, title: 'See which scholarships fit you', why: 'Your family income and class 12 marks decide most of them.', cta: 'Add them', act: { t: 'open', screen: { name: 'profile', why: 'Add your family income and class 12 marks so I can check which scholarships you qualify for.' } } });
   if (u.goal.conf < SURE && !['Medical', 'Law'].includes(streamOf(p))) recs.push({ id: 'q:unsure', kind: 'question', w: 38, title: 'I am not sure what to study. Where do I start?', why: 'We can work it out together in the chat.', cta: 'Ask in the chat', act: { t: 'chat', text: 'I am not sure what to study. Where do I start?' } });
   recs.push({ id: 'q:exams', kind: 'question', w: 37, title: 'Which exams should I take?', why: '', cta: 'Tell me', act: { t: 'answer', text: 'Which exams should I take?' } });
-  return { verdict: null, way: null, recs };
+  // What still worries them somewhere is taken up again here, with a college that is better on just that.
+  const open = worriesOf(p).find((w) => w.a === 'still'), at = open && collegeById.get(open.cid), alt = at && insteadFor(open.kind, p, at, u, ctx.matches);
+  if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You were worried about ${WORRY_WORD[open.kind]} at ${shortName(at)}. ${alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
+  return { verdict: null, way: null, recs, say: knownSoFar(p, u) };
+}
+/** The step for a college found because of a worry. */
+export const lookAt = (c: College, why: string): Rec => ({ id: `see:${c.id}`, kind: 'college', w: 0, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) });
+/** Home opens with what I know about them, so it grows from general to personal as they talk to me. */
+function knownSoFar(p: Profile, u: Understanding): string {
+  const known = [u.place, u.budget, u.goal, u.kind, u.branch].filter((k) => k.line && k.conf >= 0.3).sort((a, b) => b.conf - a.conf).slice(0, 2).map((k) => `${k.line!.replace(/^After college: (.+)$/, 'You want $1 after college')}.`);
+  const w = worriesOf(p)[0], at = w && collegeById.get(w.cid);
+  if (at) known.splice(1, 1, `You had ${WORRY_WORD[w.kind]} on your mind at ${shortName(at)}.`);
+  return known.length ? known.join(' ') : 'We have only just met, so my advice is general for now. Each thing you tell me makes it more yours.';
 }
 /** Why it is on their Home: what it has of what they asked for, else how they get in. */
 function suitLine(p: Profile, c: College, u: Understanding): string {

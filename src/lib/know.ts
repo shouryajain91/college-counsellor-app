@@ -108,6 +108,8 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   if (goals.length) gl.push({ c: 0.85, why: `You told me: ${names.join(', ')}` });
   if (likes.includes('jobs:high')) gl.push({ c: 0.6, why: 'You asked for strong placements' });
   if (fresh(f.sort?.at, now, 60) && f.sort!.v === 'salary') gl.push({ c: 0.2, why: 'You sorted by salary' });
+  const worried = (k: string) => heard.find((h) => h.t === 'worry' && h.s === k && h.a === 'still'), jobWorry = worried('jobs');
+  if (jobWorry) gl.push({ c: 0.3, why: `Jobs after ${(collegeById.get(jobWorry.x!) ? shortName(collegeById.get(jobWorry.x!)!) : 'a college')} worried you` });
   const jobTalk = guess(/^jobs:/); if (jobTalk.length) gl.push({ c: 0.3, why: jobTalk[0].because[0] });
 
   // ---- kind of college
@@ -147,17 +149,17 @@ export function remember() {
   const knows = snapshot(understand(s, affinityNow().leanings));
   if (JSON.stringify(knows) !== JSON.stringify(s.profile.knows ?? {})) setState((x) => ({ ...x, profile: { ...x.profile!, knows } }));
 }
-const same = (a: Heard, b: Heard) => a.t === b.t && (a.t === 'cost' || a.t === 'more' ? a.x === b.x && a.s === b.s : true);
+const same = (a: Heard, b: Heard) => a.t === b.t && (a.t === 'cost' || a.t === 'more' || a.t === 'worry' ? a.x === b.x && a.s === b.s : true);
 export function hear(h: Omit<Heard, 'at'>, now = new Date()) {
   const x = { ...h, at: now.toISOString() };
   setState((s) => (s.profile ? { ...s, profile: { ...s.profile, heard: [...(s.profile.heard ?? []).filter((y) => !same(y, x)), x].slice(-40) } } : s));
 }
 /** The student said it is wrong: everything behind that topic goes, and it may be asked again. */
 export function forgetTopic(t: Topic) {
-  const drop: Record<Topic, Heard['t'][]> = { budget: ['budget', 'cost', 'over'], place: ['place', 'more'], goal: [], kind: [], branch: [], score: [] };
+  const drop: Record<Topic, Heard['t'][]> = { budget: ['budget', 'cost', 'over'], place: ['place', 'more'], goal: [], kind: [], branch: [], score: [] }, worry = { budget: 'fees', place: 'far', goal: 'jobs' }[t as string];
   setState((s) => {
     const p = { ...s.profile! }, f = { ...p.picked };
-    p.heard = (p.heard ?? []).filter((h) => !drop[t].includes(h.t));
+    p.heard = (p.heard ?? []).filter((h) => !drop[t].includes(h.t) && !(h.t === 'worry' && h.s === worry));
     if (t === 'budget') { delete p.budgetLakh; p.likes = (p.likes ?? []).filter((k) => k !== 'fee:low'); if (f.sort?.v === 'fee') delete f.sort; }
     if (t === 'place') { p.likes = (p.likes ?? []).filter((k) => !k.startsWith('state:')); delete f.state; }
     if (t === 'goal') { p.goals = []; p.likes = (p.likes ?? []).filter((k) => k !== 'jobs:high'); if (f.sort?.v === 'salary') delete f.sort; }

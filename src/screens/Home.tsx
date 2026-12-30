@@ -88,6 +88,10 @@ export function Home() {
       <div className="page calm">
         {planStatus(s).tier !== 'open' && <PlanBanner />}
 
+        <ProgressCheck />
+        {/* One thing to answer at a time: a form or result question first, then the counsellor's next step. */}
+        {quiet ? null : off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <Guide on={{ home: true }} onScore={() => setScoreOpen(true)} />}
+
         {top.length > 0 ? (
           <div className="hero-stat" role="button" tabIndex={0} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>
             <div>
@@ -114,9 +118,6 @@ export function Home() {
           </button>
         )}
 
-        <ProgressCheck />
-        {/* One thing to answer at a time: a form or result question first, then the counsellor's next step. */}
-        {quiet ? null : off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <Guide on={{ home: true }} onScore={() => setScoreOpen(true)} />}
 
         {top.length === 0 && (lean.picks.length ? <LeanRow lean={lean} calm /> : <StarterRow calm />)}
         {top.length === 0 && !lean.picks.length && !start && pool.length > 0 && (

@@ -24,11 +24,13 @@ import { formOpen, stateOfExam } from './worth';
 /** How many of the things that shape a list they have told us, or shown clearly enough. */
 export const toldCount = (u: Understanding) => (['budget', 'place', 'goal', 'kind'] as const).filter((t) => u[t].conf >= 0.4).length;
 const STUDY = ['mba', 'ms', 'research', 'llm', 'pg'];
+/** What the student said still worries them at a college (lib/worry): it counts as something they want. */
+const still = (p: Profile, k: string) => !!p.heard?.some((h) => h.t === 'worry' && h.s === k && h.a === 'still');
 export const wants = (p: Profile, u: Understanding) => ({
-  cheap: !!p.likes?.includes('fee:low') || (!!u.fees.cap && (u.fees.ok ?? 99) < 60),
-  jobs: !!p.likes?.includes('jobs:high') || !!p.goals?.some((g) => g === 'placements' || g === 'corporate'),
+  cheap: still(p, 'fees') || !!p.likes?.includes('fee:low') || (!!u.fees.cap && (u.fees.ok ?? 99) < 60),
+  jobs: still(p, 'jobs') || !!p.likes?.includes('jobs:high') || !!p.goals?.some((g) => g === 'placements' || g === 'corporate'),
   study: !!p.goals?.some((g) => STUDY.includes(g)),
-  home: u.scope === 'home' || homeStates(p).some((s) => p.likes?.includes(`state:${s}`)),
+  home: still(p, 'far') || u.scope === 'home' || homeStates(p).some((s) => p.likes?.includes(`state:${s}`)),
   govt: !!p.likes?.includes('run:govt'),
 });
 const firmFee = (c: College) => (c.fee4yLakh != null && !isEstimate(c) ? c.fee4yLakh : null);

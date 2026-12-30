@@ -228,7 +228,7 @@ export interface Profile {
 /** budget: a broad fee range. cost: fees like this college's (x lakh) are fine, a little high or too high. over: show costlier
  *  ones too. place: how far from home. more: more colleges in the state s. school: class 11-12 school in the home state. */
 /** first: which matters more to them, the branch or the college. */
-export interface Heard { t: 'budget' | 'cost' | 'over' | 'place' | 'more' | 'school' | 'first'; a: string; x?: number; s?: string; at: string }
+export interface Heard { t: 'budget' | 'cost' | 'over' | 'place' | 'more' | 'school' | 'first' | 'worry'; a: string; x?: number; s?: string; at: string }
 export interface PickedFilters { state?: { v: string; at: string }; kind?: { v: string; at: string }; sort?: { v: string; at: string } }
 export type Knows = Partial<Record<'budget' | 'place' | 'goal' | 'kind' | 'branch' | 'score', { conf: number; line: string }>> & { feesOk?: number; feesStretch?: number; scope?: 'home' | 'near' | 'any' };
 

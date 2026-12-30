@@ -11,6 +11,7 @@ import { collegeById, cutoffsByCollege, data } from '../lib/data';
 import { doorsInto, easiestWay } from '../lib/easiestWay';
 import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Ctx } from '../lib/guide';
 import { hear, understand } from '../lib/know';
+import { ease, insteadFor } from '../lib/worry';
 import { setExamStage } from '../lib/progress';
 import { getSignals, setAffinityOff } from '../lib/signals';
 import { getState, resetState, setState } from '../lib/store';
@@ -134,5 +135,31 @@ describe('with no score, or no cutoff', () => {
     expect(said.length).toBeGreaterThan(3);
     for (const v of said) expect(v.head + v.line).not.toMatch(/undefined|NaN|null/);
     expect(said.filter((v) => /(^|[.] )(Picks|Several|Mostly) /.test(v.line)).length).toBeGreaterThan(said.length / 2);
+  });
+});
+
+describe('what worries them', () => {
+  const said = (a: string, k: string, x: number) => ({ t: 'worry' as const, a, s: k, x, at: '2026-12-30T10:00:00Z' });
+  it('is asked after the advice, once for a college, and not after applying', () => {
+    const c = dtu() ?? data.colleges[0], talk = () => collegeGuide(c, ctx()).recs.find((r) => r.id === `talk:${c.id}`);
+    as({ likes: ['fee:low'] }); const q = talk()!;
+    expect(q.choices!.map((x) => x.a)).toEqual(expect.arrayContaining(['fees', 'none', 'other'])); expect(q.choices!.length).toBeLessThanOrEqual(6);
+    as({ heard: [said('ok', 'fees', c.id)] }); expect(talk()).toBeUndefined();
+    as({ applications: [{ c: c.id, status: 'applied', at: '2026-12-01' } as never] }); expect(talk()).toBeUndefined();
+  });
+  it('gets an answer at every college, and never an empty one', () => {
+    as(); const p = getState().profile!, x = ctx();
+    for (const c of data.colleges.slice(0, 120)) for (const k of ['fees', 'in', 'far', 'jobs', 'trust', 'family'] as const) {
+      const e = ease(k, p, c, { u: x.u, schemes: 1, ...collegeGuide(c, x).tips });
+      expect(e.lines.length).toBeGreaterThan(0); expect(`${e.head} ${e.lines.join(' ')}`).not.toMatch(/undefined|NaN|null/);
+    }
+  });
+  it('that stays open brings up a college that is better on just that, and the next college answers it first', () => {
+    const c = [...data.colleges].filter((x) => x.fee4yLakh != null && x.feeConf !== 'estimate').sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[3];
+    as({ heard: [said('still', 'fees', c.id)] }); const x = ctx(), p = getState().profile!, alt = insteadFor('fees', p, c, x.u, x.matches);
+    expect(alt!.c.fee4yLakh!).toBeLessThan(c.fee4yLakh!);
+    expect(collegeGuide(alt!.c, x).verdict!.you).toMatch(/^Fees were on your mind\. This one costs about .* less than /);
+    const home = homeGuide(x); expect(home.say).toMatch(/You had fees on your mind at /); expect(home.recs.find((r) => r.id.startsWith('again:'))!.w).toBeGreaterThan(80);
+    as(); expect(homeGuide(ctx()).say).toMatch(/only just met/);
   });
 });

@@ -32,14 +32,14 @@ await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'ri
       else if ((await text('.detail-title, .topbar h1')).join() !== steps.title && steps.title) { await shot(`2-${i}-opened`); await back(); }
       steps.title ??= (await text('.detail-title, .topbar h1')).join();
       if (await page.locator('.ca-subhead').count()) await back();
-      if (await page.locator('.gd-q').count() && !(await page.locator('.gd-offer').count())) { steps.push(await text('.gd-body')); await shot(`2-${i}-said`); await page.locator('.gd-acts .btn-primary').first().click(); await page.waitForTimeout(300); }
+      if (await page.locator('.gd-q').count() && !(await page.locator('.gd-offer').count())) { steps.push(await text('.gd-body')); await shot(`2-${i}-said`); { const still = page.locator('.gd-acts .btn-soft').filter({ hasText: /^(Still worried|They are still unsure)$/ }); if (['omar', 'kavya', 'zoya', 'tara'].includes(key) && await still.count()) await still.click(); else await page.locator('.gd-acts .btn-primary').first().click(); } await page.waitForTimeout(300); }
       if (await page.locator('.gd-offer').count()) { steps.push(await text('.gd-offer')); await shot(`2-${i}-offer`); await page.locator('.gd-offer .btn').nth(i % 3 === 2 ? 1 : 0).click(); await page.waitForTimeout(300); }
       steps.push(['NEXT', ...(await text('.gd-note, .gd-item'))]); await shot(`2-${i}-next`);
     }
     delete steps.title;
     for (let k = 0; k < 4 && !(await page.locator('.hero-stat').count()); k++) await back();
     if (!(await page.locator('.gd, .pg-check').count())) bad(`${key}: nothing from the counsellor on Home`);
-    steps.push(['HOME', ...(await text('.gd-item'))]); await shot('3-home', true);
+    steps.push(['HOME', ...(await text('.gd-item'))]); await shot('3-home', true); { const go = page.locator('.gd-item .btn-primary').filter({ hasText: 'Open it' }); if (await go.count()) { await go.first().click(); await page.waitForTimeout(700); steps.push(['THEN', ...(await text('.gd-top'))]); await shot('5-then'); await back(); } }
     await page.locator('.tabbar button').filter({ hasText: 'Exams' }).click(); await page.waitForTimeout(300); await page.locator('.exam-row').first().click(); await page.waitForTimeout(400); steps.push(['EXAM', ...(await text('.gd-top, .gd-item'))]); await shot('4-exam', true);
   } catch (e) { bad(`${key}: ${String(e).slice(0, 300)}`); await page.screenshot({ path: path.join(out, `${key}-stuck.png`) }); }
   await ctx.close();

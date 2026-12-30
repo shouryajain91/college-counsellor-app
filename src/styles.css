@@ -1728,6 +1728,9 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .gd-top h2 { margin: 0; font-size: 22px; line-height: 1.22; font-weight: 800; letter-spacing: -.02em; color: #fff; text-wrap: balance; }
 .gd-top p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #eaf3ff; }
 .gd-more { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin: 4px 0 -10px; padding: 0; border: 0; background: none; color: #fff; font-size: 14px; font-weight: 700; text-align: left; }
+.gd-top .gd-you { padding: 9px 13px; border-radius: 13px; font-weight: 600; color: #fff; background: linear-gradient(120deg, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, .1) 100%); }
+.gd-hi > p { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 18px 20px 0; font-size: 15.5px; line-height: 1.45; color: #22344e; } .gd-hi .cn-face { flex-shrink: 0; }
+.gd-share { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
 .gd-next { margin: 0; padding: 18px 20px 0; font-size: 14px; font-weight: 700; color: #55657c; }
 .gd-way { margin-top: 12px; } .gd-way p { margin: 0 0 9px; font-size: 14px; } .gd-way > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .gd-door { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 5px 13px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .4); color: #fff; text-align: left; background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .1) 100%); }
