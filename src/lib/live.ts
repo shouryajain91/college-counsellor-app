@@ -29,6 +29,8 @@ export interface LivePayload {
   cutoffs: Cutoff[];
   /** Each course's own closing, so the app can name the exact course behind every number. */
   courses?: Course[];
+  /** Seats kept for girls (lib/edge.ts), read only for a girl. */
+  girls?: Course[];
   exams: Exam[];
   scholarships: Scholarship[];
   events?: CalEvent[];
@@ -69,7 +71,7 @@ export function routesFor(profile: Profile | null): string[] {
   for (const e of EXAM_INPUTS) if (profile.scores[e.exam]) e.routes.filter((r) => routeInStream(r, stream)).forEach((r) => out.add(r));
   return [...out].sort();
 }
-export const routesKeyFor = (profile: Profile | null) => `${routesFor(profile).join(';')}#${profile?.category ?? 'OPEN'}`;
+export const routesKeyFor = (profile: Profile | null) => `${routesFor(profile).join(';')}#${profile?.category ?? 'OPEN'}${profile?.gender === 'female' ? '#girls' : ''}`;
 
 function unitOf(u: string): Unit | null {
   if (u === 'rank' || u === 'pct' || u === 'mark') return u;
@@ -545,6 +547,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   }
   const cutoffs = aggregateCutoffs(rows);
   const courses = toCourses(rows);
+  const girls = await fetchGirls(f, profile, routes, signal);
 
   // Colleges: those the cutoffs point to, plus those with their own scholarships.
   const ids = [...new Set([...cutoffs.map((c) => c.c), ...scholarships.flatMap((s) => s.college_ids ?? [])])];
@@ -569,11 +572,26 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     routes,
     cutoffs: cutoffs.filter((c) => known.has(c.c)),
     courses: courses.filter((c) => known.has(c.c)),
+    ...(girls.length ? { girls: girls.filter((c) => known.has(c.c)) } : {}),
     exams,
     scholarships,
     events,
     ...(nirf ? { nirf } : {}),
   };
+}
+
+/** Routes with seats kept for girls that a girl can use besides the open ones. */
+const GIRLS_ROUTES = ['JoSAA (NIT/IIIT/GFTI)', 'JAC Delhi', 'HBTU', 'MMMUT', 'UPTAC', 'MP DTE'];
+/** The state's own seats kept for girls, on the student's routes. Optional: without it the card goes by the seats open to all. */
+async function fetchGirls(f: Fetch, profile: Profile | null, routes: Route[], signal?: AbortSignal): Promise<Course[]> {
+  if (profile?.gender !== 'female') return [];
+  const out: Course[] = [];
+  for (const r of routes.filter((x) => GIRLS_ROUTES.includes(x.name))) {
+    try {
+      out.push(...toCourses(await getAll<CutoffRow>(f, `cutoffs?select=route,college_id,program,quota,category,closing,unit&route=eq.${q(r.name)}&year=eq.${r.year}&female=is.true&quota=eq.H&category=eq.${q(profile.category)}&order=college_id,program`, signal)));
+    } catch { /* this route's girls' seats stay out */ }
+  }
+  return out;
 }
 
 /** NIRF ranks per list. A separate, optional read: if it fails, the bundled ranks stay. */
@@ -628,6 +646,7 @@ export function applyLive(p: LivePayload) {
   data.cutoffs = [...bundled.cutoffs.filter((c) => !liveRoutes.has(c.r)), ...p.cutoffs];
   // Keep course lists read for single college pages on other routes; the payload's own replace the rest.
   data.courses = [...(data.courses ?? []).filter((c) => !liveRoutes.has(c.r)), ...(p.courses ?? [])];
+  data.girls = p.girls ?? [];
   data.scholarships = p.scholarships;
   // An older saved copy may have no dates; then the bundled dates stay.
   const dated = withSources(p.exams, p.events?.length ? p.events : bundled.events);

@@ -13,3 +13,5 @@ scripts/preview-start/dist/
 scripts/preview-scholarships/dist/
 scripts/preview-affinity/dist/
 scripts/preview-guide/recorded.json
+scripts/preview-edge/recorded.json
+scripts/preview-edge/dist/

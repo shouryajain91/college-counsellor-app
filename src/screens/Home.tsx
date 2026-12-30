@@ -29,6 +29,8 @@ import { shortName } from '../lib/names';
 import { homeTasks, type HomeTask } from '../lib/hometasks';
 import type { ReactNode } from 'react';
 import { ProgressCheck } from '../components/ProgressCheck';
+import { YourEdge } from '../components/YourEdge';
+import { edgesFor } from '../lib/edge';
 import { SharpenCard } from '../components/SharpenCard';
 import { Guide } from '../components/Guide';
 import { laterAsk } from '../lib/start';
@@ -50,6 +52,8 @@ export function Home() {
   // One question on the page at a time: a form or result check goes before the counsellor's.
   const quiet = progressChecks(s, new Map(), todayISO()).length > 0;
   const off = useSignals().off, start = useMemo(() => !off && starterFor(p).length > 0, [p, off]);
+  // The college on the edge card isn't shown a second time in the first list.
+  const edgeId = edgesFor(p)[0]?.c.id, edged = useMemo(() => (edgeId == null ? undefined : new Set([edgeId])), [edgeId]);
   const pool = streamPool(streamOf(p)).sort((a, b) => nirfSortKey(a.id, streamOf(p)) - nirfSortKey(b.id, streamOf(p)));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
@@ -106,19 +110,19 @@ export function Home() {
             <ArrowRight size={22} />
           </button>
         ) : (
-          <button className="hero-stat" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>
+          <YourEdge p={p} fallback={<button className="hero-stat" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>
             {next
               ? <div><small>{next.exam} results around {fmtShort(next.date)}</small><strong className="sm">No score needed yet</strong><span>Explore colleges now. We'll ask for your rank once results are out.</span></div>
               : <div><small>Explore while you wait</small><strong className="sm">No score needed yet</strong><span>We'll ask for your rank once results are out.</span></div>}
             <ArrowRight size={22} />
-          </button>
+          </button>} />
         )}
 
         <ProgressCheck />
         {/* One thing to answer at a time: a form or result question first, then the counsellor's next step. */}
         {quiet ? null : off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <Guide on={{ home: true }} onScore={() => setScoreOpen(true)} />}
 
-        {top.length === 0 && (lean.picks.length ? <LeanRow lean={lean} calm /> : <StarterRow calm />)}
+        {top.length === 0 && (lean.picks.length ? <LeanRow lean={lean} calm /> : <StarterRow calm skip={edged} />)}
         {top.length === 0 && !lean.picks.length && !start && pool.length > 0 && (
           <Section title={`Top ${NOUN[streamOf(p)] ?? ''} colleges`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>See all {pool.length}</button>}>
             {pool.slice(0, 3).map((c) => (

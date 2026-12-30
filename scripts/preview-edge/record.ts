@@ -1,0 +1,35 @@
+// Reads live data once, in CI, so the preview shows real closing ranks with no server: the lists for each made-up student,
+// and the pages of the colleges their cards can open.
+import { STUDENTS } from './students';
+import type { Category, Profile } from '../../src/lib/types';
+import type { LivePayload } from '../../src/lib/live';
+
+const mem = new Map<string, string>();
+(globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear(), key: () => null, get length() { return mem.size; } } as Storage;
+const seen: Record<string, unknown> = {}, real = globalThis.fetch;
+const recording: typeof fetch = async (input, init) => {
+  const url = String(input instanceof Request ? input.url : input), res = await real(input, init), text = await res.clone().text();
+  if (res.ok) { try { seen[url.replace(/year=gte\.\d{4}/g, 'year=gte.Y')] = JSON.parse(text); } catch { /* not JSON */ } }
+  return res;
+};
+async function main() {
+  const live = await import('../../src/lib/live'), { edgesFor } = await import('../../src/lib/edge');
+  const p0 = STUDENTS[0].profile, want: Profile[] = [...(['OPEN', 'OBC', 'SC'] as Category[]).map((category) => ({ ...p0, category, gender: 'female' as const })), STUDENTS.find((s) => s.profile.stream === 'Medical')!.profile];
+  const all: LivePayload[] = []; for (const p of want) all.push(await live.fetchLive(p, real));
+  const by = <T>(l: T[][], k: (x: T) => string) => [...new Map(l.flat().map((x) => [k(x), x])).values()];
+  const course = (r: { c: number; r: string; k: string; q: string; n: string }) => [r.c, r.r, r.k, r.q, r.n].join('|');
+  const payload: LivePayload = { ...all[0], colleges: by(all.map((x) => x.colleges), (c) => String(c.id)), routes: by(all.map((x) => x.routes), (r) => r.name),
+    cutoffs: by(all.map((x) => x.cutoffs), (r) => [r.c, r.r, r.k, r.q].join('|')), courses: by(all.map((x) => x.courses ?? []), course), girls: by(all.map((x) => x.girls ?? []), course) };
+  live.applyLive(payload);
+  const rows = STUDENTS.map((s) => ({ s, list: edgesFor(s.profile) }));
+  for (const { s, list } of rows) process.stderr.write(`EDGE ${s.key}: ${list.map((e) => `${e.c.name} [${e.course}, ${e.route} ${e.year}] ${e.mine} v ${e.others}${e.girls ? ' girls' : ''}`).join(' || ') || 'none'}\n`);
+  globalThis.fetch = recording;
+  for (const { s, list } of rows) for (const e of list) {
+    const id = e.c.id;
+    await live.loadCollegeCourses(id, s.profile, { f: recording }); await live.loadCollegeFacts(id, { f: recording }); await live.loadAcceptedExams(id, { f: recording });
+    await live.loadAdmissionRoutes(id, { f: recording }); await live.loadApplyWindows(id, { f: recording }); await live.loadOfferedCourses(id, { f: recording }); await live.readTrust(id).catch(() => null);
+  }
+  process.stderr.write(`recorded ${Object.keys(seen).length} answers, ${payload.colleges.length} colleges, ${payload.courses!.length} courses, ${payload.girls!.length} girls' rows\n`);
+  process.stdout.write(JSON.stringify({ payload, seen }));
+}
+void main();

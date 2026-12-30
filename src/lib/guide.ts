@@ -19,6 +19,7 @@ import { admissionGuide, modeShort } from './admission';
 import { placesOf } from './collegeVersus';
 import { readFit, toldCount } from './fit';
 import { prefChoices } from './prefs';
+import { edgesFor } from './edge';
 import { starterFor } from './starter';
 import { exampleColleges, examTileLine } from './examInfo';
 import { cutoffsByCollege, examByName, routeByName } from './data';
@@ -286,7 +287,7 @@ export function homeGuide(ctx: Ctx): Guidance {
   const pref = preferenceRec(ctx, today); if (pref) recs.push({ ...pref, w: Math.max(68, pref.w) });
   const seen = new Set([...s.shortlist, ...s.follows.colleges]);
   // With a score, the best their own branch reaches; before that, what the lists would bring up, but not one that only repeats an exam above.
-  const best = betterFits(p, null, ctx.matches), named = new Set(examIdeas(p).slice(0, 2).map((x) => x.c?.id));
+  const best = betterFits(p, null, ctx.matches), named = new Set([...examIdeas(p).slice(0, 2).map((x) => x.c?.id), edgesFor(p)[0]?.c.id]); // the edge card on top already leads there
   const look = best.length ? best : (ctx.picks?.length ? ctx.picks.filter((c) => !named.has(c.id)).map((c) => ({ c, why: suitLine(p, c, u) })) : starterFor(p).filter((x) => !named.has(x.c.id)).map((x) => ({ c: x.c, why: `${x.why}.` })));
   look.filter((x) => !seen.has(x.c.id)).slice(0, 2).forEach(({ c, why }, i) => { recs.push({ id: `see:${c.id}`, kind: 'college', w: (best.length ? 80 : toldCount(u) ? 77 : 64) - i * 12, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
   if (s.shortlist.length >= 2) recs.push({ id: 'compare:list', kind: 'here', w: 51, title: 'Put two colleges on your list side by side', why: 'Fees, chances and pay in one view make it easier to choose.', cta: 'Compare', act: { t: 'compare', ids: s.shortlist.slice(-2) } });

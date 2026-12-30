@@ -115,6 +115,9 @@ export interface Dataset {
   exams: Exam[]; events: CalEvent[]; scholarships: Scholarship[];
   /** Course-level cutoffs, read live for the colleges and routes the student looks at. */
   courses?: Course[];
+  /** Closings of the seats kept for girls, on the routes a girl can use besides the open seats. Read only for a girl, for
+   *  the "Your edge" card (lib/edge.ts): the lists and college pages still go by the seats open to all. */
+  girls?: Course[];
 }
 
 /** A student's result in one exam. When status is 'upcoming' the numbers are the student's own estimate. */
