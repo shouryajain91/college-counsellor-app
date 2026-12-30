@@ -372,8 +372,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const sheet = <ScoreSheet open={scoreFor != null} only={scoreFor ?? undefined} onClose={() => setScoreFor(null)} />;
 
   if (!hasAnyScore(p)) {
-    // No rank or score yet: show this stream's colleges, best known first. Ask for a score only once a result is out.
-    const stream = streamOf(p);
+    // No rank or score yet: a first list from the sign-up answers, then this stream's groups. Ask for a score only once a result is out.
     const out = awaitingScore(p).slice(0, 3);
     const next = nextResult(p);
     return (
@@ -567,7 +566,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   const nearFrom = state || q.trim();
   // What they searched or filtered by, offered as a preference. It is read from the page as it stands and not recorded.
   const here = useMemo(() => [...new Set([...(state ? [`state:${state}`] : []), ...(q.trim().length > 2 ? readMessage(q, stream).want.filter((k) => !k.startsWith('branch:')) : []),
-    ...(kind === 'Government' ? ['run:govt'] : kind === 'Private' ? ['run:private'] : kindName(kind) ? [`kind:${kind}`] : []), ...(sort === 'fee' ? ['fee:low'] : []), ...(sort === 'salary' && sort !== defaultSort ? ['jobs:high'] : [])])], [state, q, kind, sort, stream]); // eslint-disable-line react-hooks/exhaustive-deps
+    ...(kind === 'Government' ? ['run:govt'] : kind === 'Private' ? ['run:private'] : kindName(kind) ? [`kind:${kind}`] : []), ...(sort === 'fee' ? ['fee:low'] : []), ...(sort === 'salary' ? ['jobs:high'] : [])])], [state, q, kind, sort, stream]); // eslint-disable-line react-hooks/exhaustive-deps
   const nearCount = rows.filter((x) => x.km != null).length;
 
   const activeFilters = [state, exam, withinBudget && profile.budgetLakh ? 'budget' : ''].filter(Boolean).length;
