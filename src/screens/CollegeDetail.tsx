@@ -20,8 +20,7 @@ import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships
 import { getState, useStore } from '../lib/store';
 import { useKept, useTabJumps } from '../lib/visit';
 import type { Unit } from '../lib/types';
-import { PrefsHere } from '../components/Prefs';
-import { prefsOf } from '../lib/prefs';
+import { CounsellorHere } from '../components/Counsellor';
 import { routeStream, streamOf, wantsHeadline } from '../lib/streams';
 import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
 import { courseWord, fitsWithoutCutoff, whyFits } from '../lib/why';
@@ -246,7 +245,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             )}
           </Answer>
 
-          <PrefsHere keys={prefsOf(c, p)} title="Like something about it?" sub="Add it to your preferences, and we show more like it." />
+          <CounsellorHere key={c.id} c={c} />
           <Cost c={priced} p={p} facts={facts} trust={trust} stream={stream} cost={costLine(priced, p)} own={schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
           <Worth c={c} facts={facts} standing={standing} stream={stream} trust={trust} />
           <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} today={today} />

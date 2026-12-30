@@ -12,7 +12,7 @@ export interface Affinity { leanings: Leaning[]; picks: Pick[]; ask: LeanAsk | n
 
 // Several parts of one screen ask for this, so the last answer is shared between them.
 let last: { on: unknown[]; out: Affinity } | null = null;
-function affinity(s: AppState, sig: Signals): Affinity {
+export function affinity(s: AppState, sig: Signals): Affinity {
   const p = s.profile, on = [p, sig, dataVersion, todayISO(), s.shortlist, s.follows, s.compare, s.choices, s.chat, s.chatServer, s.chatLinked, s.chatClearedAt];
   if (last && on.every((x, i) => x === last!.on[i])) return last.out;
   // The matches themselves are the slow part and rest only on the profile and the data.

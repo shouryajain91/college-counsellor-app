@@ -85,7 +85,7 @@ describe('what they told us', () => {
     const x = work(state({ profile: { ...P, budgetLakh: 6, goals: ['placements'] } }));
     expect(x.keys.sort()).toEqual(['fee:low', 'jobs:high']);
     expect(x.leanings.every((l) => l.told)).toBe(true);
-    for (const c of x.picks) expect(c.c.fee4yLakh).toBeLessThanOrEqual(6);
+    for (const c of x.picks) expect(c.c.fee4yLakh).toBeLessThanOrEqual(7.5);
     expect(work(state({ profile: { ...P, category: 'SC', incomeInr: 90000, class12Pct: 95, local: { community: 'muslim', fits: ['single'] } } })).ev).toEqual([]);
   });
   it('puts every preference they added first, however many, over what it guessed', () => {
@@ -120,8 +120,8 @@ describe('the first list for a new student', () => {
     for (const [stream, exam] of [['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Commerce', 'CUET UG'], ['Design', 'UCEED'], ['Sciences', 'CUET UG']] as const) expect(starterFor({ ...P, stream, scores: up(exam) }).length, stream).toBeGreaterThan(2);
     expect(starterFor({ ...P, scores: { 'JEE Main': { status: 'taken', rank: 22000 } } })).toEqual([]);
   });
-  it('leaves out colleges over the budget and exams not taken', () => {
-    for (const x of starterFor({ ...P, budgetLakh: 6 })) expect(x.c.fee4yLakh ?? 0).toBeLessThanOrEqual(6);
+  it('leaves out colleges well over the budget and exams not taken', () => {
+    for (const x of starterFor({ ...P, budgetLakh: 6 })) expect(x.c.fee4yLakh ?? 0).toBeLessThanOrEqual(7.5);
   });
 });
 
@@ -133,9 +133,9 @@ describe('what the lists do with it', () => {
     expect(new Set(sorted.map((m) => m.college.id))).toEqual(new Set(all.map((m) => m.college.id)));
     expect(sorted.map((m) => m.college.id)).not.toEqual(all.map((m) => m.college.id));
   });
-  it('keeps to the budget and leaves out saved colleges and exams not taken', () => {
+  it('keeps near the budget, says when a college is above it, and leaves out saved colleges and exams not taken', () => {
     const s = state({ profile: scored({ budgetLakh: 8 }), shortlist: NITS.slice(4, 8) });
-    for (const x of work(s).picks) { expect(x.c.fee4yLakh).toBeLessThanOrEqual(8); expect(s.shortlist).not.toContain(x.c.id); }
+    for (const x of work(s).picks) { expect(x.c.fee4yLakh).toBeLessThanOrEqual(10); if (x.c.fee4yLakh! > 8.5) expect(x.why).toMatch(/lakh above your range|worth a look/); expect(s.shortlist).not.toContain(x.c.id); }
     expect(work(state({ profile: scored({ notTaking: ['JEE Main'] }), shortlist: NITS.slice(4, 8) })).picks.filter((x) => x.c.kind === 'NIT')).toEqual([]);
   });
   it('leaves out a place the student said no to in a chat, until they ask for it again', () => {
@@ -188,14 +188,13 @@ describe('the screens', () => {
   it('gives a new student a first list and one question, and the learned row once there is enough', () => {
     setState(() => state());
     const h = html(<Colleges mode="foryou" />);
-    expect(h).toContain('What matters most to you?');
-    expect(h).toContain('Good places to start, Asha');
-    expect(h).not.toContain('More you may like');
+    expect(h).toMatch(/Good places to start, Asha[\s\S]*What matters most to you\?/);
+    expect(h).not.toContain('My picks for you');
     expect(html(<Home />)).toContain('Good places to start, Asha');
     setState(() => state({ shortlist: KARNATAKA }));
-    expect(html(<Colleges mode="foryou" />)).toMatch(/More you may like[\s\S]*You seem to like Karnataka\./);
+    expect(html(<Colleges mode="foryou" />)).toMatch(/My picks for you[\s\S]*I picked these because you seem to like Karnataka\./);
     setState(() => state({ profile: { ...P, likes: ['state:Karnataka'] } }));
-    expect(html(<Colleges mode="foryou" />)).toMatch(/You chose Karnataka\./);
+    expect(html(<Colleges mode="foryou" />)).toMatch(/I picked these because you like Karnataka\./);
     expect(html(<Colleges mode="foryou" />)).not.toContain('What matters most to you?');
     setAffinityOff(true);
     expect(html(<Colleges mode="foryou" />)).not.toContain('lean-row');
@@ -204,12 +203,12 @@ describe('the screens', () => {
     setState(() => state());
     const c = data.colleges.find((x) => x.id === 2269)!;
     expect(prefsOf(c, P)[0]).toBe('state:Tamil Nadu');
-    expect(html(<CollegeDetail id={2269} />)).toMatch(/Like something about it\?[\s\S]*Tamil Nadu/);
-    expect(html(<ExamDetail exam="VITEEE" />)).toContain('Taking VITEEE?');
-    expect(html(<ExamDetail exam="JEE Main" />)).not.toContain('Taking JEE Main?');
-    setState(() => state({ profile: { ...P, likes: prefsOf(c, P), notTaking: ['VITEEE'] } }));
-    expect(html(<CollegeDetail id={2269} />)).not.toContain('Like something about it?');
-    expect(html(<ExamDetail exam="VITEEE" />)).not.toContain('Taking VITEEE?');
+    expect(html(<CollegeDetail id={2269} />)).toContain('Can I recommend more colleges around this cost?');
+    expect(html(<ExamDetail exam="VITEEE" />)).toContain('Should I add VITEEE to your plan?');
+    expect(html(<ExamDetail exam="JEE Main" />)).not.toContain('Should I add JEE Main');
+    setState(() => state({ profile: { ...P, budgetLakh: 30, likes: prefsOf(c, P), notTaking: ['VITEEE'] } }));
+    expect(html(<CollegeDetail id={2269} />)).not.toContain('Can I recommend');
+    expect(html(<ExamDetail exam="VITEEE" />)).not.toContain('Should I add VITEEE to your plan?');
   });
   it('shows why and what was taken off', () => {
     setState(() => state({ shortlist: KARNATAKA }));

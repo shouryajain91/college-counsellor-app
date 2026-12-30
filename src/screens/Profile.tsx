@@ -198,7 +198,7 @@ export function Profile({ why }: { why?: string } = {}) {
             <button className="prow" onClick={() => nav.push({ name: 'shortlist' })}><span className="ic-row"><Heart size={18} /> My colleges and exams</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'alerts' })}><span className="ic-row"><Bell size={18} /> Alerts and inbox</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'privacy' })}><span className="ic-row"><ShieldCheck size={18} /> Privacy: where your details go</span><ChevronRight size={18} /></button>
-            <button className="prow" onClick={() => nav.push({ name: 'noticed' })}><span className="ic-row"><Sparkles size={18} /> Your preferences</span><ChevronRight size={18} /></button>
+            <button className="prow" onClick={() => nav.push({ name: 'noticed' })}><span className="ic-row"><Sparkles size={18} /> What I know about you</span><ChevronRight size={18} /></button>
             <button className="prow" onClick={() => nav.push({ name: 'about' })}><span className="ic-row"><Info size={18} /> About this app</span><ChevronRight size={18} /></button>
             {adminUnlocked && <button className="prow" onClick={() => nav.push({ name: 'admin' })}><span className="ic-row"><Settings2 size={18} /> Admin panel</span><ChevronRight size={18} /></button>}
             <button className="prow danger" onClick={() => { if (confirmReset) { resetState(); resetSyncMeta(); } else setConfirmReset(true); }}><span className="ic-row"><Trash2 size={18} /> {confirmReset ? 'Tap again to delete everything on this phone' : 'Delete my data on this phone'}</span></button>

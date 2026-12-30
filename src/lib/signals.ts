@@ -13,6 +13,8 @@ export interface Signals {
   not: string[];
   /** Questions put off or answered here: id -> the day they may come back (YYYY-MM-DD). */
   rest: Record<string, string>;
+  /** How often a topic was put off with "Not now". */
+  skips?: Record<string, number>;
   /** Nothing said in a chat before this time counts: set by "Forget what I said in chats". */
   since?: string;
 }

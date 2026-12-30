@@ -30,7 +30,9 @@ import { joinWords, kindName, leanClusters, shortTitle, type LeanAsk } from '../
 import { useAffinity, type Affinity } from '../lib/useAffinity';
 import { restQuestion, useSignals } from '../lib/signals';
 import { starterFor } from '../lib/starter';
-import { PrefsHere, useWhatMatters, WhatMatters } from '../components/Prefs';
+import { PrefsHere } from '../components/Prefs';
+import { CounsellorCard, ExamPath } from '../components/Counsellor';
+import { kindKeyOf, rememberFilter } from '../lib/know';
 import { setExamStage } from '../lib/progress';
 import { readMessage } from '../lib/said';
 import { examTimeline } from '../lib/notify';
@@ -161,7 +163,7 @@ function ClusterPage({ clusterKey }: { clusterKey: string }) {
       <TopBar title={g?.title ?? 'Colleges'} back sub={`${items.length} ${items.length === 1 ? 'college' : 'colleges'}`} />
       <div className="page">
         {g?.note && <p className="bucket-means">{g.note}</p>}
-        {CLUSTER_PREF[clusterKey] && <PrefsHere keys={[CLUSTER_PREF[clusterKey]]} title="Want these first in your lists?" />}
+        {CLUSTER_PREF[clusterKey] && <PrefsHere keys={[CLUSTER_PREF[clusterKey]]} title="Can I put these first for you?" />}
         {items.length === 0 && (
           <Empty>
             No colleges are in this group now.
@@ -194,17 +196,17 @@ export function LeanRow({ lean }: { lean: Affinity }) {
   const nav = useNav();
   const p = useStore((x) => x.profile)!;
   if (!lean.picks.length) return null;
-  const top = lean.leanings.filter((l) => !l.key.startsWith('branch:')).slice(0, 2), likes = top.map((l) => shortTitle(l.key, p)), lead = top.every((l) => l.liked) ? 'You chose' : top.every((l) => l.told) ? 'You told us about' : 'You seem to like';
+  const top = lean.leanings.filter((l) => !l.key.startsWith('branch:')).slice(0, 2), likes = top.map((l) => shortTitle(l.key, p)), sure = top.every((l) => l.liked || l.told), lead = sure ? 'I picked these because you like' : 'I picked these because you seem to like';
   return (
     <section className="bucket lean-row">
       <div className="bucket-head">
         <div className="bucket-title">
-          <h2><Sparkles size={16} className="lean-ic" />More you may like</h2>
+          <h2><Sparkles size={16} className="lean-ic" />My picks for you</h2>
           <small>{lead} {joinWords(likes)}.</small>
         </div>
-        <button className="link small" onClick={() => nav.push({ name: 'noticed' })}>{lead === 'You chose' ? 'Change' : 'Not right?'}</button>
+        <button className="link small" onClick={() => nav.push({ name: 'noticed' })}>{sure ? 'Change' : 'Not right?'}</button>
       </div>
-      <CardRow id="foryou:lean" label="More you may like">
+      <CardRow id="foryou:lean" label="My picks for you">
         {lean.picks.map((x) => (
           <RowSlide key={x.c.id}>
             <div className={`lean-card${x.other ? ' lean-other' : ''}`}>
@@ -214,6 +216,7 @@ export function LeanRow({ lean }: { lean: Affinity }) {
           </RowSlide>
         ))}
       </CardRow>
+      <ExamPath p={p} list={lean.picks.map((x) => x.c)} />
     </section>
   );
 }
@@ -226,10 +229,11 @@ export function StarterRow({ skip }: { skip?: Set<number> }) {
   const name = firstName(p);
   return (
     <section className="bucket lean-row start-row">
-      <div className="bucket-head"><div className="bucket-title"><h2><Sparkles size={16} className="lean-ic" />Good places to start{name ? `, ${name}` : ''}</h2><small>From your state, category and exams.</small></div></div>
+      <div className="bucket-head"><div className="bucket-title"><h2><Sparkles size={16} className="lean-ic" />Good places to start{name ? `, ${name}` : ''}</h2><small>I picked these from your state, category and exams.</small></div></div>
       <CardRow id="foryou:start" label="Good places to start">
         {list.map((x) => <RowSlide key={x.c.id}><div className={`lean-card start-${x.kind}`}><span className="lean-why">{x.why}</span><CollegeRow compact c={x.c} p={null} showChance={false} /></div></RowSlide>)}
       </CardRow>
+      <ExamPath p={p} list={list.map((x) => x.c)} />
     </section>
   );
 }
@@ -241,14 +245,14 @@ function LeanAskCard({ ask }: { ask: LeanAsk }) {
   const later = (days: number) => restQuestion(ask.id, days);
   if (ask.kind === 'branch') {
     const set = () => { setState((x) => ({ ...x, profile: { ...x.profile!, branches: [ask.branch] } })); nav.toast(`Saved. Your lists now go by ${ask.label}`); };
-    return <LeanAskView title={`${ask.label} keeps coming up`} sub="Set it as your branch to see your chances for it, not just any seat." yes="Set it" onYes={set} onLater={() => later(30)} />;
+    return <LeanAskView title={`Should I focus on ${ask.label}?`} sub="It keeps coming up. I can show your chances for it, not just for any seat." yes="Yes, focus on it" onYes={set} onLater={() => later(30)} />;
   }
   const names = joinWords(ask.colleges.slice(0, 2).map(shortName)), one = ask.colleges.length === 1;
   const next = examTimeline(ask.exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO());
   const add = () => nav.toast(setExamStage(ask.exam, 'planning') === 'limit' ? `Added ${ask.exam}. Your free alerts are used up, so alerts for it are off.` : `Added ${ask.exam}. You will get its alerts.`);
   return (
-    <LeanAskView title={`${names} ${one ? 'takes' : 'take'} ${ask.exam}`} sub={`It isn't on your exam list yet.${next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}`}
-      yes={`Add ${ask.exam}`} onYes={add} no="Not taking it" onNo={() => { setExamStage(ask.exam, 'not'); nav.toast(`Noted. We won't bring up ${ask.exam} again.`); }} onLater={() => later(14)} />
+    <LeanAskView title={`Should I add ${ask.exam} to your plan?`} sub={`You like ${names}, and ${one ? 'it takes' : 'they take'} ${ask.exam}.${next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}`}
+      yes={`Add ${ask.exam}`} onYes={add} no="I'm not taking it" onNo={() => { setExamStage(ask.exam, 'not'); nav.toast(`Okay. I won't bring up ${ask.exam} again.`); }} onLater={() => later(14)} />
   );
 }
 function LeanAskView({ title, sub, yes, onYes, no, onNo, onLater }: { title: string; sub: string; yes: string; onYes: () => void; no?: string; onNo?: () => void; onLater: () => void }) {
@@ -361,9 +365,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const unlocked = canUse(s, 'predictor');
   const { all, other, free } = useMatches(p);
   const lean = useAffinity(), above = useMemo(() => new Set(lean.picks.map((x) => x.c.id)), [lean]);
-  // A new student says what matters to them; the card stays open while they pick.
-  const due = useWhatMatters(), [picking, setPicking] = useState(false), matters = due || picking;
-  useEffect(() => { if (due) setPicking(true); }, [due]);
+  const learning = !useSignals().off;
   // A state's own exam picked outside the student's home state: ask whether they also count as a student there.
   const askState = Object.keys(p.scores).map((exam) => ({ exam, state: examHomeState(exam) })).find((x): x is { exam: string; state: string } => shouldAskState(p, x.state));
   const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
@@ -388,10 +390,10 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
             <br /><button className="link mt" onClick={() => setScoreFor([])}>Have an expected score? Add it</button>
           </div>
         )}
-        {/* A new student sees their first list, then the question; what they pick shows right under it. */}
-        {lean.ask ? <LeanAskCard ask={lean.ask} /> : matters ? <><StarterRow /><WhatMatters onDone={() => setPicking(false)} /></> : out.length === 0 && <SharpenCard place="colleges" />}
-        <LeanRow lean={lean} />
-        {(lean.ask || !matters) && <StarterRow skip={above} />}
+        {/* One question at a time from the counsellor, between the first list and the rest, so a list always comes first. */}
+        {lean.picks.length > 0 ? <LeanRow lean={lean} /> : <StarterRow />}
+        {lean.ask ? <LeanAskCard ask={lean.ask} /> : learning ? <CounsellorCard /> : out.length === 0 && <SharpenCard place="colleges" />}
+        {lean.picks.length > 0 && <StarterRow skip={above} />}
         <Clusters onExplore={onExplore} />
         {sheet}
       </>
@@ -411,7 +413,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       </button>
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
       {askState && <HomeStateAsk state={askState.state} via={askState.exam} exam />}
-      {!askState && (lean.ask ? <LeanAskCard ask={lean.ask} /> : matters ? <WhatMatters onDone={() => setPicking(false)} /> : <SharpenCard place="colleges" />)}
+      {!askState && (lean.ask ? <LeanAskCard ask={lean.ask} /> : learning ? <CounsellorCard /> : <SharpenCard place="colleges" />)}
       {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}
       {all.length === 0 && (
         <>
@@ -495,6 +497,13 @@ function Explore({ exam: examFilter }: { exam?: string }) {
   // A place (Delhi) also brings colleges within 50 km of it (Noida, Ghaziabad, Gurugram), unless the student turns that off.
   const [near, setNear] = useState(saved?.near ?? true);
   useEffect(() => { setUi({ explore: { q, kind, state, sort, withinBudget, exam, near } }); }, [q, kind, state, sort, withinBudget, exam, near]);
+  // The latest filter of each kind counts a little towards what they like. The words they type in the search box don't.
+  const filtered = useRef({ kind, state, sort });
+  useEffect(() => {
+    const was = filtered.current;
+    filtered.current = { kind, state, sort };
+    rememberFilter({ ...(state && state !== was.state ? { state } : {}), ...(kind !== was.kind ? { kind: kindKeyOf(kind) } : {}), ...(sort !== was.sort && (sort === 'fee' || sort === 'salary') ? { sort } : {}) });
+  }, [kind, state, sort]);
   const clearFilters = () => { setQ(''); setKind('All'); setStateF(''); setSort(defaultSort); setWithinBudget(defaultBudget()); setExam(''); };
   const anyFilter = !!(q.trim() || kind !== 'All' || state || exam);
   const [sheet, setSheet] = useState(false);
@@ -586,7 +595,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         {anyFilter && <button className="link small" onClick={clearFilters}>Clear filters</button>}
         {st.tier === 'free' && <span className="muted small">{st.searchesLeft} free searches left today</span>}
       </div>
-      {here.length > 0 && !blocked && <PrefsHere key={here.join()} keys={here} title="Add to your preferences?" />}
+      {here.length > 0 && !blocked && <PrefsHere key={here.join()} keys={here} title="Can I keep this in mind for you?" sub="Tap to say yes, and I will put these first." />}
       {nearCount > 0 && (
         <p className="note small">Includes {nearCount} {nearCount === 1 ? 'college' : 'colleges'} within {NEAR_KM} km of {title(nearFrom)}. <button className="link small" onClick={() => setNear(false)}>Show only {title(nearFrom)}</button></p>
       )}

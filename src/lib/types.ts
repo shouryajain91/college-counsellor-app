@@ -122,6 +122,8 @@ export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categ
   /** Where the student is with the exam before its result (lib/progress.ts): planning to apply, registered (form filled),
    *  or appeared (written, result awaited). Unset until they say. The result itself is status 'taken'. */
   stage?: ExamStage;
+  /** The number is worked out from a broad range they picked ("3": the top 3%), so it is only a rough guide. */
+  band?: string;
   /** When the student last set the stage (ISO date). */
   stageAt?: string }
 export type ExamStage = 'planning' | 'registered' | 'appeared';
@@ -192,6 +194,12 @@ export interface Profile {
   goals?: string[];
   /** Preferences the student added themselves (lib/prefs.ts): state:Karnataka, kind:NIT, run:govt, fee:low, jobs:high. */
   likes?: string[];
+  /** Broad answers to the counsellor's questions (lib/know.ts), newest last. */
+  heard?: Heard[];
+  /** The filters they picked on Explore, the latest of each kind. */
+  picked?: PickedFilters;
+  /** What the app understands from all of it, and how sure it is of each (0 to 1). Worked out again after every answer. */
+  knows?: Knows;
   branches: string[];
   /** Colleges where only a branch the student didn't pick is within reach: keep them in lists (marked) or leave them out.
    *  Unset until the student answers the prompt. */
@@ -216,6 +224,12 @@ export interface Profile {
   /** The more personal scholarship answers (lib/private.ts says which are saved with the account). */
   local?: MoreAnswers;
 }
+
+/** budget: a broad fee range. cost: fees like this college's (x lakh) are fine, a little high or too high. over: show costlier
+ *  ones too. place: how far from home. more: more colleges in the state s. school: class 11-12 school in the home state. */
+export interface Heard { t: 'budget' | 'cost' | 'over' | 'place' | 'more' | 'school'; a: string; x?: number; s?: string; at: string }
+export interface PickedFilters { state?: { v: string; at: string }; kind?: { v: string; at: string }; sort?: { v: string; at: string } }
+export type Knows = Partial<Record<'budget' | 'place' | 'goal' | 'kind' | 'branch' | 'score', { conf: number; line: string }>> & { feesOk?: number; feesStretch?: number; scope?: 'home' | 'near' | 'any' };
 
 /**
  * Answers to the scholarship check that are more personal than the rest (community, family), or matter to nothing but

@@ -1660,3 +1660,22 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 /* the WhatsApp check: a sheen like the app's other highlighted cards */
 .chat-link { background: linear-gradient(135deg, #d3f5e2 0%, #ecfbf3 45%, #e3f0fd 100%); border: 1px solid #bfe8d2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 6px 16px rgba(24, 144, 105, .1); }
 .chat-link .btn-primary { background: linear-gradient(135deg, #1fae7c, #12805c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 10px rgba(18, 128, 92, .25); }
+/* The counsellor's questions (components/Counsellor.tsx) */
+.cn-card { display: flex; gap: 12px; padding: 14px 16px 14px 14px; border-radius: 22px 22px 22px 8px; border: 1px solid #d5e0f7; background: linear-gradient(180deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(130deg, #e2effe 0%, #ebe7fe 55%, #e0f6ed 100%); box-shadow: inset 0 1px 0 #fff, var(--shadow-sm); animation: fadeIn .25s ease-out; }
+.cn-face { flex: 0 0 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(135deg, #2f7fd0 0%, #6a4fd0 60%, #1b8f7a 110%); box-shadow: 0 3px 8px rgba(70, 70, 170, .28); }
+.cn-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cn-body p { margin: 0; font-size: 14.5px; line-height: 1.45; color: #34465e; }
+.cn-body > strong { font-size: 16.5px; line-height: 1.32; font-weight: 800; letter-spacing: -.01em; color: #14243b; }
+.cn-who { font-size: 12px; font-weight: 700; color: #5a49b8; margin-bottom: -4px; }
+.cn-choices { display: flex; flex-wrap: wrap; gap: 8px; } .cn-choices .chip { min-height: 42px; white-space: normal; text-align: left; }
+.cn-unsure { background: transparent; border-style: dashed; color: #4a5c74; box-shadow: none; }
+.cn-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 14px; } .cn-end .link { min-height: 32px; } .cn-left { justify-content: flex-start; }
+.cn-done { align-items: center; } .cn-done .cn-body p { font-weight: 600; color: #1d3049; }
+.cn-path { padding: 2px 16px 10px; display: flex; flex-direction: column; gap: 7px; } .cn-path > small { font-size: 12.5px; font-weight: 700; color: #46566d; } .cn-path > .cn-after { font-weight: 500; }
+.cn-exams { display: flex; flex-wrap: wrap; gap: 7px; }
+.cn-exam { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; text-align: left; color: #3b3fa0; border: 1px dashed #a9b3e6; background: linear-gradient(180deg, #ffffff 0%, #f0f1ff 100%); }
+.cn-exam em { font-style: normal; font-weight: 500; font-size: 12px; opacity: .85; } .cn-exam svg { flex-shrink: 0; }
+.cn-exam.on { color: #0f5c44; border: 1px solid #b7e2d1; background: linear-gradient(180deg, #ffffff 0%, #e2f6ee 100%); }
+.kn-item { padding: 14px 16px; } .kn-item p { margin: 0; font-size: 13px; color: #55677e; line-height: 1.45; }
+.kn-none { border-style: dashed; background: linear-gradient(165deg, #ffffff 0%, #f6f8fd 100%); }
+.kn-btns { display: flex; gap: 8px; flex-wrap: wrap; }

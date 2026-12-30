@@ -53,6 +53,7 @@ export function describeScore(exam: string, s: ExamScore | undefined): string {
   if (!s) return 'not added';
   const pre = isExpected(s) ? 'expected ' : '';
   const n = (x: number) => x.toLocaleString('en-IN');
+  if (s.band) return `about the top ${s.band}%`;
   if (s.rank) return `${pre}rank ${n(s.rank)}`;
   if (s.percentile) return `${pre}${s.percentile} percentile${exam === 'JEE Main' ? ` (about rank ${n(rankFromPercentile(s.percentile))})` : ''}`;
   if (s.score) return `${pre}score ${n(s.score)}`;

@@ -9,7 +9,7 @@ import { ensureColleges, loadExamOverview } from '../lib/live';
 import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
-import { TakingIt } from '../components/Prefs';
+import { ExamHere } from '../components/Counsellor';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
 import { useKept } from '../lib/visit';
 
@@ -125,7 +125,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
             {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
           </div>
         </div>
-        <TakingIt exam={exam} />
+        <ExamHere exam={exam} />
         {(facts.colleges || facts.hard || facts.takers) && (
           <Section title="What it gets you">
             <div className="card exam-facts">

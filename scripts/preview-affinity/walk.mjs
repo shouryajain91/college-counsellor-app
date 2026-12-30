@@ -65,36 +65,63 @@ await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(
     await back(); await page.waitForTimeout(500);
     if (!(await page.locator('.seg .on').filter({ hasText: 'For you' }).count())) bad(`${key}: Back does not land on the list`);
   }
-  if (key === 'neel') { // every place the app asks, each answered where it is asked
-    const likes = () => page.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v?.profile) return v.profile.likes ?? []; } catch { /* not JSON */ } } return null; });
-    await page.locator('.pref-card .pref-chip').filter({ hasText: 'Strong placements' }).click(); await page.waitForTimeout(400); await shot('5-picked');
+  const saved = () => page.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const v = JSON.parse(localStorage.getItem(k)); if (v?.profile) return v.profile; } catch { /* not JSON */ } } return null; });
+  row.counsellor = await text('.cn-card');
+  if (key === 'neel') { // every place the counsellor asks, each answered where it is asked
+    await page.locator('.cn-card .pref-chip').filter({ hasText: 'Strong placements' }).click(); await page.waitForTimeout(400); await shot('5-picked');
     if (!(await page.locator('.lean-row:not(.start-row) .lean-card').count())) bad('Picking what matters changed nothing');
-    await page.locator('.pref-card .btn-primary').click(); await page.waitForTimeout(300);
-    if (await page.locator('.pref-card').count()) bad('The card stays after Done');
+    await page.locator('.cn-card .btn-primary').click(); await page.waitForTimeout(300); row.thanks = await text('.cn-card'); await shot('5-thanks');
+    row.asked = [];
+    for (let i = 0; i < 7; i++) { // going on until the counsellor has nothing left to ask
+      const more = page.locator('.cn-card .btn-primary').filter({ hasText: 'Ask me another' });
+      if (!(await more.count())) break;
+      await more.click(); await page.waitForTimeout(300); const t = (await text('.cn-card'))[0]; row.asked.push(t);
+      await page.locator('.cn-card').scrollIntoViewIfNeeded(); await shot(`5-ask-${i + 1}`);
+      await page.locator('.cn-card .cn-choices .chip').nth(1).click(); await page.waitForTimeout(500); row.asked.push((await text('.cn-card'))[0]);
+      if (!(await page.locator('.seg').count())) bad(`Answering left the list: ${t}`);
+    }
+    if (row.asked.length < 6) bad(`Asked too little: ${row.asked.length / 2}`);
+    await shot('5-after-full', true);
+    await nav.filter({ hasText: 'Home' }).click(); await page.waitForTimeout(300); if (await page.locator('.cn-card').count()) bad('Asks again on Home the same day');
+    await nav.filter({ hasText: 'Colleges' }).click(); await page.waitForTimeout(300);
+    await page.locator('.lean-row .bucket-head .link').first().click(); await page.waitForTimeout(300); row.known = await text('.kn-item'); await shot('4-known', true);
+    await page.locator('.kn-item .btn').first().click(); await page.waitForTimeout(200); await shot('4-change');
+    await back(); await page.waitForTimeout(400);
+    const p = await saved(); row.saved = { knows: p.knows, heard: p.heard, likes: p.likes };
+    if (!p.knows?.budget?.conf) bad('How sure it is was not saved');
     await page.locator('.seg button').nth(1).click(); await page.locator('.search-box input').fill('Pune'); await page.waitForTimeout(1200); row.filter = await text('.pref-here'); await shot('6-explore');
-    await page.locator('.pref-here .pref-chip').first().click(); await page.waitForTimeout(300); row.toast = await text('.toast');
-    await page.locator('.row-card').nth(1).click(); await page.waitForTimeout(700); row.college = await text('.pref-here'); await page.locator('.pref-here').scrollIntoViewIfNeeded(); await shot('7-college');
-    await page.locator('.pref-here .pref-chip:not(.on)').first().click(); await page.waitForTimeout(300);
-    if (!(await page.locator('.cp-hero').count())) bad('Adding a preference left the college page');
+    await page.locator('.row-card').nth(1).click(); await page.waitForTimeout(700); if (!(await page.locator('.cp-hero').count())) bad('No college page');
     await back(); await page.waitForTimeout(400);
     if (await page.locator('.search-box input').inputValue() !== 'Pune') bad('Back lost the search');
-    row.likes = await likes(); if (row.likes?.length !== 3) bad(`Preferences saved wrongly: ${JSON.stringify(row.likes)}`);
+    if (/Pune/.test(JSON.stringify(await saved()))) bad('The search words were saved with the profile');
     await nav.filter({ hasText: 'Exams' }).click(); await page.locator('.search-box input').fill('VITEEE'); await page.waitForTimeout(300);
-    await page.locator('.exam-row').first().click(); await page.waitForTimeout(400); row.exam = await text('.pref-here'); await shot('8-exam');
-    await page.locator('.pref-here .btn-primary').click(); await page.waitForTimeout(400);
-    if (await page.locator('.pref-here').count()) bad('Still asks about VITEEE after yes');
-    await nav.filter({ hasText: 'Colleges' }).click().catch(() => {});
-    // Nothing about pages, searches or taps is written anywhere by this feature.
+    await page.locator('.exam-row').first().click(); await page.waitForTimeout(400); row.exam = await text('.cn-card'); await shot('8-exam');
+    if (row.exam.length) await page.locator('.cn-card .btn-primary').click(); else bad('No question on the VITEEE page');
+    await page.waitForTimeout(400);
+    if (await page.locator('.cn-card').count()) bad('Still asks about VITEEE after yes');
     row.stored = await page.evaluate(() => localStorage.getItem('college-counsellor:signals:v1'));
     if (/opens|searches|taps/.test(row.stored ?? '')) bad('Something viewed was stored');
     await page.selectOption('#pv', 'neel'); await page.waitForTimeout(400);
+  }
+  if (key === 'asha' || key === 'zoya') { // the college page: a question about its cost, then one about going above the range
+    await page.locator('.seg button').nth(1).click(); await page.locator('.search-box input').fill(key === 'asha' ? 'VIT Vellore' : 'Manipal Institute of Technology'); await page.waitForTimeout(500);
+    if (key === 'zoya') { const all = page.locator('button').filter({ hasText: /any budget|all fees|budget/i }); row.budgetButtons = await all.allInnerTexts(); }
+    if (await page.locator('.row-card').count()) {
+      await page.locator('.row-card').first().click(); await page.waitForTimeout(700); row.college = await text('.cn-card, .pref-here');
+      if (!row.college.length) bad(`${key}: nothing asked on the college page`);
+      await page.locator('.cn-card, .pref-here').first().scrollIntoViewIfNeeded(); await shot('7-college');
+      await page.locator('.cn-card .chip').first().click(); await page.waitForTimeout(300); row.collegeThanks = await text('.cn-card'); await shot('7-college-thanks');
+      if (!(await page.locator('.cp-hero').count())) bad('Answering left the college page');
+      await back(); await page.waitForTimeout(400);
+    } else row.college = 'not found';
+    await page.locator('.seg button').first().click(); await page.waitForTimeout(300); await shot('9-after', true);
   }
   if (key === 'kabir') { // the ask is answered in place
     await page.selectOption('#pv', 'kabir'); await page.locator('.pv-seg button').nth(1).click(); await page.waitForTimeout(400);
     if (await page.locator('.lean-ask').count()) { await page.locator('.lean-ask .btn-primary').click(); await page.waitForTimeout(400); row.toast = await text('.toast'); await shot('6-ask-added'); if (!(await page.locator('.seg').count())) bad('The ask left the page'); }
   }
   await page.locator('.pv-seg button').first().click(); await page.waitForTimeout(400);
-  if (await page.locator('.lean-row, .lean-ask, .pref-card').count()) bad(`${key}: something shows with the learning off`);
+  if (await page.locator('.lean-row, .lean-ask, .cn-card').count()) bad(`${key}: something shows with the learning off`);
   row.today = await text('.bucket-title h2'); await shot('0-today');
   await ctx.close();
 }));

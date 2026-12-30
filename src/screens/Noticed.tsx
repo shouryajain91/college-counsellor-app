@@ -1,35 +1,70 @@
-// "Your preferences": what the student added themselves, and what the lists take from their saves and chats, why, and the ways
-// to correct it or turn it off. Reached from the row it feeds, and from My profile.
+// "What I know about you": each preference in plain words, how sure the counsellor is of it and why, one tap to change or
+// clear it, and the ways to add more or turn it off. Reached from the row it feeds, and from My profile.
 import { useState } from 'react';
 import { Undo2 } from 'lucide-react';
+import { Choices, useKnown } from '../components/Counsellor';
 import { PrefPicker } from '../components/Prefs';
 import { Card, Empty, Section, TopBar, useNav } from '../components/ui';
 import { shortTitle } from '../lib/affinity';
-import { forgetChats, meAfterAll, notMe, setAffinityOff, useSignals } from '../lib/signals';
+import { answerQuestion } from '../lib/answer';
+import { FAIR, forgetTopic, questionOn, sureWord, SURE, type Topic } from '../lib/know';
+import { forgetChats, meAfterAll, notMe, setAffinityOff } from '../lib/signals';
 import { useStore } from '../lib/store';
-import { useAffinity } from '../lib/useAffinity';
+
+const ORDER: Topic[] = ['score', 'budget', 'place', 'goal', 'branch', 'kind'];
+const NAME: Record<Topic, string> = { score: 'your score', budget: 'the fees that suit you', place: 'where you want to study', goal: 'your plans after college', branch: 'the course you want', kind: 'the kind of college you like' };
 
 export function Noticed() {
   const nav = useNav();
-  const p = useStore((x) => x.profile)!;
   const linked = useStore((x) => x.chatLinked === true);
-  const sig = useSignals();
-  const leanings = useAffinity().leanings.filter((l) => !l.liked);
-  const [sure, setSure] = useState(false);
+  const { s, sig, lean, u } = useKnown();
+  const p = s.profile!, leanings = lean.leanings.filter((l) => !l.liked && !l.told);
+  const [forget, setForget] = useState(false), [edit, setEdit] = useState<Topic | null>(null);
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+  const known = ORDER.filter((t) => u[t].line), open = ORDER.filter((t) => !u[t].line && questionOn(t, s, u, lean.matches));
+  const form = (t: Topic) => {
+    const q = questionOn(t, s, u, lean.matches);
+    return q && edit === t ? <Choices list={q.choices} onPick={(a) => { nav.toast(answerQuestion(q, a)); setEdit(null); }} /> : null;
+  };
   return (
     <>
-      <TopBar title="Your preferences" back sub="What comes first in your lists" />
+      <TopBar title="What I know about you" back sub="I use this to pick colleges and exams for you" />
       <div className="page">
-        <Section title="You choose"><Card className="lean-intro"><p>Tap to add or take off. Matching colleges come first in For you. Your chances stay the same.</p><PrefPicker p={p} /></Card></Section>
+        {sig.off ? <Empty>This is off. Your lists are in the usual order.</Empty> : (
+          <>
+            {known.length > 0 && <div className="lean-list">
+              {known.map((t) => {
+                const k = u[t], typed = t === 'score' && !Object.values(p.scores).some((x) => x.band);
+                return (
+                  <div className="lean-item kn-item" key={t}>
+                    <div className="lean-top"><strong>{k.line}</strong><span className={`lean-much${k.conf >= SURE ? ' on' : ''}`}>{sureWord(k.conf)}</span></div>
+                    <div className="lean-bar" role="img" aria-label={`${sureWord(k.conf)}, ${Math.round(k.conf * 100)} out of 100`}><i style={{ width: `${Math.round(k.conf * 100)}%` }} /></div>
+                    <p>{k.why.join('. ')}.</p>
+                    {form(t) ?? (typed ? null : <div className="kn-btns">
+                      {questionOn(t, s, u, lean.matches) && <button className="btn btn-soft btn-sm" onClick={() => setEdit(t)}>{k.conf < FAIR ? 'Tell me' : 'Change'}</button>}
+                      <button className="link small" onClick={() => { forgetTopic(t); lean.leanings.filter((l) => !l.liked && !l.told && (t === 'place' ? /^state:/ : t === 'kind' ? /^(run|kind):/ : t === 'branch' ? /^branch:/ : t === 'budget' ? /^fee:/ : /^jobs:/).test(l.key)).forEach((l) => notMe(l.key)); nav.toast('Okay, I have cleared that'); }}>That's not right</button>
+                    </div>)}
+                  </div>
+                );
+              })}
+            </div>}
+            {open.length > 0 && (
+              <Section title="I don't know yet">
+                <div className="lean-list">
+                  {open.map((t) => <div className="lean-item kn-item kn-none" key={t}><div className="lean-top"><strong>{cap(NAME[t])}</strong>{edit !== t && <button className="btn btn-soft btn-sm" onClick={() => setEdit(t)}>Tell me</button>}</div>{form(t)}</div>)}
+                </div>
+              </Section>
+            )}
+          </>
+        )}
+        <Section title="What you like"><Card className="lean-intro"><p>Tap to add or take off. These colleges come first in your lists. Your chances stay the same.</p><PrefPicker p={p} /></Card></Section>
 
-        {sig.off ? <Empty>This is off. Your lists are in the usual order.</Empty> : leanings.length > 0 && (
+        {!sig.off && leanings.length > 0 && (
           <Section title="You also seem to like">
             <div className="lean-list">
               {leanings.map((l) => (
                 <div className="lean-item" key={l.key}>
-                  <div className="lean-top"><strong>{l.title}</strong><span className={`lean-much${l.strong ? ' on' : ''}`}>{l.strong ? 'A lot' : 'A little'}</span></div>
-                  <div className="lean-bar" aria-hidden><i style={{ width: `${Math.round(Math.min(1, 0.15 + l.score) * 100)}%` }} /></div>
+                  <div className="lean-top"><strong>{l.title}</strong></div>
                   <ul>{l.because.map((b) => <li key={b}>{b}</li>)}</ul>
                   <button className="btn btn-soft btn-sm" onClick={() => { notMe(l.key); nav.toast('Taken off. Your lists are updated'); }}>That's not me</button>
                 </div>
@@ -46,10 +81,10 @@ export function Noticed() {
 
         <Section title="How it works">
           <Card>
-            <p className="small">It also looks at the colleges you save, follow and compare, your budget and plans after college, and what you ask the counsellor{linked ? ', in the app and on WhatsApp' : ''}. We don't record the pages you open, your searches or your taps. Your category, family income, marks and scholarship answers are never used to guess what you like.</p>
+            <p className="small">I go by what you tell me, the colleges you save, follow and compare, the latest filters you pick, and what you ask the counsellor{linked ? ', in the app and on WhatsApp' : ''}. Once I'm sure of something, I stop asking about it. I don't keep a record of the pages you open, your searches or your taps. Your category, family income, marks and scholarship answers are never used to guess what you like.</p>
             <label className="toggle"><span>Use this to sort my lists</span><input type="checkbox" checked={!sig.off} onChange={(e) => setAffinityOff(!e.target.checked)} /></label>
           </Card>
-          <button className="link small" onClick={() => { if (!sure) { setSure(true); return; } forgetChats(); setSure(false); nav.toast('Forgotten. Your saved colleges and preferences still count'); }}>{sure ? 'Tap again to forget it' : 'Forget what I said in chats'}</button>
+          <button className="link small" onClick={() => { if (!forget) { setForget(true); return; } forgetChats(); setForget(false); nav.toast('Forgotten. Your saved colleges and answers still count'); }}>{forget ? 'Tap again to forget it' : 'Forget what I said in chats'}</button>
         </Section>
       </div>
     </>

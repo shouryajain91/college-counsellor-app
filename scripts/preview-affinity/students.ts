@@ -8,7 +8,7 @@ const twin: Profile = { name: '', stream: 'Engineering', classLevel: '12', homeS
 const me = (id: string, text: string, d: number, via?: 'whatsapp' | 'web'): ChatMsg => ({ id, from: 'me', text, at: day(d), ...(via ? { via } : {}) });
 export interface Student { key: string; group: 'Just signed up' | 'After some use'; pick: string; did: string; profile: Profile; list?: number[]; compare?: number[]; chat?: ChatMsg[]; server?: ChatMsg[]; linked?: boolean }
 export const STUDENTS: Student[] = [
-  { key: 'neel', group: 'Just signed up', pick: 'Neel: Delhi, JEE Main and BITSAT', did: 'Only signed up. Tap what matters to him, or open a college, an exam or a filter to see where the app asks',
+  { key: 'neel', group: 'Just signed up', pick: 'Neel: Delhi, JEE Main and BITSAT', did: 'Only signed up. Answer the counsellor under his first list, then open a college or an exam to see what it asks there',
     profile: { ...twin, name: 'Neel', scores: exams('JEE Main', 'BITSAT') } },
   { key: 'asha', group: 'Just signed up', pick: 'Asha: Tamil Nadu, JEE Main, TNEA and VITEEE', did: 'Only signed up. Different state and exams, so a different first list',
     profile: { ...twin, name: 'Asha', homeState: 'Tamil Nadu', gender: 'female', scores: exams('JEE Main', 'TNEA', 'VITEEE') } },

@@ -32,9 +32,9 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
   {
     title: 'Lists sorted for you',
     lines: [
-      'To decide which colleges to show first, the app uses the preferences you add yourself, such as a state, a kind of college or lower fees, and your home state, category and exams. It also looks at the colleges you save, follow, compare, add to your choice list or apply to, at your budget and plans after college, and at the places, kinds of college and branches you ask the counsellor about. WhatsApp and website chats count only after you confirm your number. Your category, family income, marks and scholarship answers are never used to guess what you like.',
-      'The app does not keep a record of the pages you open, your searches or what you tap. It only remembers your last screen, search and filters on this phone, so you can carry on where you were.',
-      'The preferences you add are saved with your profile. The rest is worked out on your phone and stays there. See it, change it or turn it off in My profile, under “Your preferences”.',
+      'To decide which colleges and exams to show first, and what to ask you, the app uses your answers to the counsellor\u2019s questions (such as a rough range of fees or which states you are open to), the preferences you add, and your home state, category and exams. It also looks at the colleges you save, follow, compare, add to your choice list or apply to, the latest state, kind and sorting you pick on Explore, your budget and plans after college, and the places, kinds of college, fees and branches you ask the counsellor about. WhatsApp and website chats count only after you confirm your number. Your category, family income, marks and scholarship answers are never used to guess what you like.',
+      'For each preference the app keeps what it understood and how sure it is, so it can stop asking once it is sure. It does not keep a record of the pages you open, your searches or what you tap. Your last screen, search and filters stay on this phone, so you can carry on where you were.',
+      'Your answers, the preferences you add, the latest filters and what the app understood from them are saved with your profile. See them, change them or turn this off in My profile, under \u201cWhat I know about you\u201d.',
     ],
   },
   {

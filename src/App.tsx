@@ -31,6 +31,7 @@ import { Saved } from './screens/Saved';
 import { Similar } from './screens/Similar';
 import { Compare } from './screens/Compare';
 import { DomicileCheck } from './screens/DomicileCheck';
+import { KeepKnown } from './components/Counsellor';
 import { Noticed } from './screens/Noticed';
 import { Choices } from './screens/Choices';
 import { PrepMock } from './screens/prep/PrepMock';
@@ -348,6 +349,7 @@ export default function App() {
 
   return (
     <NavContext.Provider value={navNow}>
+      <KeepKnown />
       <div className="app">
         {body}
         {toast && <div className="toast" role="status">{toast}</div>}

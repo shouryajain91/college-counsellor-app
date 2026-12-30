@@ -2,6 +2,7 @@
 // reason, worked out from their sign-up answers alone (Shourya, 30 Dec 2026: "For just signed up too we need to have
 // something personalized .. otherwise it looks very vanilla lists"). Two students with a different state, category or
 // exams get a different row. Once there is a score, the matches say more than this, so it stops.
+import { tooDear, tooFar } from './affinity';
 import { clustersOf } from './clusters';
 import { cutoffsByCollege, dataVersion, routeByName } from './data';
 import { fmtNum } from './format';
@@ -41,7 +42,7 @@ export function starterFor(p: Profile, skip = new Set<number>(), max = 8): Start
 function build(p: Profile, skip: Set<number>, max: number): Start[] {
   if (hasAnyScore(p)) return [];
   const stream = streamOf(p), homes = homeStates(p), mine = Object.keys(p.scores), no = new Set(p.notTaking ?? []);
-  const pool = streamPool(stream).filter((c) => !skip.has(c.id) && (!p.budgetLakh || c.fee4yLakh == null || c.fee4yLakh <= p.budgetLakh)
+  const pool = streamPool(stream).filter((c) => !skip.has(c.id) && (c.fee4yLakh == null || !tooDear(c, p)) && !tooFar(c, p)
     && (!examsForCollege(c.id).length || examsForCollege(c.id).some((e) => !no.has(e)))).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream));
   const takes = (c: College) => { const ex = examsForCollege(c.id); return !ex.length || ex.some((e) => mine.includes(e)); };
   const home = pool.filter((c) => homes.includes(c.state)), edge: Start[] = [], state: Start[] = [];

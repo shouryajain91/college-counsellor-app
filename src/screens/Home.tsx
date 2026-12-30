@@ -30,6 +30,8 @@ import { homeTasks, type HomeTask } from '../lib/hometasks';
 import type { ReactNode } from 'react';
 import { ProgressCheck } from '../components/ProgressCheck';
 import { SharpenCard } from '../components/SharpenCard';
+import { CounsellorCard } from '../components/Counsellor';
+import { laterAsk } from '../lib/start';
 import { hello } from '../lib/start';
 
 export function Home() {
@@ -110,7 +112,7 @@ export function Home() {
         )}
 
         <ProgressCheck />
-        <SharpenCard place="home" />
+        {off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <CounsellorCard />}
 
         <Section title="What do you want to do?">
           <div className="tasks">
