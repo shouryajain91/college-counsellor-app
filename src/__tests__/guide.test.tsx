@@ -149,10 +149,10 @@ describe('what worries them', () => {
   });
   it('gets an answer at every college, and never an empty one', () => {
     as(); const p = getState().profile!, x = ctx();
-    for (const c of data.colleges.slice(0, 120)) for (const k of ['fees', 'in', 'far', 'jobs', 'trust', 'family'] as const) {
-      const e = ease(k, p, c, { u: x.u, schemes: 1, ...collegeGuide(c, x).tips });
+    for (const c of data.colleges.slice(0, 120)) { const tips = collegeGuide(c, x).tips; for (const k of ['fees', 'in', 'far', 'jobs', 'trust', 'family'] as const) {
+      const e = ease(k, p, c, { u: x.u, schemes: 1, ...tips });
       expect(e.lines.length).toBeGreaterThan(0); expect(`${e.head} ${e.lines.join(' ')}`).not.toMatch(/undefined|NaN|null/);
-    }
+    } }
   });
   it('that stays open brings up a college that is better on just that, and the next college answers it first', () => {
     const c = [...data.colleges].filter((x) => x.fee4yLakh != null && x.feeConf !== 'estimate').sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[3];
