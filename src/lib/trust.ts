@@ -59,15 +59,20 @@ export function useTrust(id: number): Trust {
 const TYPE: Partial<Record<Stream, RegExp>> = {
   Engineering: /engineer|b\.?tech|b\.?e\b/i, Medical: /medic|mbbs|health/i, Law: /law/i, Design: /design/i, Commerce: /commerce|management|bba/i, Sciences: /scien/i,
 };
+const PG = /^\s*(?:M\.?\s?(?:Tech|Sc|A|Com|Des|Arch|Pharm|Plan|S|D|Ch|Phil)\b|MBA|MCA|MBBS? ?PG|LL\.?M|Ph\.?\s?D|PG|Post ?graduate|Diploma|Certificate|D\.? ?Pharm)/i;
 /** Fees filed under the student's own stream. Another stream's fee is never shown as theirs. */
 export function feesFor(t: Trust, stream: Stream): FeeRow[] {
   const re = TYPE[stream];
-  const own = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : t.fees;
+  const all = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : t.fees;
+  // bachelor's courses, when there are any: a master's or diploma fee must not stand for what a class 12 student pays
+  const ug = all.filter((f) => !PG.test(f.courses)), own = ug.length ? ug : all;
   // the newest year only, when the college has given more than one
   const y = (f: FeeRow) => Number(f.year?.slice(0, 4)) || 0, top = Math.max(0, ...own.map(y));
   return own.filter((f) => y(f) === top);
 }
-const everyone = (f: FeeRow) => !f.quota || /^(all|general|any)$/i.test(f.quota);
+/** A fee an Indian student on an ordinary seat pays, whatever words the college used for that. */
+const everyone = (f: FeeRow) => !f.quota || /^(?:all|any|general|ur|regular|regular seats|indian (?:students|nationals)|(?:all|general) \((?:resident )?indians?(?: students)?\)|general category|general \/ obc \/ ews(?: \/ sc \/ st)?|general and sc \/ st)$/i.test(f.quota.trim());
+const abroad = (seat: string) => /nri|foreign|international|oci|pio|saarc|sponsored/i.test(seat) && !/non-sponsored/i.test(seat);
 /** Course totals that differ by course, for every quota: "₹16.61 to 19.01 lakh". */
 export function feeRange(t: Trust, stream: Stream): { low: FeeRow; high: FeeRow } | null {
   const own = feesFor(t, stream);
@@ -81,13 +86,13 @@ export function feeBySeat(t: Trust, stream: Stream): { seat: string; total: numb
   if (own.length < 2 || own.every(everyone)) return [];
   const by = new Map<string, { seat: string; total: number | null; first: number | null; years: number | null; from: boolean }>();
   for (const f of own) {
-    const k = everyone(f) ? 'Everyone' : f.quota!.replace(/^management$/i, 'management seats').replace(/^government\b/i, 'government seats');
+    const k = everyone(f) ? 'General seats' : f.quota!.replace(/^management$/i, 'management seats').replace(/^government\b/i, 'government seats');
     const row = { seat: k.charAt(0).toUpperCase() + k.slice(1), total: f.total, first: f.first ?? f.tuition, years: f.years, from: false }, had = by.get(k);
     const pay = (x: { total: number | null; first: number | null }) => x.total ?? x.first ?? 0;
     // several fees for one kind of seat: show where they start
     if (!had) by.set(k, row); else if (pay(row) !== pay(had)) by.set(k, { ...(pay(row) < pay(had) ? row : had), from: true });
   }
-  return [...by.values()];
+  return [...by.values()].sort((a, b) => Number(b.seat === 'General seats') - Number(a.seat === 'General seats') || Number(abroad(a.seat)) - Number(abroad(b.seat)));
 }
 /** One fee that answers for the whole stream here: a single row, for every quota, with its course total. */
 export function mainFee(t: Trust, stream: Stream): FeeRow | null {

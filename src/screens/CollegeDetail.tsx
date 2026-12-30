@@ -33,7 +33,7 @@ import { collegeStanding } from '../lib/standing';
 import type { Cutoff, Profile } from '../lib/types';
 import { ScoreSheet } from './ScoreSheet';
 import { Answer, CanTrust, Cost, FeeParts, GetIn, More, NeedRank, NextSteps, Say, SubHead, Worth } from '../components/CollegeAnswers';
-import { feesFor, pricedWith, useTrust } from '../lib/trust';
+import { pricedWith, useTrust } from '../lib/trust';
 import { CostAfterAid, costLine } from '../components/CostAfterAid';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { costAfterAid } from '../lib/aid';
@@ -278,7 +278,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         <div className="cp-panel" hidden={tab !== 'fees'}>
           <FeeParts trust={trust} stream={stream} />
           {/* With each part listed above, a second total from elsewhere would only disagree with it. */}
-          {fees.length > 0 && !feesFor(trust, stream).length && <Card className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card>}
+          {fees.length > 0 && priced === c && <Card className="facts-card">{fees.map(([k, v]) => <div key={k} className="fact-row"><small className="muted">{k}</small><span>{v}</span></div>)}</Card>}
           <p className="fine">Fees change each year. The college's fee notice for your year has the final figure.</p>
           {(schemes.length > 0 || aidCount > 0) && (
             <Section title="Scholarships">
