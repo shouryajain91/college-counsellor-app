@@ -28,14 +28,17 @@ export function bestInBranch(row: Cutoff, p: Profile, branch: string, mine: numb
   const c = courses.filter((x) => inBranch(x.n, streamOf(p), branch) && passes(unit, mine, x.v)).sort((x, y) => (unit === 'rank' ? x.v - y.v : y.v - x.v))[0];
   return c ? { name: courseLabel(c.n, false), v: c.v } : null;
 }
+/** Without the closing ranks: the page above may show another category or branch, and two numbers would not agree. */
+export const brief = (s: string) => s.split(/(?<=\.) (?=[A-Z])/).filter((x) => !/^(Through|Both are|Last year) /.test(x)).join(' ');
 const place = (c: College, p: Profile) => { const n = nirfOf(c.id, streamOf(p))?.badge; return n ? `${n}. ` : ''; };
 
-export function betterFits(p: Profile, c: College | null, pred: Prediction | null, matches: Prediction[], opts: { cheaper?: boolean; max?: number } = {}): Fit[] {
+export function betterFits(p: Profile, c: College | null, matches: Prediction[], opts: { cheaper?: boolean; max?: number } = {}): Fit[] {
   const stream = streamOf(p), max = opts.max ?? 3, rank = (x: College) => nirfSortKey(x.id, stream), branch = p.branches.find((b) => b !== 'Any'), homes = homeStates(p);
   const ok = (x: College) => x.id !== c?.id && !tooFar(x, p) && !tooDear(x, p) && (!opts.cheaper || (x.fee4yLakh != null && x.feeConf !== 'estimate' && !overBy(x, p) && x.fee4yLakh < (c?.fee4yLakh ?? 999)));
   // Close to home and close to this one first, then by standing.
   const near = (x: College) => rank(x) - (x.state === c?.state ? 40 : 0) - (homes.includes(x.state) ? 40 : 0);
-  if ((pred || !c) && matches.length) {
+  // Their own number decides whenever there is one, also when this college takes another exam.
+  if (matches.length) {
     const out: Fit[] = [];
     for (const m of matches.filter((x) => ok(x.college) && !x.estimated && x.anyChance !== 'Unlikely').sort((a, b) => near(a.college) - near(b.college)).slice(0, 120)) {
       const row = rowOf(m); if (!row) continue;
@@ -54,7 +57,7 @@ export function betterFits(p: Profile, c: College | null, pred: Prediction | nul
     if (opts.cheaper) { out.push({ c: x, why: `${place(x, p)}It costs ${feeWords(x.fee4yLakh!)}, which is inside what suits you.` }); if (out.length === max) break; continue; }
     const v = collegeVersus(p, x.id, c.id);
     if (!v || v.examOnly || v.dir >= 0) continue;
-    out.push({ c: x, why: `${v.head}. ${v.why}` });
+    out.push({ c: x, why: brief(`${v.head}. ${v.why}`) });
     if (out.length === max) break;
   }
   return out;
