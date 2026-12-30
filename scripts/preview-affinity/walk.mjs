@@ -104,6 +104,7 @@ await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(
     await page.selectOption('#pv', 'neel'); await page.waitForTimeout(400);
   }
   if (key === 'asha' || key === 'zoya') { // the college page: a question about its cost, then one about going above the range
+    await page.locator('.pv-seg button').first().click(); await page.locator('.pv-seg button').nth(1).click(); await page.waitForTimeout(400); // as they started
     await page.locator('.seg button').nth(1).click(); await page.locator('.search-box input').fill(key === 'asha' ? 'VIT Vellore' : 'Manipal Institute of Technology'); await page.waitForTimeout(500);
     if (key === 'zoya') { await page.locator('button').filter({ hasText: 'Show colleges above my budget' }).click(); await page.waitForTimeout(400); }
     if (await page.locator('.row-card').count()) {

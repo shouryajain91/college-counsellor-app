@@ -213,7 +213,7 @@ describe('the screens', () => {
   it('shows why and what was taken off', () => {
     setState(() => state({ shortlist: KARNATAKA }));
     const h = html(<Noticed />);
-    expect(h).toContain('Colleges in Karnataka');
+    expect(h).toMatch(/You like Karnataka[\s\S]*(Still a guess|Fairly sure)/);
     expect(h).toContain('You saved');
     setSignals((s) => ({ ...s, not: ['state:Karnataka'] }));
     expect(html(<Noticed />)).toMatch(/You took off[\s\S]*Karnataka/);
