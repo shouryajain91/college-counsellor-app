@@ -50,6 +50,12 @@ export function examIdeas(p: Profile): { exam: string; c?: College; n: number }[
   return [...own.map((exam) => ({ exam, n: n(exam) })), ...w.map((x) => ({ exam: x.exam, c: x.c, n: n(x.exam) }))].slice(0, 3);
 }
 
+/** Within what they told us, going by a fee we know. An estimate isn't enough to send them after a new exam, except at a government college. */
+const feesFit = (c: College, p: Profile) => {
+  const known = c.fee4yLakh != null && c.feeConf !== 'estimate', limit = p.knows?.feesOk ?? p.budgetLakh;
+  return !limit || (known ? !tooDear(c, p) : c.kind !== 'Private' && runByGovt(c));
+};
+
 export interface Worth { c: College; exam: string; why: string }
 let last: { on: unknown[]; out: Worth[] } | null = null;
 /** The best college behind each such exam, the most sensible exam first. fit: how well a college matches what they like, 0 to 1. */
@@ -70,7 +76,7 @@ export function worthFor(p: Profile, skip = new Set<number>(), fit?: (c: College
   for (const e of exams) {
     const own = !!stateOfExam(e), rank = (c: College) => nirfSortKey(c.id, stream);
     const value = (c: College) => (rank(c) < 999 ? Math.max(0, 120 - rank(c)) : 0) + (own ? 200 : 0) + 50 * (fit?.(c) ?? 0) - (overBy(c, p) ? 25 : 0);
-    const good = (by.get(e) ?? []).filter((c) => c && !skip.has(c.id) && !tooFar(c, p) && (!tooDear(c, p) || (c.fee4yLakh == null && c.kind !== 'Private' && runByGovt(c))) && rank(c) <= (own ? 300 : 100)).sort((a, b) => value(b) - value(a));
+    const good = (by.get(e) ?? []).filter((c) => c && !skip.has(c.id) && !tooFar(c, p) && feesFit(c, p) && rank(c) <= (own ? 300 : 100)).sort((a, b) => value(b) - value(a));
     // One they can't reach yet. Their own state's exam still counts when all its good colleges also take an exam they picked.
     const best = good.find((c) => !reach.has(c.id)) ?? (own ? good[0] : undefined);
     if (!best) continue;
