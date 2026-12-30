@@ -90,6 +90,7 @@ walk('Back and links', async () => { // 1 and 2
   check('Back finds the spot in the list', near(await y(), left), { left, now: await y() });
   await page.locator('main input[type=search]').fill('jee main'); await wait(300);
   await page.locator('.exam-row').first().click(); await wait();
+  while (await page.locator('.ca-fold.shut').count()) await page.locator('.ca-fold.shut').first().click(); // the sections open on a tap
   await page.locator('button', { hasText: 'My colleges' }).click(); await wait();
   check('"My colleges" opens Colleges at the top', (await title()) === 'Colleges' && (await y()) === 0, [await title(), await y()]);
   check('a tab opened by a link has a Back arrow', await page.locator('main .topbar button[aria-label="Back"]').count() === 1);
