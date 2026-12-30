@@ -1562,3 +1562,7 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .aid-sheet-study { padding-top: 5px; } 
 .affil-row { position: relative; text-align: left; background: none; border: 0; padding-right: 22px; width: 100%; font: inherit; color: inherit; cursor: pointer; }
 .affil-row .affil-go { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--faint); }
+
+/* the WhatsApp check: a sheen like the app's other highlighted cards */
+.chat-link { background: linear-gradient(135deg, #d3f5e2 0%, #ecfbf3 45%, #e3f0fd 100%); border: 1px solid #bfe8d2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 6px 16px rgba(24, 144, 105, .1); }
+.chat-link .btn-primary { background: linear-gradient(135deg, #1fae7c, #12805c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 10px rgba(18, 128, 92, .25); }
