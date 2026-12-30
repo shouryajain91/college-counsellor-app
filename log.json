@@ -1,0 +1,461 @@
+{
+ "errors": [],
+ "log": {
+  "ms tara today": [
+   127,
+   120,
+   128
+  ],
+  "ms tara learning": [
+   232,
+   195,
+   246
+  ],
+  "ms zoya today": [
+   232,
+   209,
+   218
+  ],
+  "ms zoya learning": [
+   262,
+   254,
+   254
+  ],
+  "neel": {
+   "sub": [
+    "I picked these from your state, category and exams."
+   ],
+   "cards": [
+    "Last computer science seat in 2026: rank 16,291 for Delhi students, 7,148 for others > DTU ",
+    "NIRF Engineering #14. Takes SRMJEEE, worth adding > S.R.M. Institute of Science and Technology ",
+    "Takes BITSAT, which you picked > BITS Pilani ",
+    "Just outside Delhi, about 32 km away > Amity University, Gautam Budh Nagar ",
+    "NIRF ranked, and in Delhi > Jamia Millia Islamia ",
+    "Last seat in 2026: rank 49,092 for Delhi students, 25,371 for others > IIIT Delhi ",
+    "NIRF Engineering #16. Takes VITEEE, worth adding > VIT Vellore ",
+    "Just outside Delhi, about 46 km away > NIFTEM "
+   ],
+   "ask": [],
+   "groups": [
+    "Good places to start, Neel",
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ],
+   "counsellor": [
+    "Your counsellor Hi Neel. I'd like to find colleges that suit you, not just the famous ones. What matters most to you? Stay in Delhi Lower fees Strong placements Government colleges NITs IITs + Another state Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Karnataka Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Odisha Pondicherry Punjab Rajasthan Sikkim Tamil Nadu Telangana Tripura Uttar Pradesh Uttarakhand West Bengal Not now"
+   ],
+   "thanks": [
+    "Thanks, that helps. My picks for you now start from there. Ask me another Enough for today"
+   ],
+   "asked": [
+    "Your counsellor Colleges on your list cost from ₹8 lakh to ₹23 lakh for the whole course. Roughly, what would suit your family? Up to ₹5 lakh ₹5 to 10 lakh ₹10 to 20 lakh Fees are not a worry Not sure yet Not now",
+    "Thanks, that helps. 7 colleges are new at the top of your list. Ask me another Enough for today",
+    "Your counsellor Many good colleges for you are outside Delhi. Can I suggest those too? Yes, any state Only nearby states No, keep me in Delhi Not now",
+    "Thanks, that helps. 6 colleges are new at the top of your list. Ask me another Enough for today",
+    "Your counsellor I can then show colleges in your reach. A rough idea is enough, and you can change it any time. Where do you see yourself in JEE Main? Top 1% Top 3% Top 10% Top 25% Too early to say Not now",
+    "Thanks. 460 colleges look within your reach. They are below, best chances first. Ask me another Enough for today",
+    "Your counsellor Seats in some courses go much earlier than in others. Is there one you would like me to focus on? Computer Science (CSE) Electronics and Communication (ECE) Mechanical Biotechnology and Biomedical Not decided Not now",
+    "Thanks, that helps. One college is new at the top of your list. Ask me another Enough for today",
+    "Your counsellor NITs and some other colleges keep seats for students who finish class 12 in the state. Is your class 11 and 12 school in Delhi? Yes, in Delhi No, in another state Not now",
+    "Thanks, that helps. I will keep it in mind. Ask me another Enough for today",
+    "Your counsellor Colleges are strong at different things. What should I look for: what comes after college for you? Good placements and a job MBA later MS or study abroad Research or PhD Not sure yet Not now",
+    "Thanks, that helps. I will keep it in mind. Okay"
+   ],
+   "known": [
+    "You expect to be in the top 3% in JEE Main Fairly sure Your own rough guess for JEE Main. Change That's not right",
+    "Fees up to about ₹10 lakh suit you Sure You told me: ₹5 to 10 lakh. Change That's not right",
+    "Delhi and the states around it suit you Sure You told me nearby states are fine, not further. Change That's not right",
+    "After college: MBA later Sure You told me: MBA later. You asked for strong placements. Change That's not right",
+    "You want Electronics and Communication (ECE) Sure You picked Electronics and Communication (ECE). Change That's not right"
+   ],
+   "saved": {
+    "knows": {
+     "budget": {
+      "conf": 0.75,
+      "line": "Fees up to about ₹10 lakh suit you"
+     },
+     "place": {
+      "conf": 0.75,
+      "line": "Delhi and the states around it suit you"
+     },
+     "goal": {
+      "conf": 0.94,
+      "line": "After college: MBA later"
+     },
+     "branch": {
+      "conf": 0.9,
+      "line": "You want Electronics and Communication (ECE)"
+     },
+     "score": {
+      "conf": 0.55,
+      "line": "You expect to be in the top 3% in JEE Main"
+     },
+     "feesOk": 10,
+     "feesStretch": 12.5,
+     "scope": "near"
+    },
+    "heard": [
+     {
+      "t": "budget",
+      "a": "10",
+      "at": "2026-12-30T13:13:38.143Z"
+     },
+     {
+      "t": "place",
+      "a": "near",
+      "at": "2026-12-30T13:13:39.803Z"
+     },
+     {
+      "t": "school",
+      "a": "yes",
+      "at": "2026-12-30T13:13:44.542Z"
+     }
+    ],
+    "likes": [
+     "jobs:high"
+    ]
+   },
+   "filter": [
+    "Can I keep this in mind for you? Tap to say yes, and I will put these first. Maharashtra"
+   ],
+   "exam": [
+    "VITEEE can get you into VIT Vellore. Forms close 31 Mar 2027, expected. Should I add VITEEE to your plan? Yes, add it I'm not taking it"
+   ],
+   "stored": "{\"v\":1,\"not\":[],\"rest\":{\"ask:any\":\"2026-12-31\"},\"off\":false}",
+   "today": [
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ]
+  },
+  "kabir": {
+   "sub": [
+    "I picked these because you seem to like Karnataka.",
+    "I picked these from your state, category and exams."
+   ],
+   "cards": [
+    "In Karnataka > IIIT Bangalore ",
+    "In Karnataka > NIT Surathkal ",
+    "In Karnataka > IIT Dharwad ",
+    "In Karnataka > Christ University ",
+    "In Karnataka > PES University ",
+    "In Karnataka > Jain University, Bangalore ",
+    "In Karnataka > R.V. College of Engineering ",
+    "Different from the rest, and worth a look > IIIT Hyderabad ",
+    "Last computer science seat in 2026: rank 16,291 for Delhi students, 7,148 for others > DTU ",
+    "NIRF Engineering #11. Takes BITSAT, worth adding > BITS Pilani ",
+    "Just outside Delhi, about 32 km away > Amity University, Gautam Budh Nagar ",
+    "NIRF ranked, and in Delhi > Jamia Millia Islamia ",
+    "Last seat in 2026: rank 49,092 for Delhi students, 25,371 for others > IIIT Delhi ",
+    "NIRF Engineering #14. Takes SRMJEEE, worth adding > S.R.M. Institute of Science and Technology ",
+    "Just outside Delhi, about 46 km away > NIFTEM ",
+    "Last computer science seat in 2026: rank 10,936 for Delhi students, 8,669 for others > NIT Delhi "
+   ],
+   "ask": [
+    "Your counsellor You like M. S. Ramaiah Institute of Technology and B.M.S. College of Engineering, and they take COMEDK. Forms close 16 Mar 2027, expected. Should I add COMEDK to your plan? Add COMEDK I'm not taking it Not now"
+   ],
+   "groups": [
+    "My picks for you",
+    "Good places to start, Kabir",
+    "Top in Karnataka 243",
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ],
+   "noticed": [
+    "Fees around ₹28 lakh may suit you Still a guess You saved 2 colleges of up to ₹28.42 lakh. Tell me That's not right",
+    "You like Karnataka Still a guess You saved MIT Manipal and M. S. Ramaiah Institute of Technology. You compared B.M.S. College of Engineering. You asked the counsellor about Karnataka, twice. Tell me That's not right",
+    "You may want Computer Science (CSE) Still a guess You asked the counsellor about Computer Science (CSE), twice. Tell me That's not right",
+    "Your score Tell me",
+    "Your plans after college Tell me"
+   ],
+   "likes": [],
+   "counsellor": [
+    "Your counsellor You like M. S. Ramaiah Institute of Technology and B.M.S. College of Engineering, and they take COMEDK. Forms close 16 Mar 2027, expected. Should I add COMEDK to your plan? Add COMEDK I'm not taking it Not now"
+   ],
+   "toast": [
+    "Added COMEDK. You will get its alerts."
+   ],
+   "today": [
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ]
+  },
+  "rohan": {
+   "sub": [
+    "I picked these from your state, category and exams."
+   ],
+   "cards": [
+    "Last computer science seat in 2026: rank 4,580 for OBC students from Odisha, 1,231 for others > NIT Rourkela ",
+    "NIRF Engineering 201-300, in Odisha. Takes OJEE, worth adding > College of Engineering & Technology, Bhubaneswar ",
+    "Keeps seats for Odisha students > Institute of Chemical Technology, Mumbai: Indian Oil Odisha Campus, Bhubaneswar ",
+    "NIRF ranked, and in Odisha > Siksha 'O' Anusandhan ",
+    "NIRF Engineering #11. Takes BITSAT, worth adding > BITS Pilani ",
+    "NIRF ranked, and in Odisha > Kalinga Institute of Industrial Technology ",
+    "Among the best ranked that take JEE Main > NIT Tiruchirappalli ",
+    "Among the best ranked that take JEE Main > NIT Surathkal "
+   ],
+   "ask": [],
+   "groups": [
+    "Good places to start, Rohan",
+    "Top in Odisha 86",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ],
+   "counsellor": [
+    "Your counsellor Hi Rohan. I'd like to find colleges that suit you, not just the famous ones. What matters most to you? Stay in Odisha Lower fees Strong placements Government colleges NITs IITs + Another state Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Delhi Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Karnataka Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Pondicherry Punjab Rajasthan Sikkim Tamil Nadu Telangana Tripura Uttar Pradesh Uttarakhand West Bengal Not now"
+   ],
+   "today": [
+    "Top in Odisha 86",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ]
+  },
+  "dev": {
+   "sub": [
+    "I picked these because you like strong placements and Karnataka.",
+    "I picked these from your state, category and exams."
+   ],
+   "cards": [
+    "In Karnataka · Strong placements > IIIT Bangalore ",
+    "In Karnataka · Strong placements > NIT Surathkal ",
+    "In Karnataka · Strong placements > IIT Dharwad ",
+    "In Karnataka · Strong placements > MIT Manipal ",
+    "Strong placements > IIIT Hyderabad ",
+    "Strong placements > IIT Kanpur ",
+    "Strong placements > IIT Kharagpur ",
+    "Different from the rest, and worth a look > S.R.M. Institute of Science and Technology ",
+    "Last computer science seat in 2026: rank 16,291 for Delhi students, 7,148 for others > DTU ",
+    "NIRF Engineering #11. Takes BITSAT, worth adding > BITS Pilani ",
+    "Just outside Delhi, about 32 km away > Amity University, Gautam Budh Nagar ",
+    "NIRF ranked, and in Delhi > Jamia Millia Islamia ",
+    "Last seat in 2026: rank 49,092 for Delhi students, 25,371 for others > IIIT Delhi ",
+    "NIRF Engineering #16. Takes VITEEE, worth adding > VIT Vellore ",
+    "Just outside Delhi, about 46 km away > NIFTEM ",
+    "Last computer science seat in 2026: rank 10,936 for Delhi students, 8,669 for others > NIT Delhi "
+   ],
+   "ask": [],
+   "groups": [
+    "My picks for you",
+    "Good places to start, Dev",
+    "Best placements 975",
+    "Top in Karnataka 243",
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ],
+   "noticed": [
+    "You like Karnataka Fairly sure You picked Karnataka. Change That's not right",
+    "Good placements matter to you Fairly sure You asked for strong placements. Change That's not right",
+    "Your score Tell me",
+    "The fees that suit you Tell me",
+    "The course you want Tell me"
+   ],
+   "likes": [
+    "Strong placements",
+    "Karnataka"
+   ],
+   "counsellor": [
+    "Your counsellor Colleges on your list cost from ₹8 lakh to ₹23 lakh for the whole course. Roughly, what would suit your family? Up to ₹5 lakh ₹5 to 10 lakh ₹10 to 20 lakh Fees are not a worry Not sure yet Not now"
+   ],
+   "today": [
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ]
+  },
+  "asha": {
+   "sub": [
+    "I picked these from your state, category and exams."
+   ],
+   "cards": [
+    "Last computer science seat in 2026: rank 4,015 for Tamil Nadu students, 1,373 for others > NIT Tiruchirappalli ",
+    "NIRF Engineering #20, in Tamil Nadu. Goes by class 12 marks through TNEA > Anna University ",
+    "Keeps seats for Tamil Nadu students > Indian Institute of Handloom Technology, Salem ",
+    "Just outside Tamil Nadu, about 36 km away > IIIT Bangalore ",
+    "NIRF ranked, and in Tamil Nadu > VIT Vellore ",
+    "NIRF Engineering #11. Takes BITSAT, worth adding > BITS Pilani ",
+    "Just outside Tamil Nadu, about 36 km away > Christ University ",
+    "NIRF ranked, and in Tamil Nadu > Kalasalingam Academy of Research and Education "
+   ],
+   "ask": [],
+   "groups": [
+    "Good places to start, Asha",
+    "Top in Tamil Nadu 447",
+    "Around Tamil Nadu 89",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ],
+   "counsellor": [
+    "Your counsellor Hi Asha. I'd like to find colleges that suit you, not just the famous ones. What matters most to you? Stay in Tamil Nadu Lower fees Strong placements Government colleges NITs IITs + Another state Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Delhi Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Karnataka Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Odisha Pondicherry Punjab Rajasthan Sikkim Telangana Tripura Uttar Pradesh Uttarakhand West Bengal Not now"
+   ],
+   "why": [
+    "NIRF Engineering #20, in Tamil Nadu. Goes by class 12 marks through TNEA Anna University Chennai, Tamil Nadu NIRF Engineering #20 ₹4.05L fees 7.27 LPA TNEA, CSE: closed at 198.5 marks",
+    "NIRF Engineering #11. Takes BITSAT, worth adding BITS Pilani Birla Institute of Technology & Science -Pilani Pilani, Rajasthan NIRF Engineering #11 ₹30.44L fees 18.4 LPA BITSAT, CSE: closed at score 308"
+   ],
+   "ideas": [
+    "TNEA Goes by class 12 marks, with no test. Opens Anna University, and is Tamil Nadu's own. Add No",
+    "BITSAT Opens BITS Pilani. Forms close 23 Mar 2027, expected. Add No",
+    "SRMJEEE Opens S.R.M. Institute of Science and Technology. Forms close 2 Apr 2027, tentative. Add No"
+   ],
+   "ideasAfter": [
+    "BITSAT",
+    "SRMJEEE",
+    "VITEEE"
+   ],
+   "college": [
+    "It costs about ₹22.6 lakh for the whole course. Can I recommend more colleges around this cost? Yes, this is fine A little lower Much lower Not now"
+   ],
+   "collegeThanks": [
+    "Thanks. I will bring you more like this."
+   ],
+   "today": [
+    "Top in Tamil Nadu 447",
+    "Around Tamil Nadu 89",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ]
+  },
+  "tara": {
+   "sub": [
+    "I picked these because you seem to like NITs.",
+    "I picked these from your state, category and exams."
+   ],
+   "cards": [
+    "NIT > NIT Surathkal ",
+    "NIT > NIT Rourkela ",
+    "NIT > NIT Calicut ",
+    "NIT > MNIT Jaipur ",
+    "NIT > NIT Silchar ",
+    "NIT > NIT Delhi ",
+    "NIT > NIT Durgapur ",
+    "Different from the rest, and worth a look > IIIT Hyderabad ",
+    "Last computer science seat in 2026: rank 16,291 for Delhi students, 7,148 for others > DTU ",
+    "NIRF Engineering #11. Takes BITSAT, worth adding > BITS Pilani ",
+    "Just outside Delhi, about 32 km away > Amity University, Gautam Budh Nagar ",
+    "NIRF ranked, and in Delhi > Jamia Millia Islamia ",
+    "Last seat in 2026: rank 49,092 for Delhi students, 25,371 for others > IIIT Delhi ",
+    "NIRF Engineering #14. Takes SRMJEEE, worth adding > S.R.M. Institute of Science and Technology ",
+    "Just outside Delhi, about 46 km away > NIFTEM ",
+    "Last seat in 2026: rank 97,869 for Delhi students, 26,141 for others > NSUT "
+   ],
+   "ask": [],
+   "groups": [
+    "My picks for you",
+    "Good places to start, Tara",
+    "NITs 30",
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ],
+   "noticed": [
+    "Fees around ₹12 lakh may suit you Still a guess You saved 4 colleges of up to ₹11.54 lakh. Tell me That's not right",
+    "You lean to NITs Still a guess You saved NIT Tiruchirappalli, NIT Warangal, MNNIT Allahabad and 1 more. That's not right",
+    "Your score Tell me",
+    "Where you want to study Tell me",
+    "Your plans after college Tell me",
+    "The course you want Tell me"
+   ],
+   "likes": [],
+   "counsellor": [
+    "Your counsellor Colleges on your list cost from ₹8 lakh to ₹23 lakh for the whole course. Roughly, what would suit your family? Up to ₹5 lakh ₹5 to 10 lakh ₹10 to 20 lakh Fees are not a worry Not sure yet Not now"
+   ],
+   "today": [
+    "Top in Delhi 32",
+    "Around Delhi 71",
+    "Under ₹15 lakh 2633",
+    "Best placements 975",
+    "Government colleges 428",
+    "Strong for higher studies 79",
+    "Private colleges 1999"
+   ]
+  },
+  "zoya": {
+   "sub": [
+    "I picked these because you seem to like government colleges and lower fees."
+   ],
+   "cards": [
+    "Government · Lower fees > Sant Longowal Institute of Engineering & Technology Strong chance",
+    "Government · Lower fees > North Eastern Regional Institute of Science & Technology Strong chance",
+    "Government · Lower fees > Rajkiya engineering college, sonbhadra Strong chance",
+    "Government · Lower fees > Bundelkhand Institute of Engineering & Technology Strong chance",
+    "Government · Lower fees > Kamla Nehru Institute of Technology, Sultanpur Strong chance",
+    "NIRF Engineering #34. Takes AMU Entrance Test, worth adding > AMU ",
+    "Government · Lower fees > Puducherry Technological University Good chance",
+    "Government · Lower fees > Central University of Haryana Strong chance",
+    "Different from the rest, and worth a look > Noida Institute of Engineering & Technology Strong chance"
+   ],
+   "ask": [],
+   "groups": [
+    "My picks for you",
+    "Strong chance 319",
+    "Good chance 28",
+    "Stretch 22"
+   ],
+   "noticed": [
+    "Your JEE Main score is in Sure You added your JEE Main rank or score.",
+    "Fees up to about ₹8 lakh suit you Sure You set a budget of ₹8 lakh. Change That's not right",
+    "You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right",
+    "You lean to government colleges Fairly sure You saved Harcourt Butler Technical University. You asked on WhatsApp about government colleges, twice. That's not right",
+    "Where you want to study Tell me",
+    "Your plans after college Tell me"
+   ],
+   "likes": [],
+   "counsellor": [
+    "Your counsellor Colleges on your list cost from ₹2 lakh to ₹6 lakh for the whole course. Roughly, what would suit your family? Up to ₹5 lakh ₹5 to 10 lakh ₹10 to 20 lakh Fees are not a worry Not sure yet Not now"
+   ],
+   "college": [
+    "This one costs about ₹20 lakh more than the range that suits you. Can I recommend colleges similar to this, even if the fees are higher? Yes, show me Only the very best No, stay in my range Not now"
+   ],
+   "collegeThanks": [
+    "Thanks. I will bring you more like this."
+   ],
+   "today": [
+    "Strong chance 319",
+    "Good chance 28",
+    "Stretch 22"
+   ]
+  }
+ }
+}
