@@ -31,7 +31,7 @@ export type Topic = 'budget' | 'place' | 'goal' | 'kind' | 'branch' | 'score';
 export interface Known { topic: Topic; conf: number; /** What we take them to want, said to them. */ line: string | null; why: string[] }
 export interface Understanding extends Record<Topic, Known> {
   /** Fees for the whole course in lakh: fine up to ok, worth showing with a note up to stretch. */
-  fees: { ok?: number; stretch?: number; /** They said yes to costlier ones, or only to the very best of them. */ open?: 'yes' | 'best' };
+  fees: { /** ok is a real upper end (typed, a range, a chat, or "too high"), not only a price they were fine with. */ cap?: boolean; ok?: number; stretch?: number; /** They said yes to costlier ones, or only to the very best of them. */ open?: 'yes' | 'best' };
   scope?: 'home' | 'near' | 'any';
 }
 
@@ -71,9 +71,11 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   if (said) b.push({ c: 0.5, why: `You said ₹${fmtNum(said.n!)} lakh in a chat`, ok: said.n!, at: said.at });
   // The surest number leads; the newest wins between two that are as sure.
   let ok = [...b].sort((x, y) => y.c - x.c || y.at.localeCompare(x.at))[0]?.ok;
+  let cap = b.length > 0;
   const costs = heard.filter((h) => h.t === 'cost' && h.x && h.at > (band?.at ?? ''));
   for (const h of costs) {
     if (h.a === 'yes') ok = Math.max(ok ?? 0, h.x!);
+    if (h.a !== 'yes') cap = true;
     if (h.a === 'bit') ok = Math.min(ok ?? 99, Math.round(h.x! * 0.75));
     if (h.a === 'low') ok = Math.min(ok ?? 99, Math.round(h.x! * 0.5));
   }
@@ -83,17 +85,17 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   if (likes.includes('fee:low')) b.push({ c: 0.3, why: 'You asked for lower fees', at: '' });
   if (fresh(f.sort?.at, now, 60) && f.sort!.v === 'fee') b.push({ c: 0.2, why: 'You sorted by lowest fees', at: '' });
   const over = last('over'), open = over?.a === 'yes' ? 'yes' as const : over?.a === 'best' ? 'best' as const : undefined;
-  const fees: Understanding['fees'] = { ...(ok ? { ok, stretch: Math.max(ok * 1.25, open ? over!.x ?? 0 : 0) } : {}), ...(open ? { open } : {}) };
-  const feeLine = !ok ? (likes.includes('fee:low') ? 'You want lower fees' : null) : ok >= 60 ? 'Fees are not a big worry for you' : `Fees up to about ₹${fmtNum(ok)} lakh suit you${open === 'yes' ? ', and a costlier college is fine if it is right' : open === 'best' ? ', and a bit more only for the very best' : ''}`;
+  const fees: Understanding['fees'] = { ...(cap ? { cap } : {}), ...(ok ? { ok, stretch: Math.max(ok * 1.25, open ? over!.x ?? 0 : 0) } : {}), ...(open ? { open } : {}) };
+  const feeLine = !ok ? (likes.includes('fee:low') ? 'You want lower fees' : null) : ok >= 60 ? 'Fees are not a big worry for you' : !cap ? `Fees around ₹${fmtNum(Math.round(ok))} lakh ${costs.length ? 'are fine for you' : 'may suit you'}` : `Fees up to about ₹${fmtNum(ok)} lakh suit you${open === 'yes' ? ', and a costlier college is fine if it is right' : open === 'best' ? ', and a bit more only for the very best' : ''}`;
 
   // ---- place
   const pl: { c: number; why: string }[] = [], states = likes.filter((k) => k.startsWith('state:')).map((k) => k.slice(6)), scoped = last('place'), scope = scoped?.a as Understanding['scope'];
-  if (scoped) pl.push({ c: 0.75, why: { home: `You told me you want to stay in ${p.homeState}`, near: 'You told me nearby states are fine too', any: 'You told me any state is fine' }[scoped.a] ?? '' });
+  if (scoped) pl.push({ c: 0.75, why: { home: `You told me you want to stay in ${p.homeState}`, near: 'You told me nearby states are fine, not further', any: 'You told me any state is fine' }[scoped.a] ?? '' });
   if (states.length) pl.push({ c: 0.6, why: `You picked ${states.join(' and ')}` });
   if (fresh(f.state?.at, now, 60)) pl.push({ c: 0.25, why: `You filtered by ${f.state!.v}` });
   for (const h of heard.filter((x) => x.t === 'more').slice(-3)) pl.push({ c: 0.25, why: `You told me ${h.a === 'yes' ? 'yes to' : h.a === 'best' ? 'only the very good ones in' : 'no to'} ${h.s}` });
   const pg = guess(/^state:/);
-  if (pg.length) pl.push({ c: pg[0].strong ? 0.35 : 0.25, why: pg[0].because[0] });
+  if (pg.length) pl.push({ c: pg[0].strong ? 0.35 : 0.25, why: pg[0].because.join('. ') });
   const spots = states.length ? states : pg.map((l) => l.key.slice(6)).slice(0, 2);
   const placeLine = scope === 'home' ? `You want to stay in ${p.homeState}` : spots.length ? `You like ${spots.join(' and ')}${scope === 'any' ? ', and other states are fine too' : ''}` : scope === 'near' ? `${p.homeState} and the states around it suit you` : scope === 'any' ? 'You are open to any state' : f.state && fresh(f.state.at, now, 60) ? `You may like ${f.state.v}` : null;
 
@@ -108,7 +110,7 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   const kl = likes.filter((k) => /^(run|kind):/.test(k)), kd: { c: number; why: string }[] = [];
   if (kl.length) kd.push({ c: 0.7, why: `You picked ${kl.map((k) => shortTitle(k, p)).join(' and ')}` });
   if (fresh(f.kind?.at, now, 60)) kd.push({ c: 0.25, why: `You filtered by ${shortTitle(f.kind!.v, p)}` });
-  const kg = guess(/^(run|kind):/); if (kg.length) kd.push({ c: kg[0].strong ? 0.4 : 0.25, why: kg[0].because[0] });
+  const kg = guess(/^(run|kind):/); if (kg.length) kd.push({ c: kg[0].strong ? 0.4 : 0.25, why: kg[0].because.join('. ') });
   const kindOf = kl[0] ?? kg[0]?.key ?? (fresh(f.kind?.at, now, 60) ? f.kind!.v : undefined);
 
   // ---- branch and score
@@ -119,7 +121,7 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
     budget: known('budget', b, feeLine), place: known('place', pl, placeLine),
     goal: known('goal', gl, names.length ? `After college: ${names.join(' or ')}` : gl.length ? 'Good placements matter to you' : null),
     kind: known('kind', kd, kindOf ? `You lean to ${shortTitle(kindOf, p)}` : null),
-    branch: known('branch', [...(br.length ? [{ c: 0.9, why: `You picked ${br.map(label).join(', ')}` }] : []), ...(bg.length ? [{ c: 0.35, why: bg[0].because[0] }] : [])], br.length ? `You want ${br.map(label).join(' or ')}` : bg.length ? `You may want ${bg[0].title}` : null),
+    branch: known('branch', [...(br.length ? [{ c: 0.9, why: `You picked ${br.map(label).join(', ')}` }] : []), ...(bg.length ? [{ c: 0.35, why: bg[0].because.join('. ') }] : [])], br.length ? `You want ${br.map(label).join(' or ')}` : bg.length ? `You may want ${bg[0].title}` : null),
     score: known('score', top ? [{ c: top[1].band ? 0.55 : top[1].status === 'taken' ? 0.95 : 0.8, why: top[1].band ? `Your own rough guess for ${top[0]}` : `Your ${top[0]} number` }] : [], top ? (top[1].band ? `You expect to be in the ${bandLabel(top[1].band)} in ${top[0]}` : `Your ${top[0]} score is in`) : null),
     fees, ...(scope ? { scope } : {}),
   };
@@ -132,7 +134,7 @@ export const sureWord = (c: number) => (c >= SURE ? 'Sure' : c >= FAIR ? 'Fairly
 /** What is understood now, saved with the profile: each preference with how sure we are of it. */
 export function snapshot(u: Understanding): Knows {
   const t = (['budget', 'place', 'goal', 'kind', 'branch', 'score'] as const).filter((k) => u[k].conf > 0);
-  return { ...Object.fromEntries(t.map((k) => [k, { conf: u[k].conf, line: u[k].line! }])), ...(u.fees.ok ? { feesOk: u.fees.ok, feesStretch: Math.round(u.fees.stretch! * 10) / 10 } : {}), ...(u.scope ? { scope: u.scope } : {}) } as Knows;
+  return { ...Object.fromEntries(t.map((k) => [k, { conf: u[k].conf, line: u[k].line! }])), ...(u.fees.ok && u.fees.cap ? { feesOk: u.fees.ok, feesStretch: Math.round(u.fees.stretch! * 10) / 10 } : {}), ...(u.scope ? { scope: u.scope } : {}) } as Knows;
 }
 export function remember() {
   const s = getState();
@@ -204,14 +206,16 @@ export function scoreExam(p: Profile): string | null {
 export function nextQuestion(s: AppState, u: Understanding, all: Prediction[], today: string, sig = getSignals(), more = false): Question | null {
   const p = s.profile!, rest = (k: string) => (sig.rest[k] ?? '') > today;
   if (sig.off || (!more && rest('ask:any'))) return null;
-  const list = around(p, all), im = impactOf(p, list), conf = (t: Question['topic']) => (t === 'matters' ? (p.likes?.length || p.heard?.length ? 1 : 0) : t === 'school' ? (p.domicile || (p.heard ?? []).some((h) => h.t === 'school') ? 1 : 0) : u[t].conf);
+  const list = around(p, all), im = impactOf(p, list), conf = (t: Question['topic']) => (t === 'matters' ? (p.likes?.length || p.heard?.length ? 1 : together([u.kind.conf, u.place.conf, u.goal.conf, u.budget.conf / 2])) : t === 'school' ? (p.domicile || (p.heard ?? []).some((h) => h.t === 'school') ? 1 : 0) : u[t].conf);
   const best = (Object.keys(im) as Question['topic'][]).filter((t) => !rest(`ask:${t}`) && conf(t) < SURE).map((t) => ({ t, need: im[t] * (1 - conf(t)) })).filter((x) => x.need >= HARD_STOP).sort((a, b) => b.need - a.need)[0];
   return best ? wordIt(best.t, p, list, u) : null;
 }
 /** The question behind one topic, for changing an answer on "What I know about you". */
-export const questionOn = (t: Topic, s: AppState, u: Understanding, all: Prediction[]) => (t === 'kind' || (t === 'score' && !scoreExam(s.profile!)) ? null : wordIt(t, s.profile!, around(s.profile!, all), u));
+export const questionOn = (t: Topic, s: AppState, u: Understanding, all: Prediction[]) => (t === 'kind' || (t === 'score' && !roughExam(s.profile!)) ? null : wordIt(t, s.profile!, around(s.profile!, all), u));
+/** The exam a rough place was given for, or the one to ask it for. */
+const roughExam = (p: Profile) => Object.keys(p.scores).find((e) => p.scores[e].band) ?? scoreExam(p);
 function wordIt(t: Question['topic'], p: Profile, list: College[], u: Understanding): Question {
-  const f = list.map((c) => c.fee4yLakh).filter((x): x is number => x != null).sort((a, b) => a - b), exam = scoreExam(p) ?? undefined;
+  const f = list.map((c) => c.fee4yLakh).filter((x): x is number => x != null).sort((a, b) => a - b), exam = roughExam(p) ?? undefined;
   switch (t) {
     case 'matters': return { topic: t, lead: "I'd like to find colleges that suit you, not just the famous ones.", ask: 'What matters most to you?', choices: [] };
     case 'score': return { topic: t, exam, lead: `I can then show colleges in your reach. A rough idea is enough, and you can change it any time.`, ask: `Where do you see yourself in ${exam}?`, choices: [...SCORE_BANDS, { a: 'unsure', label: 'Too early to say' }] };
@@ -231,7 +235,7 @@ export function askAbout(c: College, s: AppState, u: Understanding, today: strin
   const p = s.profile!, fee = c.fee4yLakh != null && c.feeConf !== 'estimate' ? Math.round(c.fee4yLakh * 10) / 10 : null, rest = (k: string) => (sig.rest[k] ?? '') > today, heard = p.heard ?? [];
   if (sig.off || rest('ask:here')) return null;
   const { ok, stretch, open } = u.fees;
-  if (fee != null && ok && fee > stretch! && !open && !heard.some((h) => h.t === 'over') && !rest('ask:over'))
+  if (fee != null && ok && u.fees.cap && fee > stretch! && !open && !heard.some((h) => h.t === 'over') && !rest('ask:over'))
     return { t: 'over', x: fee, lead: `This one costs about ₹${fmtNum(Math.max(1, Math.round(fee - ok)))} lakh more than the range that suits you.`, ask: 'Can I recommend colleges similar to this, even if the fees are higher?', choices: [{ a: 'yes', label: 'Yes, show me' }, { a: 'best', label: 'Only the very best' }, { a: 'no', label: 'No, stay in my range' }] };
   if (fee != null && u.budget.conf < SURE && !rest('ask:budget') && !heard.some((h) => h.t === 'cost' && Math.abs(h.x! - fee) < 2))
     return { t: 'cost', x: fee, lead: `It costs about ₹${fmtNum(fee)} lakh for the whole course.`, ask: 'Can I recommend more colleges around this cost?', choices: [{ a: 'yes', label: 'Yes, this is fine' }, { a: 'bit', label: 'A little lower' }, { a: 'low', label: 'Much lower' }] };

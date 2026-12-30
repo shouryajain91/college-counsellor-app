@@ -57,10 +57,10 @@ await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(
   if (!isNew) {
     await page.locator('.lean-row .bucket-head .link').first().click(); await shot('4-preferences', true);
     row.noticed = await text('.lean-item'); row.likes = await text('.pref-chip.on');
-    if (key !== 'dev') {
-      const before = await page.locator('.lean-item').count();
-      await page.locator('.lean-item .btn').first().click(); await page.waitForTimeout(200);
-      if (await page.locator('.lean-item').count() >= before) bad(`${key}: "That's not me" took nothing off`);
+    {
+      const before = await page.locator('.lean-item:not(.kn-none)').count();
+      await page.locator('.kn-item .link').first().click(); await page.waitForTimeout(200);
+      if (await page.locator('.lean-item:not(.kn-none)').count() >= before) bad(`${key}: "That's not right" cleared nothing`);
     }
     await back(); await page.waitForTimeout(500);
     if (!(await page.locator('.seg .on').filter({ hasText: 'For you' }).count())) bad(`${key}: Back does not land on the list`);
@@ -105,7 +105,7 @@ await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(
   }
   if (key === 'asha' || key === 'zoya') { // the college page: a question about its cost, then one about going above the range
     await page.locator('.seg button').nth(1).click(); await page.locator('.search-box input').fill(key === 'asha' ? 'VIT Vellore' : 'Manipal Institute of Technology'); await page.waitForTimeout(500);
-    if (key === 'zoya') { const all = page.locator('button').filter({ hasText: /any budget|all fees|budget/i }); row.budgetButtons = await all.allInnerTexts(); }
+    if (key === 'zoya') { await page.locator('button').filter({ hasText: 'Show colleges above my budget' }).click(); await page.waitForTimeout(400); }
     if (await page.locator('.row-card').count()) {
       await page.locator('.row-card').first().click(); await page.waitForTimeout(700); row.college = await text('.cn-card, .pref-here');
       if (!row.college.length) bad(`${key}: nothing asked on the college page`);

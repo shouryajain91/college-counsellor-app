@@ -5,10 +5,8 @@ import { Check, GraduationCap, Plus } from 'lucide-react';
 import { answerHere, answerQuestion, quietToday, skip } from '../lib/answer';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
 import { askAbout, examPath, nextQuestion, remember, understand, type Question } from '../lib/know';
-import { shortName } from '../lib/names';
-import { nirfSortKey } from '../lib/nirf';
-import { examsForCollege, examTimeline } from '../lib/notify';
-import { streamPool } from '../lib/pool';
+import { examTileLine } from '../lib/examInfo';
+import { examTimeline } from '../lib/notify';
 import { prefsOf } from '../lib/prefs';
 import { setExamStage } from '../lib/progress';
 import { restQuestion, useSignals } from '../lib/signals';
@@ -33,6 +31,10 @@ export function KeepKnown() {
   return null;
 }
 
+// The first answer can move the student from the list without chances to the one with them, which draws the page anew.
+// The thanks they were about to read goes along.
+const kept = { text: '', at: 0 };
+
 const Face = () => <span className="cn-face" aria-hidden><GraduationCap size={20} /></span>;
 export function Choices({ list, onPick }: { list: { a: string; label: string }[]; onPick: (a: string) => void }) {
   return <div className="cn-choices">{list.map((x) => <button key={x.a} className={`chip pref-chip${x.a === 'unsure' ? ' cn-unsure' : ''}`} onClick={() => onPick(x.a)}>{x.label}</button>)}</div>;
@@ -43,7 +45,7 @@ export function CounsellorCard() {
   const nav = useNav();
   const { s, sig, lean, u } = useKnown();
   const p = s.profile!;
-  const [done, setDone] = useState<string | null>(null), [open, setOpen] = useState<Question | null>(null);
+  const [done, setDone] = useState<string | null>(() => (Date.now() - kept.at < 1500 ? kept.text : null)), [open, setOpen] = useState<Question | null>(null);
   const due = useMemo(() => nextQuestion(s, u, lean.matches, todayISO(), sig), [s, u, lean, sig]);
   const next = useMemo(() => (done ? nextQuestion(s, u, lean.matches, todayISO(), sig, true) : null), [done, s, u, lean, sig]);
   const q = open ?? due;
@@ -64,6 +66,7 @@ export function CounsellorCard() {
   const name = firstName(p), any = !!p.likes?.length;
   const pick = (a: string) => {
     const text = answerQuestion(q, a);
+    Object.assign(kept, { text, at: Date.now() });
     setOpen(null); setDone(text);
     if (q.topic === 'school' && a === 'no') { nav.toast('Tell me where you studied, and I will find the states that count you'); nav.push({ name: 'domicile' }); }
   };
@@ -105,18 +108,14 @@ export function CounsellorHere({ c }: { c: College }) {
 
 /** On the page of an exam that is on neither their list nor their "not taking" list. */
 export function ExamHere({ exam }: { exam: string }) {
-  const p = useStore((x) => x.profile)!, nav = useNav(), off = useSignals().off, lean = useAffinity();
-  const opens = useMemo(() => {
-    const stream = streamOf(p), likes = new Set(lean.picks.map((x) => x.c.id));
-    return streamPool(stream).filter((c) => examsForCollege(c.id).includes(exam)).sort((a, b) => Number(likes.has(b.id)) - Number(likes.has(a.id)) || nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream));
-  }, [p, exam, lean]);
+  const p = useStore((x) => x.profile)!, nav = useNav(), off = useSignals().off;
   if (off || !examsOf(streamOf(p)).includes(exam) || exam in p.scores || p.notTaking?.includes(exam)) return null;
-  const next = examTimeline(exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO()), more = opens.length - 1;
+  const next = examTimeline(exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO()), opens = examTileLine(exam, streamOf(p));
   return (
     <div className="cn-card" role="group" aria-label={`Should I add ${exam} to your plan?`}>
       <Face />
       <div className="cn-body">
-        <p className="cn-lead">{opens.length ? `${exam} can get you into ${shortName(opens[0])}${more ? ` and ${more} more ${more === 1 ? 'college' : 'colleges'}` : ''}. ` : ''}{next ? `Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}</p>
+        <p className="cn-lead">{opens && !/take/.test(opens) ? `${exam} can get you into ${opens}. ` : ''}{next ? `Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}</p>
         <strong>Should I add {exam} to your plan?</strong>
         <span className="cn-end cn-left"><button className="btn btn-primary btn-sm" onClick={() => nav.toast(addExam(exam))}>Yes, add it</button>
           <button className="btn btn-soft btn-sm" onClick={() => { setExamStage(exam, 'not'); nav.toast(`Okay. I won't bring up ${exam} again.`); }}>I'm not taking it</button></span>
@@ -135,7 +134,7 @@ export function ExamPath({ p, list }: { p: Profile; list: College[] }) {
       <small>Exams that get you to these {list.length}</small>
       <div className="cn-exams">
         {path.have.slice(0, 3).map((x) => <button key={x.exam} className="cn-exam on" onClick={() => nav.push({ name: 'exam', exam: x.exam })}><Check size={13} strokeWidth={3} /> {x.exam}<em>{x.n} of {list.length}</em></button>)}
-        {path.add.map((x) => <button key={x.exam} className="cn-exam" aria-label={`Add ${x.exam}`} onClick={() => nav.toast(addExam(x.exam))}><Plus size={13} strokeWidth={3} /> Add {x.exam}<em>for {x.names[0]}{x.n > 1 ? ` and ${x.n - 1} more` : ''}</em></button>)}
+        {path.add.map((x) => <button key={x.exam} className="cn-exam" aria-label={`Add ${x.exam}`} onClick={() => nav.toast(addExam(x.exam))}><Plus size={13} strokeWidth={3} /> <b>Add {x.exam}</b><em>for {x.names[0]}{x.n > 1 ? ` and ${x.n - 1} more` : ''}</em></button>)}
       </div>
       {path.after && <small className="cn-after">{path.after.n} of these also need JEE Advanced, after JEE Main.</small>}
     </div>

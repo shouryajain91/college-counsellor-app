@@ -32,6 +32,7 @@ import { ProgressCheck } from '../components/ProgressCheck';
 import { SharpenCard } from '../components/SharpenCard';
 import { CounsellorCard } from '../components/Counsellor';
 import { laterAsk } from '../lib/start';
+import { progressChecks } from '../lib/progress';
 import { hello } from '../lib/start';
 
 export function Home() {
@@ -46,6 +47,8 @@ export function Home() {
   const unread = s.inbox.filter((i) => !i.read).length;
   const lean = useAffinity();
   const top = lean.matches;
+  // One question on the page at a time: a form or result check goes before the counsellor's.
+  const quiet = progressChecks(s, new Map(), todayISO()).length > 0;
   const off = useSignals().off, start = useMemo(() => !off && starterFor(p).length > 0, [p, off]);
   const pool = streamPool(streamOf(p)).sort((a, b) => nirfSortKey(a.id, streamOf(p)) - nirfSortKey(b.id, streamOf(p)));
   const next = nextResult(p);
@@ -112,7 +115,7 @@ export function Home() {
         )}
 
         <ProgressCheck />
-        {off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <CounsellorCard />}
+        {off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : quiet ? null : <CounsellorCard />}
 
         <Section title="What do you want to do?">
           <div className="tasks">

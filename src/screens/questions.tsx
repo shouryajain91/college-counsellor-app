@@ -129,7 +129,7 @@ export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { e
   const e = examByName.get(exam);
   const upcoming = status === 'upcoming';
   const [mode, setMode] = useState<'percentile' | 'rank'>(exam === 'JEE Main' && !value.rank ? 'percentile' : 'rank');
-  const set = (patch: Partial<ExamScore>) => onChange({ ...value, status, ...patch });
+  const set = (patch: Partial<ExamScore>) => onChange({ ...value, status, band: undefined, ...patch }); // a number typed here is no longer the rough range
   const num = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
   const pctMode = kind === 'percentile' || (exam === 'JEE Main' && mode === 'percentile');

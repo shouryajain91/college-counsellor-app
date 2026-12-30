@@ -68,7 +68,7 @@ export const resultOut = (exam: string, s?: ExamScore, today = todayISO()) => s?
 
 /** Picked exams with cutoffs whose results are out but that have no rank or score yet: the only ones worth asking about. */
 export function awaitingScore(p: Profile, today = todayISO()): string[] {
-  return Object.keys(p.scores).filter((e) => examInput(e) && resultOut(e, p.scores[e], today) && !hasNumber(p.scores[e]));
+  return Object.keys(p.scores).filter((e) => examInput(e) && resultOut(e, p.scores[e], today) && (!hasNumber(p.scores[e]) || !!p.scores[e].band));
 }
 
 /** The next result among picked exams with cutoffs that are still to come, earliest first. */

@@ -1675,6 +1675,7 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .cn-exams { display: flex; flex-wrap: wrap; gap: 7px; }
 .cn-exam { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; text-align: left; color: #3b3fa0; border: 1px dashed #a9b3e6; background: linear-gradient(180deg, #ffffff 0%, #f0f1ff 100%); }
 .cn-exam em { font-style: normal; font-weight: 500; font-size: 12px; opacity: .85; } .cn-exam svg { flex-shrink: 0; }
+.cn-exam b { white-space: nowrap; }
 .cn-exam.on { color: #0f5c44; border: 1px solid #b7e2d1; background: linear-gradient(180deg, #ffffff 0%, #e2f6ee 100%); }
 .kn-item { padding: 14px 16px; } .kn-item p { margin: 0; font-size: 13px; color: #55677e; line-height: 1.45; }
 .kn-none { border-style: dashed; background: linear-gradient(165deg, #ffffff 0%, #f6f8fd 100%); }

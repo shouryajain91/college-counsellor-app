@@ -22,6 +22,7 @@ import { examsForCollege } from './notify';
 import { otherBranchOnly } from './otherBranch';
 import { runByGovt, runPrivately } from './owner';
 import { streamPool } from './pool';
+import { nearbyStates } from './nearby';
 import { CHANCE_ORDER, hasAnyScore, homeStates, type Prediction } from './predict';
 import { shortName } from './names';
 import { readMessage } from './said';
@@ -168,6 +169,7 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     if (!liked.has(k) && (signs < NEED || s < ENOUGH)) continue;
     // Three saved NITs also happen to be cheap and well placed. Money and pay count only when the student brought them up,
     // or when the colleges have little else in common.
+    if (k === 'study:high' && !said.length) continue; // only from the plans they told us
     if ((k === 'fee:low' || k === 'jobs:high') && !said.length) {
       const cs = from.map((id) => collegeById.get(id)!);
       if (new Set(cs.map((c) => c.state)).size < 3 || new Set(cs.map((c) => c.kind)).size < 2) continue;
@@ -276,7 +278,8 @@ export function tooDear(c: College, p: Profile): boolean {
 /** Outside the home state for a student who said to stay there, or only good but not top in a state they want just the best of. */
 export function tooFar(c: College, p: Profile): boolean {
   if (p.likes?.includes(`state:${c.state}`)) return false;
-  if (p.knows?.scope === 'home' && !homeStates(p).includes(c.state)) return true;
+  const scope = p.knows?.scope, homes = homeStates(p);
+  if (scope && scope !== 'any' && !homes.includes(c.state) && !(scope === 'near' && nearbyStates(homes).includes(c.state))) return true;
   return [...(p.heard ?? [])].reverse().find((h) => h.t === 'more' && h.s === c.state)?.a === 'best' && nirfSortKey(c.id, streamOf(p)) > 60;
 }
 
@@ -293,11 +296,11 @@ export function picksFor(s: AppState, leanings: Leaning[], matches: Prediction[]
     const ex = examsForCollege(c.id);
     return !ex.length || ex.some((e) => !notTaking.has(e));
   };
-  const scored = hasAnyScore(p), near = p.knows?.scope === 'near' ? new Set(clustersOf(p).filter((g) => g.key === 'near' || g.key === 'home').flatMap((g) => g.colleges.map((c) => c.id))) : null;
+  const scored = hasAnyScore(p);
   const list: { c: College; pred?: Prediction; fit: number }[] = scored
     ? matches.filter((m) => ok(m.college) && !otherBranchOnly(p, m)).map((m) => ({ c: m.college, pred: m, fit: fitScore(p, m) + (m.chance === 'Reach' ? -10 : 0) }))
     : streamPool(stream).filter(ok).map((c) => { const r = nirfSortKey(c.id, stream); return { c, fit: (r < 999 ? Math.max(0, 200 - r) / 4 : 0) + (c.salaryLpa != null ? Math.min(c.salaryLpa, 30) : 0) }; });
-  const fits = matcher(traits, p), v = list.map((x) => { const f = fits(x.c); return { ...x, m: f.hit, v: x.fit + 60 * f.score - (overBy(x.c, p) ? 20 : 0) + (near?.has(x.c.id) ? 25 : 0) }; }).sort((a, b) => b.v - a.v);
+  const fits = matcher(traits, p), v = list.map((x) => { const f = fits(x.c); return { ...x, m: f.hit, v: x.fit + 60 * f.score - (overBy(x.c, p) ? 20 : 0) }; }).sort((a, b) => b.v - a.v);
   const stateLean = traits.some((l) => l.key.startsWith('state:')), perState = new Map<string, number>(), out: Pick[] = [];
   for (const x of v) {
     if (out.length >= max - 1) break;

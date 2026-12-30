@@ -18,7 +18,10 @@ export function Noticed() {
   const nav = useNav();
   const linked = useStore((x) => x.chatLinked === true);
   const { s, sig, lean, u } = useKnown();
-  const p = s.profile!, leanings = lean.leanings.filter((l) => !l.liked && !l.told);
+  const p = s.profile!, topicOf = (k: string): Topic => (k.startsWith('state:') ? 'place' : k.startsWith('branch:') ? 'branch' : k === 'fee:low' ? 'budget' : /^(jobs|study):/.test(k) ? 'goal' : 'kind');
+  const guesses = lean.leanings.filter((l) => !l.liked && !l.told), covered = (k: string) => { const t = topicOf(k); return !!u[t].line && (t === 'budget' || t === 'goal' || t === 'branch' || u[t].line!.includes(shortTitle(k, p))); };
+  // Guesses the lines above don't mention yet, such as a second kind of college.
+  const leanings = guesses.filter((l) => !covered(l.key));
   const [forget, setForget] = useState(false), [edit, setEdit] = useState<Topic | null>(null);
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
   const known = ORDER.filter((t) => u[t].line), open = ORDER.filter((t) => !u[t].line && questionOn(t, s, u, lean.matches));
@@ -42,7 +45,7 @@ export function Noticed() {
                     <p>{k.why.join('. ')}.</p>
                     {form(t) ?? (typed ? null : <div className="kn-btns">
                       {questionOn(t, s, u, lean.matches) && <button className="btn btn-soft btn-sm" onClick={() => setEdit(t)}>{k.conf < FAIR ? 'Tell me' : 'Change'}</button>}
-                      <button className="link small" onClick={() => { forgetTopic(t); lean.leanings.filter((l) => !l.liked && !l.told && (t === 'place' ? /^state:/ : t === 'kind' ? /^(run|kind):/ : t === 'branch' ? /^branch:/ : t === 'budget' ? /^fee:/ : /^jobs:/).test(l.key)).forEach((l) => notMe(l.key)); nav.toast('Okay, I have cleared that'); }}>That's not right</button>
+                      <button className="link small" onClick={() => { forgetTopic(t); guesses.filter((l) => topicOf(l.key) === t).forEach((l) => notMe(l.key)); nav.toast('Okay, I have cleared that'); }}>That's not right</button>
                     </div>)}
                   </div>
                 );
