@@ -1,0 +1,49 @@
+ok   an exam opens at its top
+ok   the exam page has an Ask button
+ok   Back from an exam returns to the Exams tab
+ok   Back finds the spot in the list
+ok   WhatsApp opens with a message that explains itself, no code
+ok   down: the chat opens on its newest message
+ok   down: it says what it is about
+ok   up: the chat opens on its newest message
+ok   up: it says what it is about
+ok   "My colleges" opens Colleges at the top
+ok   a tab opened by a link has a Back arrow
+ok   Back from it returns to the exam, not Home
+ok   Back again returns to the search the student typed
+ok   the WhatsApp chat appears by itself
+ok   the card is gone
+ok   a college opens at its top, on Overview
+ok   a tap anywhere on the scholarship box goes to the fees and scholarships
+ok   Back from there returns to the top of the page, on the same college
+ok   a college scholarship opens in full
+ok   closing it stays on the college page
+ok   "See the cutoffs" opens the Cutoffs tab
+ok   at the start of that tab
+ok   Back returns to the Overview tab and the spot
+ok   an exam opened from far down a college page opens at its top
+ok   Back returns to the spot on the college page
+ok   Similar cutoffs opens at its top
+ok   Back lands on the Cutoffs tab it was opened from
+ok   down: "placement" is answered for DTU
+ok   up: "placement" goes out with the college
+ok   the fee sheet is open
+ok   up: Back from the chat returns to the college
+ok   Back from the college returns to the search
+ok   up: the chat opened from a tab has no college
+ok   the app reopens where the student was
+ok   down: "fees" is answered for DTU
+ok   up: a question there goes out without a college
+ok   down: "cutoff" is answered for DTU
+ok   up: the exam goes out with the question
+ok   up: the newest answer is in view
+ok   up: a college opened from the chat opens at its top
+ok   up: Back returns to that spot in the chat
+ok   down: "Is it a good choice for me?" is answered for DTU
+ok   down: Back from the chat returns to the college
+ok   down: the chat opened from a tab has no college
+ok   down: a question there goes out without a college
+ok   down: "dates" is answered for JEE Main
+ok   down: the newest answer is in view
+ok   down: a college opened from the chat opens at its top
+ok   down: Back returns to that spot in the chat
