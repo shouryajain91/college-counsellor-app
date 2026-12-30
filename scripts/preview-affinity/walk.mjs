@@ -28,7 +28,8 @@ for (const key of ['tara', 'zoya']) {
 }
 await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(async (key) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+  try {
   page.on('pageerror', (e) => bad(`${key}: ${e}`));
   const shot = async (name, full = false) => {
     await page.waitForTimeout(400);
@@ -124,9 +125,10 @@ await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(
   await page.locator('.pv-seg button').first().click(); await page.waitForTimeout(400);
   if (await page.locator('.lean-row, .lean-ask, .cn-card').count()) bad(`${key}: something shows with the learning off`);
   row.today = await text('.bucket-title h2'); await shot('0-today');
+  } catch (e) { bad(`${key}: ${String(e).slice(0, 400)}`); await page.screenshot({ path: path.join(out, `${key}-stuck.png`) }); }
   await ctx.close();
 }));
-if (new Set(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara'].map((k) => JSON.stringify(log[k].cards))).size < 6) bad('Two students see the same');
+if (new Set(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara'].map((k) => JSON.stringify(log[k]?.cards))).size < 6) bad('Two students see the same');
 writeFileSync(path.join(out, 'log.json'), JSON.stringify({ errors, log }, null, 1));
 console.log(JSON.stringify(log, null, 1)); console.log(errors.length ? `ERRORS\n${errors.join('\n')}` : 'no errors');
 await browser.close();
