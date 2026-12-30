@@ -241,6 +241,7 @@ walk('WhatsApp', async () => { // 3: WhatsApp chats without a code
   await page.waitForSelector('.bubble.via-whatsapp', { timeout: 12000 }).catch(() => {});
   check('the WhatsApp chat appears by itself', await page.locator('.bubble.via-whatsapp').count() === 1);
   check('the card is gone', await page.locator('.chat-link').count() === 0);
+  await page.locator('.bubble.via-whatsapp').first().scrollIntoViewIfNeeded().catch(() => {}); await wait(300);
   await shot('whatsapp-joined');
   await ctx.close();
 });

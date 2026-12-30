@@ -233,7 +233,7 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
               <div className="row">
                 {linking
                   ? <><button className="btn btn-soft btn-sm" onClick={() => void loadHistory()}>Show my chats</button><button className="link" onClick={() => void startCheck()}>Open WhatsApp again</button></>
-                  : <><button className="btn btn-soft btn-sm" onClick={() => void startCheck()}>Verify on WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
+                  : <><button className="btn btn-primary btn-sm" onClick={() => void startCheck()}>Verify on WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
               </div>
             </div>
           </div>

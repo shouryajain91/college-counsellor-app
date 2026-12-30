@@ -1619,3 +1619,6 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .ca-card > .card, .ca-card .why-card { border: 0; box-shadow: none; background: none; padding: 0; }
 .ca-subhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, #123f78 0%, #1c65ad 60%, #13786a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 20px rgba(18, 63, 120, .22); }
 .ca-subhead h2 { margin: 0; font-size: 18px; } .ca-subhead small { font-size: 13px; color: rgba(255, 255, 255, .92); } .ca-subhead .btn { flex: none; min-height: 40px; color: #175a9e; background: linear-gradient(180deg, #fff, #dcecff); }
+/* the WhatsApp check: a sheen like the app's other highlighted cards */
+.chat-link { background: linear-gradient(135deg, #d3f5e2 0%, #ecfbf3 45%, #e3f0fd 100%); border: 1px solid #bfe8d2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 6px 16px rgba(24, 144, 105, .1); }
+.chat-link .btn-primary { background: linear-gradient(135deg, #1fae7c, #12805c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 10px rgba(18, 128, 92, .25); }
