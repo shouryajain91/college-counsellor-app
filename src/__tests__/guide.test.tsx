@@ -121,4 +121,9 @@ describe('with no score, or no cutoff', () => {
     const near = data.colleges.slice(0, 80).flatMap((c) => collegeGuide(c, ctx()).recs.filter((r) => r.id.startsWith('see:')));
     expect(near.length).toBeGreaterThan(5); for (const r of near) expect(r.why).toMatch(/^It .+[.]$/);
   });
+  it('says so when low fees were asked for and the college is dear, and when a suggestion is harder', () => {
+    as({ ...none, likes: ['fee:low'] });
+    const dear = data.colleges.find((c) => (c.fee4yLakh ?? 0) > 15 && c.feeConf !== 'estimate')!;
+    expect(collegeGuide(dear, ctx()).verdict!.head).toMatch(/except on fees|may not suit you/);
+  });
 });

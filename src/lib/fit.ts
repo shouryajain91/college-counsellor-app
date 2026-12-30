@@ -4,8 +4,8 @@
 // college's own strongest point, and a question.
 import { affinityTraits, kindName, overBy, streamMarks, tooDear, tooFar } from './affinity';
 import { placementsMatter } from './clusters';
-import { collegeVersus } from './collegeVersus';
-import { andList } from './difficulty';
+import { collegeVersus, placesOf } from './collegeVersus';
+import { andList, bandOf } from './difficulty';
 import { feeWords, isEstimate } from './fees';
 import { fmtNum } from './format';
 import type { Understanding } from './know';
@@ -40,6 +40,7 @@ export function readFit(p: Profile, c: College, u: Understanding, trust?: Trust)
   if (over && tooDear(c, p)) off.push({ word: 'fees', say: `it costs about ₹${fmtNum(over)} lakh more than what suits you` });
   else if (u.fees.cap && u.fees.ok && u.fees.ok < 60 && fee != null) good.push('the fees are inside your range');
   else if (p.likes?.includes('fee:low') && t.fee === 'fee:low') good.push('the fees are on the lower side');
+  else if (w.cheap && fee != null && m.fee && fee > 1.6 * m.fee) off.push({ word: 'fees', say: `it costs about ${feeWords(Math.round(fee * 10) / 10)}, and you want lower fees` });
   if (tooFar(c, p)) off.push({ word: 'place', say: `it is in ${c.state}, further than you want to go` });
   else if (p.likes?.includes(`state:${c.state}`) || (w.home && homes.includes(c.state))) good.push(`it is in ${c.state}, where you want to be`);
   else if (u.scope === 'near' && nearbyStates(homes).includes(c.state)) good.push(`${c.state} is close to home`);
@@ -51,7 +52,7 @@ export function readFit(p: Profile, c: College, u: Understanding, trust?: Trust)
   const badge = nirfOf(c.id, streamOf(p))?.badge, rank = nirfSortKey(c.id, streamOf(p));
   if (rank <= 100 && badge) facts.push({ head: `${name} is among the well ranked ones`, say: `it is ${badge}` });
   if (jobs && t.jobs === 'jobs:high') facts.push({ head: `${name} is strong on placements`, say: `the middle graduate earns about ${feeWords(c.salaryLpa!)} a year` });
-  if (t.fee === 'fee:low') facts.push({ head: `${name} is light on fees`, say: `the whole course costs about ${feeWords(Math.round(c.fee4yLakh! * 10) / 10)}` });
+  if (t.fee === 'fee:low') facts.push({ head: `${name} is light on fees`, say: c.fee4yLakh! < 0.1 ? 'there is almost no course fee' : `the whole course costs about ${feeWords(Math.round(c.fee4yLakh! * 10) / 10)}` });
   if (trust?.naac && /^A\+/.test(trust.naac.grade)) facts.push({ head: `${name} has one of the best government grades`, say: `NAAC gave it ${trust.naac.grade}` });
   if (homes.includes(c.state) && !w.home) facts.push({ head: `${name} is close to home`, say: `it is in ${c.state}, your own state` });
   if (govt) facts.push({ head: `${name} is a government college`, say: 'it is run by the government, so the degree is widely known' });
@@ -67,13 +68,15 @@ export function nearFits(p: Profile, c: College, u: Understanding | null, max = 
     const f = firmFee(x), say: { t: string; v: number }[] = [];
     let v = x.state === c.state ? 1 : 0;
     if (f != null && fee != null && f <= fee * 0.8 && fee - f >= 1) say.push({ t: `costs about ₹${fmtNum(Math.round(fee - f))} lakh less`, v: w.cheap ? 4 : 2 }); else if (f != null && fee != null && f > fee * 1.25) v -= w.cheap ? 4 : 2;
-    if (placementsMatter(stream) && x.salaryLpa != null && c.salaryLpa != null) { if (x.salaryLpa >= c.salaryLpa * 1.15) say.push({ t: `pays graduates more, about ${feeWords(x.salaryLpa)} a year`, v: w.jobs ? 4 : 2 }); else if (x.salaryLpa < c.salaryLpa * 0.75) v -= w.jobs ? 4 : 2; }
+    if (placementsMatter(stream) && x.salaryLpa != null && c.salaryLpa != null) { if (x.salaryLpa >= c.salaryLpa * 1.15) say.push({ t: `pays graduates more (about ${feeWords(x.salaryLpa)} a year)`, v: w.jobs ? 4 : 2 }); else if (x.salaryLpa < c.salaryLpa * 0.75) v -= w.jobs ? 4 : 2; }
     if (rank(x) < 200 && rank(x) < r0 - 10) say.push({ t: 'is ranked higher', v: w.study ? 4 : 2 }); else if (rank(x) > r0 + 60) v -= 3;
-    if (homes.includes(x.state) && !homes.includes(c.state)) say.push({ t: `is in ${x.state}, your own state`, v: w.home ? 4 : 1 });
+    if (homes.includes(x.state) && !homes.includes(c.state)) say.push({ t: 'is in your own state', v: w.home ? 4 : 1 });
     if (w.govt && runByGovt(x) && !runByGovt(c)) say.push({ t: 'is a government college', v: 4 });
-    return { x, say, v: v + say.reduce((n, s) => n + s.v, 0) };
-  }).filter((x) => x.say.length && x.v >= 2 && (!cheaper || x.say.some((s) => /less$/.test(s.t))) && opens(x.x)).sort((a, b) => b.v - a.v || rank(a.x) - rank(b.x)).slice(0, 12);
+    return { x, say, hard: false, v: v + say.reduce((n, s) => n + s.v, 0) };
+  }).filter((x) => x.say.length && x.v >= 2 && (!cheaper || x.say.some((s) => /less$/.test(s.t))) && opens(x.x)).sort((a, b) => b.v - a.v || rank(a.x) - rank(b.x)).slice(0, 20);
   // Being easier to get into counts too. It takes longer to work out, so only for the best of them.
-  const out = list.map((x) => { const d = collegeVersus(p, x.x.id, c.id); if (d && !d.examOnly && d.dir < 0) { x.say.push({ t: 'is easier to get into', v: 3 }); x.v += 3; } else if (d && !d.examOnly && d.dir > 0) x.v -= 2; return x; });
-  return out.sort((a, b) => b.v - a.v || rank(a.x) - rank(b.x)).slice(0, max).map(({ x, say }) => ({ c: x, why: `It ${andList(say.sort((a, b) => b.v - a.v).slice(0, 2).map((s) => s.t))}.` }));
+  // One of the very hardest is no help beside a college that isn't, so it goes down the list, and says so if it stays.
+  const top = (id: number) => { const s = placesOf(p, id).map((x) => x.score); return !!s.length && bandOf(Math.min(...s)) === 'Extreme'; }, topHere = top(c.id);
+  const out = list.map((x) => { const d = collegeVersus(p, x.x.id, c.id); if (d && !d.examOnly && d.dir < 0) { x.say.push({ t: 'is easier to get into', v: 3 }); x.v += 3; } else if (d && !d.examOnly && d.dir > 0) { x.v -= 2; x.hard = true; } else if (!topHere && top(x.x.id)) { x.v -= 3; x.hard = true; } return x; });
+  return out.sort((a, b) => b.v - a.v || rank(a.x) - rank(b.x)).slice(0, max).map(({ x, say, hard }) => ({ c: x, why: `It ${andList(say.sort((a, b) => b.v - a.v).slice(0, 2).map((s) => s.t))}${hard ? ', but is harder to get into' : ''}.` }));
 }

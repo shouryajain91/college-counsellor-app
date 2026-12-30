@@ -240,7 +240,7 @@ export function askAbout(c: College, s: AppState, u: Understanding, today: strin
   const { ok, stretch, open } = u.fees;
   if (fee != null && ok && u.fees.cap && fee > stretch! && !open && !heard.some((h) => h.t === 'over') && !rest('ask:over'))
     return { t: 'over', x: fee, lead: `This one costs about ₹${fmtNum(Math.max(1, Math.round(fee - ok)))} lakh more than the range that suits you.`, ask: 'Can I recommend colleges similar to this, even if the fees are higher?', choices: [{ a: 'yes', label: 'Yes, show me' }, { a: 'best', label: 'Only the very best' }, { a: 'no', label: 'No, stay in my range' }] };
-  if (fee != null && u.budget.conf < SURE && !rest('ask:budget') && !heard.some((h) => h.t === 'cost' && Math.abs(h.x! - fee) < 2))
+  if (fee != null && fee >= 1 && u.budget.conf < SURE && !rest('ask:budget') && !heard.some((h) => h.t === 'cost' && Math.abs(h.x! - fee) < 2))
     return { t: 'cost', x: fee, lead: `It costs about ₹${fmtNum(fee)} lakh for the whole course.`, ask: 'Can I recommend more colleges around this cost?', choices: [{ a: 'yes', label: 'Yes, this is fine' }, { a: 'bit', label: 'A little lower' }, { a: 'low', label: 'Much lower' }] };
   if (c.state && !homeStates(p).includes(c.state) && u.place.conf < SURE && !p.likes?.includes(`state:${c.state}`) && !rest('ask:place') && !heard.some((h) => h.t === 'more' && h.s === c.state))
     return { t: 'more', s: c.state, lead: `${shortName(c)} is in ${c.state}.`, ask: `Can I recommend more colleges in ${stateName(c.state)}?`, choices: [{ a: 'yes', label: 'Yes, please' }, { a: 'best', label: 'Only the very good ones' }, { a: 'home', label: 'I want to be closer to home' }] };
