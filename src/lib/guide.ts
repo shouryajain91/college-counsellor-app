@@ -262,7 +262,7 @@ export function examGuide(exam: string, ctx: Ctx): Guidance {
   const reach = ctx.matches.filter((m) => m.exam === exam && (m.chance === 'Safe' || m.chance === 'Good')).sort((a, b) => nirfSortKey(a.college.id, stream) - nirfSortKey(b.college.id, stream)).map((m) => m.college);
   const show = others ? [] : (reach.length ? reach : exampleColleges(exam, stream)).filter((c) => !ctx.s.shortlist.includes(c.id)).slice(0, 2);
   show.forEach((c, i) => recs.push({ id: `see:${c.id}`, kind: 'college', w: 62 - i * 14, title: `Look at ${shortName(c)}`, why: reach.length ? `Your ${exam} number is inside its last cutoffs.` : `One of the best known colleges that take ${exam}.`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }));
-  const q = preferenceRec(ctx, today); if (q) recs.push({ ...q, w: q.w > 63 ? q.w - 6 : 45 });
+  const q = preferenceRec(ctx, today); if (q) recs.push({ ...q, w: q.w > 63 ? Math.min(84, q.w - 6) : 45 });
   if (state && homes.includes(state) && !p.domicile) recs.push({ id: 'domicile', kind: 'profile', w: 57, title: `Check that you count as a ${state} student`, why: `Most ${exam} seats are kept for them.`, cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
   // An easier exam on top of this one, from the ones that make sense for them.
   const idea = examIdeas(p).map((x) => x.exam).filter((e) => e !== exam).map((e) => ({ e, a: examDifficulty(e, stream), b: examDifficulty(exam, stream) })).find((x) => x.a && x.b && x.a.stream === x.b.stream && gapWord(x.a.score - x.b.score)?.includes('easier'));
