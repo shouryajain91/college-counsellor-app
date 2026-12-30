@@ -43,7 +43,7 @@ export function Home() {
   const p = s.profile!;
   const following = s.follows.exams.length + s.follows.colleges.length + (s.follows.scholarships?.length ?? 0);
   const firstExam = streamInfo(streamOf(p)).main[0];
-  const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 3);
+  const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 1);
   const unread = s.inbox.filter((i) => !i.read).length;
   const lean = useAffinity();
   const top = lean.matches;
@@ -85,8 +85,8 @@ export function Home() {
           <button className="avatar sm" aria-label="My profile" onClick={() => nav.push({ name: 'profile' })}>{p.name.slice(0, 1).toUpperCase() || <UserRound size={18} />}</button>
         </>
       } />
-      <div className="page">
-        <PlanBanner />
+      <div className="page calm">
+        {planStatus(s).tier !== 'open' && <PlanBanner />}
 
         {top.length > 0 ? (
           <div className="hero-stat" role="button" tabIndex={0} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>
@@ -115,18 +115,10 @@ export function Home() {
         )}
 
         <ProgressCheck />
-        {off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <Guide on={{ home: true }} formAsked={quiet} onScore={() => setScoreOpen(true)} />}
+        {/* One thing to answer at a time: a form or result question first, then the counsellor's next step. */}
+        {quiet ? null : off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <Guide on={{ home: true }} onScore={() => setScoreOpen(true)} />}
 
-        <Section title="What do you want to do?">
-          <div className="tasks">
-            {homeTasks(p.classLevel, prepOn).map((t) => {
-              const x = tile[t];
-              return <button key={t} className={`task-tile ${x.tone}`} onClick={x.go}>{x.icon}<strong>{x.title}</strong><small>{x.sub}</small></button>;
-            })}
-          </div>
-        </Section>
-
-        {top.length === 0 && (lean.picks.length ? <LeanRow lean={lean} /> : <StarterRow />)}
+        {top.length === 0 && (lean.picks.length ? <LeanRow lean={lean} calm /> : <StarterRow calm />)}
         {top.length === 0 && !lean.picks.length && !start && pool.length > 0 && (
           <Section title={`Top ${NOUN[streamOf(p)] ?? ''} colleges`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>See all {pool.length}</button>}>
             {pool.slice(0, 3).map((c) => (
@@ -148,15 +140,9 @@ export function Home() {
           </Section>
         )}
 
-        <button className="card card-btn saved-entry" onClick={() => nav.push({ name: 'shortlist' })}>
-          <Heart size={20} />
-          <span><strong>My colleges and exams</strong><small className="muted">{s.shortlist.length} shortlisted{p.applications?.length ? ` · ${p.applications.length} ${p.applications.length === 1 ? 'application' : 'applications'}` : ''} · {Object.keys(p.scores).length} {Object.keys(p.scores).length === 1 ? 'exam' : 'exams'}</small></span>
-          <ArrowRight size={18} />
-        </button>
+        {off && <DomicileEntry />}
 
-        <DomicileEntry />
-
-        <Section title={following ? 'Your next dates' : `Coming up for ${firstExam}`} action={<button className="link" onClick={() => nav.push({ name: 'alerts' })}>All dates</button>}>
+        <Section title={following ? 'Your next date' : `Coming up for ${firstExam}`} action={<button className="link" onClick={() => nav.push({ name: 'alerts' })}>All dates</button>}>
           <div className="card dates">
             {upcoming.length === 0 && <p className="muted small">Nothing coming up yet.</p>}
             {upcoming.map((i) => (
@@ -168,7 +154,17 @@ export function Home() {
             {!following && <button className="link small" onClick={() => nav.push({ name: 'exam', exam: firstExam })}><CalendarDays size={14} /> Get reminders for {firstExam}</button>}
           </div>
         </Section>
-        <p className="fine">{dataSourceLine(live)} Dates marked expected are estimates.</p>
+        <Section title="What do you want to do?">
+          <div className="tasks">
+            {homeTasks(p.classLevel, prepOn).map((t) => {
+              const x = tile[t];
+              return <button key={t} className={`task-tile ${x.tone}`} onClick={x.go}>{x.icon}<strong>{x.title}</strong><small>{x.sub}</small></button>;
+            })}
+            <button className="task-tile" onClick={() => nav.push({ name: 'shortlist' })}><Heart size={20} /><strong>My colleges and exams</strong><small>{s.shortlist.length} shortlisted</small></button>
+          </div>
+        </Section>
+
+        <p className="fine">{planStatus(s).tier === 'open' ? 'Everything in the app is open and free for you right now. ' : ''}{dataSourceLine(live)} Dates marked expected are estimates.</p>
       </div>
       <ScoreSheet open={scoreOpen} only={awaitingScore(p)} onClose={() => setScoreOpen(false)} />
     </>

@@ -19,7 +19,7 @@ await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev'].map
   const steps = log[key] = [];
   try {
     await page.goto(`file://${path.resolve(file)}#${key}`); await page.waitForSelector('.gd', { timeout: 60000 }); await page.evaluate(() => document.fonts?.ready);
-    steps.push(await text('.gd-top')); await shot('1-college'); await shot('1-college-full', true);
+    steps.push(await text('.gd-top')); await shot('1-college'); await shot('1-college-full', true); { const f = page.locator('.ca-fold > .ca-q button'); if (await f.count() < 4) bad(`${key}: the answers are missing`); await f.first().click(); if (await page.locator('.gd-more').count()) await page.locator('.gd-more').click(); await shot('1-open', true); await f.first().click(); }
     for (let i = 0; i < 9; i++) {
       const items = await text('.gd-item'); if (!items.length) { steps.push(['END', ...(await text('.gd-body'))]); break; }
       const pick = page.locator('.gd-item').nth(i % Math.min(2, items.length)); // now the first, now the second
@@ -38,7 +38,7 @@ await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev'].map
     }
     delete steps.title;
     for (let k = 0; k < 4 && !(await page.locator('.hero-stat').count()); k++) await back();
-    if (!(await page.locator('.gd').count())) bad(`${key}: nothing from the counsellor on Home`);
+    if (!(await page.locator('.gd, .pg-check').count())) bad(`${key}: nothing from the counsellor on Home`);
     steps.push(['HOME', ...(await text('.gd-item'))]); await shot('3-home', true);
     await page.locator('.tabbar button').filter({ hasText: 'Exams' }).click(); await page.waitForTimeout(300); await page.locator('.exam-row').first().click(); await page.waitForTimeout(400); steps.push(['EXAM', ...(await text('.gd-top, .gd-item'))]); await shot('4-exam', true);
   } catch (e) { bad(`${key}: ${String(e).slice(0, 300)}`); await page.screenshot({ path: path.join(out, `${key}-stuck.png`) }); }

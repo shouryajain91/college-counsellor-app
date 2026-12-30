@@ -21,14 +21,12 @@ const start = (key: string, on: boolean) => {
 };
 function Preview() {
   const [key, setKey] = useState(() => { const k = location.hash.slice(1); const v = STUDENTS.some((s) => s.key === k) ? k : STUDENTS[0].key; start(v, true); return v; });
-  const [on, setOn] = useState(true), [n, setN] = useState(0);
-  const go = (k: string, o: boolean) => { start(k, o); setKey(k); setOn(o); setN(n + 1); window.scrollTo(0, 0); };
+  const [n, setN] = useState(0);
+  const go = (k: string) => { start(k, true); setKey(k); setN(n + 1); window.scrollTo(0, 0); };
   return (
     <>
       <div className="pv-bar">
-        <label className="pv-row"><span>Made-up student</span><select id="pv" value={key} onChange={(e) => go(e.target.value, on)}>{STUDENTS.map((s) => <option key={s.key} value={s.key}>{s.pick}</option>)}</select></label>
-        <p>{STUDENTS.find((s) => s.key === key)!.did}. Back goes to Home, where the counsellor leads too.</p>
-        <div className="pv-seg" role="group" aria-label="Compare"><button aria-pressed={!on} onClick={() => go(key, false)}>App today</button><button aria-pressed={on} onClick={() => go(key, true)}>Counsellor leads</button></div>
+        <label className="pv-row"><span>Made-up student</span><select id="pv" value={key} onChange={(e) => go(e.target.value)}>{STUDENTS.map((s) => <option key={s.key} value={s.key}>{s.pick}</option>)}</select></label>
       </div>
       <App key={`${key}-${n}`} />
     </>
@@ -36,8 +34,6 @@ function Preview() {
 }
 const css = document.createElement('style');
 css.textContent = `.pv-bar{display:flex;flex-direction:column;gap:8px;max-width:480px;margin:0 auto;padding:10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),linear-gradient(135deg,#13233a,#2b4a78);color:#fff;font:600 13px/1.35 'Plus Jakarta Sans Variable',sans-serif}
-.pv-row{display:flex;gap:8px;align-items:center}.pv-row span{flex-shrink:0}.pv-row select{flex:1;min-width:0;height:40px;border-radius:10px;border:0;padding:0 8px;font:inherit;color:#13233a;background:#fff}
-.pv-bar p{margin:0;font-weight:500;line-height:1.4;color:#d5e2f4}
-.pv-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.14)}.pv-seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:#fff;font:inherit}.pv-seg button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#e3edfb);color:#13233a}`;
+.pv-row{display:flex;gap:8px;align-items:center}.pv-row span{flex-shrink:0}.pv-row select{flex:1;min-width:0;height:40px;border-radius:10px;border:0;padding:0 8px;font:inherit;color:#13233a;background:#fff}`;
 document.head.append(css);
 createRoot(document.getElementById('root')!).render(<StrictMode><Preview /></StrictMode>);

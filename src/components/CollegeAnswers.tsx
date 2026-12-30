@@ -2,7 +2,7 @@
 // Can I get in, or What rank do I need when there is no score; What will it cost me; Is it worth it; Can I trust it;
 // What do I do next. Each answers in one line, then opens its details on the same page, and Back returns to the spot.
 import type { ReactNode } from 'react';
-import { Award, BadgeCheck, Briefcase, CalendarDays, Check, ChevronRight, DoorOpen, ExternalLink, Gauge, Globe, IndianRupee, Info, ShieldCheck, TrendingUp, Trophy, Users } from 'lucide-react';
+import { Award, BadgeCheck, Briefcase, Check, ChevronDown, ChevronRight, DoorOpen, ExternalLink, Gauge, Globe, IndianRupee, Info, TrendingUp, Trophy, Users } from 'lucide-react';
 import { costAfterAid } from '../lib/aid';
 import { placementsMatter } from '../lib/clusters';
 import { rowView } from '../lib/cutoffs';
@@ -25,8 +25,17 @@ import { CHANCE_LABEL } from '../lib/why';
 import { nextWords, RemindButton, type DateEntry } from '../screens/HowToGetIn';
 import { ChanceBadge, EstimatedTag, useNav } from './ui';
 
-export function Answer({ icon, q, children, id }: { icon: ReactNode; q: string; children: ReactNode; id?: string }) {
-  return <section className="ca-card" id={id}><h2 className="ca-q">{icon}{q}</h2>{children}</section>;
+/** One question with its answer in a line. The rest opens on a tap, so a page is a short list and not a wall (Shourya, 30 Dec:
+ *  "too busy UI"). What was open stays open when they come back. */
+export function Answer({ q, say, children, id }: { q: string; /** The answer, when the first line inside isn't one already. */ say?: string | null; children: ReactNode; id?: string }) {
+  const [open, setOpen] = useKept(`open:${q}`, false);
+  return (
+    <section className={`ca-card ca-fold${open ? '' : ' shut'}`} id={id} onClick={open ? undefined : () => setOpen(true)}>
+      <h2 className="ca-q"><button aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}><span>{q}</span><ChevronDown size={18} /></button></h2>
+      {say && <Say>{say}</Say>}
+      {children}
+    </section>
+  );
 }
 export const Say = ({ children }: { children: ReactNode }) => <p className="ca-a">{children}</p>;
 export const More = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => <button className="ca-more" onClick={onClick}>{children}<ChevronRight size={16} /></button>;
@@ -153,7 +162,7 @@ export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { 
   const hostel = hasHostel ? `A hostel bed${h.every((x) => x.mess) ? ' with food' : ''} adds ${Math.min(...hl) === Math.max(...hl) ? lakh(hl[0]) : `${lakh(Math.min(...hl))} to ${lakh(Math.max(...hl))}`} a year.`
     : own1 ? `Hostel${facts!.mess ? ' and food' : ''} add about ${lakh(own1)} a year.` : null;
   return (
-    <Answer icon={<IndianRupee size={17} />} q="What will it cost me?">
+    <Answer q="What will it cost me?">
       <Say>{seats.length ? 'It depends on your seat' : span ? `${feeWords(span.low.total! / 1e5).replace(' lakh', '')} to ${feeWords(span.high.total! / 1e5).replace('₹', '')}${span.high.years ? ` for ${fmtYears(span.high.years)} years, by course` : ', by course'}` : total != null ? `${est ? 'About ' : ''}${feeWords(total)}${yrs ? ` for ${fmtYears(yrs)} years` : ' in all'}` : rows.length > 1 ? 'It depends on the course and seat' : 'The fee is worked out each year'}</Say>
       {(only1 || first || hostel || (cost && !seats.length)) && <p className="ca-sub">{[only1 && `This is for ${only1}.`, first && `${lakh(first)} in the first year.`, hostel, !seats.length && cost].filter(Boolean).join(' ')}</p>}
       {seats.length > 0 && <div>{seats.slice(0, 4).map((x) => <div key={x.seat} className="ca-row"><span>{x.seat}</span><strong>{x.from ? 'From ' : ''}{x.total ? `${lakh(x.total)}${x.years ? ` for ${fmtYears(x.years)} years` : ''}` : `${lakh(x.first!)} in the first year`}</strong></div>)}</div>}
@@ -217,7 +226,7 @@ export function Worth({ c, facts, standing, stream, trust }: { c: College; facts
     : jobs && placed != null ? `${fmtNum(placed)}% of students who sat for jobs got one` : standing.hardness?.line ?? points[0] ?? standing.peers?.line ?? `${tiles[0]?.[1]} ${tiles[0]?.[2]}`;
   const only = tiles.length === 1 && lead === `${tiles[0][1]} ${tiles[0][2]}`;
   return (
-    <Answer icon={<Briefcase size={17} />} q={jobs ? 'Is it worth it?' : 'What stands out?'}>
+    <Answer q={jobs ? 'Is it worth it?' : 'What stands out?'}>
       <Say>{lead.charAt(0).toUpperCase() + lead.slice(1)}</Say>
       {tiles.length > 0 && !only && <div className="ca-tiles">{tiles.map(([i, v, l]) => <div key={l}>{i}<strong>{v}</strong><small>{l}</small></div>)}</div>}
       {points.filter((x) => x !== lead).map((x) => <div key={x} className="ca-point"><Check size={16} strokeWidth={3} /><span>{x}</span></div>)}
@@ -231,7 +240,7 @@ export function CanTrust({ trust, nirf, site, today }: { trust: Trust; nirf: { l
   const n = trust.naac, nba = nbaLines(trust, today);
   if (!n && !nba.length && !nirf && !site) return null;
   return (
-    <Answer icon={<ShieldCheck size={17} />} q="Can I trust it?">
+    <Answer q="Can I trust it?" say={[n && `NAAC grade ${n.grade}`, nba.length > 0 && 'NBA approved', !n && nirf?.line].filter(Boolean).join(', ') || 'It has an official site'}>
       {n && <div className="ca-naac"><b>{n.grade}</b><span><strong>NAAC grade {n.grade}{n.part ? ' for its university' : ''}</strong><small>{[n.cgpa && `${n.cgpa} out of 4`, naacWhen(n) && `given in ${naacWhen(n)}`].filter(Boolean).join(', ')}{naacOld(n, today) ? '. That is over 5 years ago, so check if it was renewed' : ''}</small></span></div>}
       {(nba.length > 0 || nirf) && (
         <div>
@@ -255,18 +264,19 @@ export function CanTrust({ trust, nirf, site, today }: { trust: Trust; nirf: { l
 const shown = (d: DateEntry) => (d.cd!.status === 'now' ? d.cd!.end : d.cd!.start);
 const Fact = ({ k, v }: { k: string; v: string }) => <div className={`ca-row${v.length > 44 ? ' long' : ''}`}><span>{k}</span><strong>{v}</strong></div>;
 export function NextSteps({ cid, dates, today, elig, ways, loading, onAll }: { cid: number; dates: DateEntry[]; today: Date; elig: { class12: string | null; marks: string | null }; ways: string[]; loading: boolean; onAll: () => void }) {
+  const soon = [...dates].sort((a, b) => shown(a).getTime() - shown(b).getTime()), lead = soon[0] && nextWords(soon[0], today);
+  const short = (h: string) => h.replace(/: (open till|on|opens) .*/, (_m, x: string) => (x === 'opens' ? ' opens' : x === 'open till' ? ': last day' : ''));
   return (
-    <Answer icon={<CalendarDays size={17} />} q="What do I do next?">
-      {[...dates].sort((a, b) => shown(a).getTime() - shown(b).getTime()).map((d) => {
+    <Answer q="What do I do next?" say={lead ? `${short(lead.head)}, ${shown(soon[0]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : loading ? 'Getting the dates…' : 'No coming dates for it in the app yet.'}>
+      {soon.map((d) => {
         const w = nextWords(d, today), day = shown(d);
         return (
           <div key={`${d.title}${day.getTime()}`} className={`ca-step${w.open ? ' open' : ''}`}>
             <b><span>{day.getDate()}</span>{day.toLocaleDateString('en-IN', { month: 'short' })}</b>
-            <span><strong>{w.head.replace(/: (open till|on|opens) .*/, (_m, x: string) => (x === 'opens' ? ' opens' : x === 'open till' ? ': last day' : ''))}</strong><small>{w.sub}{d.cd!.tentative ? ". Tentative: last cycle's date" : ''}</small></span>
+            <span><strong>{short(w.head)}</strong><small>{w.sub}{d.cd!.tentative ? ". Tentative: last cycle's date" : ''}</small></span>
           </div>
         );
       })}
-      {!dates.length && <p className="ca-sub">{loading ? 'Getting the dates…' : 'No coming dates for it in the app yet.'}</p>}
       {dates[0] && <RemindButton cid={cid} exam={dates[0].exam} />}
       {(ways.length > 0 || elig.class12 || elig.marks) && (
         <div>

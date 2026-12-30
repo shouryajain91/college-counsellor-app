@@ -3,7 +3,7 @@
 // closings, one exam at a time; Admissions has every way in with its dates, cutoff, steps, documents and fees.
 // Everything the page showed before stays: it has only moved into a tab.
 import { useEffect, useState } from 'react';
-import { Bell, BellRing, ChevronRight, Columns3, DoorOpen, Heart, MapPin, MessageCircle, Scale, Search, Share2 } from 'lucide-react';
+import { Bell, BellRing, ChevronRight, Columns3, Heart, MessageCircle, Scale, Search, Share2 } from 'lucide-react';
 import { Badge, Card, ChanceBadge, EstimatedTag, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
 import { collegeById, cutoffsByCollege, data, routeByName, ROUTE_EXAM } from '../lib/data';
 import { shortlistToast, toggleCompare, toggleFollow } from '../lib/follow';
@@ -206,20 +206,15 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         <div className="cp-panel ca" hidden={tab !== 'overview'}>
           <div className="cp-hero ca-hero">
             <h2 className="detail-title cp-name">{fullName(c)}</h2>
-            <p className="cp-place"><MapPin size={14} /> {placeOf(c)}{ownerWords(c) ? `, ${ownerWords(c)!.toLowerCase()}` : ''}</p>
-            <div className="cp-pills">
-              {nirfBadge && <Badge tone="purple">{nirfBadge}</Badge>}
-              {trust.naac && <Badge tone="amber">NAAC {trust.naac.grade}</Badge>}
-              {c.kind !== 'Other' && !(ownerWords(c) ?? '').toLowerCase().includes(c.kind.toLowerCase()) && <Badge tone="blue">{c.kind}</Badge>}
-              {listed && <Badge tone="red"><Heart size={11} fill="currentColor" /> Shortlisted</Badge>}
-              <ApplicationPill cid={id} />
-              <StateSeatsTag collegeId={id} withCourses />
-            </div>
+            <p className="cp-place">{placeOf(c)}{ownerWords(c) ? `, ${ownerWords(c)!.toLowerCase()}` : ''}</p>
+            {(nirfBadge || trust.naac) && <p className="cp-place cp-rank">{[nirfBadge, trust.naac && `NAAC ${trust.naac.grade}`].filter(Boolean).join(' · ')}</p>}
+            <div className="cp-pills"><ApplicationPill cid={id} /><StateSeatsTag collegeId={id} withCourses /></div>
           </div>
 
           <Guide on={{ college: id }} priced={priced} accepted={exams} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))} />
 
-          <Answer icon={<DoorOpen size={17} />} q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
+          <div className="ca-list">
+          <Answer q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
             {!predictorOn ? (
               <LockCard title="See your chances and why it fits" body="Premium compares your rank with last year's closing ranks here and explains what works for you and what doesn't." reason="predictor" />
             ) : pred && predRow ? (
@@ -252,6 +247,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} today={today} />
           <NextSteps cid={id} dates={dates} today={today} elig={elig} ways={ways.map((w) => w.label)} loading={routeList == null} onAll={() => setTab('admissions')} />
 
+          <Answer q="What else should I know?" say="Courses, seats and the exams that lead here">
           <AboutCollege facts={facts} stream={stream} />
           <CoursesOffered id={id} profile={p} />
           <Affiliates id={id} name={short} />
@@ -275,6 +271,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
               <p className="fine">Tap an exam to open its page for dates and syllabus. Back brings you here.</p>
             </Section>
           )}
+          </Answer>
+          </div>
         </div>
 
         {/* Fees and scholarships */}
@@ -356,7 +354,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
         </div>
 
         <div className="cp-bottom">
-          <button className={`btn btn-soft ${comparing ? 'is-on' : ''}`} onClick={compare}><Columns3 size={17} /> {comparing ? 'In compare' : 'Compare'}</button>
+          <button className={`btn btn-soft ${comparing ? 'is-on' : ''}`} aria-label={comparing ? 'In compare. Tap to remove' : 'Compare'} aria-pressed={comparing} onClick={compare}><Columns3 size={19} /></button>
           <button className="btn btn-primary" onClick={() => nav.push({ name: 'chat', college: { id, name: fullName(c) } })}><MessageCircle size={17} /> Ask about {short.length > 18 ? 'this college' : short}</button>
         </div>
       </div>

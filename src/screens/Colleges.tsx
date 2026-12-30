@@ -192,7 +192,7 @@ function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => voi
 
 /** Colleges that match what the student has been saving, comparing and asking about, each with the reason, and one from
  *  outside it. Empty until there is enough to go on (lib/affinity.ts), so a new student sees the page as it was. */
-export function LeanRow({ lean }: { lean: Affinity }) {
+export function LeanRow({ lean, calm }: { lean: Affinity; /** On Home: the colleges alone, without the exams under them. */ calm?: boolean }) {
   const nav = useNav();
   const p = useStore((x) => x.profile)!;
   if (!lean.picks.length) return null;
@@ -217,13 +217,13 @@ export function LeanRow({ lean }: { lean: Affinity }) {
           </RowSlide>
         ))}
       </CardRow>
-      <ExamPath p={p} list={lean.picks.map((x) => x.c)} />
+      {!calm && <ExamPath p={p} list={lean.picks.map((x) => x.c)} />}
     </section>
   );
 }
 
 /** For a student with no score: good places to start, each with the reason, from their sign-up answers (lib/starter.ts). */
-export function StarterRow({ skip }: { skip?: Set<number> }) {
+export function StarterRow({ skip, calm }: { skip?: Set<number>; calm?: boolean }) {
   const p = useStore((x) => x.profile)!, off = useSignals().off;
   const list = useMemo(() => (off ? [] : starterFor(p, skip)), [p, skip, off]);
   if (!list.length) return null;
@@ -234,7 +234,7 @@ export function StarterRow({ skip }: { skip?: Set<number> }) {
       <CardRow id="foryou:start" label="Good places to start">
         {list.map((x) => <RowSlide key={x.c.id}><div className={`lean-card start-${x.kind}`}><span className="lean-why">{x.why}</span><CollegeRow compact c={x.c} p={null} showChance={false} /></div></RowSlide>)}
       </CardRow>
-      <ExamPath p={p} list={list.map((x) => x.c)} />
+      {!calm && <ExamPath p={p} list={list.map((x) => x.c)} />}
     </section>
   );
 }

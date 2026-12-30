@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, BellRing, MessageCircle, Building2, CalendarDays, ChevronRight, Gauge, GraduationCap, Search, Users } from 'lucide-react';
-import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
+import { Bell, BellRing, MessageCircle, CalendarDays, ChevronRight, Search } from 'lucide-react';
+import { Badge, Chip, Empty, SourceLink, TopBar, useNav } from '../components/ui';
 import { collegeById, data, examByName, EXAM_INPUTS } from '../lib/data';
 import { exampleColleges, examFacts, roughCount, examOverview } from '../lib/examInfo';
 import { DifficultyTag, ExamDifficulty } from '../components/ExamDifficulty';
@@ -14,6 +14,7 @@ import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
 import { ExamIdeas } from '../components/Counsellor';
 import { Guide } from '../components/Guide';
+import { Answer, More } from '../components/CollegeAnswers';
 import { useSignals } from '../lib/signals';
 import { ScoreSheet } from './ScoreSheet';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
@@ -123,72 +124,56 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
       <div className="page">
         {from === 'chat' && <p className="note profile-why">{following ? 'From your chat. You already get alerts for this exam; tap back to return to the chat.' : 'From your chat. Tap Get alerts and you go back to the chat.'}</p>}
         {from === 'alerts' && <p className="note profile-why">{following ? 'From your inbox. You already get alerts for this exam; tap back to return to the inbox.' : 'From your inbox. Tap Get alerts and you go back to the inbox.'}</p>}
-        <div className="hero-card">
-          <div className="stats"><Badge tone="blue">{examGroup(exam, mine)}</Badge>{e?.examDate && (() => { const c = examDateConf(e, 'exam'); return <Badge tone={c === 'exact' ? 'green' : c === 'tentative' ? 'amber' : 'gray'}>{c === 'exact' ? 'Exam date confirmed' : c === 'tentative' ? 'Exam date tentative' : 'Exam date expected'}</Badge>; })()}</div>
+        <div className="hero-card ex-hero">
           <h2 className="detail-title">{exam}</h2>
           <p className="muted">{facts.who}</p>
           <div className="kpis">
-            <div><Building2 size={16} /><strong>{n > 0 ? n.toLocaleString('en-IN') : '—'}</strong><small>Colleges take it</small></div>
-            <div><Users size={16} /><strong>{e?.pool ? roughCount(e.pool) : '—'}</strong><small>Students take it</small></div>
-            <div><CalendarDays size={16} /><strong>{e?.examDate ? fmtShort(e.examDate) : '—'}</strong><small>Exam day{e?.examDate ? sureTag(examDateConf(e, 'exam'), ', ') : ''}</small></div>
+            <div><strong>{e?.examDate ? fmtShort(e.examDate) : '—'}</strong><small>Exam day{e?.examDate ? sureTag(examDateConf(e, 'exam'), ', ') : ''}</small></div>
+            <div><strong>{n > 0 ? n.toLocaleString('en-IN') : '—'}</strong><small>Colleges take it</small></div>
+            <div><strong>{e?.pool ? roughCount(e.pool) : '—'}</strong><small>Students take it</small></div>
           </div>
           <div className="row-btns">
             <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
-            {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
           </div>
         </div>
         {off ? null : <Guide on={{ exam }} onScore={() => setScoreOpen(true)} />}
         <ScoreSheet open={scoreOpen} only={[exam]} onClose={() => setScoreOpen(false)} />
-        {(facts.colleges || facts.hard || facts.takers) && (
-          <Section title="What it gets you">
-            <div className="card exam-facts">
-              {facts.colleges && <div className="ef-row"><span className="ef-ic"><Building2 size={17} /></span><p><strong>{facts.colleges}</strong><small className="muted">From their admission pages and last year's closing ranks.</small></p></div>}
-              {facts.hard && !scored && <div className="ef-row"><span className="ef-ic ef-hard"><Gauge size={17} /></span><p><strong>How hard</strong><small>{facts.hard}</small></p></div>}
-              {(!facts.hard || scored) && facts.takers && <div className="ef-row"><span className="ef-ic"><Users size={17} /></span><p><strong>{facts.takers}</strong><small className="muted">Each year, going by the last exam.</small></p></div>}
-            </div>
-          </Section>
-        )}
-        {scored && (
-          <Section title="How hard is it?">
-            <ExamDifficulty exam={exam} stream={mine} profile={profile} also={facts.also.map((a) => a.exam)} onExam={(x) => nav.push({ name: 'exam', exam: x })} />
-          </Section>
-        )}
-        {examples.length > 0 && (
-          <Section title="Colleges that take it">
-            <div className="ef-colleges">
-              {examples.map((c) => (
-                <button key={c.id} className="card card-btn ef-college" onClick={() => openCollege(c.id)}>
-                  <span><strong>{shortName(c)}</strong><small className="muted">{placeOf(c)}</small></span>
-                  <ChevronRight size={18} />
-                </button>
+        <div className="ca ca-list">
+          {(facts.colleges || examples.length > 0) && (
+            <Answer q="What it gets you" say={facts.colleges ?? `${shortName(examples[0])} and others`}>
+              {examples.length > 0 && <>
+                <small className="ca-fine">Colleges that take it</small>
+                <div>{examples.map((c) => <button key={c.id} className="ca-go" onClick={() => openCollege(c.id)}><span><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></span><ChevronRight size={18} /></button>)}</div>
+              </>}
+              {versus && <p className="ca-sub"><strong>{versus.head}.</strong> {versus.why}</p>}
+              {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <More onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}>My colleges through {exam}</More>}
+              {facts.colleges && <small className="ca-fine">From their admission pages and last year's closing ranks.</small>}
+            </Answer>
+          )}
+          {(scored || facts.hard) && (
+            <Answer q="How hard is it?" say={scored ? examDifficulty(exam, mine)!.band : facts.hard}>
+              {scored && <ExamDifficulty exam={exam} stream={mine} profile={profile} also={facts.also.map((a) => a.exam)} onExam={(x) => nav.push({ name: 'exam', exam: x })} />}
+              {facts.takers && <p className="ca-sub">{facts.takers} each year, going by the last exam.</p>}
+            </Answer>
+          )}
+          <Answer q="Dates" say={(() => { const i = items.find((x) => x.date >= today); return i ? `${i.title}, ${fmtShort(i.date)}${sureTag(i.conf, ', ')}` : 'No coming dates yet'; })()}>
+            <div className="timeline">
+              {items.length === 0 && <p className="empty">No dates in the data yet.</p>}
+              {items.map((i) => (
+                <div className={`tl-row ${i.date < today ? 'past' : ''}`} key={i.key}>
+                  <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{i.date < today ? 'Done' : relDays(i.date)}</small></div>
+                  <div className="tl-body"><span>{i.title}</span><small className="muted">{fmtDate(i.date)}{sureTag(i.conf)}</small><SourceLink url={i.source} /></div>
+                </div>
               ))}
             </div>
-            {versus && <p className="xd-because xd-alone"><strong>{versus.head}.</strong> {versus.why}</p>}
-          </Section>
-        )}
-        {facts.also.length > 0 && (
-          <Section title="Many of these colleges also take">
-            <div className="chips">
-              {facts.also.map((a) => (
-                <button key={a.exam} className="chip has-sub" onClick={() => nav.push({ name: 'exam', exam: a.exam })}>
-                  {a.exam}<small>{a.n.toLocaleString('en-IN')} of the same colleges</small>
-                </button>
-              ))}
-            </div>
-          </Section>
-        )}
-        <Section title="Dates">
-          {e?.note && <p className="muted small">{e.note}</p>}
-          <div className="card timeline">
-          {items.length === 0 && <p className="empty">No dates in the data yet.</p>}
-          {items.map((i) => (
-            <div className={`tl-row ${i.date < today ? 'past' : ''}`} key={i.key}>
-              <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{i.date < today ? 'Done' : relDays(i.date)}</small></div>
-              <div className="tl-body"><span>{i.title}</span><small className="muted">{fmtDate(i.date)}{sureTag(i.conf)}</small><SourceLink url={i.source} /></div>
-            </div>
-          ))}
-          </div>
-        </Section>
+            {e?.note && <p className="ca-fine">{e.note}</p>}
+          </Answer>
+          {facts.also.length > 0 && (
+            <Answer q="Many of these colleges also take" say={facts.also.slice(0, 3).map((a) => a.exam).join(', ')}>
+              <div>{facts.also.map((a) => <button key={a.exam} className="ca-go" onClick={() => nav.push({ name: 'exam', exam: a.exam })}><span><strong>{a.exam}</strong><small>{a.n.toLocaleString('en-IN')} of the same colleges</small></span><ChevronRight size={18} /></button>)}</div>
+            </Answer>
+          )}
+        </div>
         <div className="cp-bottom ef-bottom">
           <button className="btn btn-primary" onClick={() => nav.push({ name: 'chat', exam })}><MessageCircle size={17} /> Ask about {exam.length > 22 ? 'this exam' : exam}</button>
         </div>

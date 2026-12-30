@@ -2,7 +2,7 @@
 // and after each one an offer of its alerts, then the next three. Everything is answered where it is asked; when it opens
 // another page, Back returns here to the offer (Shourya's rule, 14 Dec). lib/guide.ts decides what to recommend.
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BellRing, BookOpenCheck, Building2, Check, ChevronDown, ClipboardList, ExternalLink, GraduationCap, Lightbulb, MessageCircle, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Check, ChevronDown, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
 import { aboutName, aboutReply } from '../lib/aboutChat';
 import type { ChatAbout } from '../lib/ai';
 import { answerHere, answerQuestion } from '../lib/answer';
@@ -10,7 +10,7 @@ import { reply } from '../lib/chat';
 import { collegeById } from '../lib/data';
 import type { EasiestWay } from '../lib/easiestWay';
 import { shortlistQuiet, toggleFollow } from '../lib/follow';
-import { alertDue, collegeGuide, examGuide, homeGuide, KIND_WORD, nextSet, type Alert, type Guidance, type On, type Rec, type RecKind } from '../lib/guide';
+import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Alert, type Guidance, type On, type Rec } from '../lib/guide';
 import { hear } from '../lib/know';
 import { useLiveStatus } from '../lib/live';
 import { fullName } from '../lib/names';
@@ -23,10 +23,11 @@ import type { AppStatus, College } from '../lib/types';
 import type { DateEntry } from '../screens/HowToGetIn';
 import type { Trust } from '../lib/trust';
 import { useKept } from '../lib/visit';
-import { Choices, Face, useKnown } from './Counsellor';
+import { Choices, useKnown } from './Counsellor';
 import { useNav } from './ui';
 
-const ICON: Record<RecKind, typeof Check> = { step: ClipboardList, outside: ExternalLink, college: Building2, exam: GraduationCap, profile: SlidersHorizontal, preference: SlidersHorizontal, thought: Lightbulb, here: BookOpenCheck, question: MessageCircle };
+/** The first sentence, and the rest for whoever wants it. A dot inside a name ("R.V.") doesn't end one. */
+export const splitLine = (t: string): [string, string] => { const m = /[a-z0-9)%]{2}[.] (?=[A-Z])/.exec(t); return m ? [t.slice(0, m.index + m[0].length - 1), t.slice(m.index + m[0].length)] : [t, '']; };
 const NEVER = 3650;
 type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answer'; rec: Rec; lines: string[]; ids?: number[] };
 
@@ -105,10 +106,8 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
 
   if (sig.off || (!g.verdict && !set.length && !step)) return null;
   return (
-    <section className="gd" aria-label="Your counsellor">
-      {g.verdict ? <div className="gd-top"><Face /><div><small>What I would tell you</small><h2>{g.verdict.head}</h2><p>{g.verdict.line}</p></div></div>
-        : <div className="gd-top gd-slim"><Face /><div><h2>What I would do next</h2></div></div>}
-      {g.way && c && <Way way={g.way} said={g.verdict?.head === g.way.head} onExam={(e) => nav.push({ name: 'exam', exam: e })} />}
+    <section className="gd" aria-label={g.verdict ? 'What I would tell you' : 'What I would do next'}>
+      {g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <h2 className="gd-next">What I would do next</h2>}
       {step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
         <div className="gd-body" role="status">
           <strong className="gd-q">{step.rec.after!.ask}</strong>
@@ -126,26 +125,35 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
         <div className="gd-body">
           {note && <p className="gd-note" role="status"><Check size={15} strokeWidth={3} /> {note}</p>}
           {!set.length && <p className="gd-end">That is all from me here for now. Ask me anything, any time.</p>}
-          {set.map((r) => <Item key={r.id} rec={r} open={r === lead} onOpen={() => { setIds(set.map((x) => x.id)); setOpen(r.id); }} onRun={() => run(r)} onChoose={(a) => choose(r, a)} onLater={() => later(r)} />)}
+          {lead && <Item key={lead.id} rec={lead} onRun={() => run(lead)} onChoose={(a) => choose(lead, a)} onLater={() => later(lead)} />}
         </div>
       )}
     </section>
   );
 }
 
-function Item({ rec, open, onOpen, onRun, onChoose, onLater }: { rec: Rec; open: boolean; onOpen: () => void; onRun: () => void; onChoose: (a: string) => void; onLater: () => void }) {
-  const Icon = ICON[rec.kind];
-  if (!open) return <button className={`gd-item k-${rec.kind}`} onClick={onOpen} aria-expanded={false}><span className="gd-ic"><Icon size={17} /></span><span><small>{KIND_WORD[rec.kind]}</small><strong>{rec.title}</strong></span><ChevronDown size={18} /></button>;
+/** One suggestion at a time: what, why in a line, and the one thing to tap. "Not now" brings the next. */
+function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; onChoose: (a: string) => void; onLater: () => void }) {
   return (
-    <div className={`gd-item is-open k-${rec.kind}`} role="group" aria-label={rec.title}>
-      <span className="gd-ic"><Icon size={17} /></span>
-      <div>
-        <small>{KIND_WORD[rec.kind]}</small><strong>{rec.title}</strong>
-        {rec.why && <p>{rec.why}</p>}
-        {rec.choices ? <Choices list={rec.choices} onPick={onChoose} /> : null}
-        <div className="gd-acts">{!rec.choices && <button className="btn btn-primary btn-sm" onClick={onRun}>{rec.cta} {rec.act.t === 'link' ? <ExternalLink size={15} /> : <ArrowRight size={15} />}</button>}
-          <button className="link small" onClick={onLater}>Not now</button></div>
-      </div>
+    <div className="gd-item is-open" role="group" aria-label={rec.title}>
+      <strong>{rec.title}</strong>
+      {rec.why && <p>{rec.why}</p>}
+      {rec.choices ? <Choices list={rec.choices} onPick={onChoose} /> : null}
+      <div className="gd-acts">{!rec.choices && <button className="btn btn-primary btn-sm" onClick={onRun}>{rec.cta} {rec.act.t === 'link' ? <ExternalLink size={15} /> : null}</button>}
+        <button className="link small" onClick={onLater}>Not now</button></div>
+    </div>
+  );
+}
+
+/** The advice: one line and one reason. The rest, and every exam that gets them in, opens on a tap. */
+function Verdict({ head, line, way, onExam }: { head: string; line: string; way: EasiestWay | null; onExam: (e: string) => void }) {
+  const [all, setAll] = useKept('gd-all', false), [first, rest] = splitLine(line), n = way ? way.others.length + 1 : 0;
+  return (
+    <div className="gd-top">
+      <h2>{head}</h2><p>{first}</p>
+      {all && rest && <p>{rest}</p>}
+      {all && n > 1 && <Way way={way!} said={head === way!.head} onExam={onExam} />}
+      {(rest || n > 1) && !all && <button className="gd-more" onClick={() => setAll(true)}>{n > 1 ? `See the ${n} exams that get you in` : 'Tell me more'} <ChevronDown size={15} /></button>}
     </div>
   );
 }
@@ -161,10 +169,10 @@ function Offer({ alert, note, onDone }: { alert: Alert; note: string | null; onD
   return (
     <div className="gd-body gd-offer" role="group" aria-label={`Alerts for ${alert.name}`}>
       {note && <p className="gd-note" role="status"><Check size={15} strokeWidth={3} /> {note}</p>}
-      <strong className="gd-q"><BellRing size={18} /> Should I alert you about {alert.name}?</strong>
-      <p>I'll message you when its {alert.what} come, so you don't have to keep checking.</p>
+      <strong className="gd-q">Should I alert you about {alert.name}?</strong>
+      <p>I'll message you when its {alert.what} come.</p>
       <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={yes}>Yes, alert me</button>
-        <button className="btn btn-soft btn-sm" onClick={() => { restQuestion(`alert:${alert.kind}:${alert.key}`, NEVER); onDone(null); }}><X size={15} /> No thanks</button></div>
+        <button className="btn btn-soft btn-sm" onClick={() => { restQuestion(`alert:${alert.kind}:${alert.key}`, NEVER); onDone(null); }}>No thanks</button></div>
     </div>
   );
 }
