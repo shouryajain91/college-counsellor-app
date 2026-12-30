@@ -3,6 +3,8 @@ import { Bell, BellRing, MessageCircle, Building2, CalendarDays, ChevronRight, G
 import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { collegeById, data, examByName, EXAM_INPUTS } from '../lib/data';
 import { exampleColleges, examFacts, roughCount, examOverview } from '../lib/examInfo';
+import { DifficultyTag, ExamDifficulty } from '../components/ExamDifficulty';
+import { examDifficulty } from '../lib/difficulty';
 import { toggleFollow } from '../lib/follow';
 import { EVENT_KIND, examDateConf, fmtDate, fmtShort, placeOf, relDays, sureTag, todayISO } from '../lib/format';
 import { ensureColleges, loadExamOverview } from '../lib/live';
@@ -65,6 +67,7 @@ export function Exams() {
               ) : (
                 <small className="muted">Next dates not announced yet</small>
               )}
+              <DifficultyTag exam={e.name} stream={tab === 'All' || tab === 'Other' ? mine : tab as Stream} />
             </div>
           </button>
         ))}
@@ -76,7 +79,8 @@ export function Exams() {
 export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'alerts' }) {
   const nav = useNav();
   const following = useStore((x) => x.follows.exams.includes(exam));
-  const mine = useStore((x) => streamOf(x.profile));
+  const profile = useStore((x) => x.profile);
+  const mine = streamOf(profile);
   const e = examByName.get(exam);
   const items = examTimeline(exam);
   const today = todayISO();
@@ -91,6 +95,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
   const facts = examFacts(exam, mine);
   const examples = exampleColleges(exam, stream);
   const n = examOverview(exam)?.n ?? 0;
+  const scored = !!examDifficulty(exam, mine);
   const follow = () => {
     const r = toggleFollow('exams', exam);
     if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
@@ -128,9 +133,14 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
           <Section title="What it gets you">
             <div className="card exam-facts">
               {facts.colleges && <div className="ef-row"><span className="ef-ic"><Building2 size={17} /></span><p><strong>{facts.colleges}</strong><small className="muted">From their admission pages and last year's closing ranks.</small></p></div>}
-              {facts.hard && <div className="ef-row"><span className="ef-ic ef-hard"><Gauge size={17} /></span><p><strong>How hard</strong><small>{facts.hard}</small></p></div>}
-              {!facts.hard && facts.takers && <div className="ef-row"><span className="ef-ic"><Users size={17} /></span><p><strong>{facts.takers}</strong><small className="muted">Each year, going by the last exam.</small></p></div>}
+              {facts.hard && !scored && <div className="ef-row"><span className="ef-ic ef-hard"><Gauge size={17} /></span><p><strong>How hard</strong><small>{facts.hard}</small></p></div>}
+              {(!facts.hard || scored) && facts.takers && <div className="ef-row"><span className="ef-ic"><Users size={17} /></span><p><strong>{facts.takers}</strong><small className="muted">Each year, going by the last exam.</small></p></div>}
             </div>
+          </Section>
+        )}
+        {scored && (
+          <Section title="How hard is it?">
+            <ExamDifficulty exam={exam} stream={mine} branches={profile?.branches} category={profile?.category} onExam={(x) => nav.push({ name: 'exam', exam: x })} />
           </Section>
         )}
         {examples.length > 0 && (
