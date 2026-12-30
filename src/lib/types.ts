@@ -190,6 +190,8 @@ export interface Profile {
   budgetLakh?: number;
   /** What the student wants after college (placements, MBA, MS...), from goalOptions for their stream. */
   goals?: string[];
+  /** Preferences the student added themselves (lib/prefs.ts): state:Karnataka, kind:NIT, run:govt, fee:low, jobs:high. */
+  likes?: string[];
   branches: string[];
   /** Colleges where only a branch the student didn't pick is within reach: keep them in lists (marked) or leave them out.
    *  Unset until the student answers the prompt. */

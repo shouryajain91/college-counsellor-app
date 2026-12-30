@@ -4,9 +4,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext, type Nav } from '../components/ui';
 import { evidenceOf, leanAsk, leanClusters, leaningsOf, leanSort, picksFor, ruledOut } from '../lib/affinity';
 import { data } from '../lib/data';
-import { noteWords, readMessage } from '../lib/said';
-import { getSignals, noteOpen, noteScreen, noteSearch, noteTap, notMe, setAffinityOff, setOpensBuilt, setOpensOn, setSignals, type Signals } from '../lib/signals';
-import { freshState, resetState, setState } from '../lib/store';
+import { readMessage } from '../lib/said';
+import { getSignals, notMe, setAffinityOff, setSignals, type Signals } from '../lib/signals';
+import { prefsOf, setLike } from '../lib/prefs';
+import { starterFor } from '../lib/starter';
+import { CollegeDetail } from '../screens/CollegeDetail';
+import { ExamDetail } from '../screens/Exams';
+import { freshState, getState, resetState, setState } from '../lib/store';
 import { localSections } from '../lib/sync';
 import type { AppState, ChatMsg, Profile } from '../lib/types';
 import { matches } from '../lib/why';
@@ -20,17 +24,17 @@ const html = (el: JSX.Element) => renderToString(<NavContext.Provider value={nav
 const now = new Date(), today = now.toISOString().slice(0, 10), ago = (d: number) => new Date(now.getTime() - d * 864e5).toISOString();
 const P: Profile = { name: 'Asha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'female', scores: { 'JEE Main': { status: 'upcoming' } }, branches: [] };
 const state = (x: Partial<AppState> = {}): AppState => ({ ...freshState(), profile: P, ...x });
-const sig = (x: Partial<Signals> = {}): Signals => ({ v: 1, not: [], rest: {}, opens: [], searches: [], taps: [], ...x });
+const sig = (x: Partial<Signals> = {}): Signals => ({ v: 1, not: [], rest: {}, ...x });
 const said = (text: string, via?: 'whatsapp' | 'web', at = ago(1)): ChatMsg => ({ id: text, from: 'me', text, at, ...(via ? { via } : {}) });
 const work = (s: AppState, g = sig()) => {
   const all = Object.values(s.profile!.scores).some((x) => x.rank) ? matches(s.profile!) : [];
   const ev = evidenceOf(s, g, now), leanings = leaningsOf(s.profile!, ev, { not: g.not, matches: all });
-  return { ev, leanings, keys: leanings.map((l) => l.key), picks: picksFor(s, g, leanings, all, ruledOut(ev)), all, ask: leanAsk(s, g, ev, leanings, today) };
+  return { ev, leanings, keys: leanings.map((l) => l.key), picks: picksFor(s, leanings, all, ruledOut(ev)), all, ask: leanAsk(s, g, ev, leanings, today) };
 };
 const NITS = data.colleges.filter((c) => c.kind === 'NIT').map((c) => c.id);
 const KARNATAKA = [2260, 902, 899];
 
-afterEach(() => { resetState(); setOpensBuilt(false); });
+afterEach(() => { resetState(); });
 
 describe('reading what a student wrote', () => {
   const r = (t: string) => readMessage(t, 'Engineering');
@@ -62,11 +66,6 @@ describe('leanings', () => {
     expect(nits.keys).toEqual(['kind:NIT']); // not also government, cheap and well placed, which every NIT is
     expect(nits.leanings[0].because[0]).toMatch(/^You saved .* and 1 more$/);
   });
-  it('does not take opening the first cards of the home-state row for a wish to stay home', () => {
-    setOpensBuilt(true);
-    const first = clusters(P)[0].colleges.slice(0, 3).map((c) => c.id);
-    expect(work(state(), sig({ opensOn: true, opens: first.map((c) => ({ c, at: ago(1) })) })).keys).not.toContain('state:Delhi');
-  });
   it('lets old chats fade and drops what the student took off or ruled out', () => {
     const chat = (d: number) => [said('colleges in Karnataka', undefined, ago(d)), said('Bangalore colleges please', undefined, ago(d))];
     expect(work(state({ chat: chat(1) })).keys).toContain('state:Karnataka');
@@ -81,61 +80,48 @@ describe('leanings', () => {
   });
 });
 
-describe('searches, taps and what they told us', () => {
-  const TN = [2268, 2269, 2282];
-  it('learns a place from searches alone', () => {
-    const searches = [1, 2, 3].map((d) => ({ t: ['state:Maharashtra'], at: ago(d) }));
-    const x = work(state(), sig({ opensOn: true, searches }));
-    expect(x.keys).toEqual(['state:Maharashtra']);
-    expect(x.leanings[0].because).toEqual(['You searched for Maharashtra, 3 times']);
-    expect(work(state(), sig({ opensOn: false, searches })).ev).toEqual([]);
-  });
-  it('counts a college looked into more than one only opened', () => {
-    const opens = TN.map((c) => ({ c, at: ago(1) })), taps = TN.flatMap((c) => [{ k: 'fees' as const, c, at: ago(1) }, { k: 'steps' as const, c, at: ago(1) }]);
-    expect(work(state(), sig({ opensOn: true, opens })).keys).toEqual([]);
-    const x = work(state(), sig({ opensOn: true, opens, taps }));
-    expect(x.keys).toContain('state:Tamil Nadu');
-    expect(x.leanings.find((l) => l.key === 'state:Tamil Nadu')!.because[0]).toMatch(/^You looked closely at /);
-  });
-  it('uses the budget and plans they gave from the start, and never income, category or marks', () => {
+describe('what they told us', () => {
+  it('uses the budget and plans they gave, and never income, category or marks', () => {
     const x = work(state({ profile: { ...P, budgetLakh: 6, goals: ['placements'] } }));
     expect(x.keys.sort()).toEqual(['fee:low', 'jobs:high']);
     expect(x.leanings.every((l) => l.told)).toBe(true);
     for (const c of x.picks) expect(c.c.fee4yLakh).toBeLessThanOrEqual(6);
     expect(work(state({ profile: { ...P, category: 'SC', incomeInr: 90000, class12Pct: 95, local: { community: 'muslim', fits: ['single'] } } })).ev).toEqual([]);
   });
-  it('learns from filters, says so, and counts each one once a day', () => {
-    const x = work(state(), sig({ opensOn: true, searches: [1, 2, 3].map((d) => ({ t: ['run:govt'], f: true as const, at: ago(d) })) }));
-    expect(x.keys).toEqual(['run:govt']);
-    expect(x.leanings[0].because).toEqual(['You filtered by government colleges, 3 times']);
-    setOpensBuilt(true); setOpensOn(true);
-    noteSearch({ t: ['run:govt'], f: true }); noteSearch({ t: ['run:govt', 'fee:low'], f: true }); noteSearch({ t: ['run:govt'] });
-    expect(getSignals().searches.map((y) => [y.t, !!y.f])).toEqual([[['run:govt'], true], [['fee:low'], true], [['run:govt'], false]]);
+  it('puts every preference they added first, however many, over what it guessed', () => {
+    const likes = ['state:Karnataka', 'state:Kerala', 'state:Goa', 'fee:low', 'jobs:high', 'run:govt'];
+    const x = work(state({ profile: { ...P, likes }, shortlist: NITS.slice(4, 8) }), sig({ not: ['state:Goa'] }));
+    expect(new Set(x.keys.slice(0, 6))).toEqual(new Set(likes));
+    expect(x.keys).toContain('kind:NIT');
+    expect(x.leanings.slice(0, 6).every((l) => l.liked && l.strong)).toBe(true);
   });
-  it('asks about an exam whose page they opened on two days', () => {
-    const tap = (d: number) => ({ k: 'exam:VITEEE' as const, at: ago(d) });
-    expect(work(state(), sig({ opensOn: true, taps: [tap(1)] })).ask).toBeNull();
-    expect(work(state(), sig({ opensOn: true, taps: [tap(1), tap(3)] })).ask).toMatchObject({ kind: 'exam', exam: 'VITEEE', colleges: [] });
-    expect(work(state({ profile: { ...P, notTaking: ['VITEEE'] } }), sig({ opensOn: true, taps: [tap(1), tap(3)] })).ask).toBeNull();
+  it('adds and takes off a preference, and adding one undoes an earlier "not me"', () => {
+    setState(() => state()); notMe('state:Kerala');
+    setLike('state:Kerala', true); setLike('state:Kerala', true);
+    expect(getState().profile!.likes).toEqual(['state:Kerala']);
+    expect(getSignals().not).toEqual([]);
+    setLike('state:Kerala', false);
+    expect(getState().profile!.likes).toEqual([]);
   });
-  it('keeps the place a search names, not its words, and not which scholarship was opened', () => {
-    setOpensBuilt(true); setOpensOn(true);
-    noteWords('my secret words pune', 'Engineering'); noteWords('orphan scholarship', 'Engineering');
-    noteTap('scheme'); noteTap('fees', 2269); noteTap('fees', 2269);
-    noteScreen({ name: 'exam', exam: 'VITEEE' }); noteScreen({ name: 'colleges', cluster: 'govt' }); noteScreen({ name: 'college', id: 2269 });
-    const kept = JSON.stringify(getSignals());
-    expect(kept).not.toMatch(/secret|orphan/);
-    expect(getSignals().searches).toHaveLength(1);
-    expect(getSignals().taps.map((t) => t.k)).toEqual(['scheme', 'fees', 'exam:VITEEE', 'group:govt']);
-    expect(getSignals().opens).toHaveLength(1);
+});
+
+describe('the first list for a new student', () => {
+  const up = (...e: string[]) => Object.fromEntries(e.map((x) => [x, { status: 'upcoming' as const }]));
+  it('differs by state, category and exams, and gives each college its reason', () => {
+    const delhi = starterFor({ ...P, gender: 'male', scores: up('JEE Main', 'BITSAT') }), odisha = starterFor({ ...P, homeState: 'Odisha', category: 'OBC' });
+    expect(delhi.length).toBeGreaterThan(3);
+    expect(delhi.map((x) => x.c.id)).not.toEqual(odisha.map((x) => x.c.id));
+    expect(delhi[0].why).toMatch(/^CSE closed at rank [\d,]+ for Delhi students last year, [\d,]+ for others$/);
+    expect(delhi.find((x) => x.kind === 'exam')!.why).toBe('Takes BITSAT, which you picked');
+    expect(odisha[0].why).toMatch(/OBC students from Odisha/);
+    expect(new Set(delhi.map((x) => x.c.id)).size).toBe(delhi.length);
   });
-  it('asks once before counting, and the app without the switch never asks', () => {
-    setState(() => state());
-    expect(html(<Colleges mode="foryou" />)).not.toContain('learn from you');
-    setOpensBuilt(true);
-    expect(html(<Colleges mode="foryou" />)).toContain('learn from you');
-    setOpensOn(false);
-    expect(html(<Colleges mode="foryou" />)).not.toContain('learn from you');
+  it('works in every stream, and stops once there is a score', () => {
+    for (const [stream, exam] of [['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Commerce', 'CUET UG'], ['Design', 'NIFT'], ['Sciences', 'CUET UG']] as const) expect(starterFor({ ...P, stream, scores: up(exam) }).length, stream).toBeGreaterThan(2);
+    expect(starterFor({ ...P, scores: { 'JEE Main': { status: 'taken', rank: 22000 } } })).toEqual([]);
+  });
+  it('leaves out colleges over the budget and exams not taken', () => {
+    for (const x of starterFor({ ...P, budgetLakh: 6 })) expect(x.c.fee4yLakh ?? 0).toBeLessThanOrEqual(6);
   });
 });
 
@@ -182,43 +168,54 @@ describe('what the lists do with it', () => {
 });
 
 describe('what is kept', () => {
-  it('counts opened pages and searches only when offered and turned on, once a day, and clears them when turned off', () => {
-    noteOpen(1); setOpensOn(true); noteOpen(1);
-    expect(getSignals().opens).toEqual([]); // the live app does not offer it
-    setOpensBuilt(true);
-    noteOpen(1); noteOpen(1); noteSearch({ t: ['state:Kerala'] });
-    expect(getSignals().opens).toHaveLength(1);
-    expect(getSignals().searches).toHaveLength(1);
-    setOpensOn(false);
-    expect(getSignals()).toMatchObject({ opens: [], searches: [], taps: [] });
-  });
-  it('sends none of it to the server and clears it with the phone data', () => {
-    setOpensBuilt(true); setOpensOn(true); noteOpen(2260); notMe('state:Kerala');
-    expect(JSON.stringify(localSections())).not.toMatch(/Kerala|opens/);
+  it('keeps only the student\'s own choices, clears them with the phone data, and saves preferences with the profile', () => {
+    setState(() => state()); notMe('state:Kerala'); setLike('state:Goa', true);
+    expect(Object.keys(getSignals()).sort()).toEqual(['not', 'rest', 'v']);
+    expect(JSON.stringify(localSections())).toMatch(/state:Goa/);
+    expect(JSON.stringify(localSections())).not.toMatch(/Kerala/);
     resetState();
-    expect(getSignals()).toEqual({ v: 1, not: [], rest: {}, opens: [], searches: [], taps: [] });
+    expect(getSignals()).toEqual({ v: 1, not: [], rest: {} });
+  });
+  it('writes nothing when a college, an exam or a list is only looked at', () => {
+    setState(() => state());
+    const was = JSON.stringify([getState(), getSignals()]);
+    html(<CollegeDetail id={2269} />); html(<ExamDetail exam="VITEEE" />); html(<Colleges mode="explore" />);
+    expect(JSON.stringify([getState(), getSignals()])).toBe(was);
   });
 });
 
 describe('the screens', () => {
-  it('leaves the page as it was for a new student, and shows the row once there is enough', () => {
+  it('gives a new student a first list and one question, and the learned row once there is enough', () => {
     setState(() => state());
-    expect(html(<Colleges mode="foryou" />)).not.toContain('lean-row');
-    expect(html(<Home />)).toContain('Top engineering colleges');
+    const h = html(<Colleges mode="foryou" />);
+    expect(h).toContain('What matters most to you?');
+    expect(h).toContain('Good places to start, Asha');
+    expect(h).not.toContain('More you may like');
+    expect(html(<Home />)).toContain('Good places to start, Asha');
     setState(() => state({ shortlist: KARNATAKA }));
     expect(html(<Colleges mode="foryou" />)).toMatch(/More you may like[\s\S]*You seem to like Karnataka\./);
-    expect(html(<Home />)).toContain('More you may like');
+    setState(() => state({ profile: { ...P, likes: ['state:Karnataka'] } }));
+    expect(html(<Colleges mode="foryou" />)).toMatch(/You chose Karnataka\./);
+    expect(html(<Colleges mode="foryou" />)).not.toContain('What matters most to you?');
     setAffinityOff(true);
     expect(html(<Colleges mode="foryou" />)).not.toContain('lean-row');
   });
-  it('shows why, and offers to count opened pages only in a build that can', () => {
+  it('asks on the college page and the exam page, and stops when there is nothing to add', () => {
+    setState(() => state());
+    const c = data.colleges.find((x) => x.id === 2269)!;
+    expect(prefsOf(c, P)[0]).toBe('state:Tamil Nadu');
+    expect(html(<CollegeDetail id={2269} />)).toMatch(/Like something about it\?[\s\S]*Tamil Nadu/);
+    expect(html(<ExamDetail exam="VITEEE" />)).toContain('Taking VITEEE?');
+    expect(html(<ExamDetail exam="JEE Main" />)).not.toContain('Taking JEE Main?');
+    setState(() => state({ profile: { ...P, likes: prefsOf(c, P), notTaking: ['VITEEE'] } }));
+    expect(html(<CollegeDetail id={2269} />)).not.toContain('Like something about it?');
+    expect(html(<ExamDetail exam="VITEEE" />)).not.toContain('Taking VITEEE?');
+  });
+  it('shows why and what was taken off', () => {
     setState(() => state({ shortlist: KARNATAKA }));
     const h = html(<Noticed />);
     expect(h).toContain('Colleges in Karnataka');
     expect(h).toContain('You saved');
-    expect(h).not.toContain('search, filter, open and tap');
-    setOpensBuilt(true);
-    expect(html(<Noticed />)).toContain('search, filter, open and tap');
     setSignals((s) => ({ ...s, not: ['state:Karnataka'] }));
     expect(html(<Noticed />)).toMatch(/You took off[\s\S]*Karnataka/);
   });

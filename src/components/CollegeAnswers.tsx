@@ -227,7 +227,7 @@ export function Worth({ c, facts, standing, stream, trust }: { c: College; facts
 }
 
 /** Government checks on the college, and its own site. */
-export function CanTrust({ trust, nirf, site, onSite, today }: { trust: Trust; nirf: { line: string; note: string | null } | null; site: { url: string; label: string; host: string } | null; onSite?: () => void; today: Date }) {
+export function CanTrust({ trust, nirf, site, today }: { trust: Trust; nirf: { line: string; note: string | null } | null; site: { url: string; label: string; host: string } | null; today: Date }) {
   const n = trust.naac, nba = nbaLines(trust, today);
   if (!n && !nba.length && !nirf && !site) return null;
   return (
@@ -241,7 +241,7 @@ export function CanTrust({ trust, nirf, site, onSite, today }: { trust: Trust; n
       )}
       {(n || nba.length > 0) && <small className="ca-fine">{n ? 'NAAC checks the whole college. ' : ''}{nba.length ? 'NBA checks one course at a time. ' : ''}{n && nba.length ? "Both are government bodies' lists." : "It is a government body's list."}</small>}
       {site && (
-        <button type="button" className="cp-site" onClick={() => { onSite?.(); openExternal(site.url); }} aria-label={`${site.label}, ${site.host}. Opens in your browser`}>
+        <button type="button" className="cp-site" onClick={() => openExternal(site.url)} aria-label={`${site.label}, ${site.host}. Opens in your browser`}>
           <span className="cp-site-ic"><Globe size={16} /></span>
           <span className="cp-site-text"><strong>{site.label}</strong><small>{site.host}, opens in your browser</small></span>
           <ExternalLink size={15} />

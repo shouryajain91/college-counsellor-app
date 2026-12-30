@@ -32,7 +32,6 @@ import { Similar } from './screens/Similar';
 import { Compare } from './screens/Compare';
 import { DomicileCheck } from './screens/DomicileCheck';
 import { Noticed } from './screens/Noticed';
-import { noteScreen } from './lib/signals';
 import { Choices } from './screens/Choices';
 import { PrepMock } from './screens/prep/PrepMock';
 import { showPrepTab } from './lib/prep/bank';
@@ -311,8 +310,6 @@ export default function App() {
   const visit = useMemo(() => ({ id: stack[stack.length - 1].visit ?? 0, back: returning.current }), [stack]);
 
   const top = stack[stack.length - 1];
-  // Counted only when the student said yes to it (lib/signals.ts), and kept on the phone.
-  useEffect(() => { if (hasProfile) noteScreen(top); }, [top.visit, hasProfile]); // eslint-disable-line react-hooks/exhaustive-deps
   const bar = showsTabs(stack);
   const rootTab = top.name;
   const tip = bar && tips.includes(rootTab) ? TIP[rootTab as TabName] : undefined;

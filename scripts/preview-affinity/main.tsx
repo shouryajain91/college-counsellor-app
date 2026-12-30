@@ -14,7 +14,7 @@ const start = (key: string, on: boolean) => {
   const st = STUDENTS.find((x) => x.key === key) ?? STUDENTS[0];
   store.resetState();
   ui.setUi({ stack: [{ name: 'colleges', mode: 'foryou' }], tips: [] });
-  signals.setSignals((s) => ({ ...s, off: !on, opensOn: st.key === 'neel' ? undefined : !!(st.opened || st.searched), searches: [...(st.searched ?? [])], taps: [...(st.taps ?? [])], opens: (st.opened ?? []).map((c, i) => ({ c, at: new Date(Date.now() - (i + 1) * 36e5).toISOString() })) }));
+  signals.setSignals((s) => ({ ...s, off: !on }));
   store.setState((x) => ({ ...x, profile: structuredClone(st.profile), shortlist: [...(st.list ?? [])], follows: { exams: Object.keys(st.profile.scores), colleges: [...(st.list ?? [])] }, compare: [...(st.compare ?? [])], chat: [...(st.chat ?? [])],
     chatServer: [...(st.server ?? [])], chatLinked: !!st.linked }));
 };
@@ -27,9 +27,9 @@ function Preview() {
     <>
       <div className="pv-bar">
         <label className="pv-row"><span>Made-up student</span>
-          <select id="pv" value={key} onChange={(e) => go(e.target.value, on)}>{STUDENTS.map((s) => <option key={s.key} value={s.key}>{s.pick}</option>)}</select></label>
+          <select id="pv" value={key} onChange={(e) => go(e.target.value, on)}>{(['Just signed up', 'After some use'] as const).map((g) => <optgroup key={g} label={g}>{STUDENTS.filter((s) => s.group === g).map((s) => <option key={s.key} value={s.key}>{s.pick}</option>)}</optgroup>)}</select></label>
         <p>{STUDENTS.find((s) => s.key === key)!.did}</p>
-        <div className="pv-seg" role="group" aria-label="Compare"><button aria-pressed={!on} onClick={() => go(key, false)}>App today</button><button aria-pressed={on} onClick={() => go(key, true)}>With learning</button></div>
+        <div className="pv-seg" role="group" aria-label="Compare"><button aria-pressed={!on} onClick={() => go(key, false)}>App today</button><button aria-pressed={on} onClick={() => go(key, true)}>Personalised</button></div>
       </div>
       <App key={`${key}-${n}`} />
     </>

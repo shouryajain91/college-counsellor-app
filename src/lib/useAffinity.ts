@@ -20,7 +20,7 @@ function affinity(s: AppState, sig: Signals): Affinity {
   let out: Affinity = { leanings: [], picks: [], ask: null, matches: all };
   if (p && !sig.off) {
     const ev = evidenceOf(s, sig), leanings = leaningsOf(p, ev, { not: sig.not, matches: all });
-    out = { leanings, picks: picksFor(s, sig, leanings, all, ruledOut(ev)), ask: leanAsk(s, sig, ev, leanings, todayISO()), matches: leanSort(all, leanings, p) };
+    out = { leanings, picks: picksFor(s, leanings, all, new Set([...ruledOut(ev)].filter((k) => !p.likes?.includes(k)))), ask: leanAsk(s, sig, ev, leanings, todayISO()), matches: leanSort(all, leanings, p) };
   }
   last = { on, out };
   return out;

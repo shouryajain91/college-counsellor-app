@@ -1,7 +1,7 @@
 // Scholarships: the check (lib/check.ts). It answers "which ones can I get?" from what the app already knows, sorted by
 // what the student can do about each, and asks one question at a time, only while the answer changes something. Nothing
 // here leaves the screen: a question, a scheme and a college's list all open over it and close back to it.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Building2, CalendarDays, ChevronDown, ChevronRight, CircleHelp, ListChecks, School, Search, Wallet } from 'lucide-react';
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { EditSheet } from '../components/EditSheet';
@@ -15,8 +15,6 @@ import { costAfterAid, rupees } from '../lib/aid';
 import { byUse, checkAt, checkScheme, OPEN_TO_YOU, ownColleges, QUICK_ID, reachColleges, runCheck, whereWords, whyNot, type CollegeRows, type Group, type Row } from '../lib/check';
 import { matchesCollege, shortName } from '../lib/names';
 import { placeOf } from '../lib/format';
-import { noteWords } from '../lib/said';
-import { streamOf } from '../lib/streams';
 import { canUse } from '../lib/plan';
 import { roundTag } from '../lib/scholarships';
 import { giveShort } from '../lib/giveWords';
@@ -298,7 +296,6 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
   const [q, setQ] = useState(kept.q);
   const [kind, setKind] = useState(kept.kind);
   const [n, setN] = useKept('find-n', PAGE);
-  useEffect(() => { if (q.trim().length < 3) return; const t = setTimeout(() => noteWords(q, streamOf(p)), 900); return () => clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const text = q.trim().toLowerCase();
   const withOwn = useMemo(() => new Set(data.scholarships.flatMap((x) => (x.level === 'college' ? x.college_ids ?? [] : []))), []);
   const colleges = useMemo(() => (text.length < 2 || kind === 'govt' || kind === 'trust' ? [] : data.colleges.filter((c) => matchesCollege(c, q)).sort((a, b) => Number(withOwn.has(b.id)) - Number(withOwn.has(a.id))).slice(0, 8)), [q, kind]); // eslint-disable-line

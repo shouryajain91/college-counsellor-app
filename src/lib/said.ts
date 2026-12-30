@@ -5,7 +5,6 @@
 import { data, dataVersion, stateName } from './data';
 import { ENGINEERING_GROUPS, inBranch } from './courses';
 import { aliasesOf, shortName } from './names';
-import { noteSearch } from './signals';
 import { streamInfo, type Stream } from './streams';
 
 export interface Said { want: string[]; not: string[]; colleges: number[] }
@@ -90,13 +89,6 @@ export function readMessage(text: string, stream: Stream): Said {
   }
   for (const k of not) want.delete(k);
   return { want: [...want], not: [...not], colleges: [...colleges] };
-}
-/** A search box, kept (when the student allows it) only as the places, kinds, branches or college it names. */
-export function noteWords(q: string, stream: Stream) {
-  if (!q.trim()) return;
-  const r = readMessage(q, stream);
-  if (r.colleges.length) noteSearch({ c: r.colleges[0] });
-  noteSearch({ t: r.want });
 }
 const streamHas = (s: Stream, k: string) => streamInfo(s).specialisations.some((x) => x.key === k);
 let states: { v: number; list: string[] } | null = null;

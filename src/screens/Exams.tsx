@@ -9,7 +9,7 @@ import { ensureColleges, loadExamOverview } from '../lib/live';
 import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
-import { noteTap } from '../lib/signals';
+import { TakingIt } from '../components/Prefs';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
 import { useKept } from '../lib/visit';
 
@@ -45,9 +45,6 @@ export function Exams() {
       .map((e) => ({ e, next: nextDate(e.name) }))
       .sort((a, b) => (a.next?.date ?? '9999').localeCompare(b.next?.date ?? '9999'));
   }, [q, tab]);
-  // A search that names one exam counts like opening it, if the student allows that (lib/signals.ts).
-  const only = q.trim().length >= 3 ? rows.filter((r) => r.e.name.toLowerCase() === q.trim().toLowerCase())[0]?.e.name ?? (rows.length === 1 ? rows[0].e.name : null) : null;
-  useEffect(() => { if (!only) return; const t = setTimeout(() => noteTap(`exam:${only}`), 900); return () => clearTimeout(t); }, [only]);
   const label = (t: string) => (t === mine ? `My stream: ${t}` : t);
 
   return (
@@ -128,6 +125,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
             {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
           </div>
         </div>
+        <TakingIt exam={exam} />
         {(facts.colleges || facts.hard || facts.takers) && (
           <Section title="What it gets you">
             <div className="card exam-facts">

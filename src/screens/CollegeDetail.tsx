@@ -20,8 +20,8 @@ import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships
 import { getState, useStore } from '../lib/store';
 import { useKept, useTabJumps } from '../lib/visit';
 import type { Unit } from '../lib/types';
-import { noteWords } from '../lib/said';
-import { noteTap } from '../lib/signals';
+import { PrefsHere } from '../components/Prefs';
+import { prefsOf } from '../lib/prefs';
 import { routeStream, streamOf, wantsHeadline } from '../lib/streams';
 import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
 import { courseWord, fitsWithoutCutoff, whyFits } from '../lib/why';
@@ -168,9 +168,9 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const cutSel = cut && (cutExams.includes(cut) || emptyExams.includes(cut)) ? cut : (predExam && cutExams.includes(predExam) ? predExam : cutExams[0] ?? null);
 
   // A link in the page opens its details at their start; Back returns to the answer and spot it was tapped on.
-  const setTab = (t: Tab) => { if (t !== 'overview') noteTap(t === 'admissions' ? 'steps' : t, id); jumps.jump(t); };
+  const setTab = (t: Tab) => jumps.jump(t);
   const toCutoffs = (exam?: string | null) => { if (exam && cutExams.includes(exam)) setCut(exam); setTab('cutoffs'); };
-  const toAid = () => { noteTap('aid', id); jumps.jump('fees', () => document.getElementById(`cp-aid-${id}`)?.scrollIntoView({ block: 'start' })); };
+  const toAid = () => jumps.jump('fees', () => document.getElementById(`cp-aid-${id}`)?.scrollIntoView({ block: 'start' }));
   const toAnswers = () => { if (nav.userBack) nav.userBack(); else jumps.pick('overview'); };
   const scoreExams = exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG'];
   const leadExam = firstMain ? examOfRoute(firstMain.r) : exams[0] ?? null;
@@ -193,7 +193,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
       <TopBar title={short} back right={<>
         <button className={`icon-btn${listed ? ' cp-on' : ''}`} aria-label={listed ? 'Shortlisted. Tap to remove' : 'Add to shortlist'} aria-pressed={listed} onClick={shortlist}><Heart size={21} fill={listed ? 'currentColor' : 'none'} /></button>
         <button className={`icon-btn${following ? ' cp-on-blue' : ''}`} aria-label={following ? 'Alerts on. Tap to turn off' : 'Get alerts'} aria-pressed={following} onClick={follow}>{following ? <BellRing size={21} /> : <Bell size={21} />}</button>
-        <button className="icon-btn" aria-label="Share on WhatsApp" onClick={() => { noteTap('share', id); openWhatsApp(shareText(payloadFor(s, { college: c }))); }}><Share2 size={20} /></button>
+        <button className="icon-btn" aria-label="Share on WhatsApp" onClick={() => openWhatsApp(shareText(payloadFor(s, { college: c })))}><Share2 size={20} /></button>
       </>} />
       <div className="page cp-page">
         {from === 'chat' && <p className="note profile-why">From your chat. Shortlist it (the heart) or get its alerts (the bell) and you go back to the chat, or tap back any time.</p>}
@@ -246,9 +246,10 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             )}
           </Answer>
 
+          <PrefsHere keys={prefsOf(c, p)} title="Like something about it?" sub="Add it to your preferences, and we show more like it." />
           <Cost c={priced} p={p} facts={facts} trust={trust} stream={stream} cost={costLine(priced, p)} own={schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
           <Worth c={c} facts={facts} standing={standing} stream={stream} trust={trust} />
-          <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} onSite={() => noteTap('site', id)} today={today} />
+          <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} today={today} />
           <NextSteps cid={id} dates={dates} today={today} elig={elig} ways={ways.map((w) => w.label)} loading={routeList == null} onAll={() => setTab('admissions')} />
 
           <AboutCollege facts={facts} stream={stream} />
@@ -309,7 +310,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             {rows.length > 0 && cutExams.length + emptyExams.length > 1 && (
               <div className="cp-seg" role="tablist" aria-label="Exam">
                 {[...cutExams, ...emptyExams].map((e) => (
-                  <button key={e} role="tab" aria-selected={e === cutSel} className={`cp-seg-btn${e === cutSel ? ' on' : ''}${emptyExams.includes(e) ? ' other' : ''}`} onClick={() => { noteTap(`exam:${e}`); setCut(e); }}>
+                  <button key={e} role="tab" aria-selected={e === cutSel} className={`cp-seg-btn${e === cutSel ? ' on' : ''}${emptyExams.includes(e) ? ' other' : ''}`} onClick={() => setCut(e)}>
                     {e}{emptyExams.includes(e) && <span className="chip-count"> · no cutoff yet</span>}
                   </button>
                 ))}
@@ -467,7 +468,6 @@ function CourseSearch({ rows, profile, predictorOn, word }: { rows: Cutoff[]; pr
   const at = rows[0]?.r ?? ''; // one search box per exam
   const [q, setQ] = useKept(`course-q:${at}`, '');
   const [onlyMine, setOnlyMine] = useKept(`course-mine:${at}`, false);
-  useEffect(() => { if (q.trim().length < 3) return; const t = setTimeout(() => noteWords(q, streamOf(profile)), 900); return () => clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!rows.some((r) => rowView(r).courses.length)) return null;
   const picked = pickedBranches(profile);
   return (

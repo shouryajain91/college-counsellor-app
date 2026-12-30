@@ -1,6 +1,6 @@
 // One scholarship in full, opened from the college page and from the scholarship check: what each level gives, every rule in
 // plain words with the student's own answer beside it, which colleges it covers, and the official notice.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BookOpen, CalendarDays, Check, ExternalLink, IndianRupee, Info, Repeat, School, UserCheck, X } from 'lucide-react';
 import { paysFee, questionFor, rupees, type AidLine, type Odds } from '../lib/aid';
 import { whyNot } from '../lib/check';
@@ -13,7 +13,6 @@ import { canFollow } from '../lib/schemeDates';
 import { joinYear } from '../lib/season';
 import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
-import { noteTap } from '../lib/signals';
 import { hostOf, openExternal } from '../lib/sources';
 import type { College, Cond, Profile, Scholarship } from '../lib/types';
 import { FollowBell } from './FollowScheme';
@@ -78,8 +77,6 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   /** Opens with the college list on top, when Back from a college's page returns to it. */
   listOpen?: boolean;
 }) {
-  // Which scholarship it was is not kept: some are for a community or a family's situation.
-  useEffect(() => { noteTap('scheme', c?.id); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [allOpen, setAllOpen] = useState(!!listOpen);
   const [part, setPart] = useState<Part | null>(listOpen ? 'colleges' : null);
   const counted = useMemo(() => coverSummary(l.s, p, own.filter((x) => x.id !== c?.id), reach.filter((id) => id !== c?.id)), [l.s, p, own, reach, c]);

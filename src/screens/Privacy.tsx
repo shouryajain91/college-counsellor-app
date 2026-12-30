@@ -1,5 +1,4 @@
 import { Card, Section, TopBar } from '../components/ui';
-import { opensOffered } from '../lib/signals';
 import { openExternal } from '../lib/sources';
 
 /** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
@@ -33,9 +32,9 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
   {
     title: 'Lists sorted for you',
     lines: [
-      'To decide which colleges to show first, the app looks at the colleges you save, follow, compare, add to your choice list or apply to, and at your budget and plans after college, and at the places, kinds of college and branches you ask the counsellor about. WhatsApp and website chats count only after you confirm your number. Your category, family income, marks and scholarship answers are never used to guess what you like.',
-      ...(opensOffered() ? ['If you say yes when the app asks, it also counts the places, kinds of college, branches and colleges you search for, the filters you pick, the college and exam pages you open, and what you tap on them: fees, scholarships, cutoffs, steps, the official site, sharing and full lists. We never keep the words you type or which scholarship you opened. It is kept on this phone for 90 days, and turning it off clears it.'] : []),
-      'This is worked out on your phone and stays there. We don’t receive it, and neither does the AI. See it, correct it or turn it off in My profile, under “What we’ve noticed you like”.',
+      'To decide which colleges to show first, the app uses the preferences you add yourself, such as a state, a kind of college or lower fees, and your home state, category and exams. It also looks at the colleges you save, follow, compare, add to your choice list or apply to, at your budget and plans after college, and at the places, kinds of college and branches you ask the counsellor about. WhatsApp and website chats count only after you confirm your number. Your category, family income, marks and scholarship answers are never used to guess what you like.',
+      'The app does not keep a record of the pages you open, your searches or what you tap. It only remembers your last screen, search and filters on this phone, so you can carry on where you were.',
+      'The preferences you add are saved with your profile. The rest is worked out on your phone and stays there. See it, change it or turn it off in My profile, under “Your preferences”.',
     ],
   },
   {

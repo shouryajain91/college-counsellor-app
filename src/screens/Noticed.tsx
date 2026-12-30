@@ -1,10 +1,11 @@
-// "What we've noticed you like": every leaning the lists use, why the app thinks so, and the ways to correct it or turn
-// it off. Reached from "Not right?" on the row it feeds, and from My profile.
+// "Your preferences": what the student added themselves, and what the lists take from their saves and chats, why, and the ways
+// to correct it or turn it off. Reached from the row it feeds, and from My profile.
 import { useState } from 'react';
 import { Undo2 } from 'lucide-react';
+import { PrefPicker } from '../components/Prefs';
 import { Card, Empty, Section, TopBar, useNav } from '../components/ui';
-import { joinWords, shortTitle } from '../lib/affinity';
-import { forgetAll, meAfterAll, notMe, opensOffered, setAffinityOff, setOpensOn, useSignals } from '../lib/signals';
+import { shortTitle } from '../lib/affinity';
+import { forgetChats, meAfterAll, notMe, setAffinityOff, useSignals } from '../lib/signals';
 import { useStore } from '../lib/store';
 import { useAffinity } from '../lib/useAffinity';
 
@@ -13,24 +14,17 @@ export function Noticed() {
   const p = useStore((x) => x.profile)!;
   const linked = useStore((x) => x.chatLinked === true);
   const sig = useSignals();
-  const { leanings } = useAffinity();
+  const leanings = useAffinity().leanings.filter((l) => !l.liked);
   const [sure, setSure] = useState(false);
-  const many = (n: number, one: string, more = `${one}s`) => (n ? [`${n} ${n === 1 ? one : more}`] : []);
-  const kept = joinWords([...many(sig.searches.filter((x) => !x.f).length, 'search', 'searches'), ...many(sig.searches.filter((x) => x.f).length, 'filter'), ...many(sig.opens.length, 'college page'), ...many(sig.taps.length, 'tap')]);
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
   return (
     <>
-      <TopBar title="What we've noticed" back sub="And how it sorts your lists" />
+      <TopBar title="Your preferences" back sub="What comes first in your lists" />
       <div className="page">
-        <Card className="lean-intro">
-          <p>We look at the colleges you save, follow and compare, your budget and plans after college, and what you ask the counsellor{linked ? ', in the app and on WhatsApp' : ''}{sig.opensOn && opensOffered() ? ', and what you search, filter, open and tap' : ''}. It only changes which colleges come first. Your chances stay the same, and what you told us in your profile always wins.</p>
-          <p className="muted small">Worked out on this phone, and it stays here. Your category, family income, marks and scholarship answers are never used to guess what you like.</p>
-        </Card>
+        <Section title="You choose"><Card className="lean-intro"><p>Tap to add or take off. Matching colleges come first in For you. Your chances stay the same.</p><PrefPicker p={p} /></Card></Section>
 
-        {sig.off ? <Empty>This is off. Your lists are in the usual order.</Empty> : leanings.length === 0 ? (
-          <Empty>{sig.not.length ? 'Nothing else yet.' : 'Nothing yet.'} Save or compare a few colleges, or ask the counsellor about them, and this fills in.</Empty>
-        ) : (
-          <Section title="You seem to like">
+        {sig.off ? <Empty>This is off. Your lists are in the usual order.</Empty> : leanings.length > 0 && (
+          <Section title="You also seem to like">
             <div className="lean-list">
               {leanings.map((l) => (
                 <div className="lean-item" key={l.key}>
@@ -50,14 +44,12 @@ export function Noticed() {
           </Section>
         )}
 
-        <Section title="Your choice">
-          <div className="card">
+        <Section title="How it works">
+          <Card>
+            <p className="small">It also looks at the colleges you save, follow and compare, your budget and plans after college, and what you ask the counsellor{linked ? ', in the app and on WhatsApp' : ''}. We don't record the pages you open, your searches or your taps. Your category, family income, marks and scholarship answers are never used to guess what you like.</p>
             <label className="toggle"><span>Use this to sort my lists</span><input type="checkbox" checked={!sig.off} onChange={(e) => setAffinityOff(!e.target.checked)} /></label>
-            {opensOffered() && !sig.off && (
-              <label className="toggle"><span>Also learn from what I search, filter, open and tap<small className="muted lean-sub">{sig.opensOn && kept ? `Now: ${kept}. ` : ''}Kept on this phone for 90 days. Turning it off clears it.</small></span><input type="checkbox" checked={!!sig.opensOn} onChange={(e) => setOpensOn(e.target.checked)} /></label>
-            )}
-          </div>
-          <button className="link small" onClick={() => { if (!sure) { setSure(true); return; } forgetAll(); setSure(false); nav.toast('Forgotten. Your saved colleges and profile still count'); }}>{sure ? 'Tap again to forget it' : 'Forget what I searched, filtered, opened, tapped and said in chats'}</button>
+          </Card>
+          <button className="link small" onClick={() => { if (!sure) { setSure(true); return; } forgetChats(); setSure(false); nav.toast('Forgotten. Your saved colleges and preferences still count'); }}>{sure ? 'Tap again to forget it' : 'Forget what I said in chats'}</button>
         </Section>
       </div>
     </>

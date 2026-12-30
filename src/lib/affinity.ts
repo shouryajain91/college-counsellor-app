@@ -1,12 +1,12 @@
 // What a student leans towards, worked out on the phone from what they do (30 Dec 2026, "personalization affinity basis
 // user's behaviour on App/Whatsapp/Website"), and what the lists do with it. Plain counting, no AI.
 //
-// 1. evidenceOf: every sign, with a weight. Applying, saving and what they told us (budget, plans after college) say most,
-//    asking the counsellor and comparing less, a search or a tap less again, opening a page least. Chats, searches, pages
-//    and taps fade (half after 30 days); what is saved or told now doesn't. Category, income, community, family, marks and
-//    the other scholarship answers are never read here.
+// 1. evidenceOf: every sign, with a weight. Applying, saving and what they told us (preferences they added, budget, plans
+//    after college) say most, asking the counsellor and comparing less. Chats fade (half after 30 days); what is saved or
+//    told now doesn't. Pages opened, searches, filters and taps are not recorded at all. Category, income, community,
+//    family, marks and the other scholarship answers are never read here.
 // 2. leaningsOf: for each trait (a state, NITs, government, lower fees, placements, a branch), its share of the student's
-//    signs against its share of the colleges the app was already showing them. Without that, everyone who opens the first
+//    signs against its share of the colleges the app was already showing them. Without that, everyone who saves the first
 //    cards of "Top in Delhi" would look like a Delhi fan. A trait needs three separate signs before it counts.
 // 3. The lists use it only to choose between colleges that fit alike. What the student told us always wins: stream, exams
 //    not taken, budget, branch, "not Bangalore" in a chat, "Not me" on the page that shows all this. A chance (Strong,
@@ -25,31 +25,29 @@ import { streamPool } from './pool';
 import { CHANCE_ORDER, hasAnyScore, type Prediction } from './predict';
 import { shortName } from './names';
 import { readMessage } from './said';
-import type { CollegeTap, Signals } from './signals';
+import type { Signals } from './signals';
 import { branchName } from './similar';
 import { examsOf, goalOptions, streamOf } from './streams';
 import type { AppState, College, Profile } from './types';
 import { fitScore } from './why';
 
-export type Source = 'told' | 'applied' | 'saved' | 'followed' | 'compared' | 'listed' | 'app' | 'whatsapp' | 'web' | 'opened' | 'tapped' | 'searched' | 'filtered';
-export interface Evidence { id: string; src: Source; w: number; college?: number; traits?: string[]; not?: string[]; /** How it reads under "why" when it is about a trait, not a college. */ say?: 'fees' | 'aid' | 'list' | string }
+export type Source = 'told' | 'applied' | 'saved' | 'followed' | 'compared' | 'listed' | 'app' | 'whatsapp' | 'web';
+export interface Evidence { id: string; src: Source; w: number; college?: number; traits?: string[]; not?: string[]; /** How it reads under "why" when they told us in the profile. */ say?: string }
 
 /** How much one sign says. */
-export const WEIGHT: Record<Source, number> = { told: 5, applied: 6, saved: 5, followed: 3, compared: 3, listed: 2, app: 3, whatsapp: 3, web: 3, searched: 2, filtered: 2, tapped: 1, opened: 1 };
-/** What a tap on a college page says about that college, and about what matters to the student. */
-const TAP: Record<CollegeTap, number> = { fees: 1, aid: 1, cutoffs: 1, steps: 2, site: 2, share: 2, similar: 1 };
-/** "See all" on one of the ready-made groups (lib/clusters.ts), by the trait it is about. */
-const GROUP_TRAIT: Record<string, string> = { govt: 'run:govt', private: 'run:private', budget: 'fee:low', placements: 'jobs:high' };
+export const WEIGHT: Record<Source, number> = { told: 5, applied: 6, saved: 5, followed: 3, compared: 3, listed: 2, app: 3, whatsapp: 3, web: 3 };
+/** Why, for a preference they added. */
+const PICKED = 'You added it to your preferences';
 const HALF_LIFE_DAYS = 30;
 /** One college says at most this much, however many ways it comes up. */
 const COLLEGE_CAP = 8;
 /** Signs to see before believing a trait, and the pull of what the app was already showing. */
 const NEED = 3, PRIOR = 8;
-/** Three opened pages are not enough on their own: it takes this much weight, such as five pages or one save and a question. */
+/** Three weak signs are not enough on their own: it takes this much weight, such as a save and a question. */
 const ENOUGH = 4.5;
 const fade = (at: string | undefined, now: Date) => (at ? 0.5 ** (Math.max(0, now.getTime() - Date.parse(at)) / 864e5 / HALF_LIFE_DAYS) : 0.5);
 
-/** Every sign the student has given, from what the app already keeps and, when they allow it, opened pages and searches.
+/** Every sign the student has given, from what the app already keeps.
  *  WhatsApp and website messages count only once the student confirmed the number as theirs (state.chatLinked). */
 export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidence[] {
   const p = s.profile;
@@ -61,6 +59,7 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
   if (p.budgetLakh && low && p.budgetLakh <= 1.5 * low) out.push({ id: 'told:fee', src: 'told', w: WEIGHT.told, traits: ['fee:low'], say: `Your budget is ₹${fmtNum(p.budgetLakh)} lakh` });
   const jobs = goalOptions(streamOf(p)).find((g) => (g.value === 'placements' || g.value === 'corporate') && p.goals?.includes(g.value));
   if (jobs) out.push({ id: 'told:jobs', src: 'told', w: WEIGHT.told, traits: ['jobs:high'], say: `After college you want: ${jobs.label.toLowerCase()}` });
+  for (const k of p.likes ?? []) out.push({ id: `told:${k}`, src: 'told', w: WEIGHT.told, traits: [k], say: PICKED });
   for (const a of p.applications ?? []) if (a.status !== 'rejected') { add('applied', a.c, a.status === 'planning' ? 4 : 6); }
   for (const c of s.shortlist) add('saved', c);
   for (const c of s.follows.colleges) if (!s.shortlist.includes(c)) add('followed', c);
@@ -77,19 +76,6 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
     const src: Source = m.via ?? 'app', r = readMessage(m.text, streamOf(p)), w = WEIGHT[src] * fade(m.at, now);
     if (r.want.length || r.not.length) out.push({ id: `${src}:${m.id}`, src, w, traits: r.want, ...(r.not.length ? { not: r.not } : {}) });
     for (const c of r.colleges) out.push({ id: `${src}:${m.id}:${c}`, src, w, college: c });
-  }
-  if (sig.opensOn) {
-    for (const o of sig.opens) if (collegeById.has(o.c)) out.push({ id: `opened:${o.c}:${o.at}`, src: 'opened', w: WEIGHT.opened * fade(o.at, now), college: o.c });
-    for (const x of sig.searches) { const src: Source = x.f ? 'filtered' : 'searched'; out.push({ id: `${src}:${x.at}`, src, w: WEIGHT[src] * fade(x.at, now), ...(x.c != null ? { college: x.c } : { traits: x.t }) }); }
-    for (const t of sig.taps) {
-      const id = `tapped:${t.k}:${t.c ?? ''}:${t.at}`, f = fade(t.at, now), money = t.k === 'fees' ? 'fees' : t.k === 'aid' || t.k === 'scheme' ? 'aid' : null;
-      if (t.c != null && collegeById.has(t.c) && t.k in TAP) out.push({ id, src: 'tapped', w: TAP[t.k as CollegeTap] * f, college: t.c });
-      if (money) out.push({ id: `${id}:money`, src: 'tapped', w: f, traits: ['fee:low'], say: money });
-      if (t.k.startsWith('group:')) {
-        const g = t.k.slice(6), k = g.startsWith('lean:') ? g.slice(5) : g === 'home' ? `state:${p.homeState}` : GROUP_TRAIT[g];
-        if (k) out.push({ id, src: 'tapped', w: 2 * f, traits: [k], say: 'list' });
-      }
-    }
   }
   return out;
 }
@@ -118,6 +104,7 @@ function traitsOf(c: College, m: Marks): Record<string, string | null> {
     ...(c.salaryLpa != null && m.pay ? { jobs: c.salaryLpa >= m.pay ? 'jobs:high' : null } : {}),
   };
 }
+export const affinityTraits = (c: College, p: Profile) => traitsOf(c, marks(streamOf(p), streamPool(streamOf(p))));
 const dimOf = (k: string) => k.split(':')[0];
 
 /** The colleges the app was showing first anyway, which a student's taps have to stand out from. */
@@ -136,6 +123,8 @@ export interface Leaning {
   because: string[];
   /** Only from what they told us in the profile, not from anything they did. */
   told?: boolean;
+  /** A preference they added themselves. */
+  liked?: boolean;
   colleges: number[];
 }
 
@@ -148,7 +137,7 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     perCollege.set(e.college, Math.min(COLLEGE_CAP, (perCollege.get(e.college) ?? 0) + e.w));
     (sources.get(e.college) ?? sources.set(e.college, new Set()).get(e.college)!).add(e.src);
   }
-  const no = new Set([...(opts.not ?? []), ...ruledOut(ev)]);
+  const liked = new Set(p.likes ?? []), no = new Set([...(opts.not ?? []), ...ruledOut(ev)].filter((k) => !liked.has(k)));
 
   const sum = new Map<string, number>(), dim = new Map<string, number>(), colleges = new Map<string, number[]>(), direct = new Map<string, Evidence[]>();
   for (const [id, w] of perCollege) for (const [d, k] of Object.entries(traitsOf(collegeById.get(id)!, m))) {
@@ -169,21 +158,21 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     // Asking for it in so many words counts as two signs, and telling us in the profile is enough by itself.
     const asked = said.reduce((n, e) => n + (e.src === 'told' ? 2 : ['app', 'whatsapp', 'web'].includes(e.src) ? 1 : 0), 0);
     const signs = from.length + said.length + asked;
-    if (signs < NEED || s < ENOUGH) continue;
+    if (!liked.has(k) && (signs < NEED || s < ENOUGH)) continue;
     // Three saved NITs also happen to be cheap and well placed. Money and pay count only when the student brought them up,
     // or when the colleges have little else in common.
     if ((k === 'fee:low' || k === 'jobs:high') && !said.length) {
       const cs = from.map((id) => collegeById.get(id)!);
       if (new Set(cs.map((c) => c.state)).size < 3 || new Set(cs.map((c) => c.kind)).size < 2) continue;
     }
-    const b = base(k), share = (s + PRIOR * b) / (dim.get(dimOf(k))! + PRIOR), score = Math.max(0, (share - b) / (1 - b));
+    const b = base(k), share = (s + PRIOR * b) / (dim.get(dimOf(k))! + PRIOR), score = Math.max(liked.has(k) ? 0.6 : 0, (share - b) / (1 - b));
     if (score < 0.18) continue;
-    out.push({ key: k, score, strong: signs >= 5 && score >= 0.4, title: titleOf(k, p, m), because: because(k, shortTitle(k, p), said, from, sources), ...(said.some((e) => e.src === 'told') && said.every((e) => e.src === 'told') ? { told: true } : {}), colleges: from });
+    out.push({ key: k, score, strong: liked.has(k) || (signs >= 5 && score >= 0.4), ...(liked.has(k) ? { liked: true } : {}), title: titleOf(k, p, m), because: because(k, shortTitle(k, p), said, from, sources), ...(said.some((e) => e.src === 'told') && said.every((e) => e.src === 'told') ? { told: true } : {}), colleges: from });
   }
   // "NITs" already says government: drop the wider one when the same colleges are behind both, also after the student
   // took NITs off, or the same four saves would come straight back under another name.
   const kinds = [...colleges].filter(([k]) => k.startsWith('kind:') && (no.has(k) || out.some((l) => l.key === k))).flatMap(([, ids]) => ids);
-  return out.filter((l) => !(l.key === 'run:govt' && !(direct.get(l.key)?.length) && l.colleges.every((c) => kinds.includes(c)))).sort((a, b) => b.score - a.score || a.key.localeCompare(b.key)).slice(0, 6);
+  return out.filter((l) => !(l.key === 'run:govt' && !(direct.get(l.key)?.length) && l.colleges.every((c) => kinds.includes(c)))).sort((a, b) => Number(!!b.liked) - Number(!!a.liked) || b.score - a.score || a.key.localeCompare(b.key)).slice(0, 8);
 }
 /** What the student turned down in a chat ("not Bangalore"), unless they asked for it again later. */
 export const ruledOut = (ev: Evidence[]) => new Set(ev.flatMap((e) => e.not ?? []).filter((k) => lastWord(ev, k) === 'not'));
@@ -194,6 +183,7 @@ function lastWord(ev: Evidence[], k: string): 'want' | 'not' | null {
 }
 
 const KIND_NAME: Record<string, string> = { IIT: 'IITs', NIT: 'NITs', IIIT: 'IIITs', IISER: 'IISERs', NLU: 'National Law Universities', NID: 'NIDs', NIFT: 'NIFT campuses', AIIMS: 'AIIMS' };
+export const kindName = (k: string): string | undefined => KIND_NAME[k];
 function titleOf(k: string, p: Profile, m: Marks): string {
   const v = k.slice(k.indexOf(':') + 1);
   if (k.startsWith('state:')) return `Colleges in ${v}`;
@@ -215,7 +205,7 @@ export const shortTitle = (k: string, p: Profile): string => {
 
 export const joinWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const VERB: [Source, string][] = [['applied', 'You applied to, or plan to:'], ['saved', 'You saved'], ['followed', 'You follow'], ['compared', 'You compared'], ['listed', 'On your choice list:'],
-  ['app', 'You asked the counsellor about'], ['whatsapp', 'You asked on WhatsApp about'], ['web', 'You asked on the website about'], ['searched', 'You searched for'], ['tapped', 'You looked closely at'], ['opened', 'You opened']];
+  ['app', 'You asked the counsellor about'], ['whatsapp', 'You asked on WhatsApp about'], ['web', 'You asked on the website about']];
 function because(k: string, about: string, said: Evidence[], from: number[], sources: Map<number, Set<Source>>): string[] {
   const out: string[] = said.filter((e) => e.src === 'told').map((e) => e.say!), used = new Set<number>();
   const direct = (src: Source, line: string) => { const n = said.filter((e) => e.src === src).length; if (n) out.push(n > 2 ? `${line}, ${n} times` : n > 1 ? `${line}, twice` : line); };
@@ -225,12 +215,7 @@ function because(k: string, about: string, said: Evidence[], from: number[], sou
     if (list.length) { const n = list.slice(0, 3).map((id) => shortName(collegeById.get(id)!)); out.push(`${verb} ${joinWords(list.length > 3 ? [...n, `${list.length - 3} more`] : n)}`); }
   }
   if (k.startsWith('branch:')) direct('listed', `${about} is on your choice list`);
-  direct('app', `You asked the counsellor about ${about}`); direct('whatsapp', `You asked on WhatsApp about ${about}`); direct('web', `You asked on the website about ${about}`); direct('searched', `You searched for ${about}`);
-  direct('filtered', `You ${k === 'fee:low' || k === 'jobs:high' ? 'sorted or filtered' : 'filtered'} by ${about}`);
-  const taps = (say: string) => said.filter((e) => e.src === 'tapped' && e.say === say).length, fees = taps('fees'), aid = taps('aid');
-  if (fees) out.push(`You checked the fees in full${fees > 1 ? `, ${fees} times` : ''}`);
-  if (aid) out.push(`You looked at scholarships${aid > 1 ? `, ${aid} times` : ''}`);
-  if (taps('list')) out.push(`You opened the full list: ${about}`);
+  direct('app', `You asked the counsellor about ${about}`); direct('whatsapp', `You asked on WhatsApp about ${about}`); direct('web', `You asked on the website about ${about}`);
   return out.slice(0, 5);
 }
 
@@ -262,17 +247,17 @@ export function leanClusters(p: Profile, leanings: Leaning[]): Cluster[] {
     if (!/^(state|kind):/.test(l.key)) continue;
     const v = l.key.slice(l.key.indexOf(':') + 1);
     const colleges = pool.filter((c) => (l.key.startsWith('state:') ? c.state === v : c.kind === v)).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream));
-    if (colleges.length >= 2) first.push({ key: `lean:${l.key}`, title: l.key.startsWith('state:') ? `Top in ${v}` : KIND_NAME[v] ?? v, note: 'Because of what you saved, asked or looked at', colleges });
+    if (colleges.length >= 2) first.push({ key: `lean:${l.key}`, title: l.key.startsWith('state:') ? `Top in ${v}` : KIND_NAME[v] ?? v, note: l.liked ? 'One of your preferences' : 'Because of what you saved or asked', colleges });
   }
   return [...first, ...base.filter((g) => !first.includes(g))];
 }
 
 export interface Pick { c: College; pred?: Prediction; why: string; /** Outside the student's leanings on purpose, so the row doesn't only repeat them. */ other?: true }
 /** Colleges the student hasn't dealt with yet that match what they lean to, best first, and one from outside it. */
-export function picksFor(s: AppState, sig: Signals, leanings: Leaning[], matches: Prediction[], no = new Set<string>(), max = 8): Pick[] {
+export function picksFor(s: AppState, leanings: Leaning[], matches: Prediction[], no = new Set<string>(), max = 8): Pick[] {
   const p = s.profile!, traits = leanings.filter((l) => !l.key.startsWith('branch:'));
   if (!traits.length || (p.applications ?? []).some((a) => a.status === 'joined')) return [];
-  const stream = streamOf(p), seen = new Set([...s.shortlist, ...s.follows.colleges, ...(s.compare ?? []), ...(p.applications ?? []).map((a) => a.c), ...sig.opens.map((o) => o.c)]);
+  const stream = streamOf(p), seen = new Set([...s.shortlist, ...s.follows.colleges, ...(s.compare ?? []), ...(p.applications ?? []).map((a) => a.c)]);
   const notTaking = new Set(p.notTaking ?? []);
   const m = marks(stream, streamPool(stream)), ok = (c: College) => {
     if (no.size && Object.values(traitsOf(c, m)).some((k) => k && no.has(k))) return false;
@@ -306,8 +291,8 @@ const whyLine = (m: Leaning[], p: Profile) => {
 
 // ---- one question back -----------------------------------------------------------------------------------------------
 
-export type LeanAsk = { id: string; kind: 'exam'; exam: string; /** Empty when it comes from opening the exam's own page. */ colleges: College[] } | { id: string; kind: 'branch'; branch: string; label: string };
-/** Something the student's taps show they may be missing: colleges they like that need an exam they haven't picked, or a
+export type LeanAsk = { id: string; kind: 'exam'; exam: string; colleges: College[] } | { id: string; kind: 'branch'; branch: string; label: string };
+/** Something the student's saves and chats show they may be missing: colleges they like that need an exam they haven't picked, or a
  *  branch they keep naming but never set. Asked once, never assumed. */
 export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Leaning[], today: string): LeanAsk | null {
   const p = s.profile!, rest = (id: string) => (sig.rest[id] ?? '') > today;
@@ -323,10 +308,6 @@ export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Lea
   }
   const top = [...byExam].filter(([e, l]) => !rest(`exam:${e}`) && (l.length >= 2 || (weight.get(l[0].id) ?? 0) >= 5)).sort((a, b) => b[1].length - a[1].length)[0];
   if (top) return { id: `exam:${top[0]}`, kind: 'exam', exam: top[0], colleges: top[1] };
-  // An exam's page opened on two different days, with the exam on neither their list nor their "not taking" list.
-  const days = new Map<string, Set<string>>();
-  if (sig.opensOn) for (const t of sig.taps) if (t.k.startsWith('exam:')) (days.get(t.k) ?? days.set(t.k, new Set()).get(t.k)!).add(t.at.slice(0, 10));
-  for (const [k, d] of days) { const e = k.slice(5); if (d.size >= 2 && examsOf(streamOf(p)).includes(e) && !(e in p.scores) && !(p.notTaking ?? []).includes(e) && e !== 'JEE Advanced' && !rest(k)) return { id: k, kind: 'exam', exam: e, colleges: [] }; }
   const b = leanings.find((l) => l.key.startsWith('branch:'));
   if (b && !p.branches.length && !rest(b.key)) return { id: b.key, kind: 'branch', branch: b.key.slice(7), label: branchName(streamOf(p), b.key.slice(7)) };
   return null;
