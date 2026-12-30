@@ -20,7 +20,7 @@ import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships
 import { getState, useStore } from '../lib/store';
 import { useKept, useTabJumps } from '../lib/visit';
 import type { Unit } from '../lib/types';
-import { CounsellorHere } from '../components/Counsellor';
+import { Guide } from '../components/Guide';
 import { routeStream, streamOf, wantsHeadline } from '../lib/streams';
 import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
 import { courseWord, fitsWithoutCutoff, whyFits } from '../lib/why';
@@ -217,6 +217,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             </div>
           </div>
 
+          <Guide on={{ college: id }} accepted={exams} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))} />
+
           <Answer icon={<DoorOpen size={17} />} q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
             {!predictorOn ? (
               <LockCard title="See your chances and why it fits" body="Premium compares your rank with last year's closing ranks here and explains what works for you and what doesn't." reason="predictor" />
@@ -245,7 +247,6 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             )}
           </Answer>
 
-          <CounsellorHere key={c.id} c={c} />
           <Cost c={priced} p={p} facts={facts} trust={trust} stream={stream} cost={costLine(priced, p)} own={schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
           <Worth c={c} facts={facts} standing={standing} stream={stream} trust={trust} />
           <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} today={today} />

@@ -1,0 +1,101 @@
+// Shourya, 30 Dec 2026: the counsellor leads. Advice first, the easiest exam into a college, up to three recommendations of
+// different sorts, alerts after each, then the next ones.
+import { createElement, type ReactElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Guide } from '../components/Guide';
+import { NavContext, type Nav } from '../components/ui';
+import { affinityNow } from '../lib/affinityNow';
+import { collegeById, data } from '../lib/data';
+import { doorsInto, easiestWay } from '../lib/easiestWay';
+import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Ctx } from '../lib/guide';
+import { hear, understand } from '../lib/know';
+import { setExamStage } from '../lib/progress';
+import { getSignals, setAffinityOff } from '../lib/signals';
+import { getState, resetState, setState } from '../lib/store';
+import type { Profile } from '../lib/types';
+
+const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
+const screen = (el: ReactElement) => renderToString(createElement(NavContext.Provider, { value: nav }, el)).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
+const base: Profile = { name: 'A', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'other', scores: { 'JEE Main': { status: 'upcoming' } }, branches: [] };
+const as = (p: Partial<Profile> = {}, more: object = {}) => setState((x) => ({ ...x, profile: { ...base, ...p }, follows: { exams: [], colleges: [] }, ...more }));
+const ctx = (): Ctx => { const s = getState(), a = affinityNow(); return { s, u: understand(s, a.leanings), sig: getSignals(), matches: a.matches, picks: a.picks.map((x) => x.c), today: '2026-12-30' }; };
+const dtu = () => collegeById.get(138)!;
+afterEach(() => { resetState(); setAffinityOff(false); });
+
+describe('the advice', () => {
+  it('names a better college for their branch, or a way into this one, by what they said matters', () => {
+    if (!collegeById.has(138)) return;
+    as({ branches: ['Computer Science'], scores: { 'JEE Main': { status: 'taken', rank: 900000 } } });
+    expect(collegeGuide(dtu(), ctx()).verdict!.head).toMatch(/out of reach/);
+    as({ scores: { 'JEE Main': { status: 'taken', rank: 500 } } });
+    expect(collegeGuide(dtu(), ctx()).verdict!.head).toMatch(/in your reach/);
+  });
+  it('has something to say at every college in every stream', () => {
+    for (const [stream, exam] of [['Engineering', 'JEE Main'], ['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Design', 'NIFT'], ['Commerce', 'CUET UG'], ['Sciences', 'CUET UG']] as const) {
+      as({ stream, scores: { [exam]: { status: 'upcoming' } } });
+      const c = ctx();
+      for (const x of data.colleges.slice(0, 60)) { const g = collegeGuide(x, c); expect(g.verdict?.head).toBeTruthy(); expect(g.recs.length).toBeGreaterThan(1); expect(JSON.stringify([g.verdict, g.recs])).not.toMatch(/undefined|NaN/); }
+    }
+  });
+});
+
+describe('the easiest way in', () => {
+  it('leaves out exams they turned down and exams for other states', () => {
+    as({ notTaking: ['BITSAT'] });
+    for (const c of data.colleges.slice(0, 200)) { const d = doorsInto(getState().profile!, c.id).map((x) => x.exam); expect(d).not.toContain('BITSAT'); if (c.state === 'Karnataka') expect(d).not.toContain('KCET'); }
+  });
+  it('is the exam they already have a good number in', () => {
+    as({ scores: { 'JEE Main': { status: 'taken', rank: 300 } } });
+    const two = data.colleges.find((c) => doorsInto(getState().profile!, c.id).length > 1 && doorsInto(getState().profile!, c.id).some((d) => d.exam === 'JEE Main' && d.chance === 'Safe'));
+    if (two) expect(easiestWay(getState().profile!, two.id)).toMatchObject({ best: { exam: 'JEE Main' }, sure: true });
+  });
+});
+
+describe('what it recommends', () => {
+  it('shows up to three of different sorts, then others once those are done', () => {
+    as(); const g = collegeGuide(dtu() ?? data.colleges[0], ctx()), a = nextSet(g.recs, {}, []), b = nextSet(g.recs, {}, a.map((r) => r.id));
+    expect(a).toHaveLength(3); expect(new Set(a.map((r) => r.kind)).size).toBeGreaterThan(1);
+    expect(b.some((r) => a.some((x) => x.id === r.id))).toBe(false);
+  });
+  it('keeps a "Not now" away until its day', () => {
+    as(); const g = homeGuide(ctx()), first = nextSet(g.recs, {}, [])[0];
+    expect(nextSet(g.recs, { [`rec:${first.id}`]: '2999-01-01' }, []).some((r) => r.id === first.id)).toBe(false);
+  });
+  it('asks what matters more once, and then follows it', () => {
+    as({ branches: ['Computer Science'], scores: { 'JEE Main': { status: 'taken', rank: 30000 } } });
+    const at = data.colleges.find((c) => collegeGuide(c, ctx()).recs.some((r) => r.id === 'first'));
+    if (!at) return;
+    hear({ t: 'first', a: 'college' });
+    const g = collegeGuide(at, ctx());
+    expect(g.recs.some((r) => r.id === 'first')).toBe(false);
+    expect(g.verdict!.line).toMatch(/You said the college matters more/);
+  });
+  it('helps decide once there is a seat, and stops pushing forms', () => {
+    const c = dtu() ?? data.colleges[0];
+    as({ applications: [{ c: c.id, status: 'offer', at: '2026-12-29T00:00:00Z' }] });
+    const g = collegeGuide(c, ctx());
+    expect(g.verdict!.head).toMatch(/You have a seat/); expect(g.recs.some((r) => r.id.startsWith('form:') || r.id.startsWith('add:'))).toBe(false);
+  });
+  it('says nothing on an exam they turned down', () => { as({ scores: {}, notTaking: ['JEE Main'] }); expect(examGuide('JEE Main', ctx()).recs).toEqual([]); });
+});
+
+describe('alerts after a step', () => {
+  it('are offered once, and an exam added here waits for the yes', () => {
+    as({ scores: {} }); setExamStage('BITSAT', 'planning', '2026-12-30', true);
+    expect(getState().follows.exams).toEqual([]);
+    const a = { kind: 'exams' as const, key: 'BITSAT', name: 'BITSAT', what: 'x' };
+    expect(alertDue(a, getState(), {})).toBe(true);
+    expect(alertDue(a, getState(), { 'alert:exams:BITSAT': '2999-01-01' })).toBe(false);
+    setState((s) => ({ ...s, follows: { ...s.follows, exams: ['BITSAT'] } }));
+    expect(alertDue(a, getState(), {})).toBe(false);
+  });
+});
+
+describe('on the page', () => {
+  it('leads with the advice, and is gone when they turned it off', () => {
+    as(); const el = createElement(Guide, { on: { college: (dtu() ?? data.colleges[0]).id } });
+    expect(screen(el)).toContain('What I would tell you');
+    setAffinityOff(true); expect(screen(el)).toBe('');
+  });
+});

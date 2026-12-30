@@ -31,9 +31,9 @@ function closeAt(p: Profile, id: number, route: string, k: Category, branch: str
 const routesAt = (p: Profile, id: number, k?: Category) => [...new Set((collegeRows(id, p) as Cutoff[]).filter((r) => !r.e && (!k || r.k === k)).map((r) => r.r))];
 const at = (unit: Unit, v: number) => (unit === 'rank' ? `rank ${fmtNum(Math.round(v))}` : unit === 'pct' ? `${fmtNum(v)} percentile` : `a score of ${fmtNum(v)}`);
 
-interface Place { route: string; exam: string; parts: number[]; score: number; share: number }
+export interface Place { route: string; exam: string; parts: number[]; score: number; share: number; /** The branch the closing is for, '' for a typical one. */ label: string }
 /** Where a college stands on the exam steps: its easiest way in, by General seats, for the student's branch or a typical one. */
-function placeOf(p: Profile, id: number): Place | null {
+export function placesOf(p: Profile, id: number): Place[] {
   const stream = streamOf(p), out: Place[] = [];
   for (const route of routesAt(p, id, 'OPEN')) {
     const exam = ROUTE_EXAM.get(route);
@@ -43,14 +43,22 @@ function placeOf(p: Profile, id: number): Place | null {
     const share = c ? shareAt(route, unitOf(route), c.v) : null;
     if (share == null) continue; // nobody published how many sat it, so this college's own competition isn't known
     const s = withSeats(exam, stream, seatStep(share));
-    if (s) out.push({ route, exam, ...s, share });
+    if (s) out.push({ route, exam, ...s, share, label: c!.label });
   }
-  return out.sort((a, b) => a.score - b.score)[0] ?? null;
+  return out.sort((a, b) => a.score - b.score);
 }
+const placeOf = (p: Profile, id: number): Place | null => placesOf(p, id)[0] ?? null;
 export function collegeBand(p: Profile, id: number): Band | null {
   const x = placeOf(p, id);
   return x && bandOf(x.score);
 }
+
+/** What sets one exam apart from another, said about it by name. */
+export const examWords = (exam: string, seats: string): Parameters<typeof partReasons>[2] => ({
+  seats: [`there is less competition for ${seats}`, `there is more competition for ${seats}`], questions: [`${exam} asks more direct questions`, `${exam} asks deeper questions`],
+  length: [`${exam} needs less preparation`, `${exam} needs more preparation`], speed: [`${exam} is easier on time and marking`, `${exam} is tighter on time and marking`],
+  chances: [`less rides on a single attempt at ${exam}`, `more rides on a single attempt at ${exam}`],
+});
 
 export interface CollegeVersus extends Versus {
   /** Below 0 when the first college is easier, 0 when about the same. */ dir: number;
@@ -90,11 +98,7 @@ export function collegeVersus(p: Profile, a: number, b: number): CollegeVersus |
   if (!x || !y) return examsOnly(p, a, b);
   if (x.exam === y.exam) return null;
   const word = gapWord(x.score - y.score);
-  const r = partReasons(x.parts, y.parts, {
-    seats: ['there is less competition for its seats', 'there is more competition for its seats'], questions: [`${x.exam} asks more direct questions`, `${x.exam} asks deeper questions`],
-    length: [`${x.exam} needs less preparation`, `${x.exam} needs more preparation`], speed: [`${x.exam} is easier on time and marking`, `${x.exam} is tighter on time and marking`],
-    chances: [`less rides on a single attempt at ${x.exam}`, `more rides on a single attempt at ${x.exam}`],
-  });
+  const r = partReasons(x.parts, y.parts, examWords(x.exam, 'its seats'));
   const exams = `${A} takes ${x.exam} and ${B} takes ${y.exam}.`, up = (s: string) => s[0].toUpperCase() + s.slice(1);
   if (!word) return { dir: 0, head: `${A} is about as hard to get into as ${B}`, why: `${exams}${r.easier[0] && r.harder[0] ? ` ${up(r.easier[0])}, but ${r.harder[0]}.` : ''}` };
   const [main, but] = x.score < y.score ? [r.easier, r.harder] : [r.harder, r.easier];

@@ -1,0 +1,65 @@
+// The easiest way into one college (Shourya, 30 Dec 2026: "use exam difficulty level to show which is easiest way to get to
+// that college"). Every exam that opens it to this student is set side by side: first by what their own scores already
+// open, then by how hard each exam and this college's seats through it are. In words with the reason, never a score.
+import { collegeById, ROUTE_EXAM } from './data';
+import { examWords, placesOf, type Place } from './collegeVersus';
+import { andList, examDifficulty, examVersus, gapWord, partReasons } from './difficulty';
+import { todayISO } from './format';
+import { shortName } from './names';
+import { examsForCollege } from './notify';
+import { homeStates, predictCollege } from './predict';
+import { hasNumber } from './scores';
+import { collegeRows } from './similar';
+import { examsOf, streamOf } from './streams';
+import type { Chance, Profile } from './types';
+import { formOpen, stateOfExam } from './worth';
+
+export interface Door { exam: string; /** On their list already. */ mine: boolean; /** What their own number there gives, when they have one. */ chance?: Chance }
+export interface EasiestWay { best: Door; others: Door[]; head: string; why: string; /** True when the exams could be set against each other. */ sure: boolean }
+
+/** Exams that open this college to this student, still worth sitting. accepted: more exams its own pages name. */
+export function doorsInto(p: Profile, id: number, accepted: string[] = [], today = todayISO()): Door[] {
+  const stream = streamOf(p), ours = new Set(examsOf(stream)), no = new Set(p.notTaking ?? []), homes = homeStates(p);
+  const rows = collegeRows(id, p), cut = rows.map((r) => ROUTE_EXAM.get(r.r)).filter((e): e is string => !!e);
+  // An exam whose cutoffs here are all for seats this student can't take opens nothing for them.
+  const shut = new Set(examsForCollege(id).filter((e) => !cut.includes(e) && stateOfExam(e) && !homes.includes(stateOfExam(e)!)));
+  return [...new Set([...cut, ...examsForCollege(id), ...accepted])]
+    .filter((e) => ours.has(e) && !no.has(e) && !shut.has(e) && (cut.includes(e) || !stateOfExam(e) || homes.includes(stateOfExam(e)!)) && (e in p.scores || formOpen(e, p, today)))
+    .map((exam) => {
+      const own = p.scores[exam], pred = hasNumber(own) ? predictCollege({ ...p, scores: { [exam]: own } }, id) : null;
+      return { exam, mine: exam in p.scores, ...(pred ? { chance: pred.chance } : {}) };
+    });
+}
+
+const share = (x: number) => { const v = x * 100; return v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 2) / 2 : Math.round(v * 10) / 10 || 0.1; };
+const up = (s: string) => s[0].toUpperCase() + s.slice(1);
+const seatWord = (x: Place) => (x.label ? `its last ${x.label} seat` : 'a typical seat');
+
+export function easiestWay(p: Profile, id: number, accepted: string[] = [], today = todayISO()): EasiestWay | null {
+  const c = collegeById.get(id), doors = doorsInto(p, id, accepted, today), stream = streamOf(p);
+  if (!c || !doors.length) return null;
+  const name = shortName(c), got = doors.find((d) => d.chance === 'Safe') ?? doors.find((d) => d.chance === 'Good');
+  const rest = (b: Door) => doors.filter((d) => d !== b);
+  if (doors.length === 1) return { best: doors[0], others: [], sure: false, head: `${doors[0].exam} is the way into ${name}`, why: '' };
+  if (got) return { best: got, others: rest(got), sure: true, head: `Your ${got.exam} number is your easiest way in`, why: `It is already inside last year's cutoffs here, so you don't need ${andList(rest(got).slice(0, 2).map((d) => d.exam)).replace(' and ', ' or ')} for ${name}.` };
+  // This college's own seats through each exam, when every exam has them; else the exams alone.
+  const at = new Map<string, Place>();
+  for (const x of placesOf(p, id)) if (!at.has(x.exam)) at.set(x.exam, x);
+  const placed = doors.filter((d) => at.has(d.exam)), rated = doors.filter((d) => examDifficulty(d.exam, stream));
+  const bySeats = placed.length >= 2, list = bySeats ? placed : rated;
+  if (list.length < 2) return { best: doors.find((d) => d.mine) ?? doors[0], others: rest(doors.find((d) => d.mine) ?? doors[0]), sure: false, head: `${doors.length} exams open ${name}`, why: "I can't yet say which one is easier, so go with the one you are already preparing for." };
+  const score = (d: Door) => (bySeats ? at.get(d.exam)!.score : examDifficulty(d.exam, stream)!.score), [a, b] = [...list].sort((x, y) => score(x) - score(y));
+  const word = gapWord(score(a) - score(b));
+  if (!word) {
+    const own = [a, b].find((d) => d.mine) ?? a, other = own === a ? b : a;
+    return { best: own, others: rest(own), sure: true, head: `${own.exam} and ${other.exam} are about as hard for ${name}`, why: own.mine ? `You are already taking ${own.exam}, so I'd put your time there.` : 'Pick the one whose dates and syllabus suit you.' };
+  }
+  let why: string;
+  if (bySeats) {
+    const x = at.get(a.exam)!, y = at.get(b.exam)!, r = partReasons(x.parts, y.parts, examWords(a.exam, 'its seats here'));
+    why = Math.abs(share(x.share) - share(y.share)) >= 0.5 && x.share > y.share && x.label === y.label
+      ? `Last year ${seatWord(x)} went to about the top ${share(x.share)}% in ${a.exam}, against the top ${share(y.share)}% in ${b.exam}.`
+      : `${up(andList(r.easier))}.${r.harder.length ? ` But ${r.harder[0]}.` : ''}`;
+  } else why = examVersus(a.exam, b.exam, stream)?.why ?? '';
+  return { best: a, others: rest(a), sure: true, head: `${a.exam} is your easiest way into ${name}`, why };
+}

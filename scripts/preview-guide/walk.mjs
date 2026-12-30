@@ -1,0 +1,49 @@
+// Opens the preview as each made-up student at a phone size and goes along with the counsellor: every step must lead to
+// alerts or the next set, Back must return to it, nothing may be wider than the phone, and no page error.
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+const [file, out] = process.argv.slice(2);
+const browser = await chromium.launch(), errors = [], log = {}, bad = (m) => errors.push(m);
+await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev'].map(async (key) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+  page.on('pageerror', (e) => bad(`${key}: ${e}`));
+  ctx.on('page', (x) => { x.close().catch(() => {}); });
+  const shot = async (name, full = false) => {
+    await page.waitForTimeout(350); await page.screenshot({ path: path.join(out, `${key}-${name}.png`), fullPage: full });
+    const wide = await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth); if (wide > 0) bad(`${key} ${name}: ${wide}px too wide`);
+  };
+  const text = async (sel) => (await page.locator(sel).allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+  const back = async () => { await page.locator('button[aria-label="Back"]').click(); await page.waitForTimeout(400); };
+  const steps = log[key] = [];
+  try {
+    await page.goto(`file://${path.resolve(file)}#${key}`); await page.waitForSelector('.gd', { timeout: 60000 }); await page.evaluate(() => document.fonts?.ready);
+    steps.push(await text('.gd-top')); await shot('1-college'); await shot('1-college-full', true);
+    for (let i = 0; i < 9; i++) {
+      const items = await text('.gd-item'); if (!items.length) { steps.push(['END', ...(await text('.gd-body'))]); break; }
+      const pick = page.locator('.gd-item').nth(i % Math.min(2, items.length)); // now the first, now the second
+      if (await pick.getAttribute('aria-expanded') === 'false') { await pick.click(); await page.waitForTimeout(150); }
+      const open = page.locator('.gd-item.is-open'), t = (await text('.gd-item.is-open'))[0]; steps.push([`TAP ${t}`]);
+      if (await open.locator('.cn-choices .chip').count()) await open.locator('.cn-choices .chip').first().click(); else await open.locator('.btn-primary').click();
+      await page.waitForTimeout(500);
+      if (await page.locator('.sheet').count()) { await shot(`2-${i}-sheet`); await page.locator('.sheet button').filter({ hasText: /^Save$/ }).click().catch(() => {}); await page.waitForTimeout(300); if (await page.locator('.sheet').count()) await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (!(await page.locator('.gd').count())) await back(); const later = page.locator('.gd-item.is-open .link'); if (await later.count()) await later.click(); continue; }
+      if (!(await page.locator('.gd').count()) || (await page.locator('.cp-hero').count() && !(await page.locator('.gd-offer, .gd-item, .gd-q, .gd-end').count()))) { await shot(`2-${i}-opened`); await back(); }
+      else if ((await text('.detail-title, .topbar h1')).join() !== steps.title && steps.title) { await shot(`2-${i}-opened`); await back(); }
+      steps.title ??= (await text('.detail-title, .topbar h1')).join();
+      if (await page.locator('.ca-subhead').count()) await back();
+      if (await page.locator('.gd-q').count() && !(await page.locator('.gd-offer').count())) { steps.push(await text('.gd-body')); await shot(`2-${i}-said`); await page.locator('.gd-acts .btn-primary').first().click(); await page.waitForTimeout(300); }
+      if (await page.locator('.gd-offer').count()) { steps.push(await text('.gd-offer')); await shot(`2-${i}-offer`); await page.locator('.gd-offer .btn').nth(i % 3 === 2 ? 1 : 0).click(); await page.waitForTimeout(300); }
+      steps.push(['NEXT', ...(await text('.gd-note, .gd-item'))]); await shot(`2-${i}-next`);
+    }
+    delete steps.title;
+    for (let k = 0; k < 4 && !(await page.locator('.hero-stat').count()); k++) await back();
+    if (!(await page.locator('.gd').count())) bad(`${key}: nothing from the counsellor on Home`);
+    steps.push(['HOME', ...(await text('.gd-item'))]); await shot('3-home', true);
+    await page.locator('.tabbar button').filter({ hasText: 'Exams' }).click(); await page.waitForTimeout(300); await page.locator('.exam-row').first().click(); await page.waitForTimeout(400); steps.push(['EXAM', ...(await text('.gd-top, .gd-item'))]); await shot('4-exam', true);
+  } catch (e) { bad(`${key}: ${String(e).slice(0, 300)}`); await page.screenshot({ path: path.join(out, `${key}-stuck.png`) }); }
+  await ctx.close();
+}));
+writeFileSync(path.join(out, 'log.json'), JSON.stringify({ errors, log }, null, 1));
+console.log(JSON.stringify(log, null, 1)); console.log(errors.length ? `ERRORS\n${errors.join('\n')}` : 'no errors');
+await browser.close(); if (errors.length) process.exitCode = 1;

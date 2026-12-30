@@ -83,7 +83,7 @@ function render(s: Screen) {
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
     case 'scholarships': return <Scholarships from={s.from} open={s.scheme} />;
     case 'alerts': return <Alerts />;
-    case 'chat': return <Chat prompt={s.prompt} from={s.from} college={s.college} exam={s.exam} />;
+    case 'chat': return <Chat prompt={s.prompt} ask={s.ask} from={s.from} college={s.college} exam={s.exam} />;
     case 'profile': return <Profile why={s.why} />;
     case 'paywall': return <Paywall reason={s.reason} />;
     case 'admin': return staffOnly(Admin);

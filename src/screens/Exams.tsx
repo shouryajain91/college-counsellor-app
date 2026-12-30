@@ -12,7 +12,10 @@ import { ensureColleges, loadExamOverview } from '../lib/live';
 import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
-import { ExamHere, ExamIdeas } from '../components/Counsellor';
+import { ExamIdeas } from '../components/Counsellor';
+import { Guide } from '../components/Guide';
+import { useSignals } from '../lib/signals';
+import { ScoreSheet } from './ScoreSheet';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
 import { useKept } from '../lib/visit';
 
@@ -96,6 +99,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
   }, [exam]);
   const stream = examStreams(exam).includes(mine) ? mine : examStreams(exam)[0];
   const facts = examFacts(exam, mine);
+  const off = useSignals().off, [scoreOpen, setScoreOpen] = useState(false);
   const examples = exampleColleges(exam, stream);
   const n = examOverview(exam)?.n ?? 0;
   const scored = !!examDifficulty(exam, mine);
@@ -133,7 +137,8 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
             {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <button className="btn btn-soft" onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}><GraduationCap size={17} /> My colleges</button>}
           </div>
         </div>
-        <ExamHere exam={exam} />
+        {off ? null : <Guide on={{ exam }} onScore={() => setScoreOpen(true)} />}
+        <ScoreSheet open={scoreOpen} only={[exam]} onClose={() => setScoreOpen(false)} />
         {(facts.colleges || facts.hard || facts.takers) && (
           <Section title="What it gets you">
             <div className="card exam-facts">

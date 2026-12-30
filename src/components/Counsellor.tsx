@@ -2,22 +2,19 @@
 // list (lib/know.ts decides which), and always answered on the page where it is asked (Shourya, 30 Dec 2026).
 import { useEffect, useMemo, useState } from 'react';
 import { Check, GraduationCap, Plus } from 'lucide-react';
-import { answerHere, answerQuestion, quietToday, skip } from '../lib/answer';
+import { answerQuestion, quietToday, skip } from '../lib/answer';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
-import { askAbout, examPath, nextQuestion, remember, understand, type Question } from '../lib/know';
-import { examTileLine } from '../lib/examInfo';
+import { examPath, nextQuestion, remember, understand, type Question } from '../lib/know';
 import { examTimeline } from '../lib/notify';
-import { prefsOf } from '../lib/prefs';
 import { setExamStage } from '../lib/progress';
-import { restQuestion, useSignals } from '../lib/signals';
+import { useSignals } from '../lib/signals';
 import { firstName } from '../lib/start';
 import { useStore } from '../lib/store';
-import { examsOf, streamOf } from '../lib/streams';
 import type { College, Profile } from '../lib/types';
 import { useAffinity } from '../lib/useAffinity';
 import { shortName } from '../lib/names';
 import { byMarks, examIdeas, stateOfExam } from '../lib/worth';
-import { PrefPicker, PrefsHere } from './Prefs';
+import { PrefPicker } from './Prefs';
 import { useNav } from './ui';
 
 /** What we understand about the student, worked out again when something it rests on changes. */
@@ -87,44 +84,6 @@ export function CounsellorCard() {
   );
 }
 
-/** On a college's page: one thing to ask about it, or what the student likes about it when nothing is left to ask. */
-export function CounsellorHere({ c }: { c: College }) {
-  const { s, sig, u } = useKnown();
-  const [done, setDone] = useState<string | null>(null);
-  const q = useMemo(() => askAbout(c, s, u, todayISO(), sig), [c, s, u, sig]);
-  if (sig.off) return null;
-  if (done) return <div className="cn-card cn-done" role="status"><Face /><div className="cn-body"><p>{done}</p></div></div>;
-  if (!q) return <PrefsHere keys={prefsOf(c, s.profile!)} title="Can I recommend more like this?" sub="Tell me what you like about it." />;
-  return (
-    <div className="cn-card" role="group" aria-label={q.ask}>
-      <Face />
-      <div className="cn-body">
-        <p className="cn-lead">{q.lead}</p>
-        <strong>{q.ask}</strong>
-        <Choices list={q.choices} onPick={(a) => { answerHere(q, a); setDone({ yes: 'Thanks. I will bring you more like this.', best: 'Got it. I will bring up only the very best of them.', no: 'Got it. I will stay in your range.', bit: 'Got it. I will look a little lower.', low: 'Got it. I will look for much lower fees.', home: 'Got it. I will keep closer to home.' }[a] ?? 'Thanks, that helps.'); }} />
-        <span className="cn-end"><button className="link small" onClick={() => { skip({ cost: 'budget', over: 'over', more: 'place' }[q.t]); restQuestion('ask:here', 1); }}>Not now</button></span>
-      </div>
-    </div>
-  );
-}
-
-/** On the page of an exam that is on neither their list nor their "not taking" list. */
-export function ExamHere({ exam }: { exam: string }) {
-  const p = useStore((x) => x.profile)!, nav = useNav(), off = useSignals().off;
-  if (off || !examsOf(streamOf(p)).includes(exam) || exam in p.scores || p.notTaking?.includes(exam)) return null;
-  const next = examTimeline(exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO()), opens = examTileLine(exam, streamOf(p));
-  return (
-    <div className="cn-card" role="group" aria-label={`Should I add ${exam} to your plan?`}>
-      <Face />
-      <div className="cn-body">
-        <p className="cn-lead">{opens && !/take/.test(opens) ? `${exam} can get you into ${opens}. ` : ''}{next ? `Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}</p>
-        <strong>Should I add {exam} to your plan?</strong>
-        <span className="cn-end cn-left"><button className="btn btn-primary btn-sm" onClick={() => nav.toast(addExam(exam))}>Yes, add it</button>
-          <button className="btn btn-soft btn-sm" onClick={() => { setExamStage(exam, 'not'); nav.toast(`Okay. I won't bring up ${exam} again.`); }}>I'm not taking it</button></span>
-      </div>
-    </div>
-  );
-}
 const addExam = (exam: string) => (setExamStage(exam, 'planning') === 'limit' ? `Added ${exam}. Your free alerts are used up, so alerts for it are off.` : `Added ${exam}. You will get its alerts.`);
 
 /** Under a row of recommended colleges: the exams that get the student there, theirs ticked, the missing ones one tap away. */

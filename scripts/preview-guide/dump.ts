@@ -1,0 +1,35 @@
+// Prints what the counsellor says and recommends to made-up students at many colleges, for reading before anyone sees it.
+import { affinityNow } from '../../src/lib/affinityNow';
+import { collegeById } from '../../src/lib/data';
+import { collegeGuide, examGuide, homeGuide, nextSet, type Guidance } from '../../src/lib/guide';
+import { understand } from '../../src/lib/know';
+import { shortName } from '../../src/lib/names';
+import { nirfSortKey } from '../../src/lib/nirf';
+import { streamPool } from '../../src/lib/pool';
+import { resetState, setState, getState } from '../../src/lib/store';
+import { streamOf } from '../../src/lib/streams';
+import { STUDENTS } from './students';
+const show = (g: Guidance, tag: string) => {
+  console.log(`\n## ${tag}\n${g.verdict ? `>> ${g.verdict.head} | ${g.verdict.line}` : ''}${g.way ? `\n   way: ${g.way.head} | ${g.way.why} | ${[g.way.best, ...g.way.others].map((d) => d.exam).join(', ')}` : ''}`);
+  const done: string[] = [];
+  for (let i = 0; i < 3; i++) { const set = nextSet(g.recs, {}, done); if (!set.length) break; console.log(set.map((r) => `   ${i + 1}. [${r.kind} ${Math.round(r.w)}] ${r.title} :: ${r.why}${r.choices ? ` {${r.choices.map((c) => c.label).join(' / ')}}` : ` (${r.cta})`}`).join('\n')); done.push(...set.map((r) => r.id)); }
+};
+let slow = 0;
+for (const st of STUDENTS) {
+  resetState(); setState((x) => ({ ...x, profile: structuredClone(st.profile), shortlist: st.list ?? [], follows: { exams: [], colleges: [] } }));
+  const s = getState(), a = affinityNow(), ctx = { s, u: understand(s, a.leanings), sig: { v: 1 as const, not: [], rest: {} }, matches: a.matches, picks: a.picks.map((x) => x.c), schemes: 2 };
+  console.log(`\n\n######## ${st.pick}`);
+  const pool = [...streamPool(streamOf(s.profile!))].sort((x, y) => nirfSortKey(x.id, streamOf(s.profile!)) - nirfSortKey(y.id, streamOf(s.profile!)));
+  for (const id of new Set([st.college, ...[0, 7, 23, 45, 90, 180, 400].map((i) => pool[i]?.id).filter(Boolean)])) { const c = collegeById.get(id); if (!c) { console.log('missing', id); continue; } const t = performance.now(); const g = collegeGuide(c, ctx); slow = Math.max(slow, performance.now() - t); show(g, shortName(c)); }
+  show(homeGuide(ctx), 'HOME');
+  for (const e of [...Object.keys(s.profile!.scores), 'BITSAT', 'KCET'].slice(0, 3)) show(examGuide(e, ctx), `EXAM ${e}`);
+}
+console.log('slowest ms', Math.round(slow));
+// every college for two students: nothing may break or read oddly
+let n = 0;
+for (const st of STUDENTS) {
+  resetState(); setState((x) => ({ ...x, profile: structuredClone(st.profile) }));
+  const s = getState(), a = affinityNow(), ctx = { s, u: understand(s, a.leanings), sig: { v: 1 as const, not: [], rest: {} }, matches: a.matches, schemes: 0 };
+  for (const c of streamPool(streamOf(s.profile!)).slice(0, 250)) { const g = collegeGuide(c, ctx), t = JSON.stringify(g); n++; if (/undefined|NaN|null,"line"|  /.test(t.replace(/"[a-z]+":null/g, '')) || !g.verdict || g.recs.length < 3) console.log('ODD', st.key, shortName(c), t.slice(0, 300)); }
+}
+console.log('checked', n);

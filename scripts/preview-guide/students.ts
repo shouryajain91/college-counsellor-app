@@ -1,0 +1,15 @@
+// Made-up students for trying the counsellor-led pages. None is a real person.
+import type { Application, Profile } from '../../src/lib/types';
+const exams = (...names: string[]) => Object.fromEntries(names.map((e) => [e, { status: 'upcoming' as const }]));
+const base: Profile = { name: '', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'other', scores: exams('JEE Main'), branches: [], phone: '9000000101' };
+const app = (c: number, status: Application['status']): Application => ({ c, status, at: new Date(Date.now() - 3 * 864e5).toISOString() });
+export interface Student { key: string; pick: string; did: string; college: number; profile: Profile; list?: number[] }
+export const STUDENTS: Student[] = [
+  { key: 'isha', pick: 'Isha: Delhi, rank 30,000, wants CS', did: 'On DTU, where CS is just out of reach', college: 138, profile: { ...base, name: 'Isha', branches: ['Computer Science'], scores: { 'JEE Main': { status: 'taken', rank: 30000 } } } },
+  { key: 'neel', pick: 'Neel: Delhi, only signed up', did: 'On DTU with no score yet', college: 138, profile: { ...base, name: 'Neel' } },
+  { key: 'kavya', pick: 'Kavya: Karnataka, only JEE Main', did: 'On RV College, which other exams open more easily', college: 901, profile: { ...base, name: 'Kavya', homeState: 'Karnataka', branches: ['Computer Science'] } },
+  { key: 'zoya', pick: 'Zoya: UP, OBC, rank 60,000, budget ₹8 lakh', did: 'On Manipal, which costs more than suits her family', college: 2260, profile: { ...base, name: 'Zoya', homeState: 'Uttar Pradesh', category: 'OBC', budgetLakh: 8, branches: ['Computer Science'], scores: { 'JEE Main': { status: 'taken', rank: 60000 }, MET: { status: 'upcoming' } } }, list: [510] },
+  { key: 'arjun', pick: 'Arjun: got a seat at NIT Trichy', did: 'Deciding before the admission fee', college: 49, profile: { ...base, name: 'Arjun', homeState: 'Tamil Nadu', branches: ['Mechanical'], scores: { 'JEE Main': { status: 'taken', rank: 9000 } }, applications: [app(49, 'offer')] }, list: [49] },
+  { key: 'meera', pick: 'Meera: Rajasthan, NEET', did: 'On a medical college with no score yet', college: 8014, profile: { ...base, name: 'Meera', stream: 'Medical', homeState: 'Rajasthan', scores: exams('NEET UG') } },
+  { key: 'dev', pick: 'Dev: Maharashtra, CLAT', did: 'On NLSIU Bangalore', college: 3000, profile: { ...base, name: 'Dev', stream: 'Law', homeState: 'Maharashtra', scores: exams('CLAT') } },
+];

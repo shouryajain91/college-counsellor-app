@@ -37,6 +37,9 @@ export function toggleShortlist(id: number): boolean {
   return on;
 }
 
+/** Shortlists a college and leaves its alerts as they are, for a place that asks about them next (components/Guide.tsx). */
+export const shortlistQuiet = (id: number) => setState((x) => (x.shortlist.includes(id) ? x : { ...x, shortlist: [...x.shortlist, id] }));
+
 /** The toast after a shortlist tap: says whether alerts came with it. */
 export function shortlistToast(id: number): string {
   const on = toggleShortlist(id);

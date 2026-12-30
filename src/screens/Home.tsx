@@ -30,7 +30,7 @@ import { homeTasks, type HomeTask } from '../lib/hometasks';
 import type { ReactNode } from 'react';
 import { ProgressCheck } from '../components/ProgressCheck';
 import { SharpenCard } from '../components/SharpenCard';
-import { CounsellorCard } from '../components/Counsellor';
+import { Guide } from '../components/Guide';
 import { laterAsk } from '../lib/start';
 import { progressChecks } from '../lib/progress';
 import { hello } from '../lib/start';
@@ -115,7 +115,7 @@ export function Home() {
         )}
 
         <ProgressCheck />
-        {off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : quiet ? null : <CounsellorCard />}
+        {off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <Guide on={{ home: true }} formAsked={quiet} onScore={() => setScoreOpen(true)} />}
 
         <Section title="What do you want to do?">
           <div className="tasks">

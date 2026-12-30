@@ -48,7 +48,8 @@ export function pastForm(s: ExamScore | undefined): boolean {
 }
 
 /** Saves where the student is with an exam ('not' = not taking it). Adding an exam this way turns its alerts on. */
-export function setExamStage(exam: string, stage: Stage | 'not', today = todayISO()): 'on' | 'already' | 'limit' | 'off' {
+/** quiet: leaves its alerts as they are, for a place that asks about them next (components/Guide.tsx). */
+export function setExamStage(exam: string, stage: Stage | 'not', today = todayISO(), quiet = false): 'on' | 'already' | 'limit' | 'off' {
   const p = getState().profile;
   if (!p) return 'off';
   const had = exam in p.scores;
@@ -69,7 +70,7 @@ export function setExamStage(exam: string, stage: Stage | 'not', today = todayIS
       : { ...cur, status: 'upcoming', stage, stageAt: today };
     return { ...x, profile: { ...x.profile!, scores: { ...x.profile!.scores, [exam]: next }, notTaking: (x.profile!.notTaking ?? []).filter((e) => e !== exam) } };
   });
-  return had ? 'already' : followOn('exams', exam);
+  return had || quiet ? 'already' : followOn('exams', exam);
 }
 
 // ---- colleges ------------------------------------------------------------------------------------------------

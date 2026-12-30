@@ -46,7 +46,7 @@ function botFromServer(a: Extract<AiAnswer, { kind: 'ok' }>): ChatMsg {
   };
 }
 
-export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 'alerts'; college?: ChatCollege; exam?: string }) {
+export function Chat({ prompt, ask, from, college, exam }: { prompt?: string; ask?: string; from?: 'alerts'; college?: ChatCollege; exam?: string }) {
   // The college or exam this chat was opened about, sent with every question until the student clears it. It belongs to
   // this opening of the chat: coming in from anywhere else starts with none (Shourya, 30 Dec).
   const [about, setAbout] = useKept<ChatAbout | null>('about', college ?? (exam ? { exam } : null));
@@ -177,6 +177,10 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
       else { if (a.why === 'off' || a.why === 'offline') setServer(a.why); add([local(a.why)]); }
     });
   };
+
+  // A question the counsellor suggested on another page is asked once, as the chat opens.
+  const [asked, setAsked] = useKept('asked', false);
+  useEffect(() => { if (ask && !asked) { setAsked(true); send(ask); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Asks the online counsellor, signing the student up first with their profile's number. Re-signs up once if the server lost the record. */
   const askServer = async (msg: string, onWords: (t: string) => void): Promise<Exclude<AiAnswer, { kind: 'signup' }>> => {
