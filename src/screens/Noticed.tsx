@@ -26,7 +26,7 @@ export function Noticed() {
         </Card>
 
         {sig.off ? <Empty>This is off. Your lists are in the usual order.</Empty> : leanings.length === 0 ? (
-          <Empty>Nothing yet. Save or compare a few colleges, or ask the counsellor about them, and this fills in.</Empty>
+          <Empty>{sig.not.length ? 'Nothing else yet.' : 'Nothing yet.'} Save or compare a few colleges, or ask the counsellor about them, and this fills in.</Empty>
         ) : (
           <Section title="You seem to like">
             <div className="lean-list">

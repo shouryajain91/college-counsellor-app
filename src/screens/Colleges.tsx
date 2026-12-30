@@ -262,10 +262,11 @@ function useMatches(p: Profile) {
 const otherLegend = <p className="muted small legend-other"><span className="dot-other" /> Purple cards: your branch is out of reach there, but another branch is within reach.</p>;
 
 /** One group of matches: a heading with what it means, a sideways row of short cards, and "See all" for the full list. */
-function Bucket({ chance, items, other, unlocked, free }: { chance: Chance; items: Prediction[]; other: Map<number, string | null>; unlocked: boolean; free: Set<number> }) {
+function Bucket({ chance, items, other, unlocked, free, above }: { chance: Chance; items: Prediction[]; other: Map<number, string | null>; unlocked: boolean; free: Set<number>; /** Already shown in "More you may like" just above: still counted, and under See all. */ above?: Set<number> }) {
   const nav = useNav();
   if (!items.length) return null;
-  const cards = unlocked ? items.slice(0, ROW_MAX) : items.filter((m) => free.has(m.college.id));
+  const fresh = above?.size ? items.filter((m) => !above.has(m.college.id)) : items;
+  const cards = unlocked ? (fresh.length ? fresh : items).slice(0, ROW_MAX) : items.filter((m) => free.has(m.college.id));
   const rest = items.length - cards.length;
   const seeAll = () => nav.push({ name: 'colleges', mode: 'foryou', bucket: chance });
   return (
@@ -333,7 +334,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const p = s.profile!;
   const unlocked = canUse(s, 'predictor');
   const { all, other, free } = useMatches(p);
-  const lean = useAffinity();
+  const lean = useAffinity(), above = useMemo(() => new Set(lean.picks.map((x) => x.c.id)), [lean]);
   // A state's own exam picked outside the student's home state: ask whether they also count as a student there.
   const askState = Object.keys(p.scores).map((exam) => ({ exam, state: examHomeState(exam) })).find((x): x is { exam: string; state: string } => shouldAskState(p, x.state));
   const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
@@ -392,7 +393,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
         </>
       )}
       {unlocked && <LeanRow lean={lean} />}
-      {BUCKETS.map((b) => <Bucket key={b} chance={b} items={all.filter((m) => m.chance === b)} other={other} unlocked={unlocked} free={free} />)}
+      {BUCKETS.map((b) => <Bucket key={b} chance={b} items={all.filter((m) => m.chance === b)} other={other} unlocked={unlocked} free={free} above={above} />)}
       {!unlocked && all.length > FREE_LIMIT && (
         <LockCard title={`${all.length - FREE_LIMIT} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />
       )}

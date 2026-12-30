@@ -42,6 +42,8 @@ await Promise.all(['kabir', 'tara', 'neel', 'zoya', 'ishan'].map(async (key) => 
   await page.waitForSelector('main.screen', { timeout: 60000 });
   await page.evaluate(() => document.fonts?.ready);
   const row = log[key] = { sub: await text('.lean-row .bucket-title small'), cards: await cards(), ask: await text('.lean-ask .es-later-text'), groups: await text('.bucket-title h2') };
+  const twice = await page.evaluate(() => { const n = (q) => [...document.querySelectorAll(q)].map((x) => x.textContent); const a = new Set(n('.lean-row .mc-name')); return n('.bucket:not(.lean-row) .mc-name').filter((x) => a.has(x)); });
+  if (twice.length) bad(`${key}: shown twice: ${twice}`);
   await shot('1-colleges'); await shot('1-colleges-full', true);
   const over = await page.locator('.lean-row .row-slide').evaluateAll((l) => l.filter((x) => x.firstElementChild.scrollWidth > x.clientWidth + 1 || x.firstElementChild.getBoundingClientRect().width > x.getBoundingClientRect().width + 1).length);
   if (over) bad(`${key}: ${over} cards wider than their place`);
