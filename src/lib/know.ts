@@ -36,6 +36,8 @@ export interface Understanding extends Record<Topic, Known> {
   scope?: 'home' | 'near' | 'any';
 }
 
+/** For the middle of a line: "Good placements" loses its capital, "MBA later" keeps it. */
+const lower = (x: string) => (/^[A-Z]{2}/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1));
 const day = 864e5;
 const fresh = (at: string | undefined, now: Date, days: number) => !!at && now.getTime() - Date.parse(at) < days * day;
 /** Several signs together: each closes part of the gap that is left. */
@@ -101,7 +103,7 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   const placeLine = scope === 'home' ? `You want to stay in ${p.homeState}` : spots.length ? `You like ${spots.join(' and ')}${scope === 'any' ? ', and other states are fine too' : ''}` : scope === 'near' ? `${p.homeState} and the states around it suit you` : scope === 'any' ? 'You are open to any state' : f.state && fresh(f.state.at, now, 60) ? `You may like ${f.state.v}` : null;
 
   // ---- after college
-  const goals = (p.goals ?? []).filter((g) => g !== 'unsure'), gl: { c: number; why: string }[] = [], names = goals.map((g) => goalOptions(streamOf(p)).find((o) => o.value === g)?.label.toLowerCase()).filter(Boolean) as string[];
+  const goals = (p.goals ?? []).filter((g) => g !== 'unsure'), gl: { c: number; why: string }[] = [], names = goals.map((g) => goalOptions(streamOf(p)).find((o) => o.value === g)?.label).filter((x): x is string => !!x).map(lower);
   if (goals.length) gl.push({ c: 0.85, why: `You told me: ${names.join(', ')}` });
   if (likes.includes('jobs:high')) gl.push({ c: 0.6, why: 'You asked for strong placements' });
   if (fresh(f.sort?.at, now, 60) && f.sort!.v === 'salary') gl.push({ c: 0.2, why: 'You sorted by salary' });
@@ -228,7 +230,6 @@ function wordIt(t: Question['topic'], p: Profile, list: College[], u: Understand
     default: return { topic: 'place', lead: '', ask: '', choices: [] };
   }
 }
-const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 
 /** One question about the college on the page, in the counsellor's words, or null when there is nothing worth asking. */
 export interface HereAsk { t: 'cost' | 'over' | 'more'; lead: string; ask: string; choices: Choice[]; x?: number; s?: string }
