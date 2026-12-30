@@ -29,14 +29,14 @@ export function bestInBranch(row: Cutoff, p: Profile, branch: string, mine: numb
   return c ? { name: courseLabel(c.n, false), v: c.v } : null;
 }
 /** Without the closing ranks: the page above may show another category or branch, and two numbers would not agree. */
-export const brief = (s: string) => s.split(/(?<=\.) (?=[A-Z])/).filter((x) => !/^(Through|Both are|Last year) /.test(x)).join(' ');
+export const brief = (s: string) => s.replace(/ (Through|Last year) .*$/s, '');
 const place = (c: College, p: Profile) => { const n = nirfOf(c.id, streamOf(p))?.badge; return n ? `${n}. ` : ''; };
 
 export function betterFits(p: Profile, c: College | null, matches: Prediction[], opts: { cheaper?: boolean; max?: number } = {}): Fit[] {
   const stream = streamOf(p), max = opts.max ?? 3, rank = (x: College) => nirfSortKey(x.id, stream), branch = p.branches.find((b) => b !== 'Any'), homes = homeStates(p);
   const ok = (x: College) => x.id !== c?.id && !tooFar(x, p) && !tooDear(x, p) && (!opts.cheaper || (x.fee4yLakh != null && x.feeConf !== 'estimate' && !overBy(x, p) && x.fee4yLakh < (c?.fee4yLakh ?? 999)));
   // Close to home and close to this one first, then by standing.
-  const near = (x: College) => rank(x) - (x.state === c?.state ? 40 : 0) - (homes.includes(x.state) ? 40 : 0);
+  const near = (x: College) => rank(x) - (x.state === c?.state ? 20 : 0) - (homes.includes(x.state) ? 20 : 0);
   // Their own number decides whenever there is one, also when this college takes another exam.
   if (matches.length) {
     const out: Fit[] = [];
