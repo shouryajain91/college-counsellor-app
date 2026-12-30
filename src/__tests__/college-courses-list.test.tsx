@@ -91,9 +91,8 @@ describe('the course a chance is for', () => {
     const at = html.indexOf('Your chance is for');
     expect(at).toBeGreaterThan(-1);
     expect(html.slice(at, at + 300)).toContain('B.Com (Hons)');
-    expect(html.slice(at, at + 400)).toContain('DU CSAS B.Com (CUET UG)');
     // It sits in the first card, above everything else on the page.
-    expect(at).toBeLessThan(html.indexOf('Admissions at a glance'));
+    expect(at).toBeLessThan(html.indexOf('What will it cost me?'));
   });
   it('says typical when no course name is known', () => {
     setState((s) => ({ ...s, profile: { ...commerce, branches: ['Any'] } }));

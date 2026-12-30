@@ -273,6 +273,8 @@ export interface ChatMsg {
   open?: ChatOpen[];
   /** Names of the colleges in `colleges`, for one whose page data hasn't loaded on the phone yet. */
   collegeNames?: Record<number, string>;
+  /** What the chat was about when this was asked ("DTU"), shown over the question. */
+  about?: string;
   /** Set when the answer came from the app's own data, not the online counsellor: why. */
   fallback?: 'offline' | 'off' | 'busy' | 'error' | 'limited' | 'nophone';
   /** When it was written (ISO). Messages saved before Dec 2026 have none. */

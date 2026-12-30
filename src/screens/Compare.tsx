@@ -1,6 +1,5 @@
 // Two or three colleges side by side: chance, closing, fees, salary, rank, seats and place, with the best in each row marked.
 import { placeOf } from '../lib/format';
-import { useState } from 'react';
 import { Check, Columns3, Lock, Plus, Search, X } from 'lucide-react';
 import { Empty, Section, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
@@ -11,12 +10,13 @@ import { canUse } from '../lib/plan';
 import { useStore } from '../lib/store';
 import { streamPool } from './Colleges';
 import { streamOf } from '../lib/streams';
+import { useKept } from '../lib/visit';
 
 export function Compare() {
   const nav = useNav();
   const s = useStore((x) => x);
   const p = s.profile!;
-  const [q, setQ] = useState('');
+  const [q, setQ] = useKept('q', '');
   const picked = (s.compare ?? []).filter((id) => collegeById.has(id));
   const cols = picked.map((id) => collegeById.get(id)!);
   const predictorOn = canUse(s, 'predictor');

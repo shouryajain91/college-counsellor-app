@@ -1,10 +1,12 @@
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useKept, useVisit } from '../lib/visit';
+import { aboutName, aboutReply, startersFor } from '../lib/aboutChat';
 import { ChevronRight, GraduationCap, Info, MessageCircle, SendHorizontal, Sparkles, X } from 'lucide-react';
 import { ChanceBadge, LockCard, TopBar, useNav } from '../components/ui';
 import { collegeById, examByName } from '../lib/data';
 import { reply, starters } from '../lib/chat';
-import { aiAskLive, aiClear, aiHistory, aiLink, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type AiAnswer, type ChatCollege, type FallbackWhy } from '../lib/ai';
+import { aiAskLive, aiClear, aiHistory, aiLink, aiRegister, aiStatus, FALLBACK_TEXT, type AiAccount, type AiAnswer, type ChatAbout, type ChatCollege, type FallbackWhy } from '../lib/ai';
 import { dayLine, fromServer, mergeChat } from '../lib/chatHistory';
 import { openWhatsApp } from '../lib/share';
 import { App as CapApp } from '@capacitor/app';
@@ -44,23 +46,15 @@ function botFromServer(a: Extract<AiAnswer, { kind: 'ok' }>): ChatMsg {
   };
 }
 
-/** Questions offered as taps when the chat was opened from a college page (tester, 21 Dec: a question typed into
- *  the box was hard to delete, and follow-ups lost the college). */
-const shortOf = (a: ChatCollege) => {
-  const c = collegeById.get(a.id);
-  if (c) return shortName(c);
-  const s = a.name.split(',')[0].trim();
-  return s.length > 40 ? `${s.slice(0, s.lastIndexOf(' ', 38) > 20 ? s.lastIndexOf(' ', 38) : 38)}…` : s;
-};
-const collegeStarters = ['Is it a good choice for me?', 'What is the cutoff for me?', 'Fees and scholarships', 'How do I get in?'];
-
-export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alerts'; college?: ChatCollege }) {
-  // The college this chat is about, sent with every question until the student clears it.
-  const [about, setAbout] = useState<ChatCollege | null>(college ?? null);
+export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 'alerts'; college?: ChatCollege; exam?: string }) {
+  // The college or exam this chat was opened about, sent with every question until the student clears it. It belongs to
+  // this opening of the chat: coming in from anywhere else starts with none (Shourya, 30 Dec).
+  const [about, setAbout] = useKept<ChatAbout | null>('about', college ?? (exam ? { exam } : null));
+  const { back: returned } = useVisit();
   const nav = useNav();
   const s = useStore((x) => x);
   const st = planStatus(s);
-  const [text, setText] = useState(prompt ?? '');
+  const [text, setText] = useKept('text', prompt ?? '');
   const [pending, setPending] = useState<Partial<Profile> | null>(null);
   const [server, setServer] = useState<'on' | 'off' | 'offline' | 'checking'>('checking');
   const [busy, setBusy] = useState(false);
@@ -68,14 +62,30 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
   const [typing, setTyping] = useState<string | null>(null);
   // The online counsellor's words so far, while it is still writing its answer.
   const [liveText, setLiveText] = useState<string | null>(null);
-  const toEnd = useRef(() => end.current?.scrollIntoView({ block: 'end' })).current;
+  // The chat keeps to its newest message, unless the student has scrolled up to read, or came back to a spot in it
+  // (a college card they opened): new words never pull them away from there.
+  const follow = useRef(!returned);
+  const toEnd = useRef(() => { if (follow.current) window.scrollTo(0, document.documentElement.scrollHeight); }).current;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Only moving up stops it: a page that grows (an answer, a note at the top) leaves the end further away by itself.
+    let was = window.scrollY;
+    const near = () => {
+      const y = window.scrollY, gap = document.documentElement.scrollHeight - y - window.innerHeight;
+      if (gap < 80) follow.current = true; else if (y < was - 2) follow.current = false;
+      was = y;
+    };
+    window.addEventListener('scroll', near, { passive: true });
+    const grows = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(toEnd);
+    if (box.current) grows?.observe(box.current);
+    return () => { window.removeEventListener('scroll', near); grows?.disconnect(); };
+  }, []);
   const doneTyping = useRef(() => setTyping(null)).current;
-  const end = useRef<HTMLDivElement>(null);
   const allowed = canUse(s, 'chat');
   const showChances = canUse(s, 'predictor');
   const STARTERS = starters(s.profile);
 
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.chat.length, s.chatServer?.length, busy, liveText]);
+  useEffect(() => { toEnd(); }, [s.chat.length, s.chatServer?.length, busy, liveText, toEnd]);
   useEffect(() => { let on = true; aiStatus().then((r) => on && setServer(r)); return () => { on = false; }; }, []);
   // The whole chat with us from the server (WhatsApp and website too, once the number is checked), read when the chat
   // opens and when the app comes back to the front (after sending the WhatsApp check, for one). Kept for offline.
@@ -104,8 +114,15 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
   const hasPhone = validPhone(s.profile?.phone);
   // Why answers would come from the app's own data right now, shown pinned at the top of the chat.
   const lastBot = [...s.chat].reverse().find((m) => m.from === 'bot');
-  // The WhatsApp check: WhatsApp opens with "LINK <code>" typed in, to our number; sending it from this number proves
-  // it is theirs, and their WhatsApp and website chats then show here. They come back to this chat after sending it.
+  // The WhatsApp check: WhatsApp opens with a plain line typed in, to our number; sending it from this number proves it is
+  // theirs, and their WhatsApp and website chats then show here. No code (Shourya, 30 Dec). While it is on its way the
+  // chat keeps looking, so the messages appear without another tap.
+  useEffect(() => {
+    if (!linking) return;
+    let n = 0;
+    const t = setInterval(() => { if (++n > 40) clearInterval(t); else if (document.visibilityState === 'visible') void loadHistory(); }, 3000);
+    return () => clearInterval(t);
+  }, [linking, loadHistory]);
   const startCheck = async () => {
     if (!acct) return;
     const l = await aiLink(acct);
@@ -134,7 +151,7 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
     if (!canUse(getState(), 'chat') || busy) return;
     setTyping(null);
     const local = (fallback: FallbackWhy): ChatMsg => {
-      const r = reply(msg, getState().profile, { shown: getState().chat.slice(-12).flatMap((m) => m.colleges ?? []) });
+      const r = (aboutRef.current && aboutReply(msg, aboutRef.current, getState().profile)) || reply(msg, getState().profile, { shown: getState().chat.slice(-12).flatMap((m) => m.colleges ?? []) });
       if (r.learned && Object.keys(r.learned).length) setPending(r.learned);
       return { id: uid(), from: 'bot', text: r.text, at: new Date().toISOString(), colleges: r.colleges, chips: r.chips, fallback };
     };
@@ -143,7 +160,9 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
       const lastNew = bot[bot.length - 1];
       if (typed && lastNew?.text) setTyping(lastNew.id);
     };
-    setState((x) => ({ ...consume(x, 'chats'), chat: [...x.chat, { id: uid(), from: 'me' as const, text: msg, at: new Date().toISOString() }].slice(-60) }));
+    const on = aboutRef.current ? { about: aboutName(aboutRef.current) } : {};
+    follow.current = true;
+    setState((x) => ({ ...consume(x, 'chats'), chat: [...x.chat, { id: uid(), from: 'me' as const, text: msg, at: new Date().toISOString(), ...on }].slice(-60) }));
     setText('');
     setBusy(true);
     let streamed = false;
@@ -194,8 +213,8 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
   const last = shown[shown.length - 1];
   return (
     <>
-      <TopBar title="Counsellor" back={from === 'alerts' || !!college} sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
-      <div className="page chat">
+      <TopBar title="Counsellor" back={from === 'alerts' || !!college || !!exam} sub={why ? "Simple answers from the app's own data" : 'Same counsellor as WhatsApp and the website'} right={shown.length ? <button className="link" onClick={() => { if (acct) aiClear(acct); setState((x) => ({ ...x, chat: [], chatClearedAt: new Date().toISOString() })); }}>Clear</button> : null} />
+      <div ref={box} className="page chat">
         {why && (
           <div className="chat-fallback" role="status">
             <Info size={16} />
@@ -207,14 +226,14 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
           <div className="chat-link" role="note">
             <MessageCircle size={18} />
             <div>
-              <strong>{linking ? 'Sent the code on WhatsApp?' : 'See your WhatsApp and website chats here too'}</strong>
+              <strong>{linking ? 'Pressed send on WhatsApp?' : 'See your WhatsApp and website chats here too'}</strong>
               <p>{linking
-                ? 'Once it is sent, come back here and your chats show up in order. It can take a few seconds.'
-                : 'WhatsApp opens with a short code already typed, like "LINK 4821". Just press send, then come back. It proves this number is yours.'}</p>
+                ? 'Your chats show up here by themselves in a few seconds.'
+                : 'WhatsApp opens with a message to us already typed. Press send and come back: that shows this number is yours. You do it once.'}</p>
               <div className="row">
                 {linking
                   ? <><button className="btn btn-soft btn-sm" onClick={() => void loadHistory()}>Show my chats</button><button className="link" onClick={() => void startCheck()}>Open WhatsApp again</button></>
-                  : <><button className="btn btn-soft btn-sm" onClick={() => void startCheck()}>Send code on WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
+                  : <><button className="btn btn-primary btn-sm" onClick={() => void startCheck()}>Verify on WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
               </div>
             </div>
           </div>
@@ -235,6 +254,7 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
           <div className={`msg ${m.from}`}>
             {m.from === 'bot' && <span className="bot-av"><GraduationCap size={16} /></span>}
             <div className={`bubble ${m.from}${m.via ? ` via-${m.via}` : ''}`} onClick={isTyping ? doneTyping : undefined}>
+            {m.about && <span className="msg-about">About {m.about}</span>}
             {m.via && <span className={`via-tag ${m.via}`}>{m.via === 'whatsapp' ? 'WhatsApp' : 'Website'}{m.at && !m.est ? ` · ${new Date(m.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })}` : ''}</span>}
             {isTyping ? <Typed text={m.text} onStep={toEnd} onDone={doneTyping} /> : <span className="pre">{m.text}</span>}
             {!isTyping && m.fallback && m.fallback !== 'nophone' && <span className="fallback-note">From the app's own data. {FALLBACK_TEXT[m.fallback].split('. ')[0].replace(/, so .*/, '')}.</span>}
@@ -264,22 +284,21 @@ export function Chat({ prompt, from, college }: { prompt?: string; from?: 'alert
         })}
         {busy && <div className="msg bot"><span className="bot-av"><GraduationCap size={16} /></span><div className="bubble bot">{liveText ? <span className="pre">{liveText}<span className="caret" aria-hidden /></span> : <span className="typing-dots" aria-label="Typing"><i /><i /><i /></span>}</div></div>}
         {about && !busy && !typing && (
-          <div className="chips suggest">{collegeStarters.map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
+          <div className="chips suggest">{startersFor(about).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
         )}
         {!about && !busy && !typing && (last?.chips ?? (shown.length === 0 ? STARTERS : [])).length > 0 && (
           <div className="chips suggest">{(last?.chips ?? STARTERS).map((c) => <button key={c} className="chip" onClick={() => send(c)}><Sparkles size={13} />{c}</button>)}</div>
         )}
         {!allowed && <LockCard title="That's today's free chats" body={`The free plan includes ${s.settings.freeChatsPerDay} questions a day. Premium gives unlimited chat.`} reason="chat" />}
-        <div ref={end} />
       </div>
-      {about && (
-        <div className="chat-about">
-          <span>Asking about <b>{shortOf(about)}</b></span>
-          <button type="button" aria-label="Stop asking about this college" onClick={() => setAbout(null)}><X size={15} /></button>
-        </div>
-      )}
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={allowed ? 'Ask about colleges, exams or scholarships' : 'Free chats used up for today'} disabled={!allowed} />
+        {about && (
+          <div className="chat-about">
+            <span>Asking about <b>{aboutName(about)}</b></span>
+            <button type="button" aria-label={`Stop asking about ${aboutName(about)}`} onClick={() => setAbout(null)}><X size={15} /></button>
+          </div>
+        )}
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={allowed ? (about ? `Ask about ${aboutName(about)}` : 'Ask about colleges, exams or scholarships') : 'Free chats used up for today'} disabled={!allowed} />
         <button className="send" aria-label="Send" disabled={!allowed || busy || !text.trim()}><SendHorizontal size={20} /></button>
       </form>
       {st.tier === 'free' && allowed && <p className="composer-note">{st.chatsLeft} free {st.chatsLeft === 1 ? 'question' : 'questions'} left today</p>}

@@ -18,6 +18,7 @@ import { getUi, setUi } from '../lib/ui';
 import { admissionYear, applyDate, examDate, rangeWords, stepsOnCycle, STATUS_WORDS, type CycleDate } from '../lib/cycleDates';
 import { commonElig, coursesDiffer, coursesHere, docsShown, groupCourses, isGeneralRoute, leadsTo, leadsToWords, routeFees, said, sourceLine, routeWords, stepsAfterExam, stepsShown, STEP_ONLY, waysIn, type AdmissionRoute, type WayIn } from '../lib/howIn';
 import type { Category, Cutoff, Unit } from '../lib/types';
+import { useKept } from '../lib/visit';
 
 const QUOTA: Record<string, string> = { A: 'All India', H: 'Home state', O: 'Other state' };
 const CLOSE: Record<Unit, string> = { rank: 'closing rank', pct: 'closing percentile', mark: 'closing mark', score390: 'closing score', score250: 'closing score', score400: 'closing score' };
@@ -73,6 +74,21 @@ export function nextForCollege(routes: AdmissionRoute[], apply: ApplyWindow[], m
   return (own.length ? pick(own) : null) ?? pick(ways);
 }
 
+/** The next few dates for the page's "What do I do next?": open forms first, then what comes, results last to matter. */
+export function comingDates(routes: AdmissionRoute[], apply: ApplyWindow[], mine: string[], today: Date, max = 3): DateEntry[] {
+  const ways = waysIn(routes), forWay = applyForWay(ways, apply);
+  const of = (list: WayIn[]) => {
+    const seen = new Set<string>();
+    return list.flatMap((w) => wayDates(w, forWay(w), today)).filter((x) => {
+      if (!x.cd || x.cd.status === 'past' || x.kind === 'result') return false;
+      const k = `${x.title}|${x.cd.start.getTime()}`;
+      return seen.has(k) ? false : (seen.add(k), true);
+    }).sort((a, b) => Number(b.cd!.status === 'now') - Number(a.cd!.status === 'now') || (a.cd!.status === 'now' ? a.cd!.end.getTime() - b.cd!.end.getTime() : a.cd!.start.getTime() - b.cd!.start.getTime()));
+  };
+  const own = of(ways.filter((w) => w.db && mine.includes(w.db)));
+  return (own.length ? own : of(ways)).slice(0, max);
+}
+
 const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 export const daysUntil = (d: Date, today: Date) => Math.max(0, Math.round((day0(d) - day0(today)) / 86400000));
 const dayMonth = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -119,9 +135,9 @@ export function HowInBody({ cid, routes, apply = [], category, mine = [], static
   const [askFor] = useState(() => new Set(all.filter((w) => w.kind === 'exam' && w.db && !isMine(w)).map((w) => w.key)));
   const courses = coursesHere(ways);
   const differ = coursesDiffer(ways);
-  const [course, setCourse] = useState<string | null>(null);
+  const [course, setCourse] = useKept<string | null>('how-course', null);
   const shown = course ? ways.filter((w) => leadsTo(w, course)) : ways;
-  const [sel, setSel] = useState(ways[0]?.key);
+  const [sel, setSel] = useKept('how-way', ways[0]?.key);
   const elig = commonElig(routes);
   const picked = shown.find((w) => w.key === sel) ?? shown[0];
   const groups = groupCourses(courses);

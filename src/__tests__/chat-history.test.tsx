@@ -78,8 +78,8 @@ describe('chat screen', () => {
   test('the WhatsApp check is offered, with the reason, only when the server can do it', () => {
     setState(() => ({ ...base(), chatLinked: false, chatCanLink: true }));
     let html = screen(createElement(Chat, {}));
-    expect(html).toContain('It proves this number is yours');
-    expect(html).toContain('Send code on WhatsApp');
+    expect(html).toContain('You do it once');
+    expect(html).toContain('Verify on WhatsApp');
     setState(() => ({ ...base(), chatLinked: false, chatCanLink: false }));
     html = screen(createElement(Chat, {}));
     expect(html).not.toContain('chat-link');

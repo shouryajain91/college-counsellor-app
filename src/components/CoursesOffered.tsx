@@ -7,6 +7,7 @@ import { degreeGroup, feeChipText, groupOffered, seatsChip, sortOffered, yearlyF
 import { fmtYears } from '../lib/fees';
 import type { Profile } from '../lib/types';
 import { Section } from './ui';
+import { useKept } from '../lib/visit';
 
 /** How many courses show before "Show all". */
 export const FIRST_SHOWN = 5;
@@ -28,9 +29,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString
 
 export function CoursesOfferedView({ list, profile }: { list: OfferedCourse[]; profile: Profile | null }) {
   const { mine, groups } = useMemo(() => groupOffered(list, profile), [list, profile]);
-  const [all, setAll] = useState(false);
-  const [leadMore, setLeadMore] = useState(false);
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const [all, setAll] = useKept('courses-all', false);
+  const [leadMore, setLeadMore] = useKept('courses-lead', false);
+  const [open, setOpen] = useKept<Set<string>>('courses-open', () => new Set());
   // A short list needs no folding: every group starts open.
   const small = list.length <= FIRST_SHOWN;
   // With none of the student's own courses here, the biggest group leads instead.

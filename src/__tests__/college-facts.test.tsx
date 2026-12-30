@@ -19,14 +19,14 @@ describe('college pages beyond placements', () => {
   it('leads a law page with the law rank and seats, not salary', () => {
     setState((s) => ({ ...s, profile: law }));
     const html = renderToString(<NavContext.Provider value={nav}><CollegeDetail id={3021} /></NavContext.Provider>);
-    expect(html).toContain('NIRF law rank');
-    expect(html).toContain('Seats a year');
-    expect(html).toContain('What sets it apart');
-    expect(html).not.toContain('Median LPA');
+    expect(html).toMatch(/NIRF (law|Law)/);
+    expect(html).toContain('seats a year');
+    expect(html).toContain('What stands out?');
+    expect(html).not.toContain('middle salary');
   });
   it('keeps salary for engineering', () => {
     setState((s) => ({ ...s, profile: { ...law, stream: 'Engineering', branches: ['Computer Science'] } }));
     const html = renderToString(<NavContext.Provider value={nav}><CollegeDetail id={3} /></NavContext.Provider>);
-    expect(html).toContain('Median LPA');
+    expect(html).toContain('middle salary a year');
   });
 });

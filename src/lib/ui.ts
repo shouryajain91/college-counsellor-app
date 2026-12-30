@@ -1,13 +1,14 @@
 // Where the student was in the app, kept on the phone so that reopening the app (after Android closed it in the
 // background, or after an update switched in) carries on from the same screen, onboarding step and college filters.
-import type { Screen } from '../components/ui';
+import type { Entry } from './trail';
+import { MAX_TRAIL } from './trail';
 import type { StartState } from './start';
 
 const KEY = 'college-counsellor:ui:v1';
 
 export interface ExploreFilters { q: string; kind: string; state: string; sort?: string; withinBudget?: boolean; exam: string; near?: boolean }
 export interface UiState {
-  stack?: Screen[];
+  stack?: Entry[];
   collegesTab?: 'foryou' | 'explore';
   explore?: ExploreFilters;
   onboarding?: StartState;
@@ -27,7 +28,7 @@ export interface UiState {
 // Staff screens are restored only in a staff copy of the app (see lib/staff.ts).
 declare const __STAFF__: boolean;
 const STAFF_SCREENS = typeof __STAFF__ !== 'undefined' && __STAFF__ ? ['admin', 'serverAdmin', 'review'] : [];
-const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', ...STAFF_SCREENS, 'shortlist', 'prep', 'prepSubject', 'prepProgress', 'noticed']);
+const SCREENS = new Set(['home', 'colleges', 'college', 'exams', 'exam', 'scholarships', 'alerts', 'chat', 'profile', 'paywall', ...STAFF_SCREENS, 'shortlist', 'prep', 'prepSubject', 'prepProgress', 'similar', 'compare', 'choices', 'about', 'privacy', 'domicile', 'prepExams', 'prepPapers', 'prepChapters', 'noticed']);
 
 function load(): UiState {
   try {
@@ -71,10 +72,11 @@ export function resetUi() {
 }
 
 /** A saved screen stack, if it still makes sense; one-off flags like "fresh" are dropped. */
-export function savedStack(): Screen[] | null {
-  const st = ui.stack;
-  if (!Array.isArray(st) || !st.length || st.length > 12) return null;
-  if (!st.every((x) => x && typeof x === 'object' && SCREENS.has((x as Screen).name))) return null;
+export function savedStack(): Entry[] | null {
+  if (!Array.isArray(ui.stack)) return null;
+  // A screen that can't be picked up again (a practice set in the middle, say) is left out; the rest of the trail stays.
+  const st = ui.stack.filter((x) => x && typeof x === 'object' && SCREENS.has(x.name)).slice(-MAX_TRAIL);
+  if (!st.length) return null;
   return st.map((x) => (x.name === 'colleges' ? { ...x, fresh: undefined } : x));
 }
 

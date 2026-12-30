@@ -27,12 +27,13 @@ import { fullName, matchesCollege, shortName } from '../lib/names';
 import { entryLine, placementsMatter } from '../lib/clusters';
 import { joinWords, leanClusters, shortTitle, type LeanAsk } from '../lib/affinity';
 import { useAffinity, type Affinity } from '../lib/useAffinity';
-import { noteSearch, restQuestion } from '../lib/signals';
+import { opensOffered, restQuestion, setOpensOn, useSignals } from '../lib/signals';
 import { setExamStage } from '../lib/progress';
-import { readMessage } from '../lib/said';
+import { noteWords } from '../lib/said';
 import { examTimeline } from '../lib/notify';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 import { runByGovt, runPrivately } from '../lib/owner';
+import { useKept, useTabJumps, useVisit } from '../lib/visit';
 export { NOUN, noMatchReason, streamPool };
 
 type CollegesProps = { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string };
@@ -45,9 +46,12 @@ export function Colleges(props: CollegesProps) {
 
 function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
   // Coming back from a college page (or reopening the app) keeps the tab the student was on.
-  const [tab, setTabState] = useState<'foryou' | 'explore'>(exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
+  const [tab, setTabState] = useKept<'foryou' | 'explore'>('tab', exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
   const setTab = (t: 'foryou' | 'explore') => { setTabState(t); setUi({ collegesTab: t }); };
-  useEffect(() => { if (mode || exam) setUi({ collegesTab: exam ? 'explore' : mode }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Explore all" at the foot of For you opens the other tab at its top, and Back returns to that spot.
+  const jumps = useTabJumps(tab, setTab, () => window.scrollTo(0, 0));
+  const { back } = useVisit();
+  useEffect(() => { if ((mode || exam) && !back) setUi({ collegesTab: exam ? 'explore' : mode }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const nav = useNav();
   const picked = useStore((x) => (x.compare ?? []).length);
   return (
@@ -57,10 +61,10 @@ function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
       } />
       <div className="page">
         <div className="seg">
-          <button className={tab === 'foryou' ? 'on' : ''} onClick={() => setTab('foryou')}><Sparkles size={15} /> For you</button>
-          <button className={tab === 'explore' ? 'on' : ''} onClick={() => setTab('explore')}><Search size={15} /> Explore all</button>
+          <button className={tab === 'foryou' ? 'on' : ''} onClick={() => jumps.pick('foryou')}><Sparkles size={15} /> For you</button>
+          <button className={tab === 'explore' ? 'on' : ''} onClick={() => jumps.pick('explore')}><Search size={15} /> Explore all</button>
         </div>
-        {tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => setTab('explore')} /> : <Explore exam={exam} />}
+        {tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => jumps.jump('explore')} /> : <Explore exam={exam} />}
       </div>
     </>
   );
@@ -184,13 +188,13 @@ export function LeanRow({ lean }: { lean: Affinity }) {
   const nav = useNav();
   const p = useStore((x) => x.profile)!;
   if (!lean.picks.length) return null;
-  const likes = lean.leanings.filter((l) => !l.key.startsWith('branch:')).slice(0, 2).map((l) => shortTitle(l.key, p));
+  const top = lean.leanings.filter((l) => !l.key.startsWith('branch:')).slice(0, 2), likes = top.map((l) => shortTitle(l.key, p)), told = top.every((l) => l.told);
   return (
     <section className="bucket lean-row">
       <div className="bucket-head">
         <div className="bucket-title">
           <h2><Sparkles size={16} className="lean-ic" />More you may like</h2>
-          <small>You seem to like {joinWords(likes)}.</small>
+          <small>{told ? 'You told us about' : 'You seem to like'} {joinWords(likes)}.</small>
         </div>
         <button className="link small" onClick={() => nav.push({ name: 'noticed' })}>Not right?</button>
       </div>
@@ -221,7 +225,7 @@ function LeanAskCard({ ask }: { ask: LeanAsk }) {
   const next = examTimeline(ask.exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO());
   const add = () => nav.toast(setExamStage(ask.exam, 'planning') === 'limit' ? `Added ${ask.exam}. Your free alerts are used up, so alerts for it are off.` : `Added ${ask.exam}. You will get its alerts.`);
   return (
-    <LeanAskView title={`${names} ${one ? 'takes' : 'take'} ${ask.exam}`} sub={`It isn't on your exam list yet.${next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}`}
+    <LeanAskView title={ask.colleges.length ? `${names} ${one ? 'takes' : 'take'} ${ask.exam}` : `Taking ${ask.exam}?`} sub={`${ask.colleges.length ? "It isn't on your exam list yet." : "You've opened it a few times, and it isn't on your exam list."}${next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}`}
       yes={`Add ${ask.exam}`} onYes={add} no="Not taking it" onNo={() => { setExamStage(ask.exam, 'not'); nav.toast(`Noted. We won't bring up ${ask.exam} again.`); }} onLater={() => later(14)} />
   );
 }
@@ -236,6 +240,15 @@ function LeanAskView({ title, sub, yes, onYes, no, onNo, onLater }: { title: str
         <button className="link small" onClick={onLater}>Not now</button>
       </span>
     </div>
+  );
+}
+
+/** Asked once, before any search, page or tap is counted. A yes, a no or "Not now" all leave the student on this page. */
+function LearnOffer() {
+  const nav = useNav();
+  return (
+    <LeanAskView title="Want lists that learn from you?" sub="We can count what you search, open and tap here, and show more like it first. It stays on this phone, and you can see or clear it any time."
+      yes="Yes, learn" onYes={() => { setOpensOn(true); nav.toast('On. See it any time in My profile'); }} no="No thanks" onNo={() => { setOpensOn(false); nav.toast("Okay, we won't count any of it"); }} onLater={() => restQuestion('learn', 30)} />
   );
 }
 
@@ -335,6 +348,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const unlocked = canUse(s, 'predictor');
   const { all, other, free } = useMatches(p);
   const lean = useAffinity(), above = useMemo(() => new Set(lean.picks.map((x) => x.c.id)), [lean]);
+  const sig = useSignals(), offer = opensOffered() && sig.opensOn === undefined && !sig.off && (sig.rest.learn ?? '') <= todayISO();
   // A state's own exam picked outside the student's home state: ask whether they also count as a student there.
   const askState = Object.keys(p.scores).map((exam) => ({ exam, state: examHomeState(exam) })).find((x): x is { exam: string; state: string } => shouldAskState(p, x.state));
   const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
@@ -360,7 +374,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
             <br /><button className="link mt" onClick={() => setScoreFor([])}>Have an expected score? Add it</button>
           </div>
         )}
-        {lean.ask ? <LeanAskCard ask={lean.ask} /> : out.length === 0 && <SharpenCard place="colleges" />}
+        {lean.ask ? <LeanAskCard ask={lean.ask} /> : offer ? <LearnOffer /> : out.length === 0 && <SharpenCard place="colleges" />}
         <LeanRow lean={lean} />
         <Clusters onExplore={onExplore} />
         {sheet}
@@ -381,7 +395,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       </button>
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
       {askState && <HomeStateAsk state={askState.state} via={askState.exam} exam />}
-      {!askState && (lean.ask ? <LeanAskCard ask={lean.ask} /> : <SharpenCard place="colleges" />)}
+      {!askState && (lean.ask ? <LeanAskCard ask={lean.ask} /> : offer ? <LearnOffer /> : <SharpenCard place="colleges" />)}
       {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}
       {all.length === 0 && (
         <>
@@ -407,7 +421,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
  *  in the matches above or in a choice list. Shown here so the student knows to apply to them separately. */
 function DirectList({ p, unlocked }: { p: Profile; unlocked: boolean }) {
   const list = useMemo(() => directColleges(p), [p]);
-  const [shown, setShown] = useState(8);
+  const [shown, setShown] = useKept('direct-shown', 8);
   if (!list.length) return null;
   return (
     <section className="section direct-list">
@@ -488,10 +502,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       lastKey.current = key;
       setBlocked(false);
       // Kept only when the student allowed it, and only as the place, kind or college it names.
-      const said = q.trim() ? readMessage(q, stream) : { want: [], colleges: [] };
-      const t = [...said.want, ...(state ? [`state:${state}`] : []), ...(kind === 'Government' ? ['run:govt'] : kind === 'Private' ? ['run:private'] : kind !== 'All' ? [`kind:${kind}`] : []), ...(sort === 'fee' ? ['fee:low'] : sort === 'salary' ? ['jobs:high'] : [])];
-      if (said.colleges.length) noteSearch({ c: said.colleges[0] });
-      noteSearch({ t: [...new Set(t)] });
+      noteWords(q, stream, [...(state ? [`state:${state}`] : []), ...(kind === 'Government' ? ['run:govt'] : kind === 'Private' ? ['run:private'] : kind !== 'All' ? [`kind:${kind}`] : []), ...(sort === 'fee' ? ['fee:low'] : sort === 'salary' ? ['jobs:high'] : [])]);
       setState((x) => consume(x, 'searches'));
     }, 900);
     return () => clearTimeout(t);

@@ -26,7 +26,7 @@ for (const key of ['tara', 'zoya']) {
   }
   await page.context().close();
 }
-await Promise.all(['kabir', 'tara', 'neel', 'zoya', 'ishan'].map(async (key) => {
+await Promise.all(['kabir', 'tara', 'meera', 'ishan', 'dev', 'neel', 'zoya'].map(async (key) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => bad(`${key}: ${e}`));
@@ -65,6 +65,24 @@ await Promise.all(['kabir', 'tara', 'neel', 'zoya', 'ishan'].map(async (key) => 
   } else {
     await nav.filter({ hasText: 'Home' }).click(); await page.locator('button[aria-label="My profile"]').click();
     await page.locator('.prow').filter({ hasText: 'noticed you like' }).click(); await shot('4-noticed', true);
+    // The whole way through: say yes to the question, search, open colleges, tap their fees, and the lists change.
+    await page.selectOption('#pv', 'neel'); await page.locator('.pv-seg button').nth(1).click(); await page.waitForTimeout(400);
+    await page.locator('.lean-ask .btn-primary').click(); await page.waitForTimeout(400); row.yes = await text('.toast');
+    await page.locator('.seg button').nth(1).click(); await page.locator('.search-box input').fill('Pune'); await page.waitForTimeout(1400);
+    for (let i = 0; i < 3; i++) {
+      await page.locator('.row-card').nth(i).click(); await page.waitForTimeout(500);
+      if (!i) await shot('7-college');
+      const more = page.locator('.ca-more').filter({ hasText: /^See (each part|the fees)/ });
+      if (await more.count()) { await more.first().click(); await page.waitForTimeout(300); await page.locator('button[aria-label="Back"]').click(); await page.waitForTimeout(300); }
+      await page.locator('button[aria-label="Back"]').click(); await page.waitForTimeout(400);
+      if (await page.locator('.search-box input').inputValue() !== 'Pune') bad('Back lost the search');
+    }
+    row.kept = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('college-counsellor:signals:v1')); return { opens: s.opens.length, searches: s.searches.map((x) => x.t ?? x.c), taps: s.taps.map((x) => x.k) }; });
+    await page.locator('.seg button').first().click(); await shot('8-learned');
+    row.learned = { sub: await text('.lean-row .bucket-title small'), cards: await cards() };
+    if (!row.learned.cards.length) bad('Neel searched and opened colleges and nothing changed');
+    await page.locator('.lean-row .bucket-head .link').click(); await shot('9-learned-why', true); row.learned.why = await text('.lean-item');
+    await page.locator('button[aria-label="Back"]').click(); await page.waitForTimeout(300);
   }
   if (key === 'kabir') { // the ask is answered in place
     await page.selectOption('#pv', 'kabir'); await page.locator('.pv-seg button').nth(1).click(); await page.waitForTimeout(400);

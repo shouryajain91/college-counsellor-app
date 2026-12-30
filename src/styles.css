@@ -446,7 +446,7 @@ p { margin: 0; }
 .inbox-card .ic-row svg { color: var(--purple); }
 
 /* Chat */
-.chat { padding-bottom: 150px; gap: 12px; }
+.chat { padding-bottom: 66px; gap: 12px; } /* with the room .screen leaves for the tab bar, the newest answer ends just above the box to type in */
 .chat-intro { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 24px 12px 8px; }
 .chat-intro h2 { margin: 6px 0 0; font-size: 19px; }
 .msg { display: flex; gap: 8px; align-items: flex-end; animation: fadeIn .25s ease-out; }
@@ -863,7 +863,7 @@ p { margin: 0; }
 .cp-tabs { position: sticky; top: calc(60px + var(--safe-top)); z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 -16px; padding: 6px 16px; background: rgba(245, 247, 251, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--cp-line); }
 .cp-tabs button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 14.5px; font-weight: 650; color: var(--cp-ink3); }
 .cp-tabs button[aria-selected="true"] { background: #fff; color: var(--cp-blue); box-shadow: var(--shadow-sm); }
-.cp-panel { display: flex; flex-direction: column; gap: 14px; }
+.cp-panel { display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 186px); } /* a short tab still opens at its start, not halfway up the page before it */
 .cp-panel[hidden] { display: none; }
 .cp-wait { padding: 12px 0; }
 
@@ -888,7 +888,7 @@ p { margin: 0; }
 .cp-link { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; }
 .cp-aid { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
 .cp-aid strong { color: var(--cp-green); font-size: 14px; }
-.cp-scheme { display: flex; flex-direction: column; gap: 4px; }
+.cp-scheme { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 .cp-catch { color: var(--cp-amber); }
 .cp-row-btn { width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
 .cp-row-btn svg:last-child { color: var(--cp-ink3); }
@@ -948,7 +948,12 @@ p { margin: 0; }
 .cp-high-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cp-high-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.4; color: var(--cp-ink); }
 .cp-high-list li svg { flex-shrink: 0; margin-top: 2px; color: #b7791f; }
-.cp-high-aid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--cp-green-soft); border: 1px solid #a7f3d0; }
+.cp-high-aid { position: relative; background: linear-gradient(120deg, #dff6ec 0%, #f4fdf9 48%, #d8f2e7 100%); box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(19, 122, 90, .1); }
+/* The whole box opens the scholarships (Shourya, 30 Dec): its link reaches over all of it, other buttons stay on top. */
+.cp-high-open::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+.cp-high-aid:has(.cp-high-open:active) { transform: scale(.985); } .cp-high-aid .cp-link:not(.cp-high-open) { position: relative; z-index: 1; }
+.cp-scheme-end { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--muted); }
+.cp-high-aid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid #a7f3d0; }
 .cp-high-aid-title { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 13.5px; color: var(--cp-green); }
 
 /* Scholarship predictor: cost after scholarships (rich, with gradient and sheen, per Shourya's rule 19 Dec). */
@@ -1080,8 +1085,15 @@ p { margin: 0; }
 .q-why-btn { font-size: 13.5px; font-weight: 650; padding: 0; }
 
 /* The college a chat opened from a college page is about. */
-.chat-about { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 12px 6px; padding: 6px 8px 6px 12px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 13px; }
+.chat-about { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1 0 100%; min-width: 0; padding: 6px 8px 6px 14px; border-radius: 999px; border: 1px solid #cfe2f7; background: linear-gradient(115deg, #e3f0ff 0%, #f4f9ff 45%, #e6f7f1 100%); color: var(--brand-dark); font-size: 13px; box-shadow: var(--shadow-sm); }
+.composer:has(.chat-about) { flex-wrap: wrap; } .screen:has(.chat-about) .chat { padding-bottom: 112px; } .screen:has(.chat-about) .composer-note { bottom: calc(172px + var(--safe-bottom)); }
+/* A chat opened from a page has no tab bar under it: the box to type in sits at the bottom, with nothing showing below it. */
+.no-tabs .composer { bottom: 0; padding-bottom: calc(10px + var(--safe-bottom)); background: linear-gradient(180deg, rgba(245, 247, 251, 0), var(--bg) 22%); }
+.screen.no-tabs:has(.composer) { padding-bottom: 0; } .no-tabs .chat { padding-bottom: calc(84px + var(--safe-bottom)); } .screen.no-tabs:has(.chat-about) .chat { padding-bottom: calc(130px + var(--safe-bottom)); } .no-tabs .composer-note { bottom: calc(64px + var(--safe-bottom)); } .no-tabs:has(.chat-about) .composer-note { bottom: calc(108px + var(--safe-bottom)); }
 .chat-about button { border: 0; background: transparent; color: inherit; display: grid; place-items: center; padding: 2px; }
+/* What a question was about, over the question. */
+.msg-about { display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 650; opacity: .85; }
+.ef-bottom { grid-template-columns: 1fr; }
 .match-course { font-size: 12.5px; font-weight: 650; color: var(--ink, #1f2937); }
 .legend-other { display: flex; align-items: center; gap: 6px; margin: 6px 2px 0; }
 .dot-other { width: 10px; height: 10px; border-radius: 3px; background: var(--purple-soft); border: 1.5px solid var(--purple); flex-shrink: 0; }
@@ -1574,3 +1586,62 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .lean-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(90deg, #4f9ae6 0%, #6f4fd8 100%); }
 .lean-item ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: #44546b; }
 .lean-sub { display: block; font-size: 12.5px; font-weight: 500; margin-top: 2px; }
+/* The college page as five answers (Shourya picked "A, answers first", 30 Dec 2026). Gradients with a sheen. */
+.ca { gap: 14px; min-height: 0; }
+.ca-hero { position: relative; overflow: hidden; gap: 10px; padding: 20px 18px; border: 0; border-radius: 24px; color: #fff;
+  background: radial-gradient(120% 90% at 92% 0%, rgba(120, 214, 255, .55) 0%, rgba(120, 214, 255, 0) 55%), linear-gradient(135deg, #123f78 0%, #1c65ad 52%, #13786a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 14px 30px rgba(18, 63, 120, .28); }
+.ca-hero .cp-name { margin: 0; color: #fff; font-size: 24px; line-height: 1.15; }
+.ca-hero .cp-place { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: rgba(255, 255, 255, .94); }
+.ca-hero .badge, .ca-hero .state-tag { min-height: 28px; padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 999px; background: rgba(6, 26, 52, .34); color: #fff; font-size: 12.5px; font-weight: 700; }
+.ca-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; border: 1px solid #dbe6f3;
+  background: linear-gradient(160deg, #fff 0%, #f8fbff 60%, #eef6ff 100%); box-shadow: 0 1px 2px rgba(19, 35, 58, .05), 0 10px 26px rgba(31, 111, 191, .09); }
+.ca-q { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; color: var(--brand-dark); letter-spacing: 0; }
+.ca-a { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--text); }
+.ca-a .est-tag { margin-left: 8px; vertical-align: middle; letter-spacing: 0; }
+.ca-sub { margin: 0; color: #55677e; }
+.ca-fine { font-size: 12.5px; color: #55677e; }
+.ca-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-dark); font-size: 14px; font-weight: 700; text-align: left; }
+.ca-more.quiet { color: #55677e; font-weight: 650; }
+.ca-acts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.ca-own { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid #dfe7f1; background: linear-gradient(120deg, #edf4fc, #fbfdff); }
+.ca-owns { display: flex; flex-direction: column; gap: 8px; } .ca-owns > small { font-size: 12.5px; color: #55677e; } .ca-own strong { min-width: 0; } .ca-own .badge { flex-shrink: 0; }
+.ca-ladder { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+.ca-rung { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; font-size: 13.5px; font-weight: 650; }
+.ca-rung strong { font-weight: 800; }
+.ca-rung i { grid-column: 1 / -1; position: relative; height: 12px; border-radius: 999px; background: #e4ebf4; }
+.ca-rung b { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #ccd6e3, #9fb0c4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); }
+.ca-rung.in b { background: linear-gradient(90deg, #7fd3b8, #189069); }
+.ca-rung u { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #13233a; }
+.ca-need { display: flex; flex-direction: column; gap: 6px; }
+.ca-need > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; background: linear-gradient(100deg, #cfe3f8, #f9fcff); font-weight: 650; }
+.ca-need > div:nth-child(2) { background: linear-gradient(100deg, #d6e8f9, #f9fcff); } .ca-need > div:nth-child(3) { background: linear-gradient(100deg, #deeefa, #f9fcff); }
+.ca-need > div:nth-child(4) { background: linear-gradient(100deg, #e2f2f4, #f9fcff); } .ca-need > div:nth-child(5) { background: linear-gradient(100deg, #dff4ec, #f9fcff); }
+.ca-need strong { font-weight: 800; flex-shrink: 0; }
+.ca-try { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; border: 1px solid #d5e8e4; background: linear-gradient(120deg, #e9f6f1 0%, #fff 55%, #e6f1fd 100%); }
+.ca-try label { display: flex; flex-direction: column; font-weight: 650; } .ca-try input { width: 100%; height: 44px; margin: 0; accent-color: var(--brand-dark); }
+.ca-try strong { font-size: 16.5px; font-weight: 800; color: #0f6b4e; } .ca-try small { font-size: 12.5px; color: #55677e; }
+.ca-aid { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 10px 12px; border-radius: 14px; border: 1px solid #b7e0d0; text-align: left; color: #0f6b4e;
+  background: linear-gradient(110deg, #d9f3e8 0%, #f4fcf9 50%, #d6efe6 100%); box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(15, 107, 78, .12); transition: transform .1s; }
+.ca-aid:active { transform: scale(.985); } .ca-aid > span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ca-aid strong { font-weight: 800; } .ca-aid small { font-size: 13.5px; }
+.ca-srcs { display: flex; flex-direction: column; gap: 6px; } .ca-srcs:empty { display: none; }
+.ca-src { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: #55677e; } .ca-src svg { margin-top: 2px; } .ca-src.ok { color: #0f6b4e; }
+.ca-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.ca-tiles > div { display: flex; flex-direction: column; padding: 12px; border-radius: 16px; border: 1px solid #d5e8e4; background: linear-gradient(150deg, #e9f6f1 0%, #fff 55%, #e6f1fd 100%); box-shadow: inset 0 1px 0 #fff; }
+.ca-tiles svg { color: var(--brand); } .ca-tiles strong { font-size: 20px; font-weight: 800; letter-spacing: -.02em; } .ca-tiles small { font-size: 13px; color: #55677e; }
+.ca-point { display: flex; gap: 10px; align-items: flex-start; } .ca-point > svg { margin-top: 3px; color: #0f8a62; }
+.ca-point > span { display: flex; flex-direction: column; min-width: 0; } .ca-point strong { font-weight: 700; } .ca-point small { font-size: 13px; color: #55677e; }
+.ca-naac { display: flex; align-items: center; gap: 12px; }
+.ca-naac b { flex: none; display: grid; place-items: center; min-width: 60px; height: 60px; padding: 0 8px; border-radius: 18px; font-size: 24px; font-weight: 800; color: #4a3205; background: linear-gradient(145deg, #fff3cf 0%, #f3cf77 48%, #fbe7b0 100%); box-shadow: inset 0 1px 0 #fff, 0 6px 14px rgba(163, 118, 20, .24); }
+.ca-naac > span { display: flex; flex-direction: column; } .ca-naac strong { font-size: 16.5px; font-weight: 800; } .ca-naac small { font-size: 13.5px; color: #55677e; }
+.ca-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #dfe7f1; } .ca-row span { color: #55677e; } .ca-row strong { font-weight: 700; text-align: right; } .ca-row.big span { color: var(--text); font-weight: 700; } .ca-row.big strong { font-weight: 800; } .ca-row.long { flex-direction: column; gap: 2px; } .ca-row.long strong { text-align: left; font-weight: 600; font-size: 14px; line-height: 1.45; }
+.ca-step { display: flex; gap: 12px; align-items: center; } .ca-step > span { display: flex; flex-direction: column; min-width: 0; } .ca-step small { font-size: 13.5px; color: #55677e; }
+.ca-step > b { flex: none; display: flex; flex-direction: column; width: 52px; padding: 7px 0; border-radius: 14px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.15; color: #fff; background: linear-gradient(145deg, #3b93e4, #175a9e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+.ca-step.open > b { background: linear-gradient(145deg, #2bb588, #0f6b4e); } .ca-step > b span { font-size: 18px; font-weight: 800; }
+.ca-card > .cp-remind { align-self: flex-start; min-height: 44px; }
+.ca-card > .card, .ca-card .why-card { border: 0; box-shadow: none; background: none; padding: 0; }
+.ca-subhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, #123f78 0%, #1c65ad 60%, #13786a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 20px rgba(18, 63, 120, .22); }
+.ca-subhead h2 { margin: 0; font-size: 18px; } .ca-subhead small { font-size: 13px; color: rgba(255, 255, 255, .92); } .ca-subhead .btn { flex: none; min-height: 40px; color: #175a9e; background: linear-gradient(180deg, #fff, #dcecff); }
+/* the WhatsApp check: a sheen like the app's other highlighted cards */
+.chat-link { background: linear-gradient(135deg, #d3f5e2 0%, #ecfbf3 45%, #e3f0fd 100%); border: 1px solid #bfe8d2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 6px 16px rgba(24, 144, 105, .1); }
+.chat-link .btn-primary { background: linear-gradient(135deg, #1fae7c, #12805c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 10px rgba(18, 128, 92, .25); }

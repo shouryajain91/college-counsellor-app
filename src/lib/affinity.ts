@@ -1,8 +1,10 @@
 // What a student leans towards, worked out on the phone from what they do (30 Dec 2026, "personalization affinity basis
 // user's behaviour on App/Whatsapp/Website"), and what the lists do with it. Plain counting, no AI.
 //
-// 1. evidenceOf: every sign, with a weight. Applying and saving say most, asking the counsellor and comparing less,
-//    opening a page least, and opened pages, searches and chats fade (half after 30 days). What is saved now doesn't fade.
+// 1. evidenceOf: every sign, with a weight. Applying, saving and what they told us (budget, plans after college) say most,
+//    asking the counsellor and comparing less, a search or a tap less again, opening a page least. Chats, searches, pages
+//    and taps fade (half after 30 days); what is saved or told now doesn't. Category, income, community, family, marks and
+//    the other scholarship answers are never read here.
 // 2. leaningsOf: for each trait (a state, NITs, government, lower fees, placements, a branch), its share of the student's
 //    signs against its share of the colleges the app was already showing them. Without that, everyone who opens the first
 //    cards of "Top in Delhi" would look like a Delhi fan. A trait needs three separate signs before it counts.
@@ -23,17 +25,21 @@ import { streamPool } from './pool';
 import { CHANCE_ORDER, hasAnyScore, type Prediction } from './predict';
 import { shortName } from './names';
 import { readMessage } from './said';
-import type { Signals } from './signals';
+import type { CollegeTap, Signals } from './signals';
 import { branchName } from './similar';
-import { examsOf, streamOf } from './streams';
+import { examsOf, goalOptions, streamOf } from './streams';
 import type { AppState, College, Profile } from './types';
 import { fitScore } from './why';
 
-export type Source = 'applied' | 'saved' | 'followed' | 'compared' | 'listed' | 'app' | 'whatsapp' | 'web' | 'opened' | 'searched';
-export interface Evidence { id: string; src: Source; w: number; college?: number; traits?: string[]; not?: string[] }
+export type Source = 'told' | 'applied' | 'saved' | 'followed' | 'compared' | 'listed' | 'app' | 'whatsapp' | 'web' | 'opened' | 'tapped' | 'searched';
+export interface Evidence { id: string; src: Source; w: number; college?: number; traits?: string[]; not?: string[]; /** How it reads under "why" when it is about a trait, not a college. */ say?: 'fees' | 'aid' | 'list' | string }
 
 /** How much one sign says. */
-export const WEIGHT: Record<Source, number> = { applied: 6, saved: 5, followed: 3, compared: 3, listed: 2, app: 3, whatsapp: 3, web: 3, searched: 2, opened: 1 };
+export const WEIGHT: Record<Source, number> = { told: 5, applied: 6, saved: 5, followed: 3, compared: 3, listed: 2, app: 3, whatsapp: 3, web: 3, searched: 2, tapped: 1, opened: 1 };
+/** What a tap on a college page says about that college, and about what matters to the student. */
+const TAP: Record<CollegeTap, number> = { fees: 1, aid: 1, cutoffs: 1, steps: 2, site: 2, share: 2, similar: 1 };
+/** "See all" on one of the ready-made groups (lib/clusters.ts), by the trait it is about. */
+const GROUP_TRAIT: Record<string, string> = { govt: 'run:govt', private: 'run:private', budget: 'fee:low', placements: 'jobs:high' };
 const HALF_LIFE_DAYS = 30;
 /** One college says at most this much, however many ways it comes up. */
 const COLLEGE_CAP = 8;
@@ -50,8 +56,12 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
   if (!p) return [];
   const out: Evidence[] = [];
   const add = (src: Source, c: number, w = WEIGHT[src]) => { if (collegeById.has(c)) out.push({ id: `${src}:${c}`, src, w, college: c }); };
-  const applied = new Set<number>();
-  for (const a of p.applications ?? []) if (a.status !== 'rejected') { applied.add(a.c); add('applied', a.c, a.status === 'planning' ? 4 : 6); }
+  // What they told us outright counts from the start, and their taps then add to it.
+  const low = marks(streamOf(p), streamPool(streamOf(p))).fee;
+  if (p.budgetLakh && low && p.budgetLakh <= 1.5 * low) out.push({ id: 'told:fee', src: 'told', w: WEIGHT.told, traits: ['fee:low'], say: `Your budget is ₹${fmtNum(p.budgetLakh)} lakh` });
+  const jobs = goalOptions(streamOf(p)).find((g) => (g.value === 'placements' || g.value === 'corporate') && p.goals?.includes(g.value));
+  if (jobs) out.push({ id: 'told:jobs', src: 'told', w: WEIGHT.told, traits: ['jobs:high'], say: `After college you want: ${jobs.label.toLowerCase()}` });
+  for (const a of p.applications ?? []) if (a.status !== 'rejected') { add('applied', a.c, a.status === 'planning' ? 4 : 6); }
   for (const c of s.shortlist) add('saved', c);
   for (const c of s.follows.colleges) if (!s.shortlist.includes(c)) add('followed', c);
   for (const c of s.compare ?? []) add('compared', c);
@@ -71,6 +81,15 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
   if (sig.opensOn) {
     for (const o of sig.opens) if (collegeById.has(o.c)) out.push({ id: `opened:${o.c}:${o.at}`, src: 'opened', w: WEIGHT.opened * fade(o.at, now), college: o.c });
     for (const x of sig.searches) out.push({ id: `searched:${x.at}`, src: 'searched', w: WEIGHT.searched * fade(x.at, now), ...(x.c != null ? { college: x.c } : { traits: x.t }) });
+    for (const t of sig.taps) {
+      const id = `tapped:${t.k}:${t.c ?? ''}:${t.at}`, f = fade(t.at, now), money = t.k === 'fees' ? 'fees' : t.k === 'aid' || t.k === 'scheme' ? 'aid' : null;
+      if (t.c != null && collegeById.has(t.c) && t.k in TAP) out.push({ id, src: 'tapped', w: TAP[t.k as CollegeTap] * f, college: t.c });
+      if (money) out.push({ id: `${id}:money`, src: 'tapped', w: f, traits: ['fee:low'], say: money });
+      if (t.k.startsWith('group:')) {
+        const g = t.k.slice(6), k = g.startsWith('lean:') ? g.slice(5) : g === 'home' ? `state:${p.homeState}` : GROUP_TRAIT[g];
+        if (k) out.push({ id, src: 'tapped', w: 2 * f, traits: [k], say: 'list' });
+      }
+    }
   }
   return out;
 }
@@ -115,6 +134,8 @@ export interface Leaning {
   title: string;
   /** The signs behind it, in the student's words ("You saved NIT Trichy and NIT Surathkal"). */
   because: string[];
+  /** Only from what they told us in the profile, not from anything they did. */
+  told?: boolean;
   colleges: number[];
 }
 
@@ -145,8 +166,8 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
   for (const [k, s] of sum) {
     if (no.has(k)) continue;
     const said = direct.get(k) ?? [], from = colleges.get(k) ?? [];
-    // Asking for it in so many words counts as two signs.
-    const asked = said.filter((e) => ['app', 'whatsapp', 'web'].includes(e.src)).length;
+    // Asking for it in so many words counts as two signs, and telling us in the profile is enough by itself.
+    const asked = said.reduce((n, e) => n + (e.src === 'told' ? 2 : ['app', 'whatsapp', 'web'].includes(e.src) ? 1 : 0), 0);
     const signs = from.length + said.length + asked;
     if (signs < NEED || s < ENOUGH) continue;
     // Three saved NITs also happen to be cheap and well placed. Money and pay count only when the student brought them up,
@@ -157,7 +178,7 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     }
     const b = base(k), share = (s + PRIOR * b) / (dim.get(dimOf(k))! + PRIOR), score = Math.max(0, (share - b) / (1 - b));
     if (score < 0.18) continue;
-    out.push({ key: k, score, strong: signs >= 5 && score >= 0.4, title: titleOf(k, p, m), because: because(k, shortTitle(k, p), said, from, sources), colleges: from });
+    out.push({ key: k, score, strong: signs >= 5 && score >= 0.4, title: titleOf(k, p, m), because: because(k, shortTitle(k, p), said, from, sources), ...(said.some((e) => e.src === 'told') && said.every((e) => e.src === 'told') ? { told: true } : {}), colleges: from });
   }
   // "NITs" already says government: drop the wider one when the same colleges are behind both, also after the student
   // took NITs off, or the same four saves would come straight back under another name.
@@ -194,9 +215,9 @@ export const shortTitle = (k: string, p: Profile): string => {
 
 export const joinWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const VERB: [Source, string][] = [['applied', 'You applied to, or plan to:'], ['saved', 'You saved'], ['followed', 'You follow'], ['compared', 'You compared'], ['listed', 'On your choice list:'],
-  ['app', 'You asked the counsellor about'], ['whatsapp', 'You asked on WhatsApp about'], ['web', 'You asked on the website about'], ['searched', 'You searched for'], ['opened', 'You opened']];
+  ['app', 'You asked the counsellor about'], ['whatsapp', 'You asked on WhatsApp about'], ['web', 'You asked on the website about'], ['searched', 'You searched for'], ['tapped', 'You looked closely at'], ['opened', 'You opened']];
 function because(k: string, about: string, said: Evidence[], from: number[], sources: Map<number, Set<Source>>): string[] {
-  const out: string[] = [], used = new Set<number>();
+  const out: string[] = said.filter((e) => e.src === 'told').map((e) => e.say!), used = new Set<number>();
   const direct = (src: Source, line: string) => { const n = said.filter((e) => e.src === src).length; if (n) out.push(n > 2 ? `${line}, ${n} times` : n > 1 ? `${line}, twice` : line); };
   for (const [src, verb] of VERB) {
     const list = from.filter((id) => !used.has(id) && sources.get(id)?.has(src));
@@ -205,7 +226,11 @@ function because(k: string, about: string, said: Evidence[], from: number[], sou
   }
   if (k.startsWith('branch:')) direct('listed', `${about} is on your choice list`);
   direct('app', `You asked the counsellor about ${about}`); direct('whatsapp', `You asked on WhatsApp about ${about}`); direct('web', `You asked on the website about ${about}`); direct('searched', `You searched for ${about}`);
-  return out.slice(0, 4);
+  const taps = (say: string) => said.filter((e) => e.src === 'tapped' && e.say === say).length, fees = taps('fees'), aid = taps('aid');
+  if (fees) out.push(`You checked the fees in full${fees > 1 ? `, ${fees} times` : ''}`);
+  if (aid) out.push(`You looked at scholarships${aid > 1 ? `, ${aid} times` : ''}`);
+  if (taps('list')) out.push(`You opened the full list: ${about}`);
+  return out.slice(0, 5);
 }
 
 // ---- what the lists do with it ---------------------------------------------------------------------------------------
@@ -280,7 +305,7 @@ const whyLine = (m: Leaning[], p: Profile) => {
 
 // ---- one question back -----------------------------------------------------------------------------------------------
 
-export type LeanAsk = { id: string; kind: 'exam'; exam: string; colleges: College[] } | { id: string; kind: 'branch'; branch: string; label: string };
+export type LeanAsk = { id: string; kind: 'exam'; exam: string; /** Empty when it comes from opening the exam's own page. */ colleges: College[] } | { id: string; kind: 'branch'; branch: string; label: string };
 /** Something the student's taps show they may be missing: colleges they like that need an exam they haven't picked, or a
  *  branch they keep naming but never set. Asked once, never assumed. */
 export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Leaning[], today: string): LeanAsk | null {
@@ -297,6 +322,10 @@ export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Lea
   }
   const top = [...byExam].filter(([e, l]) => !rest(`exam:${e}`) && (l.length >= 2 || (weight.get(l[0].id) ?? 0) >= 5)).sort((a, b) => b[1].length - a[1].length)[0];
   if (top) return { id: `exam:${top[0]}`, kind: 'exam', exam: top[0], colleges: top[1] };
+  // An exam's page opened on two different days, with the exam on neither their list nor their "not taking" list.
+  const days = new Map<string, Set<string>>();
+  if (sig.opensOn) for (const t of sig.taps) if (t.k.startsWith('exam:')) (days.get(t.k) ?? days.set(t.k, new Set()).get(t.k)!).add(t.at.slice(0, 10));
+  for (const [k, d] of days) { const e = k.slice(5); if (d.size >= 2 && examsOf(streamOf(p)).includes(e) && !(e in p.scores) && !(p.notTaking ?? []).includes(e) && e !== 'JEE Advanced' && !rest(k)) return { id: k, kind: 'exam', exam: e, colleges: [] }; }
   const b = leanings.find((l) => l.key.startsWith('branch:'));
   if (b && !p.branches.length && !rest(b.key)) return { id: b.key, kind: 'branch', branch: b.key.slice(7), label: branchName(streamOf(p), b.key.slice(7)) };
   return null;

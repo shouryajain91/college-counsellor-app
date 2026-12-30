@@ -1,0 +1,47 @@
+name: Back, links and chat walk (smoother-nav and college-answers only)
+
+# Builds the web app and walks Back, links and the "Ask about" chat in headless Chrome. Saves the pictures and the list of
+# checks on preview-smoother-nav. android-apk.yml builds only main, so students never get any of this.
+on:
+  push:
+    branches: [smoother-nav, college-answers]
+  workflow_dispatch:
+
+concurrency:
+  group: nav-walk-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install, with headless Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Bundle the full data and build
+        run: |
+          npm run data
+          npx vite-node scripts/pull-full.ts || echo "Full data pull failed; using the sample"
+          npm run build
+      - name: Walk it
+        run: |
+          mkdir -p /tmp/out
+          node scripts/nav-walk/walk.mjs dist /tmp/out 2>&1 | tee /tmp/out/log.txt
+          exit ${PIPESTATUS[0]}
+      - name: Save the pictures
+        if: always()
+        run: |
+          rm -rf /tmp/save && git init -q /tmp/save && cp -r /tmp/out/. /tmp/save/ && cd /tmp/save
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Walk of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/walk-${GITHUB_REF_NAME}"

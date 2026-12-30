@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, BellRing, Building2, CalendarDays, ChevronRight, Gauge, GraduationCap, Search, Users } from 'lucide-react';
+import { Bell, BellRing, MessageCircle, Building2, CalendarDays, ChevronRight, Gauge, GraduationCap, Search, Users } from 'lucide-react';
 import { Badge, Chip, Empty, Section, SourceLink, TopBar, useNav } from '../components/ui';
 import { collegeById, data, examByName, EXAM_INPUTS } from '../lib/data';
 import { exampleColleges, examFacts, roughCount, examOverview } from '../lib/examInfo';
@@ -9,7 +9,9 @@ import { ensureColleges, loadExamOverview } from '../lib/live';
 import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
+import { noteTap } from '../lib/signals';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
+import { useKept } from '../lib/visit';
 
 /** Which stream an exam belongs to, preferring the student's own when an exam serves several (CUET UG). */
 export function examGroup(name: string, mine?: Stream): string {
@@ -29,9 +31,9 @@ export function Exams() {
   const nav = useNav();
   const following = useStore((x) => x.follows.exams);
   const mine = useStore((x) => streamOf(x.profile));
-  const [q, setQ] = useState('');
+  const [q, setQ] = useKept('q', '');
   // Open on the student's own stream; the other streams stay one tap away.
-  const [tab, setTab] = useState<string>(mine);
+  const [tab, setTab] = useKept<string>('tab', mine);
   // Other (NEET, NATA, NDA...) shows only once such exams are in the data.
   const hasOther = data.exams.some((e) => otherField(e.name));
   const tabs = [mine, ...TABS.filter((t) => t !== mine && (t !== 'Other' || hasOther))];
@@ -43,6 +45,9 @@ export function Exams() {
       .map((e) => ({ e, next: nextDate(e.name) }))
       .sort((a, b) => (a.next?.date ?? '9999').localeCompare(b.next?.date ?? '9999'));
   }, [q, tab]);
+  // A search that names one exam counts like opening it, if the student allows that (lib/signals.ts).
+  const only = q.trim().length >= 3 ? rows.filter((r) => r.e.name.toLowerCase() === q.trim().toLowerCase())[0]?.e.name ?? (rows.length === 1 ? rows[0].e.name : null) : null;
+  useEffect(() => { if (!only) return; const t = setTimeout(() => noteTap(`exam:${only}`), 900); return () => clearTimeout(t); }, [only]);
   const label = (t: string) => (t === mine ? `My stream: ${t}` : t);
 
   return (
@@ -167,6 +172,9 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
           ))}
           </div>
         </Section>
+        <div className="cp-bottom ef-bottom">
+          <button className="btn btn-primary" onClick={() => nav.push({ name: 'chat', exam })}><MessageCircle size={17} /> Ask about {exam.length > 22 ? 'this exam' : exam}</button>
+        </div>
       </div>
     </>
   );

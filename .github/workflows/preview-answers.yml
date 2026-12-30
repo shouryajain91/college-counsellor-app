@@ -1,0 +1,45 @@
+name: Preview answers-first college page (college-answers branch only)
+
+# Builds the one-file preview with live data and saves it, with pictures, on preview-college-answers. Never main: no app
+# build and no update for students. NAAC, NBA and fee sources are not in the live answers yet, so the page leaves a gap for them.
+on:
+  push:
+    branches: [college-answers]
+  workflow_dispatch:
+
+concurrency:
+  group: preview-answers
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - run: npx vite-node scripts/preview-college/record.ts > scripts/preview-college/recorded.json
+      - name: Build the one-file page
+        run: |
+          mkdir -p /tmp/save
+          npx vite build --config scripts/preview-college/vite.config.ts
+          node scripts/preview-college/inline.mjs > /tmp/save/page.html
+      - name: Pictures
+        run: |
+          shot() { google-chrome --headless=new --no-sandbox --disable-gpu --user-data-dir=/tmp/ch-$1 --virtual-time-budget=8000 --window-size=412,3000 --screenshot=/tmp/save/$1.png "file:///tmp/save/page.html$2"; }
+          shot rank '' & shot none '#match-none' & shot law '#match-law' & wait
+          shot com '#match-com' & shot medical '#match-py' & shot nocut '#match-none-2311' & wait
+          shot kiit '#match-demo-2331' & shot rv '#match-demo-901' & shot iitd '#match-none-3' & wait
+      - name: Save it
+        run: |
+          cd /tmp/save && git init -q . && git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Preview of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/preview-college-answers

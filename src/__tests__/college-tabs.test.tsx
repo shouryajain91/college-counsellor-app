@@ -14,15 +14,16 @@ const entry = (over: Partial<DateEntry> & { s: Date; e: Date; st: 'now' | 'soon'
   cd: { start: over.s, end: over.e, status: over.st, tentative: false, lastYear: null },
 });
 
-describe('college page in three tabs', () => {
-  it('shows the Overview, Cutoffs and Admissions tabs with Overview first', () => {
+describe('college page as answers', () => {
+  it('answers the questions in order, asks for the rank when there is no score, and has no tabs', () => {
     const profile: Profile = { name: 'Asha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'female', scores: {}, branches: [] };
     setState((x) => ({ ...x, profile }));
     const html = strip(renderToString(<NavContext.Provider value={nav}><CollegeDetail id={3} /></NavContext.Provider>));
-    expect(html).toContain('Overview');
-    expect(html).toContain('Cutoffs');
-    expect(html).toContain('Admissions');
-    expect(html.indexOf('Overview')).toBeLessThan(html.indexOf('Admissions'));
+    const at = ['What rank do I need?', 'What will it cost me?', 'Is it worth it?'].map((q) => html.indexOf(q));
+    expect(at[0]).toBeGreaterThan(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(html).toContain('Add my JEE Advanced score');
+    expect(html).not.toContain('role="tab"');
     expect(html).toContain('Compare');
     expect(html).toContain('Ask about');
   });

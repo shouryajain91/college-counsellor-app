@@ -14,7 +14,7 @@ const start = (key: string, on: boolean) => {
   const st = STUDENTS.find((x) => x.key === key) ?? STUDENTS[0];
   store.resetState();
   ui.setUi({ stack: [{ name: 'colleges', mode: 'foryou' }], tips: [] });
-  signals.setSignals((s) => ({ ...s, off: !on, opensOn: !!st.opened, opens: (st.opened ?? []).map((c, i) => ({ c, at: new Date(Date.now() - (i + 1) * 36e5).toISOString() })) }));
+  signals.setSignals((s) => ({ ...s, off: !on, opensOn: st.key === 'neel' ? undefined : !!(st.opened || st.searched), searches: [...(st.searched ?? [])], taps: [...(st.taps ?? [])], opens: (st.opened ?? []).map((c, i) => ({ c, at: new Date(Date.now() - (i + 1) * 36e5).toISOString() })) }));
   store.setState((x) => ({ ...x, profile: structuredClone(st.profile), shortlist: [...(st.list ?? [])], follows: { exams: Object.keys(st.profile.scores), colleges: [...(st.list ?? [])] }, compare: [...(st.compare ?? [])], chat: [...(st.chat ?? [])],
     chatServer: [...(st.server ?? [])], chatLinked: !!st.linked }));
 };

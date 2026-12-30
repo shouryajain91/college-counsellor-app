@@ -28,10 +28,9 @@ describe('richer college pages', () => {
   it('puts fees and standing on the law page, with no blank tiles', () => {
     setState((s) => ({ ...s, profile: law }));
     const t = text(3023);
-    expect(t).toContain('15.2L');
-    expect(t).toContain('Standing');
-    expect(t).toContain('National Law University');
-    expect(t).toContain('Hostel ₹67,000 a year');
+    expect(t).toContain('₹15.2 lakh');
+    expect(t).toMatch(/Top 0\.\d% of CLAT takers/);
+    expect(t).toMatch(/Hostel.*₹67,000 a year/);
     expect(t).not.toContain('—');
   });
   it('lets live facts win over the bundled copy', () => {

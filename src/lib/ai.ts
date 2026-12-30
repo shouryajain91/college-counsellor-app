@@ -141,7 +141,13 @@ export const FALLBACK_TEXT: Record<FallbackWhy, string> = {
  *  streams they're considering and what they enjoy, instead of taking the engineering the app shows meanwhile. */
 /** The college page a chat was opened from; the server answers questions without a college name about it. */
 export interface ChatCollege { id: number; name: string }
-const withCollege = (college?: ChatCollege | null) => (college && Number.isInteger(college.id) ? { college: { id: college.id, name: college.name.slice(0, 120) } } : {});
+/** What the chat was opened to ask about: a college page, or an exam page (30 Dec 2026). */
+export type ChatAbout = ChatCollege | { exam: string };
+const withAbout = (a?: ChatAbout | null) => {
+  if (!a) return {};
+  if ('exam' in a) return a.exam ? { exam: { name: a.exam.slice(0, 120) } } : {};
+  return Number.isInteger(a.id) ? { college: { id: a.id, name: a.name.slice(0, 120) } } : {};
+};
 
 export function forServer(profile: Profile | null): Profile | null {
   const p = forAi(profile);
@@ -149,8 +155,8 @@ export function forServer(profile: Profile | null): Profile | null {
   return { ...p, stream: undefined, branches: [] };
 }
 
-export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null, college?: ChatCollege | null): Promise<AiAnswer> {
-  const r = await post<{ text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown }>({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), ...withCollege(college) });
+export async function aiAsk(acct: AiAccount, text: string, profile: Profile | null, about?: ChatAbout | null): Promise<AiAnswer> {
+  const r = await post<{ text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown }>({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), ...withAbout(about) });
   if (r.status === 401) return { kind: 'signup' };
   if (r.status === 0) return { kind: 'fail', why: 'offline' };
   if (r.status === 429) return { kind: 'fail', why: 'busy' };
@@ -211,20 +217,20 @@ export async function readLive(res: Response, onWords: (text: string) => void): 
  * Uses the web view's own fetch, since the native one only hands back whole answers. If that can't reach the server,
  * or the answer isn't live, it asks again the usual way, so the student still gets an answer.
  */
-export async function aiAskLive(acct: AiAccount, text: string, profile: Profile | null, onWords: (text: string) => void, college?: ChatCollege | null): Promise<AiAnswer> {
+export async function aiAskLive(acct: AiAccount, text: string, profile: Profile | null, onWords: (text: string) => void, about?: ChatAbout | null): Promise<AiAnswer> {
   const f = underTest ? fetcher : typeof fetch === 'function' ? fetch : null;
-  if (!f) return aiAsk(acct, text, profile, college);
+  if (!f) return aiAsk(acct, text, profile, about);
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   let timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : undefined;
   try {
-    const res = await f(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), ...withCollege(college), stream: true }), signal: ctl?.signal });
+    const res = await f(AI_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', id: acct.id, token: acct.token, text, profile: forServer(profile), ...withAbout(about), stream: true }), signal: ctl?.signal });
     const type = res.headers?.get?.('content-type') ?? '';
     if (res.status === 200 && type.includes('ndjson')) {
       // a long answer may take longer than the usual wait, as long as words keep coming
       if (timer) { clearTimeout(timer); timer = ctl ? setTimeout(() => ctl.abort(), 120000) : undefined; }
       const live = await readLive(res, onWords);
       if (live) { if (live.kind === 'ok') status = 'on'; return live; }
-      return aiAsk(acct, text, profile, college);
+      return aiAsk(acct, text, profile, about);
     }
     // plain answers: refusals, limits, sign-in or server errors
     let json: { text?: string; chips?: string[]; limited?: boolean; colleges?: unknown; open?: unknown } | null = null;
@@ -237,7 +243,7 @@ export async function aiAskLive(acct: AiAccount, text: string, profile: Profile 
     return okAnswer(json);
   } catch {
     // the web view couldn't reach the server (or was cut off before any words): ask the usual way
-    return aiAsk(acct, text, profile, college);
+    return aiAsk(acct, text, profile, about);
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -255,11 +261,15 @@ export async function aiHistory(acct: AiAccount): Promise<{ messages: unknown[];
   return { messages: r.json.messages, linked: r.json.linked === true, canLink: r.json.canLink === true };
 }
 
-/** A code to confirm the student's number on WhatsApp ("LINK <code>" sent from that number), and our WhatsApp number to send it to. */
+/** What the student sends us on WhatsApp to verify their number. It says what it is for and has no code in it (Shourya,
+ *  30 Dec 2026): it comes from their own WhatsApp, so the number is theirs, and the server matches it to the app that just asked. */
+export const LINK_WORDS = 'Hi College Counsellor, please verify that this is my number, so I can see all my chats with you in one place.';
+/** Tells the server the student is about to confirm their number on WhatsApp, and gets the message and our number to send it to.
+ *  A server from before 30 Dec 2026 answers with its older "LINK <code>" text, which works too. */
 export async function aiLink(acct: AiAccount): Promise<{ text: string; number: string } | null> {
-  const r = await post<{ text?: unknown; number?: unknown }>({ action: 'link', id: acct.id, token: acct.token });
+  const r = await post<{ text?: unknown; number?: unknown }>({ action: 'link', id: acct.id, token: acct.token, plain: true });
   const t = r.json?.text, n = r.json?.number;
-  if (r.status !== 200 || typeof t !== 'string' || !/^LINK [A-Z0-9]{6}$/.test(t) || typeof n !== 'string' || !/^\d{10,15}$/.test(n)) return null;
+  if (r.status !== 200 || typeof t !== 'string' || !(/\bverify\b.*\bnumber\b/i.test(t) && t.length <= 220 || /^LINK [A-Z0-9]{6}$/.test(t)) || typeof n !== 'string' || !/^\d{10,15}$/.test(n)) return null;
   return { text: t, number: n };
 }
 
