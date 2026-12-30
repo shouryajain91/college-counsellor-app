@@ -385,13 +385,14 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
           </div>
         ) : (
           <div className="note">
-            No score needed yet. {next ? `${next.exam} results come out around ${fmtDate(next.date)}, and we'll ask for your rank then.` : "We'll ask for your rank once results are out."} Until then, here are the top {NOUN[stream] ?? ''} colleges.
+            No score needed yet. {next ? `${next.exam} results come out around ${fmtDate(next.date)}, and we'll ask for your rank then.` : "We'll ask for your rank once results are out."} Until then, here is where to start.
             <br /><button className="link mt" onClick={() => setScoreFor([])}>Have an expected score? Add it</button>
           </div>
         )}
-        {lean.ask ? <LeanAskCard ask={lean.ask} /> : matters ? <WhatMatters onDone={() => setPicking(false)} /> : out.length === 0 && <SharpenCard place="colleges" />}
+        {/* A new student sees their first list, then the question; what they pick shows right under it. */}
+        {lean.ask ? <LeanAskCard ask={lean.ask} /> : matters ? <><StarterRow /><WhatMatters onDone={() => setPicking(false)} /></> : out.length === 0 && <SharpenCard place="colleges" />}
         <LeanRow lean={lean} />
-        <StarterRow skip={above} />
+        {(lean.ask || !matters) && <StarterRow skip={above} />}
         <Clusters onExplore={onExplore} />
         {sheet}
       </>

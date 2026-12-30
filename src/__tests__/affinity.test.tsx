@@ -111,13 +111,13 @@ describe('the first list for a new student', () => {
     const delhi = starterFor({ ...P, gender: 'male', scores: up('JEE Main', 'BITSAT') }), odisha = starterFor({ ...P, homeState: 'Odisha', category: 'OBC' });
     expect(delhi.length).toBeGreaterThan(3);
     expect(delhi.map((x) => x.c.id)).not.toEqual(odisha.map((x) => x.c.id));
-    expect(delhi[0].why).toMatch(/^CSE closed at rank [\d,]+ for Delhi students last year, [\d,]+ for others$/);
+    expect(delhi[0].why).toMatch(/^Last computer science seat in \d{4}: rank [\d,]+ for Delhi students, [\d,]+ for others$/);
     expect(delhi.find((x) => x.kind === 'exam')!.why).toBe('Takes BITSAT, which you picked');
     expect(odisha[0].why).toMatch(/OBC students from Odisha/);
     expect(new Set(delhi.map((x) => x.c.id)).size).toBe(delhi.length);
   });
   it('works in every stream, and stops once there is a score', () => {
-    for (const [stream, exam] of [['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Commerce', 'CUET UG'], ['Design', 'NIFT'], ['Sciences', 'CUET UG']] as const) expect(starterFor({ ...P, stream, scores: up(exam) }).length, stream).toBeGreaterThan(2);
+    for (const [stream, exam] of [['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Commerce', 'CUET UG'], ['Design', 'UCEED'], ['Sciences', 'CUET UG']] as const) expect(starterFor({ ...P, stream, scores: up(exam) }).length, stream).toBeGreaterThan(2);
     expect(starterFor({ ...P, scores: { 'JEE Main': { status: 'taken', rank: 22000 } } })).toEqual([]);
   });
   it('leaves out colleges over the budget and exams not taken', () => {

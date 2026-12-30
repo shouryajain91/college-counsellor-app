@@ -61,7 +61,7 @@ export function PrefsHere({ keys, title, sub }: { keys: string[]; title: string;
   const tap = (k: string) => {
     const on = !likes.includes(k);
     setLike(k, on); setMine((m) => [...new Set([...m, k])]);
-    nav.toast(on ? `Added. Colleges > For you now puts ${shortTitle(k, p)} first` : 'Taken off your preferences');
+    nav.toast(on ? `Added. ${cap(shortTitle(k, p))} first in For you` : 'Taken off your preferences');
   };
   return (
     <div className="pref-here" role="group" aria-label={title}>

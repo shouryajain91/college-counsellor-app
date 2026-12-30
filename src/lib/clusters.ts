@@ -1,7 +1,7 @@
 // Ready-made groups of colleges for a student (Top in Delhi, Around Delhi, Best placements, Under ₹15 lakh...),
 // used when there is no score to rank by yet. Some are always there; the rest follow the student's state, budget and plans.
 import { nirfSortKey } from './nirf';
-import { cutoffsByCollege, routeByName, ROUTE_EXAM } from './data';
+import { cutoffsByCollege, routeByName, ROUTE_EXAM, dataVersion } from './data';
 import { fmtNum } from './format';
 import { kmFrom, NEAR_KM, placePoints } from './geo';
 import { runByGovt, runPrivately } from './owner';
@@ -67,6 +67,16 @@ export function clusters(p: Profile): Cluster[] {
   for (const c of ordered) if (c) out.push(c);
   // A group needs at least 2 colleges, and isn't worth showing if it's just every college again.
   return out.filter((c) => c.colleges.length >= 2 && (c.key === 'home' || c.key === 'demand' || c.colleges.length < pool.length));
+}
+
+const made = new WeakMap<Profile, { v: number; out: Cluster[] }>();
+/** The same groups, worked out once for a profile and the data it was read with. */
+export function clustersOf(p: Profile): Cluster[] {
+  const had = made.get(p);
+  if (had?.v === dataVersion) return had.out;
+  const out = clusters(p);
+  made.set(p, { v: dataVersion, out });
+  return out;
 }
 
 /** The admission number that matters most on a college card: the closing for the student's main route, with its exact course when known. */

@@ -14,7 +14,7 @@
 import collegeExams from '../data/college-exams.json';
 import { collegeById, dataVersion } from './data';
 import { engineeringGroup } from './courses';
-import { clusters, type Cluster } from './clusters';
+import { clustersOf, type Cluster } from './clusters';
 import { fmtNum } from './format';
 import { mergeChat } from './chatHistory';
 import { nirfSortKey } from './nirf';
@@ -110,7 +110,7 @@ const dimOf = (k: string) => k.split(':')[0];
 /** The colleges the app was showing first anyway, which a student's taps have to stand out from. */
 function shownFirst(p: Profile, all: Prediction[]): College[] {
   if (all.length) return CHANCE_ORDER.flatMap((ch) => all.filter((m) => m.chance === ch).slice(0, 10).map((m) => m.college));
-  return [...new Set(clusters(p).flatMap((g) => g.colleges.slice(0, 10)))];
+  return [...new Set(clustersOf(p).flatMap((g) => g.colleges.slice(0, 10)))];
 }
 
 export interface Leaning {
@@ -237,7 +237,7 @@ export function leanSort(all: Prediction[], leanings: Leaning[], p: Profile): Pr
 const LEAN_GROUP: Record<string, string> = { 'run:govt': 'govt', 'run:private': 'private', 'fee:low': 'budget', 'jobs:high': 'placements' };
 /** The no-score groups with the ones the student leans to first, and a new group for a state or kind that has none yet. */
 export function leanClusters(p: Profile, leanings: Leaning[]): Cluster[] {
-  const base = clusters(p);
+  const base = clustersOf(p);
   if (!leanings.length) return base;
   const stream = streamOf(p), pool = streamPool(stream), first: Cluster[] = [];
   for (const l of leanings) {
