@@ -85,7 +85,8 @@ export function entryLine(c: College, p: Profile): string | null {
   const rows = (cutoffsByCollege.get(c.id) ?? []).filter((k) => routeInStream(k.r, stream));
   if (!rows.length) return null;
   const cat = (k: Cutoff) => (k.k === p.category ? 0 : k.k === 'OPEN' ? 1 : 2);
-  const quota = (k: Cutoff) => (k.q === 'A' || k.q === 'O' ? 0 : k.q === 'H' && homeStates(p).includes(c.state) ? 0 : 1);
+  // A student from the college's own state gets the number for its home seats, the one that applies to them.
+  const quota = (k: Cutoff) => (k.q === 'H' && homeStates(p).includes(c.state) ? -1 : k.q === 'A' || k.q === 'O' ? 0 : 1);
   const taking = (k: Cutoff) => (p.scores[ROUTE_EXAM.get(k.r) ?? ''] ? 0 : 1);
   const row = rows.filter((k) => cat(k) < 2).sort((a, b) => taking(a) - taking(b) || quota(a) - quota(b) || cat(a) - cat(b))[0];
   if (!row) return null;
