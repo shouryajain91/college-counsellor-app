@@ -15,6 +15,7 @@ import { rowView } from './cutoffs';
 import { parse, type BotReply } from './chat';
 import { CHANCE_LABEL, fitsWithoutCutoff, whyFits } from './why';
 import { examStreams, streamOf } from './streams';
+import { difficultyReply } from './difficulty';
 import type { ChatAbout } from './ai';
 import type { College, Profile, Unit } from './types';
 
@@ -133,6 +134,6 @@ function examReply(t: string, exam: string, p: Profile | null, now: string): Bot
   const say = (lines: (string | null | undefined | false)[], ids?: number[]): BotReply => ({ text: lines.filter(Boolean).join('\n'), ...(ids?.length ? { colleges: ids } : {}), chips: [`Alert me for ${exam}`] });
   if (has(t, DATES) || has(t, /\bapply\b|\bapplication\b/)) return say(dates.length ? [`Next dates for ${exam}:`, ...dates] : [`No upcoming ${exam} dates are out yet. Turn on its alerts and you hear when they are.`]);
   if (has(t, COLLEGES)) return say([f.colleges ? `${f.colleges}.` : `I don't have a count of the colleges that take ${exam} yet.`, colleges.length > 0 && 'Some of them:'], colleges);
-  if (has(t, HARD)) return say([f.hard ?? (f.takers ? `${f.takers}. I don't have closing ranks to say how hard it is.` : `I don't have enough data to say how hard ${exam} is.`)]);
+  if (has(t, HARD)) return say([difficultyReply(exam, mine, Object.keys(p?.scores ?? {})) ?? f.hard ?? (f.takers ? `${f.takers}. I don't have closing ranks to say how hard it is.` : `I don't have enough data to say how hard ${exam} is.`)]);
   return say([`${exam}: ${f.who.charAt(0).toLowerCase()}${f.who.slice(1)}.`, f.colleges && `${f.colleges}.`, f.takers && `${f.takers}.`, examByName.get(exam)?.note, dates[0] && `Next: ${dates[0].slice(2)}`]);
 }

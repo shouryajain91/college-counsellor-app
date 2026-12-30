@@ -4,6 +4,7 @@ import { Check, Columns3, Lock, Plus, Search, X } from 'lucide-react';
 import { Empty, Section, TopBar, useNav } from '../components/ui';
 import { collegeById } from '../lib/data';
 import { compareColleges, MAX_COMPARE } from '../lib/compare';
+import { CollegeDifficulty } from '../components/ExamDifficulty';
 import { toggleCompare } from '../lib/follow';
 import { matchesCollege, shortName } from '../lib/names';
 import { canUse } from '../lib/plan';
@@ -40,6 +41,7 @@ export function Compare() {
 
         {cols.length < 2 && <Empty icon={<Columns3 size={28} />}>Pick {cols.length ? 'one or two more colleges' : 'two or three colleges'} from your shortlist or a search. You can also tap Compare on any college page.</Empty>}
 
+        {cols.length >= 2 && <CollegeDifficulty profile={p} ids={cols.map((c) => c.id)} />}
         {rows.length > 0 && (
           <div className="table cmp-table" style={{ ['--cols' as string]: cols.length }}>
             <div className="tr th"><span /> {cols.map((c) => <span key={c.id}><button className="link" onClick={() => nav.push({ name: 'college', id: c.id })}>{shortName(c)}</button></span>)}</div>
