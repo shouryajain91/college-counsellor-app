@@ -71,6 +71,24 @@ describe('can I trust it, and fees with sources', () => {
   });
 });
 
+describe('which fees speak for the page', () => {
+  it('leaves out master\'s courses, knows an ordinary seat by any name, and puts MBBS first at a medical college', () => {
+    const t = parseTrust({ fees: [fee({ quota: 'General category' }), fee({ courses: 'M.Tech (all)', total: 300000 })] });
+    expect(mainFee(t, 'Engineering')?.total).toBe(1100000);
+    const med = parseTrust({ fees: [fee({ courses: 'B.Sc (Hons) Nursing', type: 'Medical', total: 2420 }), fee({ courses: 'MBBS', type: 'Medical', total: 6790 })] });
+    expect(mainFee(med, 'Medical')?.total).toBe(6790);
+  });
+  it('shows one fee when every course costs the same', () => {
+    const t = parseTrust({ fees: [fee({ courses: 'BBA' }), fee({ courses: 'B.Com' })].map((x) => ({ ...x, type: 'Commerce and arts' })) });
+    expect(feeRange(t, 'Commerce')).toBeNull();
+    expect(mainFee(t, 'Commerce')?.total).toBe(1100000);
+  });
+  it('lists seats Indian students get before NRI and foreign ones', () => {
+    const t = parseTrust({ fees: [fee({ quota: 'NRI', total: 4000000 }), fee({ quota: 'SC / ST', total: 300000 }), fee({ quota: 'general' })] });
+    expect(feeBySeat(t, 'Engineering').map((x) => x.seat)).toEqual(['General seats', 'SC / ST', 'NRI']);
+  });
+});
+
 describe('the chance named on the page', () => {
   it('is for each branch the student picked, by that branch\'s own closing', () => {
     setCollegeCourses(138, [['Computer Science and Engineering', 14806], ['Mechanical Engineering', 57589], ['Bio-Technology', 88822]].map(([n, v]) => ({ c: 138, r: 'JAC Delhi', k: 'OPEN', q: 'H', n: n as string, v: v as number })));

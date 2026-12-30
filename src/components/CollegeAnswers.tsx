@@ -147,13 +147,15 @@ export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { 
   const h = trust.hostel, hl = h.map((x) => x.total), hasHostel = hl.length > 0;
   const own1 = facts?.hostel ? facts.hostel + (facts.mess ?? 0) : null;
   const first = f?.first ?? null;
+  // a fee read for named courses says which, so it is not taken for every course here
+  const only1 = f && rows.length === 1 && !/\ball\b/i.test(f.courses) && f.courses.length <= 60 ? f.courses.replace(/\s*;\s*/g, ', ') : null;
   if (total == null && !rows.length && !own) return null;
   const hostel = hasHostel ? `A hostel bed${h.every((x) => x.mess) ? ' with food' : ''} adds ${Math.min(...hl) === Math.max(...hl) ? lakh(hl[0]) : `${lakh(Math.min(...hl))} to ${lakh(Math.max(...hl))}`} a year.`
     : own1 ? `Hostel${facts!.mess ? ' and food' : ''} add about ${lakh(own1)} a year.` : null;
   return (
     <Answer icon={<IndianRupee size={17} />} q="What will it cost me?">
       <Say>{seats.length ? 'It depends on your seat' : span ? `${feeWords(span.low.total! / 1e5).replace(' lakh', '')} to ${feeWords(span.high.total! / 1e5).replace('₹', '')}${span.high.years ? ` for ${fmtYears(span.high.years)} years, by course` : ', by course'}` : total != null ? `${est ? 'About ' : ''}${feeWords(total)}${yrs ? ` for ${fmtYears(yrs)} years` : ' in all'}` : rows.length > 1 ? 'It depends on the course and seat' : 'The fee is worked out each year'}</Say>
-      {(first || hostel || (cost && !seats.length)) && <p className="ca-sub">{[first && `${lakh(first)} in the first year.`, hostel, !seats.length && cost].filter(Boolean).join(' ')}</p>}
+      {(only1 || first || hostel || (cost && !seats.length)) && <p className="ca-sub">{[only1 && `This is for ${only1}.`, first && `${lakh(first)} in the first year.`, hostel, !seats.length && cost].filter(Boolean).join(' ')}</p>}
       {seats.length > 0 && <div>{seats.slice(0, 4).map((x) => <div key={x.seat} className="ca-row"><span>{x.seat}</span><strong>{x.from ? 'From ' : ''}{x.total ? `${lakh(x.total)}${x.years ? ` for ${fmtYears(x.years)} years` : ''}` : `${lakh(x.first!)} in the first year`}</strong></div>)}</div>}
       <AidBox c={c} p={p} own={own} onOpen={onAid} />
       {(p.incomeInr == null || p.class12Pct == null) && <button className="ca-more quiet" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check scholarships</button>}

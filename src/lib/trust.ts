@@ -65,7 +65,9 @@ export function feesFor(t: Trust, stream: Stream): FeeRow[] {
   const re = TYPE[stream];
   const all = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : t.fees;
   // bachelor's courses, when there are any: a master's or diploma fee must not stand for what a class 12 student pays
-  const ug = all.filter((f) => !PG.test(f.courses)), own = ug.length ? ug : all;
+  const ug = all.filter((f) => !PG.test(f.courses)), some = ug.length ? ug : all;
+  // at a medical college the fee that is asked about is MBBS, not nursing or lab courses beside it
+  const mbbs = stream === 'Medical' ? some.filter((f) => /\bMBBS\b/i.test(f.courses)) : [], own = mbbs.length ? mbbs : some;
   // the newest year only, when the college has given more than one
   const y = (f: FeeRow) => Number(f.year?.slice(0, 4)) || 0, top = Math.max(0, ...own.map(y));
   return own.filter((f) => y(f) === top);
@@ -78,6 +80,7 @@ export function feeRange(t: Trust, stream: Stream): { low: FeeRow; high: FeeRow 
   const own = feesFor(t, stream);
   if (own.length < 2 || !own.every((f) => everyone(f) && f.total != null)) return null;
   const by = [...own].sort((a, b) => a.total! - b.total!);
+  if (by[0].total === by[by.length - 1].total) return null; // the same for every course: one fee
   return { low: by[0], high: by[by.length - 1] };
 }
 /** What each kind of seat pays (by quota, or by family income at an IIT), when one fee does not hold for everyone. */
@@ -97,7 +100,7 @@ export function feeBySeat(t: Trust, stream: Stream): { seat: string; total: numb
 /** One fee that answers for the whole stream here: a single row, for every quota, with its course total. */
 export function mainFee(t: Trust, stream: Stream): FeeRow | null {
   const own = feesFor(t, stream);
-  return own.length === 1 && own[0].total != null && everyone(own[0]) ? own[0] : null;
+  return own.length && own.every((f) => f.total != null && f.total === own[0].total && everyone(f)) ? own[0] : null;
 }
 
 const month = (d: string) => { const x = new Date(`${d}T00:00:00`); return Number.isNaN(x.getTime()) ? null : x.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); };
