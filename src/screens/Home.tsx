@@ -2,7 +2,8 @@ import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { MapPinned } from 'lucide-react';
 import { checkAll } from '../lib/domicileCheck';
 import { ArrowRight, Bell, BookOpenCheck, CalendarDays, Columns3, Compass, Crown, Gauge, Heart, ListOrdered, MessageCircle, Sparkles, UserRound, Wallet } from 'lucide-react';
-import { NOUN, streamPool } from './Colleges';
+import { LeanRow, NOUN, streamPool } from './Colleges';
+import { useAffinity } from '../lib/useAffinity';
 import { MatchCard } from '../components/MatchCard';
 import { CardRow, RowSlide } from '../components/CardRow';
 import { Badge, Section, SourceLink, TopBar, useNav } from '../components/ui';
@@ -16,7 +17,6 @@ import { anyExpected, awaitingScore, nextResult } from '../lib/scores';
 import { ownColleges, reachColleges, runCheck } from '../lib/check';
 import { useStore } from '../lib/store';
 import { streamInfo, streamOf } from '../lib/streams';
-import { matches } from '../lib/why';
 import { otherBranchOnly } from '../lib/otherBranch';
 import { useState } from 'react';
 import { ScoreSheet } from './ScoreSheet';
@@ -40,7 +40,8 @@ export function Home() {
   const firstExam = streamInfo(streamOf(p)).main[0];
   const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 3);
   const unread = s.inbox.filter((i) => !i.read).length;
-  const top = hasAnyScore(p) ? matches(p) : [];
+  const lean = useAffinity();
+  const top = lean.matches;
   const pool = streamPool(streamOf(p)).sort((a, b) => nirfSortKey(a.id, streamOf(p)) - nirfSortKey(b.id, streamOf(p)));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
@@ -117,7 +118,8 @@ export function Home() {
           </div>
         </Section>
 
-        {top.length === 0 && pool.length > 0 && (
+        {top.length === 0 && <LeanRow lean={lean} />}
+        {top.length === 0 && !lean.picks.length && pool.length > 0 && (
           <Section title={`Top ${NOUN[streamOf(p)] ?? ''} colleges`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>See all {pool.length}</button>}>
             {pool.slice(0, 3).map((c) => (
               <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>

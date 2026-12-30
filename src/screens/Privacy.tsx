@@ -1,9 +1,10 @@
 import { Card, Section, TopBar } from '../components/ui';
+import { opensOffered } from '../lib/signals';
 import { openExternal } from '../lib/sources';
 
 /** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
 export const PRIVACY_URL = 'https://college-finder-eosin.vercel.app/privacy.html';
-export const PRIVACY_UPDATED = '28 December 2026';
+export const PRIVACY_UPDATED = '30 December 2026';
 /** Who runs the app and how to reach them (kept in step with college-finder/privacy.html). */
 export const PRIVACY_CONTACT = 'College Counsellor is run by Test User. Contact: testuser@example.com, or message us on our WhatsApp number.';
 
@@ -27,6 +28,14 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
     lines: [
       'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams and ranks, home state, category, gender, class 12 marks, family income, budget and branches, and any scholarship answers you give (government school, hostel, defence or police family, disability, class 12 PCM marks, ration card, community or state list, family situation, sports level, awards, school board, Class 10 marks).',
       'It also keeps your counsellor chat (the last 200 messages), the exams, colleges and scholarships you follow, your alerts, and a copy of your saved colleges, lists, choices, test prep settings and practice answers, so you can move to a new phone.',
+    ],
+  },
+  {
+    title: 'Lists sorted for you',
+    lines: [
+      'To decide which colleges to show first, the app looks at the colleges you save, follow, compare, add to your choice list or apply to, and at the places, kinds of college and branches you ask the counsellor about. WhatsApp and website chats count only after you confirm your number.',
+      ...(opensOffered() ? ['If you turn it on, it also counts the college pages you open and the places and kinds you search for. Those are kept for 90 days.'] : []),
+      'This is worked out on your phone and stays there. We don’t receive it, and neither does the AI. See it, correct it or turn it off in My profile, under “What we’ve noticed you like”.',
     ],
   },
   {

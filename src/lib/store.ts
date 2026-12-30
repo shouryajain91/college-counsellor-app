@@ -4,6 +4,7 @@ import { todayISO } from './format';
 import { onCurrentPages } from './joined';
 import { ensureMainExams, streamOf } from './streams';
 import type { AppState, PlanSettings } from './types';
+import { resetSignals } from './signals';
 import { resetUi } from './ui';
 
 const KEY = 'college-counsellor:v1';
@@ -61,6 +62,7 @@ export function setState(fn: (s: AppState) => AppState) {
 }
 export function resetState() {
   resetUi();
+  resetSignals();
   setState(() => freshState());
 }
 export function useStore<T>(sel: (s: AppState) => T): T {

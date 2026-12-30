@@ -1,0 +1,304 @@
+// What a student leans towards, worked out on the phone from what they do (30 Dec 2026, "personalization affinity basis
+// user's behaviour on App/Whatsapp/Website"), and what the lists do with it. Plain counting, no AI.
+//
+// 1. evidenceOf: every sign, with a weight. Applying and saving say most, asking the counsellor and comparing less,
+//    opening a page least, and opened pages, searches and chats fade (half after 30 days). What is saved now doesn't fade.
+// 2. leaningsOf: for each trait (a state, NITs, government, lower fees, placements, a branch), its share of the student's
+//    signs against its share of the colleges the app was already showing them. Without that, everyone who opens the first
+//    cards of "Top in Delhi" would look like a Delhi fan. A trait needs three separate signs before it counts.
+// 3. The lists use it only to choose between colleges that fit alike. What the student told us always wins: stream, exams
+//    not taken, budget, branch, "not Bangalore" in a chat, "Not me" on the page that shows all this. A chance (Strong,
+//    Good, Stretch) never changes, and Explore keeps its own order, so nothing is hidden.
+import collegeExams from '../data/college-exams.json';
+import { collegeById } from './data';
+import { engineeringGroup } from './courses';
+import { clusters, type Cluster } from './clusters';
+import { fmtNum } from './format';
+import { mergeChat } from './chatHistory';
+import { nirfSortKey } from './nirf';
+import { examsForCollege } from './notify';
+import { otherBranchOnly } from './otherBranch';
+import { runByGovt, runPrivately } from './owner';
+import { streamPool } from './pool';
+import { CHANCE_ORDER, hasAnyScore, type Prediction } from './predict';
+import { shortName } from './names';
+import { readMessage } from './said';
+import type { Signals } from './signals';
+import { branchName } from './similar';
+import { examsOf, streamOf } from './streams';
+import type { AppState, College, Profile } from './types';
+import { fitScore } from './why';
+
+export type Source = 'applied' | 'saved' | 'followed' | 'compared' | 'listed' | 'app' | 'whatsapp' | 'web' | 'opened' | 'searched';
+export interface Evidence { id: string; src: Source; w: number; college?: number; traits?: string[]; not?: string[] }
+
+/** How much one sign says. */
+export const WEIGHT: Record<Source, number> = { applied: 6, saved: 5, followed: 3, compared: 3, listed: 2, app: 3, whatsapp: 3, web: 3, searched: 2, opened: 1 };
+const HALF_LIFE_DAYS = 30;
+/** One college says at most this much, however many ways it comes up. */
+const COLLEGE_CAP = 8;
+/** Signs to see before believing a trait, and the pull of what the app was already showing. */
+const NEED = 3, PRIOR = 8;
+const fade = (at: string | undefined, now: Date) => (at ? 0.5 ** (Math.max(0, now.getTime() - Date.parse(at)) / 864e5 / HALF_LIFE_DAYS) : 0.5);
+
+/** Every sign the student has given, from what the app already keeps and, when they allow it, opened pages and searches.
+ *  WhatsApp and website messages count only once the student confirmed the number as theirs (state.chatLinked). */
+export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidence[] {
+  const p = s.profile;
+  if (!p) return [];
+  const out: Evidence[] = [];
+  const add = (src: Source, c: number, w = WEIGHT[src]) => { if (collegeById.has(c)) out.push({ id: `${src}:${c}`, src, w, college: c }); };
+  const applied = new Set<number>();
+  for (const a of p.applications ?? []) if (a.status !== 'rejected') { applied.add(a.c); add('applied', a.c, a.status === 'planning' ? 4 : 6); }
+  for (const c of s.shortlist) add('saved', c);
+  for (const c of s.follows.colleges) if (!s.shortlist.includes(c)) add('followed', c);
+  for (const c of s.compare ?? []) add('compared', c);
+  const listed = new Map<number, Set<string>>();
+  for (const x of (s.choices?.items ?? []).slice(0, 15)) (listed.get(x.c) ?? listed.set(x.c, new Set()).get(x.c)!).add(x.course);
+  for (const [c, courses] of listed) {
+    add('listed', c);
+    if (streamOf(p) === 'Engineering') for (const g of new Set([...courses].map(engineeringGroup))) if (g !== 'Other') out.push({ id: `listed:${c}:${g}`, src: 'listed', w: 1, traits: [`branch:${g}`] });
+  }
+  const chat = mergeChat(s.chat, (s.chatServer ?? []).filter((m) => !m.via || s.chatLinked === true), s.chatClearedAt)
+    .filter((m) => m.from === 'me' && (!sig.since || (m.at ?? '') > sig.since)).slice(-60);
+  for (const m of chat) {
+    const src: Source = m.via ?? 'app', r = readMessage(m.text, streamOf(p)), w = WEIGHT[src] * fade(m.at, now);
+    if (r.want.length || r.not.length) out.push({ id: `${src}:${m.id}`, src, w, traits: r.want, ...(r.not.length ? { not: r.not } : {}) });
+    for (const c of r.colleges) out.push({ id: `${src}:${m.id}:${c}`, src, w, college: c });
+  }
+  if (sig.opensOn) {
+    for (const o of sig.opens) if (collegeById.has(o.c)) out.push({ id: `opened:${o.c}:${o.at}`, src: 'opened', w: WEIGHT.opened * fade(o.at, now), college: o.c });
+    for (const x of sig.searches) out.push({ id: `searched:${x.at}`, src: 'searched', w: WEIGHT.searched * fade(x.at, now), ...(x.c != null ? { college: x.c } : { traits: x.t }) });
+  }
+  return out;
+}
+
+// ---- traits ----------------------------------------------------------------------------------------------------------
+
+const FAMILY = new Set(['IIT', 'NIT', 'IIIT', 'IISER', 'NLU', 'NID', 'NIFT', 'AIIMS']);
+interface Marks { fee: number; pay: number }
+const marksOf = new Map<string, { n: number; m: Marks }>();
+/** What counts as a lower fee and as strong pay in this stream: the cheapest third and the best quarter of known figures. */
+function marks(stream: string, pool: College[]): Marks {
+  const had = marksOf.get(stream);
+  if (had?.n === pool.length) return had.m;
+  const at = (xs: number[], q: number) => (xs.length < 12 ? NaN : [...xs].sort((a, b) => a - b)[Math.floor(xs.length * q)]);
+  const m = { fee: at(pool.filter((c) => c.fee4yLakh != null && c.feeConf !== 'estimate').map((c) => c.fee4yLakh!), 1 / 3), pay: at(pool.filter((c) => c.salaryLpa != null).map((c) => c.salaryLpa!), 3 / 4) };
+  marksOf.set(stream, { n: pool.length, m });
+  return m;
+}
+/** A college's traits by dimension; a dimension it has no figure for is left out. */
+function traitsOf(c: College, m: Marks): Record<string, string | null> {
+  return {
+    ...(c.state ? { state: `state:${c.state}` } : {}),
+    kind: FAMILY.has(c.kind) ? `kind:${c.kind}` : null,
+    ...(runByGovt(c) || FAMILY.has(c.kind) ? { run: 'run:govt' } : runPrivately(c) ? { run: 'run:private' } : {}),
+    ...(c.fee4yLakh != null && c.feeConf !== 'estimate' && m.fee ? { fee: c.fee4yLakh <= m.fee ? 'fee:low' : null } : {}),
+    ...(c.salaryLpa != null && m.pay ? { jobs: c.salaryLpa >= m.pay ? 'jobs:high' : null } : {}),
+  };
+}
+const dimOf = (k: string) => k.split(':')[0];
+
+/** The colleges the app was showing first anyway, which a student's taps have to stand out from. */
+function shownFirst(p: Profile, all: Prediction[]): College[] {
+  if (all.length) return CHANCE_ORDER.flatMap((ch) => all.filter((m) => m.chance === ch).slice(0, 10).map((m) => m.college));
+  return [...new Set(clusters(p).flatMap((g) => g.colleges.slice(0, 10)))];
+}
+
+export interface Leaning {
+  key: string;
+  /** 0 to 1. */
+  score: number;
+  strong: boolean;
+  title: string;
+  /** The signs behind it, in the student's words ("You saved NIT Trichy and NIT Surathkal"). */
+  because: string[];
+  colleges: number[];
+}
+
+export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; matches?: Prediction[] } = {}): Leaning[] {
+  const stream = streamOf(p), pool = streamPool(stream), m = marks(stream, pool), mine = new Set(pool.map((c) => c.id));
+  // What each college says in all, once.
+  const perCollege = new Map<number, number>(), sources = new Map<number, Set<Source>>();
+  for (const e of ev) if (e.college != null && mine.has(e.college)) {
+    perCollege.set(e.college, Math.min(COLLEGE_CAP, (perCollege.get(e.college) ?? 0) + e.w));
+    (sources.get(e.college) ?? sources.set(e.college, new Set()).get(e.college)!).add(e.src);
+  }
+  const no = new Set([...(opts.not ?? []), ...ev.flatMap((e) => e.not ?? [])]);
+  // A place the student later asked for again is back in.
+  for (const k of ev.filter((e) => e.traits?.length && !e.not).flatMap((e) => e.traits!)) if (!(opts.not ?? []).includes(k) && lastWord(ev, k) === 'want') no.delete(k);
+
+  const sum = new Map<string, number>(), dim = new Map<string, number>(), colleges = new Map<string, number[]>(), direct = new Map<string, Evidence[]>();
+  for (const [id, w] of perCollege) for (const [d, k] of Object.entries(traitsOf(collegeById.get(id)!, m))) {
+    dim.set(d, (dim.get(d) ?? 0) + w);
+    if (k) { sum.set(k, (sum.get(k) ?? 0) + w); colleges.set(k, [...(colleges.get(k) ?? []), id]); }
+  }
+  for (const e of ev) for (const k of e.traits ?? []) {
+    dim.set(dimOf(k), (dim.get(dimOf(k)) ?? 0) + e.w); sum.set(k, (sum.get(k) ?? 0) + e.w); direct.set(k, [...(direct.get(k) ?? []), e]);
+  }
+  const shown = shownFirst(p, opts.matches ?? []), base = (k: string) => {
+    const of = (list: College[]) => { const known = list.map((c) => traitsOf(c, m)[dimOf(k)]).filter((x) => x !== undefined); return known.length ? known.filter((x) => x === k).length / known.length : 0; };
+    return k.startsWith('branch:') ? 0.15 : (of(shown) + of(pool)) / 2;
+  };
+  const out: Leaning[] = [];
+  for (const [k, s] of sum) {
+    if (no.has(k)) continue;
+    const said = direct.get(k) ?? [], from = colleges.get(k) ?? [];
+    // Asking for it in so many words counts as two signs.
+    const asked = said.filter((e) => ['app', 'whatsapp', 'web'].includes(e.src)).length;
+    const signs = from.length + said.length + asked;
+    if (signs < NEED) continue;
+    // Three saved NITs also happen to be cheap and well placed. Money and pay count only when the student brought them up,
+    // or when the colleges have little else in common.
+    if ((k === 'fee:low' || k === 'jobs:high') && !said.length) {
+      const cs = from.map((id) => collegeById.get(id)!);
+      if (new Set(cs.map((c) => c.state)).size < 3 || new Set(cs.map((c) => c.kind)).size < 2) continue;
+    }
+    const b = base(k), share = (s + PRIOR * b) / (dim.get(dimOf(k))! + PRIOR), score = Math.max(0, (share - b) / (1 - b));
+    if (score < 0.18) continue;
+    out.push({ key: k, score, strong: signs >= 5 && score >= 0.4, title: titleOf(k, p, m), because: because(k, shortTitle(k, p), said, from, sources), colleges: from });
+  }
+  // "NITs" already says government: drop the wider one when the same colleges are behind both.
+  const kinds = out.filter((l) => l.key.startsWith('kind:')).flatMap((l) => l.colleges);
+  return out.filter((l) => !(l.key === 'run:govt' && !(direct.get(l.key)?.length) && l.colleges.every((c) => kinds.includes(c)))).sort((a, b) => b.score - a.score || a.key.localeCompare(b.key)).slice(0, 6);
+}
+function lastWord(ev: Evidence[], k: string): 'want' | 'not' | null {
+  let last: 'want' | 'not' | null = null;
+  for (const e of ev) { if (e.not?.includes(k)) last = 'not'; else if (e.traits?.includes(k)) last = 'want'; }
+  return last;
+}
+
+const KIND_NAME: Record<string, string> = { IIT: 'IITs', NIT: 'NITs', IIIT: 'IIITs', IISER: 'IISERs', NLU: 'National Law Universities', NID: 'NIDs', NIFT: 'NIFT campuses', AIIMS: 'AIIMS' };
+function titleOf(k: string, p: Profile, m: Marks): string {
+  const v = k.slice(k.indexOf(':') + 1);
+  if (k.startsWith('state:')) return `Colleges in ${v}`;
+  if (k.startsWith('kind:')) return KIND_NAME[v] ?? v;
+  if (k.startsWith('branch:')) return branchName(streamOf(p), v);
+  if (k === 'run:govt') return 'Government colleges';
+  if (k === 'run:private') return 'Private colleges';
+  if (k === 'fee:low') return m.fee ? `Lower fees (up to about ₹${fmtNum(Math.round(m.fee))} lakh)` : 'Lower fees';
+  return 'Strong placements';
+}
+/** The same in the middle of a line. */
+export const shortTitle = (k: string, p: Profile): string => {
+  const v = k.slice(k.indexOf(':') + 1);
+  if (k.startsWith('state:')) return v;
+  if (k.startsWith('kind:')) return KIND_NAME[v] ?? v;
+  if (k.startsWith('branch:')) return branchName(streamOf(p), v);
+  return { 'run:govt': 'government colleges', 'run:private': 'private colleges', 'fee:low': 'lower fees', 'jobs:high': 'strong placements' }[k] ?? v;
+};
+
+export const joinWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const VERB: [Source, string][] = [['applied', 'You applied to, or plan to:'], ['saved', 'You saved'], ['followed', 'You follow'], ['compared', 'You compared'], ['listed', 'On your choice list:'],
+  ['app', 'You asked the counsellor about'], ['whatsapp', 'You asked on WhatsApp about'], ['web', 'You asked on the website about'], ['searched', 'You searched for'], ['opened', 'You opened']];
+function because(k: string, about: string, said: Evidence[], from: number[], sources: Map<number, Set<Source>>): string[] {
+  const out: string[] = [], used = new Set<number>();
+  const direct = (src: Source, line: string) => { const n = said.filter((e) => e.src === src).length; if (n) out.push(n > 2 ? `${line}, ${n} times` : n > 1 ? `${line}, twice` : line); };
+  for (const [src, verb] of VERB) {
+    const list = from.filter((id) => !used.has(id) && sources.get(id)?.has(src));
+    list.forEach((id) => used.add(id));
+    if (list.length) { const n = list.slice(0, 3).map((id) => shortName(collegeById.get(id)!)); out.push(`${verb} ${joinWords(list.length > 3 ? [...n, `${list.length - 3} more`] : n)}`); }
+  }
+  if (k.startsWith('branch:')) direct('listed', `${about} is on your choice list`);
+  direct('app', `You asked the counsellor about ${about}`); direct('whatsapp', `You asked on WhatsApp about ${about}`); direct('web', `You asked on the website about ${about}`); direct('searched', `You searched for ${about}`);
+  return out.slice(0, 4);
+}
+
+// ---- what the lists do with it ---------------------------------------------------------------------------------------
+
+/** How well a college matches the leanings, 0 to 1. A branch isn't a trait of a college, so it doesn't count here. */
+export function leanScore(c: College, leanings: Leaning[], p: Profile): number {
+  const ls = leanings.filter((l) => !l.key.startsWith('branch:'));
+  if (!ls.length) return 0;
+  const t = traitsOf(c, marks(streamOf(p), streamPool(streamOf(p))));
+  return ls.reduce((n, l) => n + (t[dimOf(l.key)] === l.key ? l.score : 0), 0) / ls.reduce((n, l) => n + l.score, 0);
+}
+const matched = (c: College, leanings: Leaning[], p: Profile) => {
+  const t = traitsOf(c, marks(streamOf(p), streamPool(streamOf(p))));
+  return leanings.filter((l) => !l.key.startsWith('branch:') && t[dimOf(l.key)] === l.key);
+};
+
+/** The student's matches with leanings weighed in: same chance groups, same rules, a different order inside each. */
+export function leanSort(all: Prediction[], leanings: Leaning[], p: Profile): Prediction[] {
+  if (!leanings.length) return all;
+  const v = new Map(all.map((m) => [m, fitScore(p, m) + 30 * leanScore(m.college, leanings, p)]));
+  return [...all].sort((a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || Number(!!a.someCourse) - Number(!!b.someCourse) || v.get(b)! - v.get(a)!);
+}
+
+const LEAN_GROUP: Record<string, string> = { 'run:govt': 'govt', 'run:private': 'private', 'fee:low': 'budget', 'jobs:high': 'placements' };
+/** The no-score groups with the ones the student leans to first, and a new group for a state or kind that has none yet. */
+export function leanClusters(p: Profile, leanings: Leaning[]): Cluster[] {
+  const base = clusters(p);
+  if (!leanings.length) return base;
+  const stream = streamOf(p), pool = streamPool(stream), first: Cluster[] = [];
+  for (const l of leanings) {
+    const key = l.key === `state:${p.homeState}` ? 'home' : LEAN_GROUP[l.key];
+    const had = key && base.find((g) => g.key === key);
+    if (had) { first.push(had); continue; }
+    if (!/^(state|kind):/.test(l.key)) continue;
+    const v = l.key.slice(l.key.indexOf(':') + 1);
+    const colleges = pool.filter((c) => (l.key.startsWith('state:') ? c.state === v : c.kind === v)).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream));
+    if (colleges.length >= 2) first.push({ key: `lean:${l.key}`, title: l.key.startsWith('state:') ? `Top in ${v}` : KIND_NAME[v] ?? v, note: 'Because of what you saved, asked or looked at', colleges });
+  }
+  return [...first, ...base.filter((g) => !first.includes(g))];
+}
+
+export interface Pick { c: College; pred?: Prediction; why: string; /** Outside the student's leanings on purpose, so the row doesn't only repeat them. */ other?: true }
+/** Colleges the student hasn't dealt with yet that match what they lean to, best first, and one from outside it. */
+export function picksFor(s: AppState, sig: Signals, leanings: Leaning[], matches: Prediction[], max = 8): Pick[] {
+  const p = s.profile!, traits = leanings.filter((l) => !l.key.startsWith('branch:'));
+  if (!traits.length || (p.applications ?? []).some((a) => a.status === 'joined')) return [];
+  const stream = streamOf(p), seen = new Set([...s.shortlist, ...s.follows.colleges, ...(s.compare ?? []), ...(p.applications ?? []).map((a) => a.c), ...sig.opens.map((o) => o.c)]);
+  const notTaking = new Set(p.notTaking ?? []);
+  const ok = (c: College) => {
+    if (seen.has(c.id) || (p.budgetLakh && !(c.fee4yLakh != null && c.fee4yLakh <= p.budgetLakh))) return false;
+    const ex = examsForCollege(c.id);
+    return !ex.length || ex.some((e) => !notTaking.has(e));
+  };
+  const scored = hasAnyScore(p);
+  const list: { c: College; pred?: Prediction; fit: number }[] = scored
+    ? matches.filter((m) => ok(m.college) && !otherBranchOnly(p, m)).map((m) => ({ c: m.college, pred: m, fit: fitScore(p, m) + (m.chance === 'Reach' ? -10 : 0) }))
+    : streamPool(stream).filter(ok).map((c) => { const r = nirfSortKey(c.id, stream); return { c, fit: (r < 999 ? Math.max(0, 200 - r) / 4 : 0) + (c.salaryLpa != null ? Math.min(c.salaryLpa, 30) : 0) }; });
+  const v = list.map((x) => ({ ...x, m: matched(x.c, traits, p), v: x.fit + 60 * leanScore(x.c, traits, p) })).sort((a, b) => b.v - a.v);
+  const stateLean = traits.some((l) => l.key.startsWith('state:')), perState = new Map<string, number>(), out: Pick[] = [];
+  for (const x of v) {
+    if (out.length >= max - 1) break;
+    if (!x.m.length) continue;
+    const n = perState.get(x.c.state) ?? 0;
+    if (!stateLean && n >= 3) continue;
+    perState.set(x.c.state, n + 1);
+    out.push({ c: x.c, pred: x.pred, why: whyLine(x.m, p) });
+  }
+  if (out.length < 3) return [];
+  const other = v.filter((x) => !x.m.length).sort((a, b) => b.fit - a.fit)[0];
+  if (other) out.push({ c: other.c, pred: other.pred, why: 'Different from the rest, and worth a look', other: true });
+  return out;
+}
+const whyLine = (m: Leaning[], p: Profile) => {
+  const s = m.find((l) => l.key.startsWith('state:')), rest = m.filter((l) => l !== s).map((l) => ({ 'run:govt': 'Government', 'run:private': 'Private', 'fee:low': 'Lower fees', 'jobs:high': 'Strong placements' }[l.key] ?? (l.key.startsWith('kind:') ? l.key.slice(5) : shortTitle(l.key, p))));
+  return [...(s ? [`In ${s.key.slice(6)}`] : []), ...rest].slice(0, 3).join(' · ');
+};
+
+// ---- one question back -----------------------------------------------------------------------------------------------
+
+export type LeanAsk = { id: string; kind: 'exam'; exam: string; colleges: College[] } | { id: string; kind: 'branch'; branch: string; label: string };
+/** Something the student's taps show they may be missing: colleges they like that need an exam they haven't picked, or a
+ *  branch they keep naming but never set. Asked once, never assumed. */
+export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Leaning[], today: string): LeanAsk | null {
+  const p = s.profile!, rest = (id: string) => (sig.rest[id] ?? '') > today;
+  const weight = new Map<number, number>();
+  for (const e of ev) if (e.college != null) weight.set(e.college, (weight.get(e.college) ?? 0) + e.w);
+  const byExam = new Map<string, College[]>();
+  for (const [id, w] of [...weight].sort((a, b) => b[1] - a[1])) {
+    if (w < 2) continue;
+    const ex = examsForCollege(id).filter((e) => examsOf(streamOf(p)).includes(e));
+    // JEE Advanced comes after JEE Main, so it isn't a form a student can add now.
+    if (!ex.length || [...ex, ...((collegeExams as Record<string, string[]>)[id] ?? [])].some((e) => e in p.scores) || ex.includes('JEE Advanced')) continue;
+    for (const e of ex) if (!(p.notTaking ?? []).includes(e)) byExam.set(e, [...(byExam.get(e) ?? []), collegeById.get(id)!]);
+  }
+  const top = [...byExam].filter(([e, l]) => !rest(`exam:${e}`) && (l.length >= 2 || (weight.get(l[0].id) ?? 0) >= 5)).sort((a, b) => b[1].length - a[1].length)[0];
+  if (top) return { id: `exam:${top[0]}`, kind: 'exam', exam: top[0], colleges: top[1] };
+  const b = leanings.find((l) => l.key.startsWith('branch:'));
+  if (b && !p.branches.length && !rest(b.key)) return { id: b.key, kind: 'branch', branch: b.key.slice(7), label: branchName(streamOf(p), b.key.slice(7)) };
+  return null;
+}

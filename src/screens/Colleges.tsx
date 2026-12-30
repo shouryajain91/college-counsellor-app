@@ -11,7 +11,7 @@ import { examHomeState, shouldAskState } from '../lib/homeStates';
 import { firstBranch, otherBranchOnly } from '../lib/otherBranch';
 import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
 import { cutoffsByCollege, EXAM_INPUTS, STATES } from '../lib/data';
-import { fmtDate, fmtNum, placeOf } from '../lib/format';
+import { fmtDate, fmtNum, placeOf, sureTag, todayISO } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
 import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult } from '../lib/scores';
@@ -20,11 +20,17 @@ import { getListShown, getUi, setListShown, setUi } from '../lib/ui';
 import { ScoreSheet } from './ScoreSheet';
 import type { Chance, College, Profile } from '../lib/types';
 import { examsOf, streamOf, type Stream } from '../lib/streams';
-import { CHANCE_LABEL, CHANCE_MEANS, matches } from '../lib/why';
+import { CHANCE_LABEL, CHANCE_MEANS } from '../lib/why';
 import { NOUN, noCutoffYet, noMatchReason, streamPool } from '../lib/pool';
 import { admissionGuide, directColleges, modeShort, type DirectCollege } from '../lib/admission';
 import { fullName, matchesCollege, shortName } from '../lib/names';
-import { clusters, entryLine, placementsMatter } from '../lib/clusters';
+import { entryLine, placementsMatter } from '../lib/clusters';
+import { joinWords, leanClusters, shortTitle, type LeanAsk } from '../lib/affinity';
+import { useAffinity, type Affinity } from '../lib/useAffinity';
+import { noteSearch, restQuestion } from '../lib/signals';
+import { setExamStage } from '../lib/progress';
+import { readMessage } from '../lib/said';
+import { examTimeline } from '../lib/notify';
 import { isPlace, kmFrom, NEAR_KM, placePoints } from '../lib/geo';
 import { runByGovt, runPrivately } from '../lib/owner';
 export { NOUN, noMatchReason, streamPool };
@@ -95,7 +101,8 @@ function CollegeRow({ c, p, showChance, km, from, compact }: { c: College; p: Pr
 /** Ready-made groups for a student with no score yet: Top in their state, Around it, Best placements, Under their budget... */
 function Clusters({ onExplore }: { onExplore: () => void }) {
   const p = useStore((x) => x.profile)!;
-  const list = useMemo(() => clusters(p), [p]);
+  const { leanings } = useAffinity();
+  const list = useMemo(() => leanClusters(p, leanings), [p, leanings]);
   const nav = useNav();
   const stream = streamOf(p);
   if (!list.length) return <StreamTop stream={stream} onExplore={onExplore} />;
@@ -134,7 +141,8 @@ function Clusters({ onExplore }: { onExplore: () => void }) {
 function ClusterPage({ clusterKey }: { clusterKey: string }) {
   const p = useStore((x) => x.profile)!;
   const nav = useNav();
-  const g = useMemo(() => clusters(p).find((x) => x.key === clusterKey), [p, clusterKey]);
+  const { leanings } = useAffinity();
+  const g = useMemo(() => leanClusters(p, leanings).find((x) => x.key === clusterKey), [p, leanings, clusterKey]);
   const key = `cluster:${clusterKey}`;
   const [shown, setShownState] = useState(() => getListShown(key, 12));
   const setShown = (n: number) => { setShownState(n); setListShown(key, n); };
@@ -170,6 +178,67 @@ function StreamTop({ stream, onExplore }: { stream: string; onExplore: () => voi
   );
 }
 
+/** Colleges that match what the student has been saving, comparing and asking about, each with the reason, and one from
+ *  outside it. Empty until there is enough to go on (lib/affinity.ts), so a new student sees the page as it was. */
+export function LeanRow({ lean }: { lean: Affinity }) {
+  const nav = useNav();
+  const p = useStore((x) => x.profile)!;
+  if (!lean.picks.length) return null;
+  const likes = lean.leanings.filter((l) => !l.key.startsWith('branch:')).slice(0, 2).map((l) => shortTitle(l.key, p));
+  return (
+    <section className="bucket lean-row">
+      <div className="bucket-head">
+        <div className="bucket-title">
+          <h2><Sparkles size={16} className="lean-ic" />More you may like</h2>
+          <small>You seem to like {joinWords(likes)}.</small>
+        </div>
+        <button className="link small" onClick={() => nav.push({ name: 'noticed' })}>Not right?</button>
+      </div>
+      <CardRow id="foryou:lean" label="More you may like">
+        {lean.picks.map((x) => (
+          <RowSlide key={x.c.id}>
+            <div className={`lean-card${x.other ? ' lean-other' : ''}`}>
+              <span className="lean-why">{x.why}</span>
+              {x.pred ? <MatchCard compact pred={x.pred} /> : <CollegeRow compact c={x.c} p={null} showChance={false} />}
+            </div>
+          </RowSlide>
+        ))}
+      </CardRow>
+    </section>
+  );
+}
+
+/** One question their own taps raise: a college they like needs an exam that isn't on their list, or a branch they keep
+ *  naming. Answered here, so the student stays on this page. */
+function LeanAskCard({ ask }: { ask: LeanAsk }) {
+  const nav = useNav();
+  const later = (days: number) => restQuestion(ask.id, days);
+  if (ask.kind === 'branch') {
+    const set = () => { setState((x) => ({ ...x, profile: { ...x.profile!, branches: [ask.branch] } })); nav.toast(`Saved. Your lists now go by ${ask.label}`); };
+    return <LeanAskView title={`${ask.label} keeps coming up`} sub="Set it as your branch to see your chances for it, not just any seat." yes="Set it" onYes={set} onLater={() => later(30)} />;
+  }
+  const names = joinWords(ask.colleges.slice(0, 2).map(shortName)), one = ask.colleges.length === 1;
+  const next = examTimeline(ask.exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO());
+  const add = () => nav.toast(setExamStage(ask.exam, 'planning') === 'limit' ? `Added ${ask.exam}. Your free alerts are used up, so alerts for it are off.` : `Added ${ask.exam}. You will get its alerts.`);
+  return (
+    <LeanAskView title={`${names} ${one ? 'takes' : 'take'} ${ask.exam}`} sub={`It isn't on your exam list yet.${next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}`}
+      yes={`Add ${ask.exam}`} onYes={add} no="Not taking it" onNo={() => { setExamStage(ask.exam, 'not'); nav.toast(`Noted. We won't bring up ${ask.exam} again.`); }} onLater={() => later(14)} />
+  );
+}
+function LeanAskView({ title, sub, yes, onYes, no, onNo, onLater }: { title: string; sub: string; yes: string; onYes: () => void; no?: string; onNo?: () => void; onLater: () => void }) {
+  return (
+    <div className="es-later lean-ask" role="group" aria-label={title}>
+      <span className="es-next-ic"><Sparkles size={18} aria-hidden /></span>
+      <span className="es-later-text"><strong>{title}</strong><small>{sub}</small></span>
+      <span className="es-later-btns">
+        <button className="btn btn-primary btn-sm" onClick={onYes}>{yes}</button>
+        {no && <button className="btn btn-soft btn-sm" onClick={onNo}>{no}</button>}
+        <button className="link small" onClick={onLater}>Not now</button>
+      </span>
+    </div>
+  );
+}
+
 /** Why a score found no college: how far last year's seats went for each exam the student scored. */
 const list3 = (xs: string[]) => xs.join(', ').replace(/, ([^,]*)$/, ' and $1');
 
@@ -183,7 +252,7 @@ const FREE_LIMIT = 3;
 /** The student's matches, and the colleges where only a branch they didn't pick is within reach: marked, or left out
  *  when the student says so. */
 function useMatches(p: Profile) {
-  const every = useMemo(() => matches(p), [p]);
+  const { matches: every } = useAffinity();
   const other = useMemo(() => new Map(every.map((m) => [m.college.id, otherBranchOnly(p, m)] as const).filter(([, v]) => v)), [every, p]);
   const all = p.otherBranches === 'hide' ? every.filter((m) => !other.has(m.college.id)) : every;
   const free = useMemo(() => new Set(all.slice(0, FREE_LIMIT).map((m) => m.college.id)), [all]);
@@ -264,6 +333,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const p = s.profile!;
   const unlocked = canUse(s, 'predictor');
   const { all, other, free } = useMatches(p);
+  const lean = useAffinity();
   // A state's own exam picked outside the student's home state: ask whether they also count as a student there.
   const askState = Object.keys(p.scores).map((exam) => ({ exam, state: examHomeState(exam) })).find((x): x is { exam: string; state: string } => shouldAskState(p, x.state));
   const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
@@ -289,7 +359,8 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
             <br /><button className="link mt" onClick={() => setScoreFor([])}>Have an expected score? Add it</button>
           </div>
         )}
-        {out.length === 0 && <SharpenCard place="colleges" />}
+        {lean.ask ? <LeanAskCard ask={lean.ask} /> : out.length === 0 && <SharpenCard place="colleges" />}
+        <LeanRow lean={lean} />
         <Clusters onExplore={onExplore} />
         {sheet}
       </>
@@ -309,7 +380,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       </button>
       {anyExpected(p) && <p className="note">These use your expected score. Update it on result day for exact chances.</p>}
       {askState && <HomeStateAsk state={askState.state} via={askState.exam} exam />}
-      {!askState && <SharpenCard place="colleges" />}
+      {!askState && (lean.ask ? <LeanAskCard ask={lean.ask} /> : <SharpenCard place="colleges" />)}
       {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}
       {all.length === 0 && (
         <>
@@ -320,6 +391,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
           <Clusters onExplore={onExplore} />
         </>
       )}
+      {unlocked && <LeanRow lean={lean} />}
       {BUCKETS.map((b) => <Bucket key={b} chance={b} items={all.filter((m) => m.chance === b)} other={other} unlocked={unlocked} free={free} />)}
       {!unlocked && all.length > FREE_LIMIT && (
         <LockCard title={`${all.length - FREE_LIMIT} more colleges match you`} body="Premium shows every match with the reasons it fits, plus your chances on each college page." reason="predictor" />
@@ -414,6 +486,11 @@ function Explore({ exam: examFilter }: { exam?: string }) {
       if (!canUse(s, 'search')) { setBlocked(true); return; }
       lastKey.current = key;
       setBlocked(false);
+      // Kept only when the student allowed it, and only as the place, kind or college it names.
+      const said = q.trim() ? readMessage(q, stream) : { want: [], colleges: [] };
+      const t = [...said.want, ...(state ? [`state:${state}`] : []), ...(kind === 'Government' ? ['run:govt'] : kind === 'Private' ? ['run:private'] : kind !== 'All' ? [`kind:${kind}`] : []), ...(sort === 'fee' ? ['fee:low'] : sort === 'salary' ? ['jobs:high'] : [])];
+      if (said.colleges.length) noteSearch({ c: said.colleges[0] });
+      noteSearch({ t: [...new Set(t)] });
       setState((x) => consume(x, 'searches'));
     }, 900);
     return () => clearTimeout(t);

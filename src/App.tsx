@@ -29,6 +29,8 @@ import { Saved } from './screens/Saved';
 import { Similar } from './screens/Similar';
 import { Compare } from './screens/Compare';
 import { DomicileCheck } from './screens/DomicileCheck';
+import { Noticed } from './screens/Noticed';
+import { noteOpen } from './lib/signals';
 import { Choices } from './screens/Choices';
 import { PrepMock } from './screens/prep/PrepMock';
 import { showPrepTab } from './lib/prep/bank';
@@ -101,6 +103,7 @@ function render(s: Screen) {
     case 'prepImport': return staffOnly(PrepImport);
     case 'prepChapters': return <PrepChapters />;
     case 'domicile': return <DomicileCheck />;
+    case 'noticed': return <Noticed />;
   }
 }
 
@@ -247,6 +250,9 @@ export default function App() {
   useEffect(() => { if (hasProfile) setUi({ stack }); }, [stack, hasProfile]);
 
   const top = stack[stack.length - 1];
+  // Counted only when the student said yes to it (lib/signals.ts), and kept on the phone.
+  const opened = top.name === 'college' ? top.id : null;
+  useEffect(() => { if (opened != null) noteOpen(opened); }, [opened]);
   const rootTab = stack[0].name;
   const tip = stack.length === 1 && tips.includes(rootTab) ? TIP[rootTab as TabName] : undefined;
   const dropTip = (name: string) => { const left = tips.filter((t) => t !== name); if (left.length !== tips.length) { setTips(left); setUi({ tips: left }); } };
