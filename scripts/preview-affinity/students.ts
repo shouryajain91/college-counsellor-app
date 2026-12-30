@@ -15,6 +15,6 @@ export const STUDENTS: Student[] = [
   { key: 'zoya', pick: 'Zoya: UP, OBC, JEE Main rank 60,000, budget ₹8 lakh', did: 'Asked for low fees and government colleges on WhatsApp (number confirmed), said no to Rajasthan, saved HBTU',
     profile: { ...twin, name: 'Zoya', homeState: 'Uttar Pradesh', category: 'OBC', budgetLakh: 8, branches: ['Computer Science'], scores: { 'JEE Main': { status: 'taken', rank: 60000 } } }, list: [510], linked: true,
     server: [me('w1', 'government colleges with low fees batao', 5, 'whatsapp'), me('w2', 'not Rajasthan', 4, 'whatsapp'), me('w3', 'koi aur govt college with less fees?', 3, 'whatsapp')] },
-  { key: 'ishan', pick: 'Ishan: same answers, only opened pages', did: 'Saved nothing. Opened 5 Tamil Nadu and Kerala colleges with "count pages I open" on',
+  { key: 'ishan', pick: 'Ishan: same answers, only opened pages', did: 'Saved nothing. Opened five colleges in Tamil Nadu, with "count pages I open" on',
     profile: { ...twin, name: 'Ishan' }, opened: [49, 2269, 1223, 1216, 1222] },
 ];

@@ -1554,10 +1554,11 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 /* More you may like, and What we've noticed (lib/affinity.ts, 30 Dec). */
 .lean-row { padding: 14px 0 6px; margin-inline: -16px; background: linear-gradient(180deg, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(125deg, #e6f0fd 0%, #efeafe 52%, #e4f6ee 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(120, 130, 190, .1); }
 .lean-row > .bucket-head { padding-inline: 16px; }
+.lean-row > .card-row > .row-slide { min-width: 0; }
 .lean-row > .card-row { margin-inline: 0; padding-inline: 16px; }
 .lean-ic { color: var(--purple); flex-shrink: 0; }
-.lean-card { display: flex; flex-direction: column; height: 100%; }
-.lean-card > .card { flex: 1; width: 100%; border-top-left-radius: 0; border-top-right-radius: 0; margin: 0; }
+.lean-card { display: flex; flex-direction: column; height: 100%; width: 100%; min-width: 0; }
+.lean-card > .card { flex: 1; width: 100%; min-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; margin: 0; }
 .lean-why { font-size: 12px; font-weight: 700; line-height: 1.35; color: #fff; padding: 6px 12px; border-radius: var(--r) var(--r) 0 0; text-shadow: 0 1px 1px rgba(20, 20, 60, .18);
   background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(120deg, #2f6fb8 0%, #5b4bbf 100%); }
 .lean-other > .lean-why { background: linear-gradient(180deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(120deg, #137a5a 0%, #1b7f8c 100%); }

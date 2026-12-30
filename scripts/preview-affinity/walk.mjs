@@ -43,6 +43,8 @@ await Promise.all(['kabir', 'tara', 'neel', 'zoya', 'ishan'].map(async (key) => 
   await page.evaluate(() => document.fonts?.ready);
   const row = log[key] = { sub: await text('.lean-row .bucket-title small'), cards: await cards(), ask: await text('.lean-ask .es-later-text'), groups: await text('.bucket-title h2') };
   await shot('1-colleges'); await shot('1-colleges-full', true);
+  const over = await page.locator('.lean-row .row-slide').evaluateAll((l) => l.filter((x) => x.firstElementChild.scrollWidth > x.clientWidth + 1 || x.firstElementChild.getBoundingClientRect().width > x.getBoundingClientRect().width + 1).length);
+  if (over) bad(`${key}: ${over} cards wider than their place`);
   if (key === 'neel' ? row.cards.length : !row.cards.length) bad(`${key}: ${row.cards.length} cards in the row`);
   const nav = page.locator('.tabbar button');
   await nav.filter({ hasText: 'Home' }).click(); await shot('2-home', true);
