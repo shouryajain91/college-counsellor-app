@@ -30,11 +30,16 @@ const ICON: Record<RecKind, typeof Check> = { step: ClipboardList, outside: Exte
 const NEVER = 3650;
 type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answer'; rec: Rec; lines: string[]; ids?: number[] };
 
+/** A suggestion they tapped asks about its alerts on the page it opens, under the advice there. */
+let opening: Alert | null = null;
+const openingHere = (on: On): Step | null => (opening && opening.key === ('college' in on ? on.college : 'exam' in on ? on.exam : '') ? { t: 'offer', alert: opening } : null);
+
 export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void }
 export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel }: GuideProps) {
   const nav = useNav();
   const { s, sig, lean, u } = useKnown(), live = useLiveStatus();
-  const [step, setStep] = useKept<Step | null>('gd-step', null);
+  const [step, setStep] = useKept<Step | null>('gd-step', () => openingHere(on));
+  useEffect(() => { opening = null; }, []);
   const [done, setDone] = useKept<string[]>('gd-done', []);
   const [ids, setIds] = useKept<string[] | null>('gd-ids', null);
   const [note, setNote] = useKept<string | null>('gd-note', null);
@@ -65,7 +70,11 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
     const a = rec.act;
     start(rec);
     switch (a.t) {
-      case 'open': finish(rec, null); nav.push(a.screen); return;
+      case 'open': {
+        const own = rec.alert && (a.screen.name === 'college' ? a.screen.id === rec.alert.key : a.screen.name === 'exam' && a.screen.exam === rec.alert.key);
+        if (own) { setNote(null); renew([...done, rec.id]); opening = alertDue(rec.alert, getState(), sig.rest) ? rec.alert! : null; } else finish(rec, null);
+        nav.push(a.screen); return;
+      }
       case 'link': openExternal(a.url); if (rec.after) setStep({ t: 'back', rec }); else finish(rec, null); return;
       case 'panel': finish(rec, null); onPanel?.(a.panel); return;
       case 'addExam': setExamStage(a.exam, 'planning', undefined, true); finish(rec, `${a.exam} is on your plan now.`); return;
