@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Guide } from '../components/Guide';
 import { NavContext, type Nav } from '../components/ui';
 import { affinityNow } from '../lib/affinityNow';
-import { collegeById, data } from '../lib/data';
+import { admissionGuide } from '../lib/admission';
+import { collegeById, cutoffsByCollege, data } from '../lib/data';
 import { doorsInto, easiestWay } from '../lib/easiestWay';
 import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Ctx } from '../lib/guide';
 import { hear, understand } from '../lib/know';
@@ -125,5 +126,13 @@ describe('with no score, or no cutoff', () => {
     as({ ...none, likes: ['fee:low'] });
     const dear = data.colleges.find((c) => (c.fee4yLakh ?? 0) > 15 && c.feeConf !== 'estimate')!;
     expect(collegeGuide(dear, ctx()).verdict!.head).toMatch(/except on fees|may not suit you/);
+  });
+  it('leads with what is good about a college that publishes no cutoff, and how it picks students', () => {
+    as(none);
+    const bare = data.colleges.filter((c) => admissionGuide(c.id) && !(cutoffsByCollege.get(c.id) ?? []).some((r) => !r.e));
+    const said = bare.map((c) => collegeGuide(c, ctx()).verdict!);
+    expect(said.length).toBeGreaterThan(3);
+    for (const v of said) expect(v.head + v.line).not.toMatch(/undefined|NaN|null/);
+    expect(said.filter((v) => /(^|[.] )(Picks|Several|Mostly) /.test(v.line)).length).toBeGreaterThan(said.length / 2);
   });
 });
