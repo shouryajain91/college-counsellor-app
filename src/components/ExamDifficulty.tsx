@@ -62,8 +62,8 @@ export function ExamDifficulty({ exam, stream, branches, category, onExam }: { e
       )}
       {(near.easier || near.harder) && (
         <div className="xd-near">
-          {near.harder && <button className="chip has-sub" onClick={() => onExam(near.harder!)}>{near.harder}<small>A step harder</small></button>}
-          {near.easier && <button className="chip has-sub" onClick={() => onExam(near.easier!)}>{near.easier}<small>A step easier</small></button>}
+          {near.harder && <button className="chip has-sub" onClick={() => onExam(near.harder!)}>{near.harder}<small>Harder than this</small></button>}
+          {near.easier && <button className="chip has-sub" onClick={() => onExam(near.easier!)}>{near.easier}<small>Easier than this</small></button>}
         </div>
       )}
       <small className="xd-note">
