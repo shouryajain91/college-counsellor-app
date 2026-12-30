@@ -17,4 +17,4 @@ jobs:
           P
           (cd site && python3 -m http.server 8080 >/dev/null 2>&1 &) ; sleep 1
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=15000 --window-size=412,900 --dump-dom http://localhost:8080/ > dom.html
-          grep -o 'What I would tell you</small><h2>[^<]*' dom.html
+          grep -o 'aria-label="What I would tell you"' dom.html && grep -c 'ca-fold shut' dom.html
