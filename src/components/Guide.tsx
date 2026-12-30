@@ -96,7 +96,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
   const choose = (rec: Rec, a: string) => {
     const x = rec.act;
     start(rec);
-    if (x.t === 'topic') { const said = answerQuestion(x.q, a); if (x.q.topic === 'school' && a === 'no') { finish(rec, said); nav.push({ name: 'domicile' }); return; } finish(rec, said); }
+    if (x.t === 'topic') { let said = answerQuestion(x.q, a); if (c && a !== 'unsure' && x.q.topic !== 'score') said = 'Thanks. I looked at this college again with that in mind.'; if (x.q.topic === 'school' && a === 'no') { finish(rec, said); nav.push({ name: 'domicile' }); return; } finish(rec, said); }
     if (x.t === 'hereAsk') finish(rec, answerHere(x.q, a));
     if (x.t === 'first') { if (a === 'unsure') restQuestion('rec:first', 30); else hear({ t: 'first', a }); finish(rec, a === 'college' ? 'Got it. I will look for a way into the college first.' : a === 'branch' ? 'Got it. I will put your course first when I suggest colleges.' : "That's fine. I will show you both."); }
     if (x.t === 'status') { if (a) { saveApplication(x.id, { status: a as AppStatus }); finish(rec, a === 'offer' ? 'That is wonderful news. Well done!' : a === 'rejected' ? "I'm sorry. Let's look at what is still open for you." : 'Thanks. I have noted it.'); } else { restQuestion(`rec:${rec.id}`, 14); finish(rec, "Okay. I'll ask again in two weeks."); } }

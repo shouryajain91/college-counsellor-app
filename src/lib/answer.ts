@@ -37,6 +37,7 @@ export function answerQuestion(q: Question, a: string): string {
     // A broad answer given now replaces a number typed before.
     if (q.topic === 'budget') { edit(({ budgetLakh: _, ...p }) => p); hear({ t: 'budget', a }); }
     if (q.topic === 'place') { hear({ t: 'place', a }); const home = getState().profile!.homeState; if (home) setLike(`state:${home}`, a === 'home'); }
+    if (q.topic === 'matters') setLike(a, true);
     if (q.topic === 'goal') edit((p) => ({ ...p, goals: [a] }));
     if (q.topic === 'branch') edit((p) => ({ ...p, branches: [a] }));
     if (q.topic === 'school') hear({ t: 'school', a });

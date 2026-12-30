@@ -31,7 +31,7 @@ export function doorsInto(p: Profile, id: number, accepted: string[] = [], today
     });
 }
 
-const share = (x: number) => { const v = x * 100; return v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 2) / 2 : Math.round(v * 10) / 10 || 0.1; };
+export const share = (x: number) => { const v = x * 100; return v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 2) / 2 : Math.round(v * 10) / 10 || 0.1; };
 const up = (s: string) => s[0].toUpperCase() + s.slice(1);
 const seatWord = (x: Place) => (x.label ? `its last ${x.label} seat` : 'a typical seat');
 

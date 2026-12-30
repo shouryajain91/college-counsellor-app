@@ -79,8 +79,7 @@ const walk = (name, f) => walks.push(f().catch((e) => check(`${name} ran to its 
 walk('Back and links', async () => { // 1 and 2
   const { ctx, page, y, title, wait, back, tab, scroll, shot } = await phone();
   await tab('Exams');
-  const left = await scroll(500);
-  const row = page.locator('.exam-row').nth(9); const examName = (await row.locator('strong').last().innerText());
+  await scroll(500); const row = page.locator('.exam-row').nth(9); await row.scrollIntoViewIfNeeded(); await wait(200); const left = await y(); const examName = (await row.locator('strong').last().innerText());
   await row.click(); await wait();
   check('an exam opens at its top', (await y()) === 0, await y());
   check('the exam page has an Ask button', await page.locator('.ef-bottom button').count() === 1);

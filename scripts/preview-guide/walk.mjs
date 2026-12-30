@@ -5,7 +5,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 const [file, out] = process.argv.slice(2);
 const browser = await chromium.launch(), errors = [], log = {}, bad = (m) => errors.push(m);
-await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev'].map(async (key) => {
+await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'riya', 'omar', 'tara'].map(async (key) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const page = await ctx.newPage(); page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => bad(`${key}: ${e}`));

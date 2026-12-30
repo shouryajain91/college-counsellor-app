@@ -99,3 +99,26 @@ describe('on the page', () => {
     setAffinityOff(true); expect(screen(el)).toBe('');
   });
 });
+
+describe('with no score, or no cutoff', () => {
+  const none = { scores: {} as Profile['scores'], branches: [] };
+  it('asks what matters first when nothing is told, on a college and on Home', () => {
+    as(none); const c = dtu() ?? data.colleges[0];
+    for (const g of [collegeGuide(c, ctx()), homeGuide(ctx())]) {
+      const q = g.recs.find((r) => r.id === 'pref:matters');
+      expect(q?.choices?.length).toBeGreaterThan(3); expect(q!.w).toBeGreaterThanOrEqual(90);
+    }
+  });
+  it('then judges the college by it, and stops asking the same thing', () => {
+    as({ ...none, likes: ['run:govt'] });
+    const govt = data.colleges.find((c) => c.kind === 'NIT') ?? data.colleges.find((c) => c.kind === 'IIT')!, priv = data.colleges.find((c) => c.ownership === 'Private' && c.kind === 'Private');
+    expect(collegeGuide(govt, ctx()).verdict!.head).toMatch(/fits what you told me|looks right for you/);
+    if (priv) expect(collegeGuide(priv, ctx()).verdict!.line).toMatch(/private, and you prefer government/);
+    expect(collegeGuide(govt, ctx()).recs.some((r) => r.id === 'pref:matters')).toBe(false);
+  });
+  it('suggests other colleges by what they are better in, without a rank', () => {
+    as({ ...none, likes: ['fee:low'] });
+    const near = data.colleges.slice(0, 80).flatMap((c) => collegeGuide(c, ctx()).recs.filter((r) => r.id.startsWith('see:')));
+    expect(near.length).toBeGreaterThan(5); for (const r of near) expect(r.why).toMatch(/^It .+[.]$/);
+  });
+});

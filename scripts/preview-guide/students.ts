@@ -12,4 +12,7 @@ export const STUDENTS: Student[] = [
   { key: 'arjun', pick: 'Arjun: got a seat at NIT Trichy', did: 'Deciding before the admission fee', college: 49, profile: { ...base, name: 'Arjun', homeState: 'Tamil Nadu', branches: ['Mechanical'], scores: { 'JEE Main': { status: 'taken', rank: 9000 } }, applications: [app(49, 'offer')] }, list: [49] },
   { key: 'meera', pick: 'Meera: Rajasthan, NEET', did: 'On a medical college with no score yet', college: 8014, profile: { ...base, name: 'Meera', stream: 'Medical', homeState: 'Rajasthan', scores: exams('NEET UG') } },
   { key: 'dev', pick: 'Dev: Maharashtra, CLAT', did: 'On NLSIU Bangalore', college: 3022, profile: { ...base, name: 'Dev', stream: 'Law', homeState: 'Maharashtra', scores: exams('CLAT') } },
+  { key: 'riya', pick: 'Riya: class 11, nothing told yet, no cutoff', did: 'On Plaksha, which publishes no cutoff', college: 2272, profile: { ...base, name: 'Riya', classLevel: '11', homeState: 'Punjab', scores: {} } },
+  { key: 'omar', pick: 'Omar: wants low fees and jobs, no score', did: 'On KIIT, which picks by its own test', college: 2331, profile: { ...base, name: 'Omar', homeState: 'West Bengal', likes: ['fee:low', 'jobs:high'] } },
+  { key: 'tara', pick: 'Tara: design, no exam, no cutoff', did: 'On an NID with no exam picked', college: 2646, profile: { ...base, name: 'Tara', stream: 'Design', homeState: 'Delhi', scores: {} } },
 ];

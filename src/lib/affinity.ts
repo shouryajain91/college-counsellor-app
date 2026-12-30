@@ -114,6 +114,8 @@ function traitsOf(c: College, m: Marks): Record<string, string | null> {
     study: nirfSortKey(c.id, m.stream) <= 60 ? 'study:high' : null,
   };
 }
+/** The fee the cheapest third stay under, and the pay the best quarter reach, in this stream. */
+export const streamMarks = (stream: Stream) => marks(stream, streamPool(stream));
 export const affinityTraits = (c: College, p: Profile) => traitsOf(c, marks(streamOf(p), streamPool(streamOf(p))));
 const dimOf = (k: string) => k.split(':')[0];
 
