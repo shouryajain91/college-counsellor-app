@@ -158,8 +158,8 @@ describe('what worries them', () => {
     const c = [...data.colleges].filter((x) => x.fee4yLakh != null && x.feeConf !== 'estimate').sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[3];
     as({ heard: [said('still', 'fees', c.id)] }); const x = ctx(), p = getState().profile!, alt = insteadFor('fees', p, c, x.u, x.matches);
     expect(alt!.c.fee4yLakh!).toBeLessThan(c.fee4yLakh!);
-    expect(collegeGuide(alt!.c, x).verdict!.you).toMatch(/^Fees were on your mind\. This one costs about .* less than /);
-    const home = homeGuide(x); expect(home.say).toMatch(/You had fees on your mind at /); expect(home.recs.find((r) => r.id.startsWith('again:'))!.w).toBeGreaterThan(80);
+    expect(collegeGuide(alt!.c, x).verdict!.you).toMatch(/^Fees were on your mind\. This one costs about .*less than /);
+    const home = homeGuide(x); expect(home.say).toMatch(/You asked me about the fees at /); expect(home.recs.find((r) => r.id.startsWith('again:'))!.w).toBeGreaterThan(80);
     as(); expect(homeGuide(ctx()).say).toMatch(/only just met/);
   });
 });

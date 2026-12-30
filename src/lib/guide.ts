@@ -19,7 +19,7 @@ import { admissionGuide, modeShort } from './admission';
 import { placesOf } from './collegeVersus';
 import { readFit, toldCount } from './fit';
 import { prefChoices } from './prefs';
-import { insteadFor, minded, talkedAbout, worriesOf, worryChoices, WORRY_WORD } from './worry';
+import { insteadFor, minded, talkedAbout, worriesOf, worryAt, worryChoices } from './worry';
 import { starterFor } from './starter';
 import { exampleColleges, examTileLine } from './examInfo';
 import { collegeById, cutoffsByCollege, examByName, routeByName } from './data';
@@ -241,7 +241,7 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   /** What to aim for, for their branch or a typical seat, as a share of everyone who sits the exam. */
   function aimLine(): string {
     const x = way && placesOf(p, id).find((q) => q.exam === way.best.exam);
-    return x ? `${x.label ? `For ${x.label} here` : 'For a typical seat here'}, aim for about the top ${share(x.share)}% in ${x.exam}.` : '';
+    return x && x.exam !== 'MET' && x.share <= 0.5 ? `${x.label ? `For ${x.label} here` : 'For a typical seat here'}, aim for about the top ${share(x.share)}% in ${x.exam}.` : '';
   }
   function howIn(): string {
     const g = admissionGuide(id);
@@ -303,7 +303,7 @@ export function homeGuide(ctx: Ctx): Guidance {
   recs.push({ id: 'q:exams', kind: 'question', w: 37, title: 'Which exams should I take?', why: '', cta: 'Tell me', act: { t: 'answer', text: 'Which exams should I take?' } });
   // What still worries them somewhere is taken up again here, with a college that is better on just that.
   const open = worriesOf(p).find((w) => w.a === 'still'), at = open && collegeById.get(open.cid), alt = at && insteadFor(open.kind, p, at, u, ctx.matches);
-  if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You were worried about ${WORRY_WORD[open.kind]} at ${shortName(at)}. ${alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
+  if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You were worried about ${worryAt(open.kind, shortName(at))}. ${open.kind === 'fees' ? alt.why.replace(/, against .*/, '.') : alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
   return { verdict: null, way: null, recs, say: knownSoFar(p, u) };
 }
 /** The step for a college found because of a worry. */
@@ -312,7 +312,7 @@ export const lookAt = (c: College, why: string): Rec => ({ id: `see:${c.id}`, ki
 function knownSoFar(p: Profile, u: Understanding): string {
   const known = [u.place, u.budget, u.goal, u.kind, u.branch].filter((k) => k.line && k.conf >= 0.3).sort((a, b) => b.conf - a.conf).slice(0, 2).map((k) => `${k.line!.replace(/^After college: (.+)$/, 'You want $1 after college')}.`);
   const w = worriesOf(p)[0], at = w && collegeById.get(w.cid);
-  if (at) known.splice(1, 1, `You had ${WORRY_WORD[w.kind]} on your mind at ${shortName(at)}.`);
+  if (at) known.splice(1, 1, `You asked me about ${worryAt(w.kind, shortName(at))}.`);
   return known.length ? known.join(' ') : 'We have only just met, so my advice is general for now. Each thing you tell me makes it more yours.';
 }
 /** Why it is on their Home: what it has of what they asked for, else how they get in. */

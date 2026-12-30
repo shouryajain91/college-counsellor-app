@@ -44,7 +44,7 @@ export function readFit(p: Profile, c: College, u: Understanding, trust?: Trust)
   else if (p.likes?.includes('fee:low') && t.fee === 'fee:low') good.push('the fees are on the lower side');
   else if (w.cheap && fee != null && m.fee && fee > 1.6 * m.fee) off.push({ word: 'fees', say: `it costs about ${feeWords(Math.round(fee * 10) / 10)}, and you want lower fees` });
   if (tooFar(c, p)) off.push({ word: 'place', say: `it is in ${c.state}, further than you want to go` });
-  else if (p.likes?.includes(`state:${c.state}`) || (w.home && homes.includes(c.state))) good.push(`you would stay in ${c.state}`);
+  else if (p.likes?.includes(`state:${c.state}`) || (w.home && homes.includes(c.state))) good.push(homes.includes(c.state) ? `you would stay in ${c.state}` : `it is in ${c.state} as you wanted`);
   else if (u.scope === 'near' && nearbyStates(homes).includes(c.state)) good.push(`${c.state} is close to home`);
   if (w.govt) { if (govt) good.push('it is a government college'); else if (runPrivately(c)) off.push({ word: 'type', say: 'it is private, and you prefer government colleges' }); }
   if (c.kind && p.likes?.includes(`kind:${c.kind}`)) good.push(`it is one of the ${kindName(c.kind) ?? c.kind}`);

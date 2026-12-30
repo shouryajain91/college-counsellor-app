@@ -27,8 +27,8 @@ export interface Worried { kind: WorryKind; cid: number; /** 'ok': the answer se
 const LABEL: Record<WorryKind, string> = { fees: 'The fees', in: 'Will I get in?', far: 'Far from home', jobs: 'Jobs after it', trust: 'Is it a good college?', family: 'My family is unsure' };
 /** For "I'll keep ... in mind". */
 export const WORRY_WORD: Record<WorryKind, string> = { fees: 'fees', in: 'your chances', far: 'the distance from home', jobs: 'jobs after college', trust: 'how good a college is', family: 'what your family thinks' };
-const SAID: Record<WorryKind, string> = { fees: 'the fees', in: 'getting in', far: 'being far from home', jobs: 'jobs after it', trust: 'whether it is a good college', family: 'what my family will say' };
-export const worrySaid = (k: WorryKind, name: string) => `I am worried about ${SAID[k]} at ${name}.`;
+/** The worry at a college, for the middle of a line: "the fees at DTU". */
+export const worryAt = (k: WorryKind, name: string, mine = false) => ({ fees: `the fees at ${name}`, in: `getting into ${name}`, far: `${name} being far from home`, jobs: `jobs after ${name}`, trust: `how good ${name} is`, family: `what ${mine ? 'my' : 'your'} family will say about ${name}` })[k];
 
 /** Newest first. */
 export const worriesOf = (p: Profile): Worried[] => (p.heard ?? []).filter((h) => h.t === 'worry' && h.s && h.s !== 'none' && h.x != null).map((h) => ({ kind: h.s as WorryKind, cid: h.x!, a: h.a })).reverse();
@@ -58,7 +58,7 @@ export function ease(k: WorryKind, p: Profile, c: College, x: EaseWith): Eased {
   const name = shortName(c), stream = streamOf(p), homes = homeStates(p), m = streamMarks(stream), facts = collegeFacts(c.id, stream), years = c.feeYears ?? 4, fee = c.fee4yLakh, pay = placementsMatter(stream) ? c.salaryLpa : null;
   const hostel = x.trust?.hostel.length ? Math.min(...x.trust.hostel.map((h) => h.total)) : facts?.hostel ?? null, hostelLine = hostel ? `Hostel is about ${lac(hostel / 1e5)} a year.` : '';
   if (k === 'fees') {
-    const r = fee && pay ? fee / pay : null, cap = x.u.fees.cap ? x.u.fees.ok : undefined, over = cap != null && fee != null && fee > cap * 1.05, ok = !over && (r != null ? r <= 1.8 : !!m.fee && fee != null && fee <= m.fee);
+    const r = fee && pay ? fee / pay : null, cap = x.u.fees.cap ? x.u.fees.ok : undefined, over = cap != null && fee != null && fee > cap * 1.05, ok = !over && (r != null ? r <= 1.8 : fee != null && (fee < 6 || (!!m.fee && fee <= 2 * m.fee)));
     return { ok, head: ok ? 'I think these fees are fair' : 'You are right to think about the fees', next: ['income', 'aid:'], lines: [
       fee != null ? `The whole course costs about ${lac(fee)}${firm(c) == null ? ', by my estimate' : ''}, or ${lac(fee / years)} a year over ${fmtYears(years)} years.` : 'I do not have its fees yet.',
       r != null ? (r <= 1.8 ? `The middle graduate earns about ${lac(pay!)} a year, so the fees come back quickly.` : `The middle graduate earns about ${lac(pay!)} a year, so it takes about ${fmtNum(Math.max(2, Math.round(r)))} years of full pay to earn it back.`) : '',
@@ -80,7 +80,7 @@ export function ease(k: WorryKind, p: Profile, c: College, x: EaseWith): Eased {
   }
   if (k === 'jobs') {
     const good = !!pay && !!m.pay && pay >= m.pay, low = !!pay && !!m.pay && pay < 0.55 * m.pay, pct = c.placementPct != null && c.placementPct <= 100 ? Math.round(c.placementPct) : null;
-    return { ok: !low, head: good ? 'Jobs are a strong point here' : low ? 'This is a fair worry' : 'Jobs here are about what I would expect', next: ['save:'], lines: [
+    return { ok: !!pay && !low, head: !pay ? 'I cannot answer this one well yet' : good ? 'Jobs are a strong point here' : low ? 'This is a fair worry' : 'Jobs here are about what I would expect', next: ['save:'], lines: [
       pay ? `The middle graduate earns about ${lac(pay)} a year${good ? ', more than at three out of four colleges I have figures for' : low ? ', which is on the lower side' : ''}.` : 'I do not have pay figures for it.', pct != null ? `About ${pct}% of the students who sat for placements got a job.` : '',
       good ? '' : 'Ask the college how many in your course tried last year, and how many got one.'].filter(Boolean) };
   }
@@ -101,7 +101,7 @@ export function insteadFor(k: WorryKind, p: Profile, c: College, u: Understandin
   // With no score "easier" has to be in the reason itself, or it would not answer the worry.
   const hit = k === 'in' && !own ? all.find((x) => /easier/.test(x.why)) : all[0];
   if (!hit) return null;
-  return { c: hit.c, why: k === 'far' ? `It is in ${hit.c.state}, ${homes.includes(hit.c.state) ? 'your own state' : 'close to home'}.` : k === 'fees' ? `It costs about ${lac(firm(hit.c)!)}, against ${lac(fee!)} here.` : hit.why };
+  return { c: hit.c, why: k === 'far' ? `It is in ${hit.c.state}, ${homes.includes(hit.c.state) ? 'your own state' : 'close to home'}.` : k === 'fees' ? `It costs about ${lac(firm(hit.c)!)}, against ${lac(fee!)} at ${shortName(c)}.` : hit.why };
 }
 
 /** On the next college: what they were worried about before, held against this one. */
@@ -110,7 +110,9 @@ export function minded(p: Profile, c: College): { kind: WorryKind; say: string }
   for (const w of worriesOf(p)) {
     if (w.cid === c.id) continue;
     const other = collegeById.get(w.cid), fee = firm(c), was = other && firm(other);
-    if (w.kind === 'fees' && fee != null) { const d = was != null ? Math.round(was - fee) : 0; return { kind: 'fees', say: `Fees were on your mind. This one costs about ${lac(fee)}${other && Math.abs(d) >= 1 ? `, ₹${fmtNum(Math.abs(d))} lakh ${d > 0 ? 'less' : 'more'} than ${shortName(other)}` : ''}.` }; }
+    if (w.kind === 'fees' && fee != null) { // In words, because the college page may show a newer fee than the lists.
+      const r = was ? fee / was : 1, than = r <= 0.6 ? 'much less than' : r <= 0.9 ? 'less than' : r >= 1.6 ? 'much more than' : r >= 1.1 ? 'more than' : '', name = other && (shortName(other).length > 30 ? 'the last one' : shortName(other));
+      return { kind: 'fees', say: `Fees were on your mind. This one costs about ${lac(fee)}${than && name ? `, ${than} ${name}` : ''}.` }; }
     if (w.kind === 'far' && c.state && homes.length) return { kind: 'far', say: `You did not want to be far from home. This one is in ${homes.includes(c.state) ? 'your own state' : nearbyStates(homes).includes(c.state) ? `${c.state}, next to ${homes[0]}` : `${c.state}, so think about that first`}.` };
     if (w.kind === 'jobs' && placementsMatter(stream) && c.salaryLpa != null) return { kind: 'jobs', say: `You asked about jobs before. The middle graduate here earns about ${lac(c.salaryLpa)} a year.` };
     if (w.kind === 'trust' && nirfOf(c.id, stream)) return { kind: 'trust', say: `You wanted to be sure a college is good. This one is ${nirfOf(c.id, stream)!.badge}.` };

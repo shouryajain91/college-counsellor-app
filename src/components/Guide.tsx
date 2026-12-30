@@ -16,7 +16,7 @@ import { useLiveStatus } from '../lib/live';
 import { fullName, shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
-import { ease, easeExam, examDoubts, insteadFor, worrySaid, WORRY_WORD, type Eased, type WorryKind } from '../lib/worry';
+import { ease, easeExam, examDoubts, insteadFor, worryAt, WORRY_WORD, type Eased, type WorryKind } from '../lib/worry';
 import { saveApplication, setExamStage } from '../lib/progress';
 import { hasNumber } from '../lib/scores';
 import { restQuestion } from '../lib/signals';
@@ -113,7 +113,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
       hear({ t: 'worry', s: a, x: c.id, a: a === 'none' ? 'ok' : 'asked' });
       if (a === 'none') { onward(rec, "Good. Then let's take the next step."); return; }
       const say = ease(a as WorryKind, s.profile!, c, { u, trust, schemes, ...g.tips });
-      toChat(worrySaid(a as WorryKind, shortName(c)), [`${say.head}.`, ...say.lines]);
+      toChat(`I am worried about ${worryAt(a as WorryKind, shortName(c), true)}.`, [`${say.head}.`, ...say.lines]);
       setStep({ t: 'eased', rec, k: a, say }); return;
     }
     if (rec.act.t === 'doubt') {
@@ -142,7 +142,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
     if (k === 'far') hear({ t: 'more', a: 'no', s: c.state });
     const other = insteadFor(k, getState().profile!, c, u, lean.matches);
     setIds(null); setDone([...done, x.rec.id]); setNote(`I understand. I'll keep ${WORRY_WORD[k]} in mind with every college I show you.`);
-    setStep({ t: 'do', rec: other ? lookAt(other.c, other.why) : { id: `talk-on:${c.id}`, kind: 'question', w: 0, title: "Let's talk it through", why: 'Tell me a little more, and we can work out what would settle it.', cta: 'Open the chat', act: { t: 'chat', text: `I am still worried about ${WORRY_WORD[k]} at ${shortName(c)}. What should I do?` } } });
+    setStep({ t: 'do', rec: other ? lookAt(other.c, other.why) : { id: `talk-on:${c.id}`, kind: 'question', w: 0, title: "Let's talk it through", why: 'Tell me a little more, and we can work out what would settle it.', cta: 'Open the chat', act: { t: 'chat', text: `I am still worried about ${worryAt(k, shortName(c), true)}. What should I do?` } } });
   };
   const choose = (rec: Rec, a: string) => {
     const x = rec.act;
@@ -225,10 +225,10 @@ function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; 
 
 /** The advice: one line and one reason. The rest, and every exam that gets them in, opens on a tap. */
 function Verdict({ head, line, you, way, onExam }: { head: string; line: string; you?: string; way: EasiestWay | null; onExam: (e: string) => void }) {
-  const [all, setAll] = useKept('gd-all', false), [first, rest] = splitLine(line), n = way ? way.others.length + 1 : 0;
+  const [all, setAll] = useKept('gd-all', false), [first, rest] = you ? [you, line] : splitLine(line), n = way ? way.others.length + 1 : 0;
   return (
     <div className="gd-top">
-      <h2>{head}</h2>{you && <p className="gd-you">{you}</p>}<p>{first}</p>
+      <h2>{head}</h2><p className={you ? 'gd-you' : undefined}>{first}</p>
       {all && rest && <p>{rest}</p>}
       {all && n > 1 && <Way way={way!} said={head === way!.head} onExam={onExam} />}
       {(rest || n > 1) && !all && <button className="gd-more" onClick={() => setAll(true)}>{n > 1 ? `See the ${n} exams that get you in` : 'Tell me more'} <ChevronDown size={15} /></button>}

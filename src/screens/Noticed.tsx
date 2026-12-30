@@ -9,7 +9,7 @@ import { shortTitle } from '../lib/affinity';
 import { answerQuestion } from '../lib/answer';
 import { collegeById } from '../lib/data';
 import { shortName } from '../lib/names';
-import { worriesOf, WORRY_WORD } from '../lib/worry';
+import { worriesOf, worryAt } from '../lib/worry';
 import { FAIR, forgetTopic, questionOn, sureWord, SURE, type Topic } from '../lib/know';
 import { forgetChats, meAfterAll, notMe, setAffinityOff } from '../lib/signals';
 import { setState, useStore } from '../lib/store';
@@ -69,7 +69,7 @@ export function Noticed() {
             <div className="lean-list">
               {worries.map((w) => { const c = collegeById.get(w.cid)!; return (
                 <div className="lean-item kn-item" key={`${w.kind}${w.cid}`}>
-                  <div className="lean-top"><strong>{cap(WORRY_WORD[w.kind])} at {shortName(c)}</strong><span className={`lean-much${w.a === 'ok' ? ' on' : ''}`}>{w.a === 'ok' ? 'Settled' : 'Still open'}</span></div>
+                  <div className="lean-top"><strong>{cap(worryAt(w.kind, shortName(c)))}</strong><span className={`lean-much${w.a === 'ok' ? ' on' : ''}`}>{w.a === 'ok' ? 'Settled' : 'Still open'}</span></div>
                   <button className="link small" onClick={() => { setState((x) => ({ ...x, profile: { ...x.profile!, heard: (x.profile!.heard ?? []).filter((h) => !(h.t === 'worry' && h.s === w.kind && h.x === w.cid)) } })); nav.toast('Okay, I have cleared that'); }}>Forget this</button>
                 </div>
               ); })}
