@@ -78,7 +78,7 @@ describe('chat screen', () => {
   test('the WhatsApp check is offered, with the reason, only when the server can do it', () => {
     setState(() => ({ ...base(), chatLinked: false, chatCanLink: true }));
     let html = screen(createElement(Chat, {}));
-    expect(html).toContain('there is no code');
+    expect(html).toContain('You do it once');
     expect(html).toContain('Verify on WhatsApp');
     setState(() => ({ ...base(), chatLinked: false, chatCanLink: false }));
     html = screen(createElement(Chat, {}));
