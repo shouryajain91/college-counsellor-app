@@ -24,6 +24,7 @@ import { runByGovt, runPrivately } from './owner';
 import { streamPool } from './pool';
 import { examHomeState } from './homeStates';
 import { nearbyStates } from './nearby';
+import { formOpen } from './worth';
 import { CHANCE_ORDER, hasAnyScore, homeStates, type Prediction } from './predict';
 import { shortName } from './names';
 import { readMessage } from './said';
@@ -234,7 +235,7 @@ function because(k: string, about: string, said: Evidence[], from: number[], sou
 // ---- what the lists do with it ---------------------------------------------------------------------------------------
 
 /** How well a college matches the leanings, 0 to 1. A branch isn't a trait of a college, so it doesn't count here. */
-function matcher(leanings: Leaning[], p: Profile) {
+export function matcher(leanings: Leaning[], p: Profile) {
   const ls = leanings.filter((l) => !l.key.startsWith('branch:')), sum = ls.reduce((n, l) => n + l.score, 0), m = marks(streamOf(p), streamPool(streamOf(p)));
   return (c: College) => { const t = traitsOf(c, m), hit = ls.filter((l) => t[dimOf(l.key)] === l.key); return { hit, score: sum ? hit.reduce((n, l) => n + l.score, 0) / sum : 0 }; };
 }
@@ -284,7 +285,7 @@ export function tooFar(c: College, p: Profile): boolean {
   return [...(p.heard ?? [])].reverse().find((h) => h.t === 'more' && h.s === c.state)?.a === 'best' && nirfSortKey(c.id, streamOf(p)) > 60;
 }
 
-export interface Pick { c: College; pred?: Prediction; why: string; /** Outside the student's leanings on purpose, so the row doesn't only repeat them. */ other?: true }
+export interface Pick { c: College; pred?: Prediction; why: string; /** Outside the student's leanings on purpose, so the row doesn't only repeat them. */ other?: true; /** The exam it needs, which they haven't picked. */ needs?: string }
 /** Colleges the student hasn't dealt with yet that match what they lean to, best first, and one from outside it. */
 export function picksFor(s: AppState, leanings: Leaning[], matches: Prediction[], no = new Set<string>(), max = 8): Pick[] {
   const p = s.profile!, traits = leanings.filter((l) => !l.key.startsWith('branch:'));
@@ -336,7 +337,7 @@ export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Lea
     const ex = examsForCollege(id).filter((e) => examsOf(streamOf(p)).includes(e));
     // JEE Advanced comes after JEE Main, so it isn't a form a student can add now.
     if (!ex.length || [...ex, ...((collegeExams as Record<string, string[]>)[id] ?? [])].some((e) => e in p.scores) || ex.includes('JEE Advanced')) continue;
-    for (const e of ex) if (!(p.notTaking ?? []).includes(e) && (!examHomeState(e) || homeStates(p).includes(examHomeState(e)!))) byExam.set(e, [...(byExam.get(e) ?? []), collegeById.get(id)!]);
+    for (const e of ex) if (!(p.notTaking ?? []).includes(e) && formOpen(e, p, today) && (!examHomeState(e) || homeStates(p).includes(examHomeState(e)!))) byExam.set(e, [...(byExam.get(e) ?? []), collegeById.get(id)!]);
   }
   const top = [...byExam].filter(([e, l]) => !rest(`exam:${e}`) && (l.length >= 2 || (weight.get(l[0].id) ?? 0) >= 5)).sort((a, b) => b[1].length - a[1].length)[0];
   if (top) return { id: `exam:${top[0]}`, kind: 'exam', exam: top[0], colleges: top[1] };

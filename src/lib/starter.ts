@@ -13,8 +13,9 @@ import { streamPool } from './pool';
 import { STATE_ROUTE } from './stateSeats';
 import { routeInStream, streamInfo, streamOf } from './streams';
 import type { College, Profile } from './types';
+import { worthFor } from './worth';
 
-export interface Start { c: College; why: string; kind: 'edge' | 'home' | 'exam' | 'near' | 'women' | 'top' }
+export interface Start { c: College; why: string; kind: 'edge' | 'worth' | 'home' | 'exam' | 'near' | 'women' | 'top' }
 /** How much later home-state seats must close before it is worth saying. */
 const EDGE = 1.25;
 
@@ -62,7 +63,9 @@ function build(p: Profile, skip: Set<number>, max: number): Start[] {
   const best: Start[] = pool.filter((c) => ranked(c) && examsForCollege(c.id).includes(big)).slice(0, 3).map((c) => ({ c, why: `Among the best ranked that take ${big}`, kind: 'exam' }));
   const exam: Start[] = mine.filter((e) => e !== big).flatMap((e) => { const c = pool.find((x) => examsForCollege(x.id).includes(e)); return c ? [{ c, why: `Takes ${e}, which you picked`, kind: 'exam' as const }] : []; });
   const g = clustersOf(p).find((x) => x.key === 'near'), near: Start[] = (g?.colleges ?? []).filter((c) => pool.includes(c) && takes(c)).map((c) => ({ c, why: `Just outside ${p.homeState}, about ${g!.km!.get(c.id)} km away`, kind: 'near' }));
-  const lists = [edge.slice(0, 4), exam, state.slice(0, 3), women.slice(0, 1), near.slice(0, 2), top.slice(0, 3)], at = new Map<Start[], number>(), out: Start[] = [], used = new Set<number>();
+  // Good colleges behind an exam they haven't picked: their state's own first, then one open to all of India.
+  const worth: Start[] = worthFor(p, skip).slice(0, 2).map((x) => ({ c: x.c, why: x.why, kind: 'worth' }));
+  const lists = [edge.slice(0, 4), worth, exam, state.slice(0, 3), women.slice(0, 1), near.slice(0, 2), top.slice(0, 3)], at = new Map<Start[], number>(), out: Start[] = [], used = new Set<number>();
   for (let more = true; more && out.length < max;) {
     more = false;
     for (const l of lists) {

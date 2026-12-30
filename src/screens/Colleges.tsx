@@ -196,20 +196,21 @@ export function LeanRow({ lean }: { lean: Affinity }) {
   const nav = useNav();
   const p = useStore((x) => x.profile)!;
   if (!lean.picks.length) return null;
+  const only = lean.picks.every((x) => x.needs);
   const top = lean.leanings.filter((l) => !l.key.startsWith('branch:')).slice(0, 2), likes = top.map((l) => shortTitle(l.key, p)), sure = top.every((l) => l.liked || l.told), lead = sure ? 'I picked these because you like' : 'I picked these because you seem to like';
   return (
     <section className="bucket lean-row">
       <div className="bucket-head">
         <div className="bucket-title">
           <h2><Sparkles size={16} className="lean-ic" />My picks for you</h2>
-          <small>{lead} {joinWords(likes)}.</small>
+          <small>{only ? 'I think these suit you, even though they need another exam.' : `${lead} ${joinWords(likes)}.`}</small>
         </div>
-        <button className="link small" onClick={() => nav.push({ name: 'noticed' })}>{sure ? 'Change' : 'Not right?'}</button>
+        <button className="link small" onClick={() => nav.push({ name: 'noticed' })}>{sure || only ? 'Change' : 'Not right?'}</button>
       </div>
       <CardRow id="foryou:lean" label="My picks for you">
         {lean.picks.map((x) => (
           <RowSlide key={x.c.id}>
-            <div className={`lean-card${x.other ? ' lean-other' : ''}`}>
+            <div className={`lean-card${x.other ? ' lean-other' : x.needs ? ' start-worth' : ''}`}>
               <span className="lean-why">{x.why}</span>
               {x.pred ? <MatchCard compact pred={x.pred} /> : <CollegeRow compact c={x.c} p={null} showChance={false} />}
             </div>

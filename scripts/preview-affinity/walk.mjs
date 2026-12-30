@@ -104,6 +104,14 @@ await Promise.all(['neel', 'asha', 'rohan', 'dev', 'kabir', 'tara', 'zoya'].map(
     if (/opens|searches|taps/.test(row.stored ?? '')) bad('Something viewed was stored');
     await page.selectOption('#pv', 'neel'); await page.waitForTimeout(400);
   }
+  if (key === 'asha') { // good colleges behind an exam she never picked, and that exam on the Exams tab
+    row.why = await text('.start-worth'); await page.locator('.start-worth').first().scrollIntoViewIfNeeded(); await shot('3-worth');
+    if (!row.why.some((x) => /Anna University/.test(x)) || !row.why.some((x) => /BITS Pilani/.test(x))) bad(`asha: Anna University or BITS missing: ${row.why}`);
+    await nav.filter({ hasText: 'Exams' }).click(); await page.waitForTimeout(400); row.ideas = await text('.cn-idea'); await shot('3-exams');
+    await page.locator('.cn-idea .btn-primary').first().click(); await page.waitForTimeout(400); row.ideasAfter = await text('.cn-idea b');
+    if (!(await page.locator('.exam-row').count())) bad('asha: adding an exam left the Exams tab');
+    await nav.filter({ hasText: 'Colleges' }).click(); await page.waitForTimeout(300);
+  }
   if (key === 'asha' || key === 'zoya') { // the college page: a question about its cost, then one about going above the range
     await page.locator('.pv-seg button').first().click(); await page.locator('.pv-seg button').nth(1).click(); await page.waitForTimeout(400); // as they started
     await page.locator('.seg button').nth(1).click(); await page.locator('.search-box input').fill(key === 'asha' ? 'VIT Vellore' : 'Manipal Institute of Technology'); await page.waitForTimeout(500);

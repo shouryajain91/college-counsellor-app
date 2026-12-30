@@ -18,6 +18,7 @@ import { shortName } from './names';
 import { nirfSortKey } from './nirf';
 import { examsForCollege } from './notify';
 import { streamPool } from './pool';
+import { examsOpening, formOpen } from './worth';
 import { homeStates, type Prediction } from './predict';
 import { examInput, hasNumber, resultOut } from './scores';
 import type { Signals } from './signals';
@@ -251,12 +252,12 @@ export function examPath(p: Profile, list: College[]): { have: { exam: string; n
   const no = new Set(p.notTaking ?? []), mine = new Set(Object.keys(p.scores)), ours = new Set(streamExams(p)), have = new Map<string, number>(), add = new Map<string, College[]>();
   let later = 0;
   for (const c of list) {
-    const ex = examsForCollege(c.id).filter((e) => ours.has(e)), own = ex.filter((e) => mine.has(e));
+    const ex = examsOpening(c.id, [...ours]).filter((e) => ours.has(e)), own = ex.filter((e) => mine.has(e));
     own.forEach((e) => have.set(e, (have.get(e) ?? 0) + 1));
     if (own.length || !ex.length) continue;
     if (ex.includes('JEE Advanced')) { later++; continue; }
     // A state's own exam (KCET) fills mostly that state's seats, so it is no way in for a student from another one.
-    ex.filter((e) => !no.has(e) && openToMe(p, e)).forEach((e) => add.set(e, [...(add.get(e) ?? []), c]));
+    ex.filter((e) => !no.has(e) && openToMe(p, e) && formOpen(e, p)).forEach((e) => add.set(e, [...(add.get(e) ?? []), c]));
   }
   return { have: [...have].map(([exam, n]) => ({ exam, n })).sort((a, b) => b.n - a.n), add: [...add].map(([exam, cs]) => ({ exam, n: cs.length, names: cs.slice(0, 2).map(shortName) })).sort((a, b) => b.n - a.n).slice(0, 2), after: later && mine.has('JEE Main') ? { n: later } : null };
 }

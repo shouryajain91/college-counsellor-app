@@ -15,6 +15,8 @@ import { useStore } from '../lib/store';
 import { examsOf, streamOf } from '../lib/streams';
 import type { College, Profile } from '../lib/types';
 import { useAffinity } from '../lib/useAffinity';
+import { shortName } from '../lib/names';
+import { byMarks, stateOfExam, worthFor } from '../lib/worth';
 import { PrefPicker, PrefsHere } from './Prefs';
 import { useNav } from './ui';
 
@@ -137,6 +139,33 @@ export function ExamPath({ p, list }: { p: Profile; list: College[] }) {
         {path.add.map((x) => <button key={x.exam} className="cn-exam" aria-label={`Add ${x.exam}`} onClick={() => nav.toast(addExam(x.exam))}><Plus size={13} strokeWidth={3} /> <b>Add {x.exam}</b><em>for {x.names[0]}{x.n > 1 ? ` and ${x.n - 1} more` : ''}</em></button>)}
       </div>
       {path.after && <small className="cn-after">{path.after.n} of these also need JEE Advanced, after JEE Main.</small>}
+    </div>
+  );
+}
+
+/** On the Exams tab: exams that make sense for this student but aren't on their list, each with the college that shows why. */
+export function ExamIdeas() {
+  const p = useStore((x) => x.profile)!, nav = useNav(), off = useSignals().off;
+  const list = useMemo(() => (off ? [] : worthFor(p).slice(0, 3)), [p, off]);
+  if (!list.length) return null;
+  return (
+    <div className="cn-card" role="group" aria-label="Exams I would add for you">
+      <Face />
+      <div className="cn-body">
+        <small className="cn-who">Your counsellor</small>
+        <strong>Exams I would add for you</strong>
+        {list.map(({ exam, c }) => {
+          const next = examTimeline(exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO()), state = stateOfExam(exam);
+          return (
+            <div className="cn-idea" key={exam}>
+              <button className="cn-idea-text" onClick={() => nav.push({ name: 'exam', exam })}><b>{exam}</b>
+                <small>{byMarks(exam) ? `Goes by class 12 marks, with no test. Opens ${shortName(c)}` : `Opens ${shortName(c)}`}{state ? `, and is ${state}'s own` : ''}.{next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}</small></button>
+              <span><button className="btn btn-primary btn-sm" aria-label={`Add ${exam}`} onClick={() => nav.toast(addExam(exam))}>Add</button>
+                <button className="link small" aria-label={`Not taking ${exam}`} onClick={() => { setExamStage(exam, 'not'); nav.toast(`Okay. I won't bring up ${exam} again.`); }}>No</button></span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

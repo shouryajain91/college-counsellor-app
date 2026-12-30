@@ -1679,3 +1679,6 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .kn-item { padding: 14px 16px; } .kn-item p { margin: 0; font-size: 13px; color: #55677e; line-height: 1.45; }
 .kn-none { border-style: dashed; background: linear-gradient(165deg, #ffffff 0%, #f6f8fd 100%); }
 .kn-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.start-worth > .lean-why { background: linear-gradient(180deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(120deg, #a3285f 0%, #7a3fb8 100%); }
+.cn-idea { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(90, 90, 180, .16); } .cn-idea > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cn-idea-text { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; } .cn-idea-text b { font-size: 15px; color: #14243b; } .cn-idea-text small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: #4a5c74; }

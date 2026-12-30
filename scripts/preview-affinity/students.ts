@@ -10,8 +10,8 @@ export interface Student { key: string; group: 'Just signed up' | 'After some us
 export const STUDENTS: Student[] = [
   { key: 'neel', group: 'Just signed up', pick: 'Neel: Delhi, JEE Main and BITSAT', did: 'Only signed up. Answer the counsellor under his first list, then open a college or an exam to see what it asks there',
     profile: { ...twin, name: 'Neel', scores: exams('JEE Main', 'BITSAT') } },
-  { key: 'asha', group: 'Just signed up', pick: 'Asha: Tamil Nadu, JEE Main, TNEA and VITEEE', did: 'Only signed up. Different state and exams, so a different first list',
-    profile: { ...twin, name: 'Asha', homeState: 'Tamil Nadu', gender: 'female', scores: exams('JEE Main', 'TNEA', 'VITEEE') } },
+  { key: 'asha', group: 'Just signed up', pick: 'Asha: Tamil Nadu, only JEE Main', did: 'Only signed up, and picked no exam but JEE Main. Anna University and BITS Pilani still come up, with the exam to add',
+    profile: { ...twin, name: 'Asha', homeState: 'Tamil Nadu', gender: 'female' } },
   { key: 'rohan', group: 'Just signed up', pick: 'Rohan: Odisha, OBC, JEE Main', did: 'Only signed up. His home-state seats close much later than for others',
     profile: { ...twin, name: 'Rohan', homeState: 'Odisha', category: 'OBC' } },
   { key: 'dev', group: 'After some use', pick: 'Dev: Delhi, added preferences', did: 'Tapped Karnataka and strong placements when the app asked. Nothing else',

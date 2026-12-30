@@ -9,7 +9,7 @@ import { ensureColleges, loadExamOverview } from '../lib/live';
 import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
-import { ExamHere } from '../components/Counsellor';
+import { ExamHere, ExamIdeas } from '../components/Counsellor';
 import { examsOf, examStreams, otherField, STREAM_IDS, streamOf, type Stream } from '../lib/streams';
 import { useKept } from '../lib/visit';
 
@@ -53,6 +53,7 @@ export function Exams() {
       <div className="page">
         <div className="search-box"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exams" /></div>
         <div className="chips scroll">{tabs.map((t) => <Chip key={t} label={label(t)} active={tab === t} onClick={() => setTab(t)} />)}</div>
+        {tab === mine && !q.trim() && <ExamIdeas />}
         {rows.length === 0 && <Empty icon={<Search size={28} />}>No exams match.</Empty>}
         {rows.map(({ e, next }) => (
           <button className="card card-btn exam-row" key={e.name} onClick={() => nav.push({ name: 'exam', exam: e.name })}>
