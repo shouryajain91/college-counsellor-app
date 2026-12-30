@@ -1,5 +1,5 @@
 // The student's leanings and picks for a screen, worked out again only when something they rest on changes.
-import { evidenceOf, leanAsk, leaningsOf, leanSort, picksFor, type LeanAsk, type Leaning, type Pick } from './affinity';
+import { evidenceOf, leanAsk, leaningsOf, leanSort, picksFor, ruledOut, type LeanAsk, type Leaning, type Pick } from './affinity';
 import { dataVersion } from './data';
 import { todayISO } from './format';
 import { hasAnyScore, type Prediction } from './predict';
@@ -20,7 +20,7 @@ function affinity(s: AppState, sig: Signals): Affinity {
   let out: Affinity = { leanings: [], picks: [], ask: null, matches: all };
   if (p && !sig.off) {
     const ev = evidenceOf(s, sig), leanings = leaningsOf(p, ev, { not: sig.not, matches: all });
-    out = { leanings, picks: picksFor(s, sig, leanings, all), ask: leanAsk(s, sig, ev, leanings, todayISO()), matches: leanSort(all, leanings, p) };
+    out = { leanings, picks: picksFor(s, sig, leanings, all, ruledOut(ev)), ask: leanAsk(s, sig, ev, leanings, todayISO()), matches: leanSort(all, leanings, p) };
   }
   last = { on, out };
   return out;

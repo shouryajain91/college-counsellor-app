@@ -2,7 +2,7 @@
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext, type Nav } from '../components/ui';
-import { evidenceOf, leanAsk, leanClusters, leaningsOf, leanSort, picksFor } from '../lib/affinity';
+import { evidenceOf, leanAsk, leanClusters, leaningsOf, leanSort, picksFor, ruledOut } from '../lib/affinity';
 import { data } from '../lib/data';
 import { readMessage } from '../lib/said';
 import { getSignals, noteOpen, noteSearch, notMe, setAffinityOff, setOpensBuilt, setOpensOn, setSignals, type Signals } from '../lib/signals';
@@ -25,7 +25,7 @@ const said = (text: string, via?: 'whatsapp' | 'web', at = ago(1)): ChatMsg => (
 const work = (s: AppState, g = sig()) => {
   const all = Object.values(s.profile!.scores).some((x) => x.rank) ? matches(s.profile!) : [];
   const ev = evidenceOf(s, g, now), leanings = leaningsOf(s.profile!, ev, { not: g.not, matches: all });
-  return { ev, leanings, keys: leanings.map((l) => l.key), picks: picksFor(s, g, leanings, all), all, ask: leanAsk(s, g, ev, leanings, today) };
+  return { ev, leanings, keys: leanings.map((l) => l.key), picks: picksFor(s, g, leanings, all, ruledOut(ev)), all, ask: leanAsk(s, g, ev, leanings, today) };
 };
 const NITS = data.colleges.filter((c) => c.kind === 'NIT').map((c) => c.id);
 const KARNATAKA = [2260, 902, 899];
@@ -93,6 +93,15 @@ describe('what the lists do with it', () => {
     const s = state({ profile: scored({ budgetLakh: 8 }), shortlist: NITS.slice(4, 8) });
     for (const x of work(s).picks) { expect(x.c.fee4yLakh).toBeLessThanOrEqual(8); expect(s.shortlist).not.toContain(x.c.id); }
     expect(work(state({ profile: scored({ notTaking: ['JEE Main'] }), shortlist: NITS.slice(4, 8) })).picks.filter((x) => x.c.kind === 'NIT')).toEqual([]);
+  });
+  it('leaves out a place the student said no to in a chat, until they ask for it again', () => {
+    const s = (chat: ChatMsg[]) => work(state({ shortlist: NITS.slice(4, 8), chat })).picks.map((x) => x.c.state);
+    const first = s([])[0];
+    expect(s([said(`not ${first}`)])).not.toContain(first);
+    expect(s([said(`not ${first}`, undefined, ago(2)), said(`colleges in ${first}`)])).toContain(first);
+  });
+  it('does not bring the same saves back under another name after "That\'s not me"', () => {
+    expect(work(state({ shortlist: NITS.slice(4, 8) }), sig({ not: ['kind:NIT'] })).leanings).toEqual([]);
   });
   it('gives each pick its reason and ends with one from outside', () => {
     const { picks } = work(state({ shortlist: KARNATAKA }));

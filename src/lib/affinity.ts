@@ -127,9 +127,7 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     perCollege.set(e.college, Math.min(COLLEGE_CAP, (perCollege.get(e.college) ?? 0) + e.w));
     (sources.get(e.college) ?? sources.set(e.college, new Set()).get(e.college)!).add(e.src);
   }
-  const no = new Set([...(opts.not ?? []), ...ev.flatMap((e) => e.not ?? [])]);
-  // A place the student later asked for again is back in.
-  for (const k of ev.filter((e) => e.traits?.length && !e.not).flatMap((e) => e.traits!)) if (!(opts.not ?? []).includes(k) && lastWord(ev, k) === 'want') no.delete(k);
+  const no = new Set([...(opts.not ?? []), ...ruledOut(ev)]);
 
   const sum = new Map<string, number>(), dim = new Map<string, number>(), colleges = new Map<string, number[]>(), direct = new Map<string, Evidence[]>();
   for (const [id, w] of perCollege) for (const [d, k] of Object.entries(traitsOf(collegeById.get(id)!, m))) {
@@ -161,10 +159,13 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     if (score < 0.18) continue;
     out.push({ key: k, score, strong: signs >= 5 && score >= 0.4, title: titleOf(k, p, m), because: because(k, shortTitle(k, p), said, from, sources), colleges: from });
   }
-  // "NITs" already says government: drop the wider one when the same colleges are behind both.
-  const kinds = out.filter((l) => l.key.startsWith('kind:')).flatMap((l) => l.colleges);
+  // "NITs" already says government: drop the wider one when the same colleges are behind both, also after the student
+  // took NITs off, or the same four saves would come straight back under another name.
+  const kinds = [...colleges].filter(([k]) => k.startsWith('kind:') && (no.has(k) || out.some((l) => l.key === k))).flatMap(([, ids]) => ids);
   return out.filter((l) => !(l.key === 'run:govt' && !(direct.get(l.key)?.length) && l.colleges.every((c) => kinds.includes(c)))).sort((a, b) => b.score - a.score || a.key.localeCompare(b.key)).slice(0, 6);
 }
+/** What the student turned down in a chat ("not Bangalore"), unless they asked for it again later. */
+export const ruledOut = (ev: Evidence[]) => new Set(ev.flatMap((e) => e.not ?? []).filter((k) => lastWord(ev, k) === 'not'));
 function lastWord(ev: Evidence[], k: string): 'want' | 'not' | null {
   let last: 'want' | 'not' | null = null;
   for (const e of ev) { if (e.not?.includes(k)) last = 'not'; else if (e.traits?.includes(k)) last = 'want'; }
@@ -242,12 +243,13 @@ export function leanClusters(p: Profile, leanings: Leaning[]): Cluster[] {
 
 export interface Pick { c: College; pred?: Prediction; why: string; /** Outside the student's leanings on purpose, so the row doesn't only repeat them. */ other?: true }
 /** Colleges the student hasn't dealt with yet that match what they lean to, best first, and one from outside it. */
-export function picksFor(s: AppState, sig: Signals, leanings: Leaning[], matches: Prediction[], max = 8): Pick[] {
+export function picksFor(s: AppState, sig: Signals, leanings: Leaning[], matches: Prediction[], no = new Set<string>(), max = 8): Pick[] {
   const p = s.profile!, traits = leanings.filter((l) => !l.key.startsWith('branch:'));
   if (!traits.length || (p.applications ?? []).some((a) => a.status === 'joined')) return [];
   const stream = streamOf(p), seen = new Set([...s.shortlist, ...s.follows.colleges, ...(s.compare ?? []), ...(p.applications ?? []).map((a) => a.c), ...sig.opens.map((o) => o.c)]);
   const notTaking = new Set(p.notTaking ?? []);
-  const ok = (c: College) => {
+  const m = marks(stream, streamPool(stream)), ok = (c: College) => {
+    if (no.size && Object.values(traitsOf(c, m)).some((k) => k && no.has(k))) return false;
     if (seen.has(c.id) || (p.budgetLakh && !(c.fee4yLakh != null && c.fee4yLakh <= p.budgetLakh))) return false;
     const ex = examsForCollege(c.id);
     return !ex.length || ex.some((e) => !notTaking.has(e));
