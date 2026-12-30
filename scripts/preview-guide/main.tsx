@@ -1,14 +1,17 @@
-// The whole app for made-up students, each opened on a college page where the counsellor leads. It uses the data bundled in
-// the build. Nothing is sent anywhere: every network call is answered here with nothing, and taps stay on the page.
+// The whole app for made-up students, each opened on a college page where the counsellor leads. It uses data read by
+// record.ts. Nothing is sent anywhere: every network call is answered here with nothing, and taps stay on the page.
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../../src/styles.css';
+import recorded from './recorded.json';
 import { STUDENTS } from './students';
 
 try { localStorage.clear(); sessionStorage.clear(); } catch { /* private mode */ }
-globalThis.fetch = (async () => new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } })) as typeof fetch;
+const saved = recorded as unknown as { payload: never; seen: Record<string, unknown> };
+globalThis.fetch = (async (input: RequestInfo | URL) => new Response(JSON.stringify(saved.seen[String(input instanceof Request ? input.url : input).replace(/year=gte\.\d{4}/g, 'year=gte.Y')] ?? []), { status: 200, headers: { 'content-type': 'application/json' } })) as typeof fetch;
 const [{ default: App }, store, ui, signals] = await Promise.all([import('../../src/App'), import('../../src/lib/store'), import('../../src/lib/ui'), import('../../src/lib/signals')]);
+(await import('../../src/lib/live')).applyLive(saved.payload);
 const start = (key: string, on: boolean) => {
   const st = STUDENTS.find((x) => x.key === key) ?? STUDENTS[0];
   store.resetState();

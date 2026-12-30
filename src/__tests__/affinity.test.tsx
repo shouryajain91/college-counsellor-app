@@ -203,12 +203,12 @@ describe('the screens', () => {
     setState(() => state());
     const c = data.colleges.find((x) => x.id === 2269)!;
     expect(prefsOf(c, P)[0]).toBe('state:Tamil Nadu');
-    expect(html(<CollegeDetail id={2269} />)).toContain('Can I recommend more colleges around this cost?');
-    expect(html(<ExamDetail exam="VITEEE" />)).toContain('Should I add VITEEE to your plan?');
-    expect(html(<ExamDetail exam="JEE Main" />)).not.toContain('Should I add JEE Main');
+    expect(html(<CollegeDetail id={2269} />)).toMatch(/What I would tell you[\s\S]*Not now/);
+    expect(html(<ExamDetail exam="VITEEE" />)).toContain('Add VITEEE to your plan');
+    expect(html(<ExamDetail exam="JEE Main" />)).not.toContain('Add JEE Main to your plan');
     setState(() => state({ profile: { ...P, budgetLakh: 30, likes: prefsOf(c, P), notTaking: ['VITEEE'] } }));
     expect(html(<CollegeDetail id={2269} />)).not.toContain('Can I recommend');
-    expect(html(<ExamDetail exam="VITEEE" />)).not.toContain('Should I add VITEEE to your plan?');
+    expect(html(<ExamDetail exam="VITEEE" />)).not.toContain('Add VITEEE to your plan');
   });
   it('shows why and what was taken off', () => {
     setState(() => state({ shortlist: KARNATAKA }));

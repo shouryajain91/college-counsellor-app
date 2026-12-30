@@ -12,13 +12,14 @@ import type { EasiestWay } from '../lib/easiestWay';
 import { shortlistQuiet, toggleFollow } from '../lib/follow';
 import { alertDue, collegeGuide, examGuide, homeGuide, KIND_WORD, nextSet, type Alert, type Guidance, type On, type Rec, type RecKind } from '../lib/guide';
 import { hear } from '../lib/know';
+import { useLiveStatus } from '../lib/live';
 import { fullName } from '../lib/names';
 import { saveApplication, setExamStage } from '../lib/progress';
 import { hasNumber } from '../lib/scores';
 import { restQuestion } from '../lib/signals';
 import { openExternal } from '../lib/sources';
 import { getState, setState } from '../lib/store';
-import type { AppStatus } from '../lib/types';
+import type { AppStatus, College } from '../lib/types';
 import type { DateEntry } from '../screens/HowToGetIn';
 import type { Trust } from '../lib/trust';
 import { useKept } from '../lib/visit';
@@ -29,21 +30,21 @@ const ICON: Record<RecKind, typeof Check> = { step: ClipboardList, outside: Exte
 const NEVER = 3650;
 type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answer'; rec: Rec; lines: string[]; ids?: number[] };
 
-export interface GuideProps { on: On; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void }
-export function Guide({ on, accepted, dates, trust, schemes, formAsked, onScore, onPanel }: GuideProps) {
+export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void }
+export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel }: GuideProps) {
   const nav = useNav();
-  const { s, sig, lean, u } = useKnown();
+  const { s, sig, lean, u } = useKnown(), live = useLiveStatus();
   const [step, setStep] = useKept<Step | null>('gd-step', null);
   const [done, setDone] = useKept<string[]>('gd-done', []);
   const [ids, setIds] = useKept<string[] | null>('gd-ids', null);
   const [note, setNote] = useKept<string | null>('gd-note', null);
   const [open, setOpen] = useKept<string | null>('gd-open', null);
   const [scoring, setScoring] = useState<Rec | null>(null);
-  const cid = 'college' in on ? on.college : null, exam = 'exam' in on ? on.exam : null, c = cid != null ? collegeById.get(cid) : undefined;
+  const cid = 'college' in on ? on.college : null, exam = 'exam' in on ? on.exam : null, c = cid != null ? priced ?? collegeById.get(cid) : undefined;
   const g: Guidance = useMemo(() => {
     const ctx = { s, u, sig, matches: lean.matches, picks: lean.picks.map((x) => x.c), accepted, dates, trust, schemes, formAsked };
     return c ? collegeGuide(c, ctx) : exam ? examGuide(exam, ctx) : homeGuide(ctx);
-  }, [s, u, sig, lean, c, exam, accepted?.join('|'), dates?.map((d) => `${d.title}${d.cd?.start.getTime()}`).join('|'), trust, schemes, formAsked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s, u, sig, lean, cid, c?.fee4yLakh, exam, accepted?.join('|'), dates?.map((d) => `${d.title}${d.cd?.start.getTime()}`).join('|'), trust, schemes, formAsked, live.version, live.courses]); // eslint-disable-line react-hooks/exhaustive-deps
   // The set stays put once the student has started on it, so nothing moves under their thumb while dates load.
   const kept = ids && ids.map((id) => g.recs.find((r) => r.id === id)).filter((r): r is Rec => !!r && !done.includes(r.id));
   const set = kept?.length ? kept : nextSet(g.recs, sig.rest, done);

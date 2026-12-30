@@ -217,7 +217,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             </div>
           </div>
 
-          <Guide on={{ college: id }} accepted={exams} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))} />
+          <Guide on={{ college: id }} priced={priced} accepted={exams} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))} />
 
           <Answer icon={<DoorOpen size={17} />} q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
             {!predictorOn ? (

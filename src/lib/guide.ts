@@ -94,7 +94,7 @@ function examRecs(exam: string, ctx: Ctx, today: string, why?: string): Rec[] {
       act: url ? { t: 'link', url } : { t: 'open', screen: { name: 'exam', exam } }, alert: examAlert(exam), after: { ask: `Did you fill the ${exam} form?`, exam } });
   }
   const e = examByName.get(exam);
-  if (hasPrep() && e?.examDate && e.examDate > today && st !== 'appeared' && ['Engineering', 'Medical', 'Sciences'].includes(streamOf(p))) {
+  if (hasPrep() && e?.examDate && e.examDate > today && st !== 'appeared' && !resultOut(exam, sc) && ['Engineering', 'Medical', 'Sciences'].includes(streamOf(p))) {
     const n = daysTo(e.examDate, today);
     out.push({ id: `prep:${exam}`, kind: 'here', w: n < 60 ? 47 : 36, title: 'Do ten questions today', why: `${exam} is ${n} days away. Ten a day keeps every chapter fresh.`, cta: 'Start now', act: { t: 'open', screen: { name: 'prep', from: 'home' } }, alert: examAlert(exam) });
   }
@@ -127,7 +127,8 @@ export function collegeGuide(c: College, ctx: Ctx): Guidance {
   const over = overBy(c, p), way = easiestWay(p, id, ctx.accepted, today), doors = doorsInto(p, id, ctx.accepted, today).map((d) => d.exam);
   const rungs = row ? rungsOf(row) : [], unit = pred?.unit ?? 'rank', mine = pred?.mine ?? 0, inside = rungs.filter((r) => passes(unit, mine, r.v));
   const own = row ? ownChances(row, p, mine) : [], got = row && branch ? bestInBranch(row, p, branch, mine) : null;
-  const out = !!pred && (branch ? !got : !inside.length && pred.chance !== 'Safe' && pred.chance !== 'Good');
+  // Before its courses have loaded, the summary number decides.
+  const out = !!pred && (!rungs.length ? pred.chance === 'Unlikely' && pred.anyChance === 'Unlikely' : branch ? !got : !inside.length && pred.chance !== 'Safe' && pred.chance !== 'Good');
   const fits = betterFits(p, c, pred && row ? pred : null, ctx.matches, over && !out ? { cheaper: true } : {});
   const recs: Rec[] = [], sent = !!app && app.status !== 'planning';
 
@@ -145,7 +146,7 @@ export function collegeGuide(c: College, ctx: Ctx): Guidance {
   // --- the way in: the easiest exam, its form, their score
   if (!sent && !out) {
     const lead = way?.best;
-    if (lead && !lead.mine) { const x = examRecs(lead.exam, ctx, today, way!.sure ? way!.why : way!.head + '.')[0]; if (x) recs.push({ ...x, w: doors.some((e) => e in p.scores) ? 78 : 96 }); }
+    if (lead && !lead.mine) { const x = examRecs(lead.exam, ctx, today, lead.exam === 'JEE Advanced' ? 'You sit it after JEE Main, if you are among the top 2.5 lakh there.' : way!.sure ? way!.why : way!.head + '.')[0]; if (x) recs.push({ ...x, w: doors.some((e) => e in p.scores) ? 78 : 96 }); }
     for (const e of doors.filter((x) => x in p.scores).slice(0, 2)) recs.push(...examRecs(e, ctx, today, `${name} takes students through it.`));
     const own1 = (ctx.dates ?? []).find((d) => d.kind === 'apply' && !d.exam && d.cd?.status === 'now'), site = officialSite(id);
     if (own1 && site) recs.push({ id: `apply:${id}`, kind: 'outside', w: 90, title: `Apply to ${name}`, why: `Its own form is open till ${fmtDate(iso(own1.cd!.end))}${own1.cd!.tentative ? ", going by last cycle's dates" : ''}.`, cta: 'Open its site', act: { t: 'link', url: site.url }, alert: collegeAlert(c), after: { ask: `Did you apply to ${name}?`, college: id } });
@@ -198,11 +199,14 @@ export function collegeGuide(c: College, ctx: Ctx): Guidance {
       if (!inside.length) return { head: `${name} is out of reach on last year's cutoffs`, line: `Its easiest ${word}, ${rungs[rungs.length - 1].name}, closed at ${fmtNum(rungs[rungs.length - 1].v)}, and ${you}.${fits.length ? ` I'd put my energy into ${andList(fits.slice(0, 2).map((x) => shortName(x.c)))}.` : ''}` };
       return { head: `${name} is in your reach`, line: `Your number is inside last year's cutoff for ${inside.length === rungs.length ? `all ${rungs.length}` : `${inside.length} of its ${rungs.length}`} ${word === 'branch' ? 'branches' : 'courses'}.${cost}` };
     }
+    if (pred) return pred.chance === 'Unlikely' && pred.anyChance === 'Unlikely'
+      ? { head: `${name} is out of reach on last year's cutoffs`, line: `Its last seat went at ${fmtNum(pred.anyClosing)}, and you have ${fmtNum(mine)}.${fits.length ? ` I'd put my energy into ${andList(fits.slice(0, 2).map((x) => shortName(x.c)))}.` : ''}` }
+      : { head: pred.chance === 'Safe' || pred.chance === 'Good' ? `${name} is in your reach` : `${name} is a stretch, but keep it in mind`, line: `A typical seat went at ${fmtNum(pred.closing)} last year, and you have ${fmtNum(mine)}.${cost}` };
     if (way) {
       const ends = easyEnd();
       return { head: way.head, line: [way.why, ends].filter(Boolean).join(' ') || `Add your score when you have it, and I will tell you where you stand.` };
     }
-    return { head: over ? `${name} is above your fee range` : `Let's see if ${name} suits you`, line: `It publishes no cutoff I can go by, so I look at how it picks students.${cost}` };
+    return { head: over ? `${name} is above your fee range` : `Let's see if ${name} suits you`, line: `${(cutoffsByCollege.get(id) ?? []).length ? 'The cutoffs I have are for seats kept for other students, so ask me how else you can get in.' : 'It publishes no cutoff I can go by, so I look at how it picks students.'}${cost}` };
   }
   /** With no score yet: the easiest and the hardest door inside the college itself. */
   function easyEnd(): string {
@@ -218,12 +222,13 @@ export function collegeGuide(c: College, ctx: Ctx): Guidance {
 export function examGuide(exam: string, ctx: Ctx): Guidance {
   const p = ctx.s.profile!, today = ctx.today ?? todayISO(), stream = streamOf(p), ours = examsOf(stream).includes(exam), no = (p.notTaking ?? []).includes(exam);
   if (!ours || no) return { verdict: null, way: null, recs: [] };
-  const recs = examRecs(exam, ctx, today), on = exam in p.scores, homes = homeStates(p), state = stateOfExam(exam);
+  const homes = homeStates(p), state = stateOfExam(exam), on = exam in p.scores, others = !!state && !homes.includes(state) && !on;
+  const recs = others ? [] : examRecs(exam, ctx, today);
   const mineEx = Object.keys(p.scores).filter((e) => e !== exam), v = compareWith(exam, stream, mineEx, [], 1).map((e) => ({ e, v: examVersus(exam, e, stream)! }))[0];
   const score = scoreRec([exam], ctx, today, 'which colleges it opens for you');
   if (score) recs.push(score);
   const reach = ctx.matches.filter((m) => m.exam === exam && (m.chance === 'Safe' || m.chance === 'Good')).sort((a, b) => nirfSortKey(a.college.id, stream) - nirfSortKey(b.college.id, stream)).map((m) => m.college);
-  const show = (reach.length ? reach : exampleColleges(exam, stream)).filter((c) => !ctx.s.shortlist.includes(c.id)).slice(0, 2);
+  const show = others ? [] : (reach.length ? reach : exampleColleges(exam, stream)).filter((c) => !ctx.s.shortlist.includes(c.id)).slice(0, 2);
   show.forEach((c, i) => recs.push({ id: `see:${c.id}`, kind: 'college', w: 62 - i * 14, title: `Look at ${shortName(c)}`, why: reach.length ? `Your ${exam} number is inside its last cutoffs.` : `One of the best known colleges that take ${exam}.`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }));
   const q = preferenceRec(ctx, today); if (q) recs.push({ ...q, w: 45 });
   if (state && homes.includes(state) && !p.domicile) recs.push({ id: 'domicile', kind: 'profile', w: 57, title: `Check that you count as a ${state} student`, why: `Most ${exam} seats are kept for them.`, cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
@@ -234,8 +239,8 @@ export function examGuide(exam: string, ctx: Ctx): Guidance {
   recs.push({ id: `q:dates:${exam}`, kind: 'question', w: 33, title: `What are the next ${exam} dates?`, why: '', cta: 'Tell me', act: { t: 'answer', text: 'Important dates' }, alert: examAlert(exam) });
   recs.push({ id: `q:plan:${exam}`, kind: 'question', w: 40, title: `How should I plan for ${exam} from today?`, why: 'We can make a plan together in the chat.', cta: 'Ask in the chat', act: { t: 'chat', text: `How should I plan for ${exam} from today?` }, alert: examAlert(exam) });
   const opens = examTileLine(exam, stream), form = formNow(exam, today);
-  const head = !on ? (state && homes.includes(state) ? `${exam} is ${state}'s own exam, so I would take it` : `${exam} is worth a thought for you`) : pastForm(p.scores[exam]) ? `You are set for ${exam}` : form ? `${exam}: the form comes first` : `${exam} is on your plan`;
-  const line = [opens && !/take/.test(opens) ? `It can get you into ${opens}.` : '', v ? `${v.v.head}.` : ''].filter(Boolean).join(' ');
+  const head = others ? `${exam} is mostly for ${state} students` : p.scores[exam] && stageOf(p.scores[exam]) === 'result' ? `Your ${exam} result is in` : !on ? (state && homes.includes(state) ? `${exam} is ${state}'s own exam, so I would take it` : `${exam} is worth a thought for you`) : pastForm(p.scores[exam]) ? `You are set for ${exam}` : form ? `${exam}: the form comes first` : `${exam} is on your plan`;
+  const line = others ? 'Most of its seats are kept for them, so I would put your time into an exam that is open to you.' : [opens && !/take/.test(opens) ? `It can get you into ${opens}.` : '', v ? `${v.v.head}.` : ''].filter(Boolean).join(' ');
   return { verdict: { head, line: line || 'Here is what I would do next.' }, way: null, recs };
 }
 
@@ -248,7 +253,10 @@ export function homeGuide(ctx: Ctx): Guidance {
   const score = scoreRec(mine, ctx, today, 'which colleges are in your reach'); if (score) recs.push(score);
   const pref = preferenceRec(ctx, today); if (pref) recs.push({ ...pref, w: 68 });
   const seen = new Set([...s.shortlist, ...s.follows.colleges]);
-  (ctx.picks ?? []).filter((c) => !seen.has(c.id)).slice(0, 2).forEach((c, i) => { const m = ctx.matches.find((x) => x.college.id === c.id); recs.push({ id: `see:${c.id}`, kind: 'college', w: 64 - i * 12, title: `Look at ${shortName(c)}`, why: m ? `Your ${m.exam} number is ${m.chance === 'Reach' ? 'close to' : 'inside'} its last cutoffs.` : easierLine(p, c), cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
+  // With a score, the best their own branch reaches; before that, what the lists would bring up, but not one that only repeats an exam above.
+  const best = betterFits(p, null, null, ctx.matches), named = new Set(examIdeas(p).slice(0, 2).map((x) => x.c?.id));
+  const look = best.length ? best : (ctx.picks ?? []).filter((c) => !named.has(c.id)).map((c) => ({ c, why: easierLine(p, c) }));
+  look.filter((x) => !seen.has(x.c.id)).slice(0, 2).forEach(({ c, why }, i) => { recs.push({ id: `see:${c.id}`, kind: 'college', w: (best.length ? 80 : 64) - i * 12, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
   if (s.shortlist.length >= 2) recs.push({ id: 'compare:list', kind: 'here', w: 51, title: 'Put two colleges on your list side by side', why: 'Fees, chances and pay in one view make it easier to choose.', cta: 'Compare', act: { t: 'compare', ids: s.shortlist.slice(-2) } });
   if (!p.domicile && stream === 'Engineering') recs.push({ id: 'domicile', kind: 'profile', w: 46, title: 'Which states count you as their student?', why: 'State seats usually close later, so this can open more colleges.', cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
   if (p.incomeInr == null) recs.push({ id: 'income', kind: 'profile', w: 42, title: 'See which scholarships fit you', why: 'Your family income and class 12 marks decide most of them.', cta: 'Add them', act: { t: 'open', screen: { name: 'profile', why: 'Add your family income and class 12 marks so I can check which scholarships you qualify for.' } } });

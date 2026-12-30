@@ -51,8 +51,8 @@ export function easiestWay(p: Profile, id: number, accepted: string[] = [], toda
   const score = (d: Door) => (bySeats ? at.get(d.exam)!.score : examDifficulty(d.exam, stream)!.score), [a, b] = [...list].sort((x, y) => score(x) - score(y));
   const word = gapWord(score(a) - score(b));
   if (!word) {
-    const own = [a, b].find((d) => d.mine) ?? a, other = own === a ? b : a;
-    return { best: own, others: rest(own), sure: true, head: `${own.exam} and ${other.exam} are about as hard for ${name}`, why: own.mine ? `You are already taking ${own.exam}, so I'd put your time there.` : 'Pick the one whose dates and syllabus suit you.' };
+    const own = [a, b].find((d) => d.mine) ?? [a, b].find((d) => stateOfExam(d.exam)) ?? a, other = own === a ? b : a, state = stateOfExam(own.exam);
+    return { best: own, others: rest(own), sure: true, head: `${own.exam} and ${other.exam} are about as hard for ${name}`, why: own.mine ? `You are already taking ${own.exam}, so I'd put your time there.` : state ? `Its ${own.exam} seats are kept for ${state} students, so I'd start with that one.` : 'Pick the one whose dates and syllabus suit you.' };
   }
   let why: string;
   if (bySeats) {

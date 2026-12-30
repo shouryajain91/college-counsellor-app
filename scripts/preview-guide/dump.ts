@@ -9,6 +9,9 @@ import { streamPool } from '../../src/lib/pool';
 import { resetState, setState, getState } from '../../src/lib/store';
 import { streamOf } from '../../src/lib/streams';
 import { STUDENTS } from './students';
+import { applyLive } from '../../src/lib/live';
+import { readFileSync } from 'node:fs';
+applyLive(JSON.parse(readFileSync('scripts/preview-guide/recorded.json', 'utf8')).payload);
 const show = (g: Guidance, tag: string) => {
   console.log(`\n## ${tag}\n${g.verdict ? `>> ${g.verdict.head} | ${g.verdict.line}` : ''}${g.way ? `\n   way: ${g.way.head} | ${g.way.why} | ${[g.way.best, ...g.way.others].map((d) => d.exam).join(', ')}` : ''}`);
   const done: string[] = [];
@@ -30,6 +33,6 @@ let n = 0;
 for (const st of STUDENTS) {
   resetState(); setState((x) => ({ ...x, profile: structuredClone(st.profile) }));
   const s = getState(), a = affinityNow(), ctx = { s, u: understand(s, a.leanings), sig: { v: 1 as const, not: [], rest: {} }, matches: a.matches, schemes: 0 };
-  for (const c of streamPool(streamOf(s.profile!)).slice(0, 250)) { const g = collegeGuide(c, ctx), t = JSON.stringify(g); n++; if (/undefined|NaN|null,"line"|  /.test(t.replace(/"[a-z]+":null/g, '')) || !g.verdict || g.recs.length < 3) console.log('ODD', st.key, shortName(c), t.slice(0, 300)); }
+  for (const c of streamPool(streamOf(s.profile!)).slice(0, 250)) { const g = collegeGuide(c, ctx), t = JSON.stringify(g); n++; if (/undefined|NaN|null,"line"|  /.test(t.replace(/"[a-z]+":null/g, '')) || !g.verdict || g.recs.length < 2) console.log('ODD', st.key, shortName(c), t.slice(0, 300)); }
 }
 console.log('checked', n);

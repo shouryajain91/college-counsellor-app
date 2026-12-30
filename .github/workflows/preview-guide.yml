@@ -35,6 +35,8 @@ jobs:
       - name: Build the page and walk it
         run: |
           mkdir -p /tmp/out
+          npx vite-node scripts/preview-guide/record.ts > scripts/preview-guide/recorded.json
+          ls -la scripts/preview-guide/recorded.json
           npx vite-node scripts/preview-guide/dump.ts > /tmp/out/dump.txt 2>&1 || true
           tail -5 /tmp/out/dump.txt
           npx vite build --config scripts/preview-guide/vite.config.ts

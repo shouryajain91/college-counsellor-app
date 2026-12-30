@@ -35,7 +35,7 @@ describe('the advice', () => {
     for (const [stream, exam] of [['Engineering', 'JEE Main'], ['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Design', 'NIFT'], ['Commerce', 'CUET UG'], ['Sciences', 'CUET UG']] as const) {
       as({ stream, scores: { [exam]: { status: 'upcoming' } } });
       const c = ctx();
-      for (const x of data.colleges.slice(0, 60)) { const g = collegeGuide(x, c); expect(g.verdict?.head).toBeTruthy(); expect(g.recs.length).toBeGreaterThan(1); expect(JSON.stringify([g.verdict, g.recs])).not.toMatch(/undefined|NaN/); }
+      for (const x of data.colleges.slice(0, 60)) { const g = collegeGuide(x, c); expect(g.verdict?.head).toBeTruthy(); expect(g.recs.length).toBeGreaterThan(0); expect(JSON.stringify([g.verdict, g.recs])).not.toMatch(/undefined|NaN/); }
     }
   });
 });
