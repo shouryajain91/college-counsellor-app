@@ -31,11 +31,11 @@ import { examsOf, goalOptions, streamOf } from './streams';
 import type { AppState, College, Profile } from './types';
 import { fitScore } from './why';
 
-export type Source = 'told' | 'applied' | 'saved' | 'followed' | 'compared' | 'listed' | 'app' | 'whatsapp' | 'web' | 'opened' | 'tapped' | 'searched';
+export type Source = 'told' | 'applied' | 'saved' | 'followed' | 'compared' | 'listed' | 'app' | 'whatsapp' | 'web' | 'opened' | 'tapped' | 'searched' | 'filtered';
 export interface Evidence { id: string; src: Source; w: number; college?: number; traits?: string[]; not?: string[]; /** How it reads under "why" when it is about a trait, not a college. */ say?: 'fees' | 'aid' | 'list' | string }
 
 /** How much one sign says. */
-export const WEIGHT: Record<Source, number> = { told: 5, applied: 6, saved: 5, followed: 3, compared: 3, listed: 2, app: 3, whatsapp: 3, web: 3, searched: 2, tapped: 1, opened: 1 };
+export const WEIGHT: Record<Source, number> = { told: 5, applied: 6, saved: 5, followed: 3, compared: 3, listed: 2, app: 3, whatsapp: 3, web: 3, searched: 2, filtered: 2, tapped: 1, opened: 1 };
 /** What a tap on a college page says about that college, and about what matters to the student. */
 const TAP: Record<CollegeTap, number> = { fees: 1, aid: 1, cutoffs: 1, steps: 2, site: 2, share: 2, similar: 1 };
 /** "See all" on one of the ready-made groups (lib/clusters.ts), by the trait it is about. */
@@ -80,7 +80,7 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
   }
   if (sig.opensOn) {
     for (const o of sig.opens) if (collegeById.has(o.c)) out.push({ id: `opened:${o.c}:${o.at}`, src: 'opened', w: WEIGHT.opened * fade(o.at, now), college: o.c });
-    for (const x of sig.searches) out.push({ id: `searched:${x.at}`, src: 'searched', w: WEIGHT.searched * fade(x.at, now), ...(x.c != null ? { college: x.c } : { traits: x.t }) });
+    for (const x of sig.searches) { const src: Source = x.f ? 'filtered' : 'searched'; out.push({ id: `${src}:${x.at}`, src, w: WEIGHT[src] * fade(x.at, now), ...(x.c != null ? { college: x.c } : { traits: x.t }) }); }
     for (const t of sig.taps) {
       const id = `tapped:${t.k}:${t.c ?? ''}:${t.at}`, f = fade(t.at, now), money = t.k === 'fees' ? 'fees' : t.k === 'aid' || t.k === 'scheme' ? 'aid' : null;
       if (t.c != null && collegeById.has(t.c) && t.k in TAP) out.push({ id, src: 'tapped', w: TAP[t.k as CollegeTap] * f, college: t.c });
@@ -226,6 +226,7 @@ function because(k: string, about: string, said: Evidence[], from: number[], sou
   }
   if (k.startsWith('branch:')) direct('listed', `${about} is on your choice list`);
   direct('app', `You asked the counsellor about ${about}`); direct('whatsapp', `You asked on WhatsApp about ${about}`); direct('web', `You asked on the website about ${about}`); direct('searched', `You searched for ${about}`);
+  direct('filtered', `You ${k === 'fee:low' || k === 'jobs:high' ? 'sorted or filtered' : 'filtered'} by ${about}`);
   const taps = (say: string) => said.filter((e) => e.src === 'tapped' && e.say === say).length, fees = taps('fees'), aid = taps('aid');
   if (fees) out.push(`You checked the fees in full${fees > 1 ? `, ${fees} times` : ''}`);
   if (aid) out.push(`You looked at scholarships${aid > 1 ? `, ${aid} times` : ''}`);

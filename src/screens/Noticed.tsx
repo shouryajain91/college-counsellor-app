@@ -16,14 +16,14 @@ export function Noticed() {
   const { leanings } = useAffinity();
   const [sure, setSure] = useState(false);
   const many = (n: number, one: string, more = `${one}s`) => (n ? [`${n} ${n === 1 ? one : more}`] : []);
-  const kept = joinWords([...many(sig.searches.length, 'search', 'searches'), ...many(sig.opens.length, 'college page'), ...many(sig.taps.length, 'tap')]);
+  const kept = joinWords([...many(sig.searches.filter((x) => !x.f).length, 'search', 'searches'), ...many(sig.searches.filter((x) => x.f).length, 'filter'), ...many(sig.opens.length, 'college page'), ...many(sig.taps.length, 'tap')]);
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
   return (
     <>
       <TopBar title="What we've noticed" back sub="And how it sorts your lists" />
       <div className="page">
         <Card className="lean-intro">
-          <p>We look at the colleges you save, follow and compare, your budget and plans after college, and what you ask the counsellor{linked ? ', in the app and on WhatsApp' : ''}{sig.opensOn && opensOffered() ? ', and what you search, open and tap' : ''}. It only changes which colleges come first. Your chances stay the same, and what you told us in your profile always wins.</p>
+          <p>We look at the colleges you save, follow and compare, your budget and plans after college, and what you ask the counsellor{linked ? ', in the app and on WhatsApp' : ''}{sig.opensOn && opensOffered() ? ', and what you search, filter, open and tap' : ''}. It only changes which colleges come first. Your chances stay the same, and what you told us in your profile always wins.</p>
           <p className="muted small">Worked out on this phone, and it stays here. Your category, family income, marks and scholarship answers are never used to guess what you like.</p>
         </Card>
 
@@ -54,10 +54,10 @@ export function Noticed() {
           <div className="card">
             <label className="toggle"><span>Use this to sort my lists</span><input type="checkbox" checked={!sig.off} onChange={(e) => setAffinityOff(!e.target.checked)} /></label>
             {opensOffered() && !sig.off && (
-              <label className="toggle"><span>Also learn from what I search, open and tap<small className="muted lean-sub">{sig.opensOn && kept ? `Now: ${kept}. ` : ''}Kept on this phone for 90 days. Turning it off clears it.</small></span><input type="checkbox" checked={!!sig.opensOn} onChange={(e) => setOpensOn(e.target.checked)} /></label>
+              <label className="toggle"><span>Also learn from what I search, filter, open and tap<small className="muted lean-sub">{sig.opensOn && kept ? `Now: ${kept}. ` : ''}Kept on this phone for 90 days. Turning it off clears it.</small></span><input type="checkbox" checked={!!sig.opensOn} onChange={(e) => setOpensOn(e.target.checked)} /></label>
             )}
           </div>
-          <button className="link small" onClick={() => { if (!sure) { setSure(true); return; } forgetAll(); setSure(false); nav.toast('Forgotten. Your saved colleges and profile still count'); }}>{sure ? 'Tap again to forget it' : 'Forget what I searched, opened, tapped and said in chats'}</button>
+          <button className="link small" onClick={() => { if (!sure) { setSure(true); return; } forgetAll(); setSure(false); nav.toast('Forgotten. Your saved colleges and profile still count'); }}>{sure ? 'Tap again to forget it' : 'Forget what I searched, filtered, opened, tapped and said in chats'}</button>
         </Section>
       </div>
     </>

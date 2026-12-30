@@ -34,8 +34,8 @@ export interface Signals {
   rest: Record<string, string>;
   /** One entry per college per day. */
   opens: { c: number; at: string }[];
-  /** What a search or filter named: trait keys (state:Karnataka, kind:NIT), or one college. */
-  searches: { t?: string[]; c?: number; at: string }[];
+  /** What a search named, or a filter picked (f): trait keys (state:Karnataka, kind:NIT), or one college. */
+  searches: { t?: string[]; c?: number; f?: true; at: string }[];
   /** What they tapped or opened besides college pages: see TapKey. */
   taps: { k: TapKey; c?: number; at: string }[];
   /** Nothing saved, followed or said before this time counts: set by "Forget all this". */
@@ -76,12 +76,14 @@ export function noteOpen(c: number, now = new Date()) {
   if (sig.opens.some((x) => x.c === c && x.at.slice(0, 10) === day)) return;
   setSignals((s) => ({ ...s, opens: keep([...s.opens, { c, at: now.toISOString() }], now) }));
 }
-/** The student searched or filtered, and it named something we know. */
-export function noteSearch(x: { t?: string[]; c?: number }, now = new Date()) {
-  if (!counting() || (!x.t?.length && x.c == null)) return;
-  const same = JSON.stringify([x.t ?? [], x.c ?? 0]), day = now.toISOString().slice(0, 10);
-  if (sig.searches.some((y) => JSON.stringify([y.t ?? [], y.c ?? 0]) === same && y.at.slice(0, 10) === day)) return;
-  setSignals((s) => ({ ...s, searches: keep([...s.searches, { ...x, at: now.toISOString() }], now) }));
+/** The student searched, and it named something we know, or picked a filter (f). Each place, kind or college counts once
+ *  a day as a search and once as a filter, so trying one filter with others doesn't make it look like a habit. */
+export function noteSearch(x: { t?: string[]; c?: number; f?: true }, now = new Date()) {
+  if (!counting()) return;
+  const day = now.toISOString().slice(0, 10), had = sig.searches.filter((y) => y.at.slice(0, 10) === day && !!y.f === !!x.f);
+  const t = (x.t ?? []).filter((k) => !had.some((y) => y.t?.includes(k))), c = x.c != null && !had.some((y) => y.c === x.c) ? x.c : undefined;
+  if (!t.length && c == null) return;
+  setSignals((s) => ({ ...s, searches: keep([...s.searches, { ...(t.length ? { t } : {}), ...(c != null ? { c } : {}), ...(x.f ? { f: true as const } : {}), at: now.toISOString() }], now) }));
 }
 /** The student tapped something that says what they care about. Counted once a day for each thing (a few times for
  *  scholarships, since which one it was is not kept). */

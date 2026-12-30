@@ -27,7 +27,7 @@ import { fullName, matchesCollege, shortName } from '../lib/names';
 import { entryLine, placementsMatter } from '../lib/clusters';
 import { joinWords, leanClusters, shortTitle, type LeanAsk } from '../lib/affinity';
 import { useAffinity, type Affinity } from '../lib/useAffinity';
-import { opensOffered, restQuestion, setOpensOn, useSignals } from '../lib/signals';
+import { noteSearch, noteTap, opensOffered, restQuestion, setOpensOn, useSignals } from '../lib/signals';
 import { setExamStage } from '../lib/progress';
 import { noteWords } from '../lib/said';
 import { examTimeline } from '../lib/notify';
@@ -225,7 +225,7 @@ function LeanAskCard({ ask }: { ask: LeanAsk }) {
   const next = examTimeline(ask.exam).find((i) => i.kind === 'apply_close' && i.date >= todayISO());
   const add = () => nav.toast(setExamStage(ask.exam, 'planning') === 'limit' ? `Added ${ask.exam}. Your free alerts are used up, so alerts for it are off.` : `Added ${ask.exam}. You will get its alerts.`);
   return (
-    <LeanAskView title={ask.colleges.length ? `${names} ${one ? 'takes' : 'take'} ${ask.exam}` : `Taking ${ask.exam}?`} sub={`${ask.colleges.length ? "It isn't on your exam list yet." : "You've opened it a few times, and it isn't on your exam list."}${next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}`}
+    <LeanAskView title={ask.colleges.length ? `${names} ${one ? 'takes' : 'take'} ${ask.exam}` : `Taking ${ask.exam}?`} sub={`${ask.colleges.length ? "It isn't on your exam list yet." : "You've looked it up a few times, and it isn't on your exam list."}${next ? ` Forms close ${fmtDate(next.date)}${sureTag(next.conf, ', ')}.` : ''}`}
       yes={`Add ${ask.exam}`} onYes={add} no="Not taking it" onNo={() => { setExamStage(ask.exam, 'not'); nav.toast(`Noted. We won't bring up ${ask.exam} again.`); }} onLater={() => later(14)} />
   );
 }
@@ -247,7 +247,7 @@ function LeanAskView({ title, sub, yes, onYes, no, onNo, onLater }: { title: str
 function LearnOffer() {
   const nav = useNav();
   return (
-    <LeanAskView title="Want lists that learn from you?" sub="We can count what you search, open and tap here, and show more like it first. It stays on this phone, and you can see or clear it any time."
+    <LeanAskView title="Want lists that learn from you?" sub="We can count what you search, filter, open and tap here, and show more like it first. It stays on this phone, and you can see or clear it any time."
       yes="Yes, learn" onYes={() => { setOpensOn(true); nav.toast('On. See it any time in My profile'); }} no="No thanks" onNo={() => { setOpensOn(false); nav.toast("Okay, we won't count any of it"); }} onLater={() => restQuestion('learn', 30)} />
   );
 }
@@ -499,10 +499,20 @@ function Explore({ exam: examFilter }: { exam?: string }) {
     const t = setTimeout(() => {
       if (key === lastKey.current) return;
       if (!canUse(s, 'search')) { setBlocked(true); return; }
+      const was = JSON.parse(lastKey.current!) as [string, string, string, string, boolean, string, boolean];
       lastKey.current = key;
       setBlocked(false);
-      // Kept only when the student allowed it, and only as the place, kind or college it names.
-      noteWords(q, stream, [...(state ? [`state:${state}`] : []), ...(kind === 'Government' ? ['run:govt'] : kind === 'Private' ? ['run:private'] : kind !== 'All' ? [`kind:${kind}`] : []), ...(sort === 'fee' ? ['fee:low'] : sort === 'salary' ? ['jobs:high'] : [])]);
+      // Kept only when the student allowed it, and only as the place, kind or college it names. A filter counts when it is
+      // picked, not again each time another one changes, and taking one off says nothing.
+      if (q.trim().toLowerCase() !== was[0]) noteWords(q, stream);
+      noteSearch({ f: true, t: [
+        // "Show only Karnataka" (nearby states off) says the same again about the state.
+        ...(state && (state !== was[2] || (!near && was[6])) ? [`state:${state}`] : []),
+        ...(kind !== was[1] && kind !== 'All' ? [kind === 'Government' ? 'run:govt' : kind === 'Private' ? 'run:private' : `kind:${kind}`] : []),
+        ...((sort === 'fee' && sort !== was[3]) || (withinBudget && !was[4] && profile.budgetLakh) ? ['fee:low'] : []),
+        ...(sort === 'salary' && sort !== was[3] ? ['jobs:high'] : []),
+      ] });
+      if (exam && exam !== was[5]) noteTap(`exam:${exam}`);
       setState((x) => consume(x, 'searches'));
     }, 900);
     return () => clearTimeout(t);

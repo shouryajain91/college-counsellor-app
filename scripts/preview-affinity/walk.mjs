@@ -26,7 +26,7 @@ for (const key of ['tara', 'zoya']) {
   }
   await page.context().close();
 }
-await Promise.all(['kabir', 'tara', 'meera', 'ishan', 'dev', 'neel', 'zoya'].map(async (key) => {
+await Promise.all(['kabir', 'tara', 'meera', 'riya', 'ishan', 'dev', 'neel', 'zoya'].map(async (key) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => bad(`${key}: ${e}`));
@@ -77,7 +77,14 @@ await Promise.all(['kabir', 'tara', 'meera', 'ishan', 'dev', 'neel', 'zoya'].map
       await page.locator('button[aria-label="Back"]').click(); await page.waitForTimeout(400);
       if (await page.locator('.search-box input').inputValue() !== 'Pune') bad('Back lost the search');
     }
-    row.kept = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('college-counsellor:signals:v1')); return { opens: s.opens.length, searches: s.searches.map((x) => x.t ?? x.c), taps: s.taps.map((x) => x.k) }; });
+    // Filters: government colleges, then lowest fees and an exam; each counts once however the others change.
+    await page.locator('.search-box input').fill(''); await page.waitForTimeout(1100);
+    await page.locator('.chips.scroll .chip').filter({ hasText: 'Government' }).click(); await page.waitForTimeout(1100);
+    await page.locator('button[aria-label="Filters"]').click(); await page.waitForTimeout(400);
+    await page.locator('.sheet .chip').filter({ hasText: /fee/i }).first().click(); await page.locator('.sheet .chip').filter({ hasText: 'BITSAT' }).click(); await page.waitForTimeout(1200);
+    await page.locator('.sheet .btn-primary').click(); await page.waitForTimeout(400); await shot('7-filtered');
+    row.kept = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('college-counsellor:signals:v1')); return { opens: s.opens.length, searches: s.searches.map((x) => `${x.f ? 'filter' : 'search'} ${x.t ?? x.c}`), taps: s.taps.map((x) => x.k) }; });
+    if (JSON.stringify(row.kept.searches) !== JSON.stringify(['search state:Maharashtra', 'filter run:govt', 'filter fee:low']) || !row.kept.taps.includes('exam:BITSAT')) bad(`Filters kept wrongly: ${JSON.stringify(row.kept)}`);
     await page.locator('.seg button').first().click(); await shot('8-learned');
     row.learned = { sub: await text('.lean-row .bucket-title small'), cards: await cards() };
     if (!row.learned.cards.length) bad('Neel searched and opened colleges and nothing changed');

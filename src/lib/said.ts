@@ -91,11 +91,12 @@ export function readMessage(text: string, stream: Stream): Said {
   for (const k of not) want.delete(k);
   return { want: [...want], not: [...not], colleges: [...colleges] };
 }
-/** A search box or filter, kept (when the student allows it) only as the places, kinds, branches or college it names. */
-export function noteWords(q: string, stream: Stream, extra: string[] = []) {
-  const r = q.trim() ? readMessage(q, stream) : { want: [], colleges: [] };
+/** A search box, kept (when the student allows it) only as the places, kinds, branches or college it names. */
+export function noteWords(q: string, stream: Stream) {
+  if (!q.trim()) return;
+  const r = readMessage(q, stream);
   if (r.colleges.length) noteSearch({ c: r.colleges[0] });
-  noteSearch({ t: [...new Set([...r.want, ...extra])] });
+  noteSearch({ t: r.want });
 }
 const streamHas = (s: Stream, k: string) => streamInfo(s).specialisations.some((x) => x.key === k);
 let states: { v: number; list: string[] } | null = null;

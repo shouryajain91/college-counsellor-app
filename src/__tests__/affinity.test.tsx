@@ -104,6 +104,14 @@ describe('searches, taps and what they told us', () => {
     for (const c of x.picks) expect(c.c.fee4yLakh).toBeLessThanOrEqual(6);
     expect(work(state({ profile: { ...P, category: 'SC', incomeInr: 90000, class12Pct: 95, local: { community: 'muslim', fits: ['single'] } } })).ev).toEqual([]);
   });
+  it('learns from filters, says so, and counts each one once a day', () => {
+    const x = work(state(), sig({ opensOn: true, searches: [1, 2, 3].map((d) => ({ t: ['run:govt'], f: true as const, at: ago(d) })) }));
+    expect(x.keys).toEqual(['run:govt']);
+    expect(x.leanings[0].because).toEqual(['You filtered by government colleges, 3 times']);
+    setOpensBuilt(true); setOpensOn(true);
+    noteSearch({ t: ['run:govt'], f: true }); noteSearch({ t: ['run:govt', 'fee:low'], f: true }); noteSearch({ t: ['run:govt'] });
+    expect(getSignals().searches.map((y) => [y.t, !!y.f])).toEqual([[['run:govt'], true], [['fee:low'], true], [['run:govt'], false]]);
+  });
   it('asks about an exam whose page they opened on two days', () => {
     const tap = (d: number) => ({ k: 'exam:VITEEE' as const, at: ago(d) });
     expect(work(state(), sig({ opensOn: true, taps: [tap(1)] })).ask).toBeNull();
@@ -208,9 +216,9 @@ describe('the screens', () => {
     const h = html(<Noticed />);
     expect(h).toContain('Colleges in Karnataka');
     expect(h).toContain('You saved');
-    expect(h).not.toContain('search, open and tap');
+    expect(h).not.toContain('search, filter, open and tap');
     setOpensBuilt(true);
-    expect(html(<Noticed />)).toContain('search, open and tap');
+    expect(html(<Noticed />)).toContain('search, filter, open and tap');
     setSignals((s) => ({ ...s, not: ['state:Karnataka'] }));
     expect(html(<Noticed />)).toMatch(/You took off[\s\S]*Karnataka/);
   });

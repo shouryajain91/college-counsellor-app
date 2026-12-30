@@ -309,7 +309,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             {rows.length > 0 && cutExams.length + emptyExams.length > 1 && (
               <div className="cp-seg" role="tablist" aria-label="Exam">
                 {[...cutExams, ...emptyExams].map((e) => (
-                  <button key={e} role="tab" aria-selected={e === cutSel} className={`cp-seg-btn${e === cutSel ? ' on' : ''}${emptyExams.includes(e) ? ' other' : ''}`} onClick={() => setCut(e)}>
+                  <button key={e} role="tab" aria-selected={e === cutSel} className={`cp-seg-btn${e === cutSel ? ' on' : ''}${emptyExams.includes(e) ? ' other' : ''}`} onClick={() => { noteTap(`exam:${e}`); setCut(e); }}>
                     {e}{emptyExams.includes(e) && <span className="chip-count"> · no cutoff yet</span>}
                   </button>
                 ))}
