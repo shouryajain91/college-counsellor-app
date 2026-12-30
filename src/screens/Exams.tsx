@@ -133,25 +133,25 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
             <div><strong>{e?.pool ? roughCount(e.pool) : '—'}</strong><small>Students take it</small></div>
           </div>
           <div className="row-btns">
-            <button className={`btn ${following ? 'btn-soft' : 'btn-primary'}`} onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
+            <button className="btn btn-soft" onClick={follow}>{following ? <><BellRing size={17} /> Following</> : <><Bell size={17} /> Get alerts</>}</button>
           </div>
         </div>
         {off ? null : <Guide on={{ exam }} onScore={() => setScoreOpen(true)} />}
         <ScoreSheet open={scoreOpen} only={[exam]} onClose={() => setScoreOpen(false)} />
         <div className="ca ca-list">
           {(facts.colleges || examples.length > 0) && (
-            <Answer q="What it gets you" say={facts.colleges ?? `${shortName(examples[0])} and others`}>
+            <Answer q="What it gets you" say={examples.length ? `${examples.slice(0, 2).map(shortName).join(', ')}${n > 2 ? ` and ${(n - 2).toLocaleString('en-IN')} more` : ''}` : facts.colleges}>
               {examples.length > 0 && <>
                 <small className="ca-fine">Colleges that take it</small>
                 <div>{examples.map((c) => <button key={c.id} className="ca-go" onClick={() => openCollege(c.id)}><span><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></span><ChevronRight size={18} /></button>)}</div>
               </>}
               {versus && <p className="ca-sub"><strong>{versus.head}.</strong> {versus.why}</p>}
               {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <More onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}>My colleges through {exam}</More>}
-              {facts.colleges && <small className="ca-fine">From their admission pages and last year's closing ranks.</small>}
+              {facts.colleges && <small className="ca-fine">{facts.colleges}. From their admission pages and last year's closing ranks.</small>}
             </Answer>
           )}
           {(scored || facts.hard) && (
-            <Answer q="How hard is it?" say={scored ? examDifficulty(exam, mine)!.band : facts.hard}>
+            <Answer q="How hard is it?" say={scored ? { Extreme: 'Extremely hard', 'Very hard': 'Very hard', Hard: 'Hard', Moderate: 'Moderate', Easier: 'Easier than most' }[examDifficulty(exam, mine)!.band] : facts.hard}>
               {scored && <ExamDifficulty exam={exam} stream={mine} profile={profile} also={facts.also.map((a) => a.exam)} onExam={(x) => nav.push({ name: 'exam', exam: x })} />}
               {facts.takers && <p className="ca-sub">{facts.takers} each year, going by the last exam.</p>}
             </Answer>

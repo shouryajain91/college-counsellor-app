@@ -1758,3 +1758,5 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .calm .lean-row { background: none; box-shadow: none; padding: 0; } .calm .lean-ic, .calm .legend-other { display: none; }
 .calm .lean-why { padding: 0 2px 6px; background: none !important; box-shadow: none; text-shadow: none; color: #55677e; font-weight: 600; min-height: 0; } .calm .lean-card > .card { border-radius: 18px; }
 .calm .row-compact .full-name, .calm .row-compact .entry-line { display: none; }
+.calm .lean-row .bucket-title small, .calm .mc-full, .calm .match-course-note, .calm .match .reasons, .calm .match-stats { display: none; } .calm .row-compact .match-stats { display: flex; }
+.cp-bottom .btn-primary { color: var(--brand-dark); background: linear-gradient(180deg, #ffffff 0%, #e6f0fd 100%); box-shadow: 0 0 0 1px #cfdef2, 0 8px 18px -10px rgba(31, 95, 174, .5); }

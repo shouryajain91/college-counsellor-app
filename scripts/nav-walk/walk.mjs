@@ -102,6 +102,8 @@ walk('Back and links', async () => { // 1 and 2
   await page.locator('.seg button', { hasText: 'Explore all' }).click(); await wait();
   await page.locator('main input[type=search]').fill('Delhi Technological'); await wait(500);
   await page.locator('.row-card').first().click(); await wait(800);
+  for (let n = await page.locator('.ca-fold.shut').count(); n > 0; n--) await page.locator('.ca-fold.shut').first().click(); // the answers open on a tap
+  await page.evaluate(() => scrollTo(0, 0)); await wait(200);
   const answers = () => page.locator('.ca-hero').isVisible();
   check('a college opens at its top, on its answers', (await y()) === 0 && await answers(), await y());
   await shot('college-top');
@@ -167,6 +169,8 @@ walk('no rank', async () => { // the page for a student who hasn't shared a rank
   await tab('Colleges'); await page.locator('.seg button', { hasText: 'Explore all' }).click();
   await page.locator('main input[type=search]').fill('Delhi Technological'); await wait(500);
   await page.locator('.row-card').first().click(); await wait(800);
+  for (let n = await page.locator('.ca-fold.shut').count(); n > 0; n--) await page.locator('.ca-fold.shut').first().click(); // the answers open on a tap
+  await page.evaluate(() => scrollTo(0, 0)); await wait(200);
   check('no rank: it says what rank they need', /^A rank inside [\d,]+ opens every branch/.test(await page.locator('.ca-a').first().innerText()), await page.locator('.ca-a').first().innerText());
   await page.screenshot({ path: path.join(out, 'no-rank.png'), fullPage: true });
   const said = () => page.locator('.ca-try strong').innerText(), first = await said();
@@ -180,6 +184,8 @@ walk('no rank', async () => { // the page for a student who hasn't shared a rank
   await page.locator('.ca-hero').waitFor(); await back();
   await page.locator('main input[type=search]').fill('Indian Institute of Technology Delhi'); await wait(500);
   await page.locator('.row-card').first().click(); await wait(800);
+  for (let n = await page.locator('.ca-fold.shut').count(); n > 0; n--) await page.locator('.ca-fold.shut').first().click(); // the answers open on a tap
+  await page.evaluate(() => scrollTo(0, 0)); await wait(200);
   const cost = await page.locator('.ca-card', { hasText: 'What will it cost me?' }).innerText();
   check('fees that differ by seat are listed, not one figure', /It depends on your seat/.test(cost) && /From ₹7 lakh in the first year/.test(cost), cost);
   await page.locator('.ca-card', { hasText: 'What will it cost me?' }).screenshot({ path: path.join(out, 'seats.png') });
