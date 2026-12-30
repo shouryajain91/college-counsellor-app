@@ -58,7 +58,9 @@ export function worthFor(p: Profile, skip = new Set<number>(), fit?: (c: College
   for (const e of exams) {
     const own = !!stateOfExam(e), rank = (c: College) => nirfSortKey(c.id, stream);
     const value = (c: College) => (rank(c) < 999 ? Math.max(0, 120 - rank(c)) : 0) + (own ? 200 : 0) + 50 * (fit?.(c) ?? 0) - (overBy(c, p) ? 25 : 0);
-    const best = (by.get(e) ?? []).filter((c) => c && !skip.has(c.id) && !reach.has(c.id) && !tooFar(c, p) && (!tooDear(c, p) || (c.fee4yLakh == null && c.kind !== 'Private' && runByGovt(c))) && rank(c) <= (own ? 300 : 100)).sort((a, b) => value(b) - value(a))[0];
+    const good = (by.get(e) ?? []).filter((c) => c && !skip.has(c.id) && !tooFar(c, p) && (!tooDear(c, p) || (c.fee4yLakh == null && c.kind !== 'Private' && runByGovt(c))) && rank(c) <= (own ? 300 : 100)).sort((a, b) => value(b) - value(a));
+    // One they can't reach yet. Their own state's exam still counts when all its good colleges also take an exam they picked.
+    const best = good.find((c) => !reach.has(c.id)) ?? (own ? good[0] : undefined);
     if (!best) continue;
     const badge = nirfOf(best.id, stream)?.badge, lead = badge ? `${badge}${own ? `, in ${best.state}` : ''}` : `In ${best.state}`;
     out.push({ c: best, exam: e, v: value(best), why: byMarks(e) ? `${lead}. Goes by class 12 marks through ${e}` : `${lead}. Takes ${e}, worth adding` });
