@@ -229,11 +229,11 @@ export function Chat({ prompt, from, college, exam }: { prompt?: string; from?: 
               <strong>{linking ? 'Pressed send on WhatsApp?' : 'See your WhatsApp and website chats here too'}</strong>
               <p>{linking
                 ? 'Your chats show up here by themselves in a few seconds.'
-                : 'WhatsApp opens with the message already typed. Press send and come back: that shows this number is yours. You do it once, and there is no code.'}</p>
+                : 'WhatsApp opens with a message to us already typed. Press send and come back: that shows this number is yours. You do it once.'}</p>
               <div className="row">
                 {linking
                   ? <><button className="btn btn-soft btn-sm" onClick={() => void loadHistory()}>Show my chats</button><button className="link" onClick={() => void startCheck()}>Open WhatsApp again</button></>
-                  : <><button className="btn btn-soft btn-sm" onClick={() => void startCheck()}>Show my WhatsApp chats</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
+                  : <><button className="btn btn-soft btn-sm" onClick={() => void startCheck()}>Verify on WhatsApp</button><button className="link" onClick={() => setState((x) => ({ ...x, chatLinkHidden: true }))}>Not now</button></>}
               </div>
             </div>
           </div>

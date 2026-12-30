@@ -79,7 +79,7 @@ describe('chat screen', () => {
     setState(() => ({ ...base(), chatLinked: false, chatCanLink: true }));
     let html = screen(createElement(Chat, {}));
     expect(html).toContain('there is no code');
-    expect(html).toContain('Show my WhatsApp chats');
+    expect(html).toContain('Verify on WhatsApp');
     setState(() => ({ ...base(), chatLinked: false, chatCanLink: false }));
     html = screen(createElement(Chat, {}));
     expect(html).not.toContain('chat-link');

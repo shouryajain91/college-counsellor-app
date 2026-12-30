@@ -15,7 +15,7 @@ export function fromServer(list: unknown): ChatMsg[] {
   if (!Array.isArray(list)) return [];
   return list.filter((m): m is ServerMsg => !!m && typeof m === 'object' && ((m as ServerMsg).role === 'user' || (m as ServerMsg).role === 'assistant')
     && typeof (m as ServerMsg).text === 'string' && typeof (m as ServerMsg).at === 'string' && !Number.isNaN(t((m as ServerMsg).at)))
-    .slice(-300)
+    .slice(-1000)
     .map((m, i) => ({
       id: `s${i}-${t(m.at)}`, from: m.role === 'user' ? 'me' as const : 'bot' as const, text: m.text, at: m.at,
       ...(m.via === 'whatsapp' || m.via === 'web' ? { via: m.via } : {}), ...(m.est ? { est: true } : {}),
