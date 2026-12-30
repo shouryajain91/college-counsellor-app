@@ -8,7 +8,7 @@ import { shortName } from '../lib/names';
 import { starterFor } from '../lib/starter';
 import { freshState, getState, resetState, setState } from '../lib/store';
 import type { Profile } from '../lib/types';
-import { formOpen, stateOfExam, worthFor } from '../lib/worth';
+import { examIdeas, formOpen, stateOfExam, worthFor } from '../lib/worth';
 
 const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
 const up = (...e: string[]) => Object.fromEntries(e.map((x) => [x, { status: 'upcoming' as const }]));
@@ -43,6 +43,10 @@ describe('colleges behind an exam they never picked', () => {
     const x = affinityNow().picks.filter((k) => k.needs);
     expect(x).toHaveLength(2);
     expect(x.every((k) => !k.pred && !(k.needs! in getState().profile!.scores))).toBe(true);
+  });
+  it('names the state\'s own exam on the Exams tab even with no ranked college to show', () => {
+    expect(examIdeas({ ...P, homeState: 'Andhra Pradesh' })[0]).toMatchObject({ exam: 'AP EAPCET' });
+    expect(examIdeas({ ...P, homeState: 'Delhi' }).map((x) => x.exam)).not.toContain('AP EAPCET');
   });
   it('lists the exams on the Exams tab', () => {
     setState(() => ({ ...freshState(), profile: P }));

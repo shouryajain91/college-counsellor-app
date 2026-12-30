@@ -38,14 +38,26 @@ export function examsOpening(id: number, among: string[]): string[] {
   return [...new Set([...known, ...among.filter((e) => examOverview(e)?.top?.some((x) => x.id === id))])];
 }
 
+/** Exams of their stream that are open to them and still open for forms, but neither picked nor turned down. */
+function notPicked(p: Profile): string[] {
+  const homes = homeStates(p), no = new Set(p.notTaking ?? []);
+  return examsOf(streamOf(p)).filter((e) => !(e in p.scores) && !no.has(e) && e !== 'JEE Advanced' && (!stateOfExam(e) || homes.includes(stateOfExam(e)!)) && formOpen(e, p));
+}
+/** For the Exams tab: the same exams, and their state's own main exam even when we can't name a ranked college behind it. */
+export function examIdeas(p: Profile): { exam: string; c?: College; n: number }[] {
+  const w = worthFor(p), n = (e: string) => examOverview(e)?.n ?? 0;
+  const own = notPicked(p).filter((e) => stateOfExam(e) && n(e) >= 20 && !w.some((x) => x.exam === e));
+  return [...own.map((exam) => ({ exam, n: n(exam) })), ...w.map((x) => ({ exam: x.exam, c: x.c, n: n(x.exam) }))].slice(0, 3);
+}
+
 export interface Worth { c: College; exam: string; why: string }
 let last: { on: unknown[]; out: Worth[] } | null = null;
 /** The best college behind each such exam, the most sensible exam first. fit: how well a college matches what they like, 0 to 1. */
 export function worthFor(p: Profile, skip = new Set<number>(), fit?: (c: College) => number): Worth[] {
   const on = [p, dataVersion, todayISO(), [...skip].join(), !!fit];
   if (last && on.every((x, i) => x === last!.on[i])) return last.out;
-  const stream = streamOf(p), all = examsOf(stream), mine = Object.keys(p.scores), homes = homeStates(p), no = new Set(p.notTaking ?? []);
-  const exams = all.filter((e) => !mine.includes(e) && !no.has(e) && e !== 'JEE Advanced' && (!stateOfExam(e) || homes.includes(stateOfExam(e)!)) && formOpen(e, p));
+  const stream = streamOf(p), mine = Object.keys(p.scores);
+  const exams = notPicked(p);
   const reach = new Set<number>(), by = new Map<string, College[]>(), pool = new Set(streamPool(stream).map((c) => c.id));
   for (const e of mine) examOverview(e)?.top?.forEach((x) => reach.add(x.id));
   for (const id of pool) {
