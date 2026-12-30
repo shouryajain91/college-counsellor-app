@@ -8,7 +8,25 @@ import { chromium } from 'playwright';
 const [file, out] = process.argv.slice(2);
 const browser = await chromium.launch(), errors = [], log = {};
 const bad = (m) => errors.push(m);
-for (const key of ['kabir', 'tara', 'neel', 'zoya', 'ishan']) {
+// How long Colleges takes to open, today and with the learning, slowed four times to stand in for a cheap phone.
+for (const key of ['tara', 'zoya']) {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  await page.goto(`file://${path.resolve(file)}#${key}`); await page.waitForSelector('main.screen', { timeout: 60000 });
+  const cdp = await page.context().newCDPSession(page);
+  for (const [name, i] of [['today', 0], ['learning', 1]]) {
+    await page.locator('.pv-seg button').nth(i).click(); await page.waitForTimeout(300);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const ms = [];
+    for (let k = 0; k < 3; k++) ms.push(await page.evaluate(async () => {
+      const tab = (t) => [...document.querySelectorAll('.tabbar button')].find((b) => b.textContent.includes(t)), drawn = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+      tab('Home').click(); await drawn(); const t = performance.now(); tab('Colleges').click(); await drawn(); return Math.round(performance.now() - t);
+    }));
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    log[`ms ${key} ${name}`] = ms;
+  }
+  await page.context().close();
+}
+await Promise.all(['kabir', 'tara', 'neel', 'zoya', 'ishan'].map(async (key) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => bad(`${key}: ${e}`));
@@ -26,14 +44,7 @@ for (const key of ['kabir', 'tara', 'neel', 'zoya', 'ishan']) {
   const row = log[key] = { sub: await text('.lean-row .bucket-title small'), cards: await cards(), ask: await text('.lean-ask .es-later-text'), groups: await text('.bucket-title h2') };
   await shot('1-colleges'); await shot('1-colleges-full', true);
   if (key === 'neel' ? row.cards.length : !row.cards.length) bad(`${key}: ${row.cards.length} cards in the row`);
-  // How long the page takes to work it out, slowed six times to stand in for a cheap phone.
-  const cdp = await ctx.newCDPSession(page);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   const nav = page.locator('.tabbar button');
-  for (const [name, tab] of [['homeMs', 'Home'], ['collegesMs', 'Colleges']]) {
-    const t = Date.now(); await nav.filter({ hasText: tab }).click(); await page.waitForTimeout(0); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r)))); row[name] = Date.now() - t;
-  }
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await nav.filter({ hasText: 'Home' }).click(); await shot('2-home', true);
   if (key !== 'neel') {
     await nav.filter({ hasText: 'Colleges' }).click();
@@ -59,7 +70,7 @@ for (const key of ['kabir', 'tara', 'neel', 'zoya', 'ishan']) {
   if (await page.locator('.lean-row, .lean-ask').count()) bad(`${key}: something shows with the learning off`);
   row.today = await text('.bucket-title h2'); await shot('0-today');
   await ctx.close();
-}
+}));
 if (JSON.stringify(log.kabir.cards) === JSON.stringify(log.tara.cards)) bad('Kabir and Tara see the same');
 writeFileSync(path.join(out, 'log.json'), JSON.stringify({ errors, log }, null, 1));
 console.log(JSON.stringify(log, null, 1)); console.log(errors.length ? `ERRORS\n${errors.join('\n')}` : 'no errors');

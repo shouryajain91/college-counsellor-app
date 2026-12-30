@@ -10,7 +10,7 @@
 //    not taken, budget, branch, "not Bangalore" in a chat, "Not me" on the page that shows all this. A chance (Strong,
 //    Good, Stretch) never changes, and Explore keeps its own order, so nothing is hidden.
 import collegeExams from '../data/college-exams.json';
-import { collegeById } from './data';
+import { collegeById, dataVersion } from './data';
 import { engineeringGroup } from './courses';
 import { clusters, type Cluster } from './clusters';
 import { fmtNum } from './format';
@@ -39,6 +39,8 @@ const HALF_LIFE_DAYS = 30;
 const COLLEGE_CAP = 8;
 /** Signs to see before believing a trait, and the pull of what the app was already showing. */
 const NEED = 3, PRIOR = 8;
+/** Three opened pages are not enough on their own: it takes this much weight, such as five pages or one save and a question. */
+const ENOUGH = 4.5;
 const fade = (at: string | undefined, now: Date) => (at ? 0.5 ** (Math.max(0, now.getTime() - Date.parse(at)) / 864e5 / HALF_LIFE_DAYS) : 0.5);
 
 /** Every sign the student has given, from what the app already keeps and, when they allow it, opened pages and searches.
@@ -77,14 +79,14 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
 
 const FAMILY = new Set(['IIT', 'NIT', 'IIIT', 'IISER', 'NLU', 'NID', 'NIFT', 'AIIMS']);
 interface Marks { fee: number; pay: number }
-const marksOf = new Map<string, { n: number; m: Marks }>();
+const marksOf = new Map<string, { v: number; m: Marks }>();
 /** What counts as a lower fee and as strong pay in this stream: the cheapest third and the best quarter of known figures. */
 function marks(stream: string, pool: College[]): Marks {
   const had = marksOf.get(stream);
-  if (had?.n === pool.length) return had.m;
+  if (had?.v === dataVersion) return had.m;
   const at = (xs: number[], q: number) => (xs.length < 12 ? NaN : [...xs].sort((a, b) => a - b)[Math.floor(xs.length * q)]);
   const m = { fee: at(pool.filter((c) => c.fee4yLakh != null && c.feeConf !== 'estimate').map((c) => c.fee4yLakh!), 1 / 3), pay: at(pool.filter((c) => c.salaryLpa != null).map((c) => c.salaryLpa!), 3 / 4) };
-  marksOf.set(stream, { n: pool.length, m });
+  marksOf.set(stream, { v: dataVersion, m });
   return m;
 }
 /** A college's traits by dimension; a dimension it has no figure for is left out. */
@@ -117,6 +119,7 @@ export interface Leaning {
 }
 
 export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; matches?: Prediction[] } = {}): Leaning[] {
+  if (ev.length === 0) return [];
   const stream = streamOf(p), pool = streamPool(stream), m = marks(stream, pool), mine = new Set(pool.map((c) => c.id));
   // What each college says in all, once.
   const perCollege = new Map<number, number>(), sources = new Map<number, Set<Source>>();
@@ -147,7 +150,7 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     // Asking for it in so many words counts as two signs.
     const asked = said.filter((e) => ['app', 'whatsapp', 'web'].includes(e.src)).length;
     const signs = from.length + said.length + asked;
-    if (signs < NEED) continue;
+    if (signs < NEED || s < ENOUGH) continue;
     // Three saved NITs also happen to be cheap and well placed. Money and pay count only when the student brought them up,
     // or when the colleges have little else in common.
     if ((k === 'fee:low' || k === 'jobs:high') && !said.length) {
@@ -207,21 +210,15 @@ function because(k: string, about: string, said: Evidence[], from: number[], sou
 // ---- what the lists do with it ---------------------------------------------------------------------------------------
 
 /** How well a college matches the leanings, 0 to 1. A branch isn't a trait of a college, so it doesn't count here. */
-export function leanScore(c: College, leanings: Leaning[], p: Profile): number {
-  const ls = leanings.filter((l) => !l.key.startsWith('branch:'));
-  if (!ls.length) return 0;
-  const t = traitsOf(c, marks(streamOf(p), streamPool(streamOf(p))));
-  return ls.reduce((n, l) => n + (t[dimOf(l.key)] === l.key ? l.score : 0), 0) / ls.reduce((n, l) => n + l.score, 0);
+function matcher(leanings: Leaning[], p: Profile) {
+  const ls = leanings.filter((l) => !l.key.startsWith('branch:')), sum = ls.reduce((n, l) => n + l.score, 0), m = marks(streamOf(p), streamPool(streamOf(p)));
+  return (c: College) => { const t = traitsOf(c, m), hit = ls.filter((l) => t[dimOf(l.key)] === l.key); return { hit, score: sum ? hit.reduce((n, l) => n + l.score, 0) / sum : 0 }; };
 }
-const matched = (c: College, leanings: Leaning[], p: Profile) => {
-  const t = traitsOf(c, marks(streamOf(p), streamPool(streamOf(p))));
-  return leanings.filter((l) => !l.key.startsWith('branch:') && t[dimOf(l.key)] === l.key);
-};
 
 /** The student's matches with leanings weighed in: same chance groups, same rules, a different order inside each. */
 export function leanSort(all: Prediction[], leanings: Leaning[], p: Profile): Prediction[] {
   if (!leanings.length) return all;
-  const v = new Map(all.map((m) => [m, fitScore(p, m) + 30 * leanScore(m.college, leanings, p)]));
+  const fits = matcher(leanings, p), v = new Map(all.map((m) => [m, fitScore(p, m) + 30 * fits(m.college).score]));
   return [...all].sort((a, b) => CHANCE_ORDER.indexOf(a.chance) - CHANCE_ORDER.indexOf(b.chance) || Number(!!a.someCourse) - Number(!!b.someCourse) || v.get(b)! - v.get(a)!);
 }
 
@@ -259,7 +256,7 @@ export function picksFor(s: AppState, sig: Signals, leanings: Leaning[], matches
   const list: { c: College; pred?: Prediction; fit: number }[] = scored
     ? matches.filter((m) => ok(m.college) && !otherBranchOnly(p, m)).map((m) => ({ c: m.college, pred: m, fit: fitScore(p, m) + (m.chance === 'Reach' ? -10 : 0) }))
     : streamPool(stream).filter(ok).map((c) => { const r = nirfSortKey(c.id, stream); return { c, fit: (r < 999 ? Math.max(0, 200 - r) / 4 : 0) + (c.salaryLpa != null ? Math.min(c.salaryLpa, 30) : 0) }; });
-  const v = list.map((x) => ({ ...x, m: matched(x.c, traits, p), v: x.fit + 60 * leanScore(x.c, traits, p) })).sort((a, b) => b.v - a.v);
+  const fits = matcher(traits, p), v = list.map((x) => { const f = fits(x.c); return { ...x, m: f.hit, v: x.fit + 60 * f.score }; }).sort((a, b) => b.v - a.v);
   const stateLean = traits.some((l) => l.key.startsWith('state:')), perState = new Map<string, number>(), out: Pick[] = [];
   for (const x of v) {
     if (out.length >= max - 1) break;
