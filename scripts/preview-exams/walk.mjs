@@ -26,6 +26,7 @@ await Promise.all([['neel', 390], ['asha', 390], ['ishaan', 390], ['meera', 390]
     const row = log[id] = { card: await text('.xd'), alone: await text('.xd-alone') };
     if (row.card.some((x) => /out of 25|\d of 5\b|\b[12]\d\.\d\b(?!%| minutes)/.test(x))) bad(`${id}: a score shows`);
     await shot('1-top', true);
+    await page.evaluate(() => window.scrollTo(0, document.querySelector('.xd').getBoundingClientRect().top + scrollY - 90)); await shot('1-card'); await page.evaluate(() => window.scrollTo(0, 0));
     if (!key.startsWith('cmp')) {
       if (await page.locator('.xd-parts li').count() !== 5) bad(`${id}: not five parts`);
       if (!(await page.locator('.xd-vs').count())) { if (key !== 'asha') bad(`${id}: nothing compared`); }

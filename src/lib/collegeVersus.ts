@@ -5,19 +5,26 @@ import { collegeById, ROUTE_EXAM, routeByName } from './data';
 import { andList, bandOf, examDifficulty, examVersus, gapWord, partReasons, seatStep, shareAt, withSeats, type Band, type Versus } from './difficulty';
 import { fmtNum } from './format';
 import { shortName } from './names';
-import { branchCut, collegeRows, pickedBranches } from './similar';
-import { streamOf } from './streams';
+import { easiestCourse, inBranch, parseCourse } from './courses';
+import { rowView } from './cutoffs';
+import { branchName, collegeRows, pickedBranches } from './similar';
+import { routeStream, streamInfo, streamOf } from './streams';
 import type { Category, Cutoff, Profile, Unit } from './types';
 
 const nameOf = (id: number) => { const c = collegeById.get(id); return c ? shortName(c) : ''; };
 const unitOf = (r: string): Unit => routeByName.get(r)?.unit ?? 'rank';
 
-/** The student's closing at a college on one route: their first picked branch, else a typical one; the easiest of their quotas. */
+/** Where a branch's last seat went at a college on one route (every college on the same footing, however many computer science
+ *  courses it lists), or a typical seat when no branch is asked; the easiest of the student's quotas. */
 function closeAt(p: Profile, id: number, route: string, k: Category, branch: string | null): { v: number; label: string } | null {
   const unit = unitOf(route), out: { v: number; label: string }[] = [];
   for (const r of collegeRows(id, p) as Cutoff[]) {
     if (r.e || r.r !== route || r.k !== k) continue;
-    if (branch) { const b = branchCut(r, branch); if (b.v != null) out.push({ v: b.v, label: b.label }); } else out.push({ v: r.m, label: '' });
+    if (!branch) { out.push({ v: r.m, label: '' }); continue; }
+    const stream = routeStream(route), label = branchName(stream, branch).replace(/ \(.*\)$/, '');
+    const all = rowView(r).courses.filter((c) => inBranch(c.n, stream, branch)), plain = all.filter((c) => !parseCourse(c.n).variant);
+    const last = easiestCourse(plain.length ? plain : all, unit)?.v ?? (branch === streamInfo(stream).headline.key ? r.s : null);
+    if (last != null) out.push({ v: last, label });
   }
   return out.sort((a, b) => (unit === 'rank' ? b.v - a.v : a.v - b.v))[0] ?? null;
 }
@@ -65,14 +72,17 @@ export function collegeVersus(p: Profile, a: number, b: number): CollegeVersus |
       const left = (v: number) => (unit === 'rank' ? v : unit === 'pct' ? Math.max(0.01, 100 - v) : null);
       const [lx, ly] = [left(x.v), left(y.v)], easierA = unit === 'rank' ? x.v > y.v : x.v < y.v;
       const same = lx != null && ly != null ? Math.max(lx / ly, ly / lx) < 1.15 : Math.abs(x.v - y.v) / Math.max(x.v, y.v) < 0.01;
-      const little = lx != null && ly != null ? Math.max(lx / ly, ly / lx) < 1.6 : Math.abs(x.v - y.v) / Math.max(x.v, y.v) < 0.04;
-      const much = lx != null && ly != null && Math.max(lx / ly, ly / lx) >= 4;
-      const seat = key ? `${x.label} seats` : 'seats in a typical course', whose = k === 'OPEN' ? '' : ` for ${k}`;
-      if (same) return { dir: 0, head: `${A} is about as hard to get into as ${B}`, why: `Through ${exam}, their ${seat} filled at almost the same point last year: ${at(unit, x.v)} and ${at(unit, y.v)}${whose}.` };
+      // At the very top a few thousand ranks is a small step, so how far apart the two really are counts too.
+      const [sx, sy] = [x, y].map((c) => { const s = k === 'OPEN' ? shareAt(route, unit, c.v) : null; return s == null ? null : seatStep(s); }), gap = sx != null && sy != null ? Math.abs(sx - sy) : 1;
+      const little = lx != null && ly != null ? Math.max(lx / ly, ly / lx) < (gap === 0 ? 3 : 1.6) : Math.abs(x.v - y.v) / Math.max(x.v, y.v) < 0.04;
+      const much = lx != null && ly != null && Math.max(lx / ly, ly / lx) >= 4 && gap >= 1;
+      const still = sx != null && sy != null && Math.min(sx, sy) >= 4.5 ? ' Both are still hard to get into.' : '';
+      const seat = key ? `last ${x.label} seat` : 'typical seat', whose = k === 'OPEN' ? '' : ` for ${k}`;
+      if (same) return { dir: 0, head: `${A} is about as hard to get into as ${B}`, why: `Through ${exam}, their ${seat}s went at almost the same point last year: ${at(unit, x.v)} and ${at(unit, y.v)}${whose}.` };
       const [e, h] = easierA ? [x, y] : [y, x];
       const why = easierA
-        ? `There is less competition for it. Through ${exam}, its ${seat} went on till ${at(unit, e.v)}${whose} last year, while ${B} filled up at ${at(unit, h.v)}.`
-        : `There is more competition for it. Through ${exam}, its ${seat} filled up at ${at(unit, h.v)}${whose} last year, while ${B} went on till ${at(unit, e.v)}.`;
+        ? `There is less competition for it. Through ${exam}, its ${seat}${whose} went at ${at(unit, e.v)} last year, against ${at(unit, h.v)} at ${B}.${still}`
+        : `There is more competition for it. Through ${exam}, its ${seat}${whose} went at ${at(unit, h.v)} last year, against ${at(unit, e.v)} at ${B}.${still}`;
       return { dir: easierA ? -1 : 1, head: `${A} is ${little ? 'a little ' : much ? 'much ' : ''}${easierA ? 'easier' : 'harder'} to get into than ${B}`, why };
     }
   }

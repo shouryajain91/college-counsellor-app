@@ -29,7 +29,7 @@ export const WEIGHTS = [1.75, 1.25, 0.75, 0.75, 0.5];
 /** How strong a part is, in a word. Each part has its own four, mildest first. */
 const WORDS: Record<DifficultyPart['key'], string[]> = { seats: ['Light', 'Fair', 'Heavy', 'Very heavy'], questions: ['Direct', 'Some tricky', 'Tough', 'Very tough'], length: ['Short', 'Fair', 'Long', 'Very long'], speed: ['Relaxed', 'Fair', 'Quick', 'Very quick'], chances: ['Low', 'Some', 'High', 'Very high'] };
 const stepOf = (v: number) => (v >= 4.5 ? 4 : v >= 3.5 ? 3 : v >= 2.5 ? 2 : 1);
-const PARTS: [DifficultyPart['key'], string][] = [['seats', 'Competition for seats'], ['questions', 'Questions'], ['length', 'Preparation'], ['speed', 'Speed'], ['chances', 'Pressure of attempts']];
+const PARTS: [DifficultyPart['key'], string][] = [['seats', 'Competition'], ['questions', 'Questions'], ['length', 'Preparation'], ['speed', 'Speed'], ['chances', 'Pressure of attempts']];
 
 /** The preview turns this off to show the app as it is today. */
 export const difficultyShown = { on: true };

@@ -11,6 +11,9 @@ import type { Profile } from '../lib/types';
 const ICON: Record<DifficultyPart['key'], LucideIcon> = { seats: Users, questions: BookOpen, length: Hourglass, speed: Timer, chances: Repeat };
 export const bandClass = (b: Band) => `xd-${b.toLowerCase().replace(' ', '-')}`;
 
+/** "B.Sc. (Hons.) Physics" reads as Physics and "B.Des (Fashion Design)" as Fashion Design: the exam already says the degree. */
+const courseShort = (n: string) => n.replace(/^B\.Sc\. \((Hons|Prog)\.\) /, '').replace(/^B\.(Des|FTech) \((.+)\)$/, '$2').replace(/\/ /, '/');
+
 /** The word on an exam's row in the list. */
 export function DifficultyTag({ exam, stream }: { exam: string; stream?: Stream }) {
   const d = examDifficulty(exam, stream);
@@ -67,7 +70,7 @@ export function ExamDifficulty({ exam, stream, profile, also, onExam }: { exam: 
         <div className="xd-block">
           <strong>Which courses are harder to get</strong>
           {groups.map((g) => (
-            <div key={g.label} className="xd-group"><small>{g.label}</small><div>{g.list.map((c) => <span key={c.name} className={`xd-course${c.mine ? ' mine' : ''}`}>{c.name}{c.mine && <em>Your pick</em>}</span>)}</div></div>
+            <div key={g.label} className="xd-group"><small>{g.label}</small><div>{g.list.map((c) => <span key={c.name} className={`xd-course${c.mine ? ' mine' : ''}`}>{courseShort(c.name)}{c.mine && <em>Your pick</em>}</span>)}</div></div>
           ))}
         </div>
       )}

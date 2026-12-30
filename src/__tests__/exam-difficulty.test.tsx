@@ -96,8 +96,8 @@ describe('exam difficulty', () => {
   test('two colleges through one exam: the one that filled later is easier, with last year\'s closings as the reason', () => {
     const p = { ...emptyProfile(), stream: 'Engineering' as const, homeState: 'Delhi', branches: ['Computer Science'] };
     const v = collegeVersus(p, 39, 49)!;
-    expect(v.head).toMatch(/Raipur.* is (a little |much )?easier to get into than NIT/);
-    expect(v.why).toMatch(/^There is less competition for it\. Through JEE Main, its Computer Science.* seats went on till rank [\d,]+ last year, while .* filled up at rank [\d,]+\.$/);
+    expect(v.head).toMatch(/Raipur.* is (a little )?easier to get into than NIT/);
+    expect(v.why).toMatch(/^There is less competition for it\. Through JEE Main, its last Computer Science seat went at rank [\d,]+ last year, against [\w ,]*rank [\d,]+ at NIT .*\. Both are still hard to get into\.$/);
     expect(collegeVersus(p, 49, 39)).toMatchObject({ dir: 1 });
     expect(collegeVersus(p, 49, 49)).toBeNull();
     const o = easiestFirst(p, [3, 49, 2260])!; // IIT Delhi, NIT Trichy, Manipal: three exams
@@ -122,8 +122,8 @@ describe('exam difficulty', () => {
 
   test('the counsellor chat gives the same answer when it is offline, and the switch turns it all off', () => {
     const p = { ...emptyProfile(), stream: 'Engineering' as const };
-    expect(difficultyReply('JEE Main', 'Engineering')).toMatch(/very hard.*\n• Competition for seats: /);
-    expect(JSON.stringify(aboutReply('How hard is it?', { exam: 'JEE Main' }, p))).toContain('Competition for seats');
+    expect(difficultyReply('JEE Main', 'Engineering')).toMatch(/very hard.*\n• Competition: /);
+    expect(JSON.stringify(aboutReply('How hard is it?', { exam: 'JEE Main' }, p))).toContain('Competition');
     expect(JSON.stringify(aboutReply('How hard is it?', { exam: 'JEE Main' }, p))).not.toContain('out of 25');
     difficultyShown.on = false;
     expect(examDifficulty('JEE Main', 'Engineering')).toBeNull();
