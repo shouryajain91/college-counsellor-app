@@ -23,6 +23,12 @@ async function main() {
   live.applyLive(payload);
   const rows = STUDENTS.map((s) => ({ s, list: edgesFor(s.profile) }));
   for (const { s, list } of rows) process.stderr.write(`EDGE ${s.key}: ${list.map((e) => `${e.c.name} [${e.course}, ${e.route} ${e.year}] ${e.mine} v ${e.others}${e.girls ? ' girls' : ''}`).join(' || ') || 'none'}\n`);
+  // How many students would see an edge: every state, for the three categories read above.
+  const states = [...new Set(payload.colleges.map((c) => c.state))].sort();
+  for (const category of ['OPEN', 'OBC', 'SC'] as Category[]) for (const gender of ['male', 'female'] as const) for (const branch of ['Computer Science', 'Mechanical']) {
+    const on = states.flatMap((homeState) => { const e = edgesFor({ ...p0, homeState, category, gender, branches: [branch] })[0]; return e ? [`${homeState} ${e.c.id} ${e.c.name.slice(0, 34)} ${e.mine}/${e.others}`] : []; });
+    process.stderr.write(`COVER ${category} ${gender} ${branch}: ${on.length} of ${states.length}: ${on.join('; ')}\n`);
+  }
   globalThis.fetch = recording;
   for (const { s, list } of rows) for (const e of list) {
     const id = e.c.id;

@@ -22,6 +22,7 @@ export interface Edge {
 }
 /** How much later the seats must close before it is worth saying (the same bar as the first list, lib/starter.ts). */
 const EDGE = 1.25;
+const WOMEN = /\b(women|girls|mahila)\b/i;
 /** Where the state a student counts for is where they pass class 12, not where they live. */
 export const bySchool = (route: string) => /^(JoSAA|JAC Delhi|GGSIPU)/.test(route);
 
@@ -56,16 +57,17 @@ function edgeAt(c: College, p: Profile): Edge | null {
 }
 
 let last: { p: Profile; v: number; out: Edge[] } | null = null;
-/** The student's edges, the one that says most first: a well-ranked college with a wide gap before a wider gap elsewhere. */
+/** The student's edges, the one that says most first: colleges in the top 100 before the rest, then a well-ranked college with a wide gap. */
 export function edgesFor(p: Profile): Edge[] {
   if (last?.p !== p || last.v !== dataVersion) last = { p, v: dataVersion, out: build(p) };
   return last.out;
 }
 function build(p: Profile): Edge[] {
   if (Object.values(p.scores).some(hasNumber)) return [];
-  const homes = homeStates(p), stream = streamOf(p), worth = (e: Edge) => Math.log(e.mine / e.others) / (1 + Math.min(nirfSortKey(e.c.id, stream), 400) / 100);
-  return data.colleges.filter((c) => homes.includes(c.state) && !tooFar(c, p) && !(c.fee4yLakh != null && tooDear(c, p)))
-    .flatMap((c) => { const e = edgeAt(c, p); return e ? [e] : []; }).sort((a, b) => worth(b) - worth(a)).slice(0, 5);
+  const homes = homeStates(p), stream = streamOf(p), rank = (id: number) => nirfSortKey(id, stream), worth = (e: Edge) => (rank(e.c.id) <= 100 ? 10 : 0) + Math.log(e.mine / e.others) / (1 + rank(e.c.id) / 100);
+  // An easy seat at a college with no rank to its name is no news, and a women's college is only for girls.
+  return data.colleges.filter((c) => homes.includes(c.state) && rank(c.id) <= 300 && (p.gender === 'female' || !WOMEN.test(c.name)) && !tooFar(c, p) && !(c.fee4yLakh != null && tooDear(c, p)))
+    .flatMap((c) => { const e = edgeAt(c, p); return e ? [e] : []; }).sort((a, b) => worth(b) - worth(a)).slice(0, 3);
 }
 
 export interface Early { exam: string; close: string; closeConf: string; result: string; resultConf: string }

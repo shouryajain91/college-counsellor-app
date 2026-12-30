@@ -47,7 +47,8 @@ describe('For you and Home before results', () => {
       expect(fy).toContain('No score needed yet');
       expect(fy).not.toContain('Add my score');
       const home = plain(renderToString(createElement(Home)));
-      expect(home).toContain('No score needed yet');
+      // Home leads with their own edge where there is one (components/YourEdge.tsx), which needs no score either.
+      expect(home).toMatch(/No score needed yet|Your edge|Before you wait for your result/);
       expect(home).not.toContain('Add your score');
     });
   }

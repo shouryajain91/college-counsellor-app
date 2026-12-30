@@ -10,6 +10,7 @@ import { affinityNow } from '../lib/affinityNow';
 import { understand } from '../lib/know';
 import { getSignals } from '../lib/signals';
 import { getState, resetState, setState } from '../lib/store';
+import { nirfSortKey } from '../lib/nirf';
 import { shortName } from '../lib/names';
 import type { Course, Profile } from '../lib/types';
 
@@ -42,6 +43,9 @@ describe('your edge', () => {
     expect(at(P)).toMatchObject({ mine: 9635, girls: false });
     put([row('H', CSE, 9635), row('O', CSE, 4266)], [row('H', CSE, 9000)]);
     expect(at({ ...P, gender: 'female' })).toMatchObject({ mine: 9635, girls: false });
+  });
+  it('never sends a boy to a women\'s college, or anyone to a college with no rank', () => {
+    for (const homeState of ['Delhi', 'Uttar Pradesh', 'Rajasthan', 'Telangana']) for (const e of edgesFor({ ...P, homeState })) { expect(e.c.name).not.toMatch(/women/i); expect(nirfSortKey(e.c.id, 'Engineering')).toBeLessThanOrEqual(300); }
   });
   it('stops once there is a score, and leaves out exams not taken and a school in another state', () => {
     expect(edgesFor({ ...P, scores: { 'JEE Main': { status: 'taken', rank: 22000 } } })).toEqual([]);
