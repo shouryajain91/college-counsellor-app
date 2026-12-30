@@ -1,7 +1,7 @@
 // The counsellor leading on a college, an exam or Home (Shourya, 30 Dec 2026): what I'd advise, up to three things to do,
 // and after each one an offer of its alerts, then the next three. Everything is answered where it is asked; when it opens
 // another page, Back returns here to the offer (Shourya's rule, 14 Dec). lib/guide.ts decides what to recommend.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
 import { aboutName, aboutReply } from '../lib/aboutChat';
 import type { ChatAbout } from '../lib/ai';
@@ -104,9 +104,17 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
   const later = (rec: Rec) => { setNote(null); restQuestion(`rec:${rec.id}`, 7); setIds(set.filter((r) => r.id !== rec.id).map((r) => r.id)); setOpen(null); if (set.length === 1) setIds(null); };
   useEffect(() => { if (scoring && Object.values(s.profile!.scores).some(hasNumber)) { const r = scoring; setScoring(null); finish(r, 'Thanks. Now I can tell you where you stand.'); } }, [scoring, s.profile]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The answer to a tap is often shorter than what was tapped, so its start could end up above the screen: bring it back.
+  const box = useRef<HTMLElement>(null), begun = useRef(false);
+  useEffect(() => {
+    const el = box.current?.querySelector('.gd-body');
+    if (begun.current && el && el.getBoundingClientRect().top < 64) el.scrollIntoView({ block: 'start' });
+    begun.current = true;
+  }, [step, note]);
+
   if (sig.off || (!g.verdict && !set.length && !step)) return null;
   return (
-    <section className="gd" aria-label={g.verdict ? 'What I would tell you' : 'What I would do next'}>
+    <section ref={box} className="gd" aria-label={g.verdict ? 'What I would tell you' : 'What I would do next'}>
       {g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <h2 className="gd-next">What I would do next</h2>}
       {step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
         <div className="gd-body" role="status">
