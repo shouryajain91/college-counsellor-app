@@ -22,6 +22,7 @@ import { examsForCollege } from './notify';
 import { otherBranchOnly } from './otherBranch';
 import { runByGovt, runPrivately } from './owner';
 import { streamPool } from './pool';
+import { examHomeState } from './homeStates';
 import { nearbyStates } from './nearby';
 import { CHANCE_ORDER, hasAnyScore, homeStates, type Prediction } from './predict';
 import { shortName } from './names';
@@ -335,7 +336,7 @@ export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Lea
     const ex = examsForCollege(id).filter((e) => examsOf(streamOf(p)).includes(e));
     // JEE Advanced comes after JEE Main, so it isn't a form a student can add now.
     if (!ex.length || [...ex, ...((collegeExams as Record<string, string[]>)[id] ?? [])].some((e) => e in p.scores) || ex.includes('JEE Advanced')) continue;
-    for (const e of ex) if (!(p.notTaking ?? []).includes(e)) byExam.set(e, [...(byExam.get(e) ?? []), collegeById.get(id)!]);
+    for (const e of ex) if (!(p.notTaking ?? []).includes(e) && (!examHomeState(e) || homeStates(p).includes(examHomeState(e)!))) byExam.set(e, [...(byExam.get(e) ?? []), collegeById.get(id)!]);
   }
   const top = [...byExam].filter(([e, l]) => !rest(`exam:${e}`) && (l.length >= 2 || (weight.get(l[0].id) ?? 0) >= 5)).sort((a, b) => b[1].length - a[1].length)[0];
   if (top) return { id: `exam:${top[0]}`, kind: 'exam', exam: top[0], colleges: top[1] };

@@ -1574,7 +1574,6 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .lean-why { font-size: 12px; font-weight: 700; line-height: 1.35; color: #fff; padding: 6px 12px; border-radius: var(--r) var(--r) 0 0; text-shadow: 0 1px 1px rgba(20, 20, 60, .18);
   background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(120deg, #2f6fb8 0%, #5b4bbf 100%); }
 .lean-other > .lean-why { background: linear-gradient(180deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(120deg, #137a5a 0%, #1b7f8c 100%); }
-.lean-ask .es-later-btns { flex-wrap: wrap; gap: 8px 10px; }
 .lean-intro { background: linear-gradient(150deg, #ffffff 0%, #eff5fe 55%, #f1edfe 100%); box-shadow: inset 0 1px 0 #fff, var(--shadow-sm); }
 .lean-intro p { margin: 0; } .lean-intro p + p { margin-top: 6px; }
 .lean-list { display: flex; flex-direction: column; gap: 10px; }

@@ -31,7 +31,7 @@ import { useAffinity, type Affinity } from '../lib/useAffinity';
 import { restQuestion, useSignals } from '../lib/signals';
 import { starterFor } from '../lib/starter';
 import { PrefsHere } from '../components/Prefs';
-import { CounsellorCard, ExamPath } from '../components/Counsellor';
+import { CounsellorCard, ExamPath, Face } from '../components/Counsellor';
 import { bandLabel, kindKeyOf, rememberFilter } from '../lib/know';
 import { setExamStage } from '../lib/progress';
 import { readMessage } from '../lib/said';
@@ -257,14 +257,18 @@ function LeanAskCard({ ask }: { ask: LeanAsk }) {
 }
 function LeanAskView({ title, sub, yes, onYes, no, onNo, onLater }: { title: string; sub: string; yes: string; onYes: () => void; no?: string; onNo?: () => void; onLater: () => void }) {
   return (
-    <div className="es-later lean-ask" role="group" aria-label={title}>
-      <span className="es-next-ic"><Sparkles size={18} aria-hidden /></span>
-      <span className="es-later-text"><strong>{title}</strong><small>{sub}</small></span>
-      <span className="es-later-btns">
-        <button className="btn btn-primary btn-sm" onClick={onYes}>{yes}</button>
-        {no && <button className="btn btn-soft btn-sm" onClick={onNo}>{no}</button>}
-        <button className="link small" onClick={onLater}>Not now</button>
-      </span>
+    <div className="cn-card lean-ask" role="group" aria-label={title}>
+      <Face />
+      <div className="cn-body">
+        <small className="cn-who">Your counsellor</small>
+        <p className="cn-lead">{sub}</p>
+        <strong>{title}</strong>
+        <span className="cn-end cn-left">
+          <button className="btn btn-primary btn-sm" onClick={onYes}>{yes}</button>
+          {no && <button className="btn btn-soft btn-sm" onClick={onNo}>{no}</button>}
+          <button className="link small" onClick={onLater}>Not now</button>
+        </span>
+      </div>
     </div>
   );
 }

@@ -141,6 +141,8 @@ describe('the exams that get them there', () => {
     const by = (id: number) => data.colleges.find((c) => c.id === id)!, path = examPath(getState().profile!, [by(49), by(2260)]);
     expect(path.have).toEqual([{ exam: 'JEE Main', n: 1 }]);
     expect(path.add[0]).toMatchObject({ exam: 'MET', n: 1 });
+    // KCET is for Karnataka students, so a Delhi student is not sent to it.
+    expect(examPath(getState().profile!, data.colleges.filter((c) => c.state === 'Karnataka').slice(0, 40)).add.map((x) => x.exam)).not.toContain('KCET');
   });
 });
 

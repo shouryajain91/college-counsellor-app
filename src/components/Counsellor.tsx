@@ -35,7 +35,7 @@ export function KeepKnown() {
 // The thanks they were about to read goes along.
 const kept = { text: '', at: 0 };
 
-const Face = () => <span className="cn-face" aria-hidden><GraduationCap size={20} /></span>;
+export const Face = () => <span className="cn-face" aria-hidden><GraduationCap size={20} /></span>;
 export function Choices({ list, onPick }: { list: { a: string; label: string }[]; onPick: (a: string) => void }) {
   return <div className="cn-choices">{list.map((x) => <button key={x.a} className={`chip pref-chip${x.a === 'unsure' ? ' cn-unsure' : ''}`} onClick={() => onPick(x.a)}>{x.label}</button>)}</div>;
 }

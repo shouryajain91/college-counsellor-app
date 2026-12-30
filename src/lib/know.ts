@@ -10,6 +10,7 @@ import { cutoffsByCollege, examByName, stateName } from './data';
 import { fmtNum } from './format';
 import { affinityNow } from './affinityNow';
 import { kindName, shortTitle, type Leaning } from './affinity';
+import { examHomeState } from './homeStates';
 import { mergeChat } from './chatHistory';
 import { collegeById } from './data';
 import { placementsMatter } from './clusters';
@@ -253,9 +254,11 @@ export function examPath(p: Profile, list: College[]): { have: { exam: string; n
     own.forEach((e) => have.set(e, (have.get(e) ?? 0) + 1));
     if (own.length || !ex.length) continue;
     if (ex.includes('JEE Advanced')) { later++; continue; }
-    ex.filter((e) => !no.has(e)).forEach((e) => add.set(e, [...(add.get(e) ?? []), c]));
+    // A state's own exam (KCET) fills mostly that state's seats, so it is no way in for a student from another one.
+    ex.filter((e) => !no.has(e) && openToMe(p, e)).forEach((e) => add.set(e, [...(add.get(e) ?? []), c]));
   }
   return { have: [...have].map(([exam, n]) => ({ exam, n })).sort((a, b) => b.n - a.n), add: [...add].map(([exam, cs]) => ({ exam, n: cs.length, names: cs.slice(0, 2).map(shortName) })).sort((a, b) => b.n - a.n).slice(0, 2), after: later && mine.has('JEE Main') ? { n: later } : null };
 }
+const openToMe = (p: Profile, exam: string) => { const s = examHomeState(exam); return !s || homeStates(p).includes(s); };
 const streamExams = (p: Profile) => streamInfo(streamOf(p)).groups.flatMap(([, l]) => l).concat(streamInfo(streamOf(p)).main);
 export const kindKeyOf = (kind: string) => (kind === 'Government' ? 'run:govt' : kind === 'Private' ? 'run:private' : kindName(kind) ? `kind:${kind}` : undefined);
