@@ -5,6 +5,7 @@ import { collegeById, data, examByName, EXAM_INPUTS } from '../lib/data';
 import { exampleColleges, examFacts, roughCount, examOverview } from '../lib/examInfo';
 import { DifficultyTag, ExamDifficulty } from '../components/ExamDifficulty';
 import { examDifficulty } from '../lib/difficulty';
+import { hardestAndEasiest } from '../lib/collegeVersus';
 import { toggleFollow } from '../lib/follow';
 import { EVENT_KIND, examDateConf, fmtDate, fmtShort, placeOf, relDays, sureTag, todayISO } from '../lib/format';
 import { ensureColleges, loadExamOverview } from '../lib/live';
@@ -96,6 +97,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
   const examples = exampleColleges(exam, stream);
   const n = examOverview(exam)?.n ?? 0;
   const scored = !!examDifficulty(exam, mine);
+  const versus = scored && profile ? hardestAndEasiest(profile, examples.map((c) => c.id), exam) : null;
   const follow = () => {
     const r = toggleFollow('exams', exam);
     if (r === 'limit') nav.push({ name: 'paywall', reason: 'alerts' });
@@ -140,7 +142,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
         )}
         {scored && (
           <Section title="How hard is it?">
-            <ExamDifficulty exam={exam} stream={mine} branches={profile?.branches} category={profile?.category} onExam={(x) => nav.push({ name: 'exam', exam: x })} />
+            <ExamDifficulty exam={exam} stream={mine} profile={profile} also={facts.also.map((a) => a.exam)} onExam={(x) => nav.push({ name: 'exam', exam: x })} />
           </Section>
         )}
         {examples.length > 0 && (
@@ -153,6 +155,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
                 </button>
               ))}
             </div>
+            {versus && <p className="xd-because xd-alone"><strong>{versus.head}.</strong> {versus.why}</p>}
           </Section>
         )}
         {facts.also.length > 0 && (

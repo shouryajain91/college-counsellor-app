@@ -1,4 +1,4 @@
-// How hard an exam is (30 Dec 2026): one score out of 25 from five parts, by stream and course, with reasons, and nothing
+// How hard an exam is (30 Dec 2026): steps from Easier to Extreme and reasons, one exam or college against another in words, never a score, and nothing
 // at all for an exam whose competition could only be guessed.
 import { afterEach, describe, expect, test } from 'vitest';
 import { createElement } from 'react';
@@ -6,7 +6,8 @@ import { renderToString } from 'react-dom/server';
 import { DifficultyTag, ExamDifficulty } from '../components/ExamDifficulty';
 import raw from '../data/exam-difficulty.json';
 import { data, examByName } from '../lib/data';
-import { bandOf, difficultyLine, difficultyReply, difficultyShown, examDifficulty, neighbours, WEIGHTS } from '../lib/difficulty';
+import { collegeVersus, easiestFirst, hardestAndEasiest } from '../lib/collegeVersus';
+import { bandOf, compareWith, difficultyLine, difficultyReply, difficultyShown, examDifficulty, examVersus, seatStep, shareAt, WEIGHTS } from '../lib/difficulty';
 import { aboutReply } from '../lib/aboutChat';
 import { emptyProfile } from '../screens/questions';
 
@@ -55,30 +56,75 @@ describe('exam difficulty', () => {
     expect(difficultyLine('WBJEE', 'Engineering')).toMatch(/^For the most wanted colleges, WBJEE is .*\. (An ordinary seat|For an ordinary seat)/);
   });
 
-  test('the course the student picked comes first', () => {
+  test('courses go from harder to easier to get, and the student\'s pick is marked', () => {
     const d = examDifficulty('JEE Main', 'Engineering', 'top', ['Civil'])!;
-    expect(d.courses[0]).toMatchObject({ name: 'Civil', mine: true });
-    expect(d.courses.filter((c) => c.mine)).toHaveLength(1);
+    expect(d.courses.find((c) => c.mine)?.name).toBe('Civil');
+    expect(d.courses.find((c) => c.name.startsWith('Computer'))?.place).toBe('top');
+    expect(d.courses.find((c) => c.name === 'Civil')?.place).toBe('low');
   });
 
-  test('the exams a step away are in the same stream and really are easier and harder', () => {
-    const n = neighbours('CLAT', 'Law'), s = examDifficulty('CLAT', 'Law')!.score;
-    expect(examDifficulty(n.easier!, 'Law')!.score).toBeLessThan(s);
-    expect(examDifficulty(n.harder!, 'Law')!.score).toBeGreaterThan(s);
-    expect(neighbours('JEE Advanced', 'Engineering').harder).toBeNull();
+  test('one exam against another says which is easier and why, the same way from both sides', () => {
+    const v = examVersus('COMEDK', 'JEE Main', 'Engineering')!;
+    expect(v.head).toMatch(/^COMEDK is (a little |much )?easier than JEE Main$/);
+    expect(v.why).toMatch(/^There is less competition for its top seats/);
+    expect(examVersus('JEE Main', 'COMEDK', 'Engineering')!.head).toMatch(/harder than COMEDK$/);
+    expect(examVersus('CLAT', 'JEE Main', 'Engineering')).toBeNull();
+    for (const s of ['Engineering', 'Law', 'Design', 'Commerce', 'Sciences'] as const) for (const a of names) for (const b of names) {
+      const x = examVersus(a, b, s), y = examVersus(b, a, s);
+      if (!x) continue;
+      expect(x.head.includes('easier'), x.head).toBe(y!.head.includes('harder'));
+      expect(x.why, x.head).toMatch(/^[A-Z].{12,}[.]$/);
+      expect(x.head + x.why).not.toMatch(/undefined|out of 25/);
+    }
   });
 
-  test('the card says it in words, with a reason per part, and says whose seats were counted', () => {
-    const own = html('JEE Main', { stream: 'Engineering', category: 'OPEN' });
-    for (const t of ['out of 25', 'Competition for seats', 'Questions', 'Speed', 'Most wanted seats', 'By course']) expect(own).toContain(t);
-    expect(own).not.toContain('General category');
-    expect(html('NEET UG', { stream: 'Medical', category: 'OBC' })).toContain('Seats are counted for the General category');
+  test("the student's own exams are compared first", () => {
+    expect(compareWith('JEE Main', 'Engineering', ['BITSAT', 'NEET UG', 'JEE Main'], ['COMEDK'])).toEqual(['BITSAT', 'COMEDK', expect.any(String)]);
+    expect(compareWith('No Such Exam', 'Engineering', [], [])).toEqual([]);
+  });
+
+  test('the page shows steps and words, never a score', () => {
+    for (const n of names) {
+      const h = html(n, { profile: { ...emptyProfile(), category: 'OBC', scores: {} } });
+      expect(h, n).toContain('on a line from Easier to Extreme');
+      expect(h, n).not.toMatch(/out of 25|\bof 5\b|score of/);
+      expect(h, n).not.toContain(examDifficulty(n)!.score.toFixed(1) + '<');
+    }
+    expect(html('NEET UG', { stream: 'Medical', profile: { ...emptyProfile(), category: 'OBC' } })).toContain('Seats are counted for the General category');
+  });
+
+  test('two colleges through one exam: the one that filled later is easier, with last year\'s closings as the reason', () => {
+    const p = { ...emptyProfile(), stream: 'Engineering' as const, homeState: 'Delhi', branches: ['Computer Science'] };
+    const v = collegeVersus(p, 39, 49)!;
+    expect(v.head).toMatch(/Raipur.* is (a little |much )?easier to get into than NIT/);
+    expect(v.why).toMatch(/^There is less competition for it\. Through JEE Main, its Computer Science.* seats went on till rank [\d,]+ last year, while .* filled up at rank [\d,]+\.$/);
+    expect(collegeVersus(p, 49, 39)).toMatchObject({ dir: 1 });
+    expect(collegeVersus(p, 49, 49)).toBeNull();
+    const o = easiestFirst(p, [3, 49, 2260])!; // IIT Delhi, NIT Trichy, Manipal: three exams
+    expect(o.ids).toEqual([2260, 49, 3]);
+    expect(o.steps).toHaveLength(2);
+    expect(o.steps[1].why).toContain('takes JEE Main');
+    // nobody says how many sit BITSAT, so only the exams are compared and the colleges get no order
+    expect(collegeVersus(p, 2257, 49)).toMatchObject({ examOnly: true });
+    expect(easiestFirst(p, [2257, 49])).toBeNull();
+    // with their own category's seats
+    expect(collegeVersus({ ...p, category: 'OBC' }, 39, 49)!.why).toContain(' for OBC');
+    expect(hardestAndEasiest(p, [49, 39, 3], 'JEE Main')!.dir).toBe(-1);
+  });
+
+  test('a closing turns into the right share of students', () => {
+    expect(shareAt('CLAT', 'rank', 72631)).toBe(1);
+    expect(shareAt('Maharashtra CAP', 'pct', 98)).toBeCloseTo(0.02);
+    expect(shareAt('DU CSAS (CUET UG)', 'score250', 230)).toBeCloseTo(0.005);
+    expect(shareAt('BITSAT (own test)', 'score390', 300)).toBeNull();
+    expect([0.001, 0.01, 0.3, 0.9].map(seatStep)).toEqual([5, 4.5, 2, 1]);
   });
 
   test('the counsellor chat gives the same answer when it is offline, and the switch turns it all off', () => {
     const p = { ...emptyProfile(), stream: 'Engineering' as const };
-    expect(difficultyReply('JEE Main', 'Engineering')).toMatch(/out of 25\.\n• Competition for seats: /);
-    expect(JSON.stringify(aboutReply('How hard is it?', { exam: 'JEE Main' }, p))).toContain('out of 25');
+    expect(difficultyReply('JEE Main', 'Engineering')).toMatch(/very hard.*\n• Competition for seats: /);
+    expect(JSON.stringify(aboutReply('How hard is it?', { exam: 'JEE Main' }, p))).toContain('Competition for seats');
+    expect(JSON.stringify(aboutReply('How hard is it?', { exam: 'JEE Main' }, p))).not.toContain('out of 25');
     difficultyShown.on = false;
     expect(examDifficulty('JEE Main', 'Engineering')).toBeNull();
     expect(difficultyReply('JEE Main', 'Engineering')).toBeNull();

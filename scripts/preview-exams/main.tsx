@@ -14,8 +14,8 @@ const start = (key: string, on: boolean) => {
   const st = STUDENTS.find((x) => x.key === key) ?? STUDENTS[0];
   store.resetState();
   difficulty.difficultyShown.on = on;
-  ui.setUi({ stack: [{ name: 'exams' }, { name: 'exam', exam: st.exam }], tips: [] });
-  store.setState((x) => ({ ...x, profile: structuredClone(st.profile), follows: { exams: Object.keys(st.profile.scores), colleges: [] } }));
+  ui.setUi({ stack: st.compare ? [{ name: 'home' }, { name: 'compare' }] : [{ name: 'exams' }, { name: 'exam', exam: st.exam }], tips: [] });
+  store.setState((x) => ({ ...x, profile: structuredClone(st.profile), follows: { exams: Object.keys(st.profile.scores), colleges: [] }, compare: [...(st.compare ?? [])] }));
 };
 function Preview() {
   const [key, setKey] = useState(() => { const k = location.hash.slice(1); const v = STUDENTS.some((s) => s.key === k) ? k : STUDENTS[0].key; start(v, true); return v; });
@@ -25,10 +25,10 @@ function Preview() {
   return (
     <>
       <div className="pv-bar">
-        <label className="pv-row"><span>Made-up student</span>
-          <select id="pv" value={key} onChange={(e) => go(e.target.value, on)}>{STUDENTS.map((s) => <option key={s.key} value={s.key}>{s.pick}</option>)}</select></label>
+        <label className="pv-row"><span>Try as</span>
+          <select id="pv" value={key} onChange={(e) => go(e.target.value, on)}>{([['Exam page', false], ['Compare colleges', true]] as const).map(([g, c]) => <optgroup key={g} label={g}>{STUDENTS.filter((s) => !!s.compare === c).map((s) => <option key={s.key} value={s.key}>{s.pick}</option>)}</optgroup>)}</select></label>
         <p>{STUDENTS.find((s) => s.key === key)!.did}</p>
-        <div className="pv-seg" role="group" aria-label="Compare"><button aria-pressed={!on} onClick={() => go(key, false)}>App today</button><button aria-pressed={on} onClick={() => go(key, true)}>With scores</button></div>
+        <div className="pv-seg" role="group" aria-label="Compare"><button aria-pressed={!on} onClick={() => go(key, false)}>App today</button><button aria-pressed={on} onClick={() => go(key, true)}>With this</button></div>
       </div>
       <App key={`${key}-${n}`} />
     </>

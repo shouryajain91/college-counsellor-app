@@ -1,10 +1,12 @@
-// "How hard is it?" on an exam's page: the score, what the counsellor makes of it, and the five parts behind it with their
-// reasons (lib/difficulty.ts). A student can switch between the most wanted seats and an ordinary one.
-import { useState } from 'react';
-import { BookOpen, Hourglass, Repeat, Timer, Users, type LucideIcon } from 'lucide-react';
-import { difficultyLine, examDifficulty, neighbours, type Band, type DifficultyPart, type SeatView } from '../lib/difficulty';
+// "How hard is it?" on an exam's page: a step from Easier to Extreme, what makes it so, which courses are harder to get, and
+// how it compares with the student's other exams, all in words (lib/difficulty.ts). No score is ever shown.
+import { BookOpen, ChevronRight, Hourglass, Repeat, Scale, Timer, Users, type LucideIcon } from 'lucide-react';
+import { BANDS, compareWith, difficultyLine, difficultyShown, examDifficulty, examVersus, type Band, type DifficultyPart } from '../lib/difficulty';
+import { easiestFirst, pairsOf } from '../lib/collegeVersus';
+import { collegeById } from '../lib/data';
+import { shortName } from '../lib/names';
 import type { Stream } from '../lib/streams';
-import type { Category } from '../lib/types';
+import type { Profile } from '../lib/types';
 
 const ICON: Record<DifficultyPart['key'], LucideIcon> = { seats: Users, questions: BookOpen, length: Hourglass, speed: Timer, chances: Repeat };
 export const bandClass = (b: Band) => `xd-${b.toLowerCase().replace(' ', '-')}`;
@@ -15,25 +17,30 @@ export function DifficultyTag({ exam, stream }: { exam: string; stream?: Stream 
   return d ? <span className={`xd-tag ${bandClass(d.band)}`}>{d.band}</span> : null;
 }
 
-export function ExamDifficulty({ exam, stream, branches, category, onExam }: { exam: string; stream?: Stream; branches?: string[]; category?: Category; onExam: (exam: string) => void }) {
-  const [view, setView] = useState<SeatView>('top');
-  const [all, setAll] = useState(false);
-  const d = examDifficulty(exam, stream, view, branches);
+/** Five steps from Easier to Extreme, filled up to this one. */
+export function BandSteps({ band, ends }: { band: Band; ends?: boolean }) {
+  const n = BANDS.indexOf(band) + 1;
+  return (
+    <div className={`xd-steps ${bandClass(band)}`}>
+      <span className="xd-meter" role="img" aria-label={`${band}, on a line from Easier to Extreme`}>{BANDS.map((b, i) => <i key={b} className={`${bandClass(b)}${i < n ? ' on' : ''}`} />)}</span>
+      {ends && <span className="xd-ends" aria-hidden="true"><small>Easier</small><small>Extreme</small></span>}
+    </div>
+  );
+}
+
+export function ExamDifficulty({ exam, stream, profile, also, onExam }: { exam: string; stream?: Stream; profile?: Profile | null; also?: string[]; onExam: (exam: string) => void }) {
+  const d = examDifficulty(exam, stream, 'top', profile?.branches);
   if (!d) return null;
-  const near = neighbours(exam, stream);
-  const shown = all ? d.courses : d.courses.slice(0, 4);
+  const versus = compareWith(exam, stream, Object.keys(profile?.scores ?? {}), also ?? []);
+  const groups = ([['top', 'Harder to get'], ['middle', 'In between'], ['low', 'Easier to get']] as const).map(([place, label]) => ({ label, list: d.courses.filter((c) => c.place === place) })).filter((g) => g.list.length > 0);
+  const category = profile?.category;
   return (
     <div className={`xd ${bandClass(d.band)}`}>
-      <div className="xd-top">
-        <div className="xd-score" aria-label={`Difficulty ${d.score.toFixed(1)} out of 25`}><strong>{d.score.toFixed(1)}</strong><small>out of 25</small></div>
-        <div className="xd-say"><strong>{d.band}</strong><p>{difficultyLine(exam, stream)}</p></div>
+      <div className="xd-hero">
+        <strong>{d.band}</strong>
+        <BandSteps band={d.band} ends />
+        <p>{difficultyLine(exam, stream)}</p>
       </div>
-      {d.twoViews && (
-        <div className="seg xd-seg" role="group" aria-label="Which seat">
-          <button className={view === 'top' ? 'on' : ''} aria-pressed={view === 'top'} onClick={() => setView('top')}>Most wanted seats</button>
-          <button className={view === 'typical' ? 'on' : ''} aria-pressed={view === 'typical'} onClick={() => setView('typical')}>An ordinary seat</button>
-        </div>
-      )}
       <ul className="xd-parts">
         {d.parts.map((p) => {
           const Icon = ICON[p.key];
@@ -41,35 +48,52 @@ export function ExamDifficulty({ exam, stream, branches, category, onExam }: { e
             <li key={p.key}>
               <span className="xd-ic"><Icon size={16} /></span>
               <div>
-                <span className="xd-label"><strong>{p.label}</strong><small>{p.value % 1 ? p.value.toFixed(1) : p.value} of 5</small></span>
-                <span className="xd-bar" aria-hidden="true"><i style={{ width: `${p.value * 20}%` }} /></span>
+                <span className="xd-label"><strong>{p.label}</strong><span className="xd-word">{p.word}<span className="xd-dots" aria-hidden="true">{[1, 2, 3, 4].map((i) => <i key={i} className={i <= p.step ? 'on' : ''} />)}</span></span></span>
                 <small className="xd-why">{p.why}</small>
               </div>
             </li>
           );
         })}
       </ul>
-      {d.courses.length > 0 && (
-        <div className="xd-courses">
-          <strong>By course</strong>
-          {shown.map((c) => (
-            <div key={c.name} className={`xd-course${c.mine ? ' mine' : ''}`}>
-              <span>{c.name}{c.mine && <em>Your pick</em>}</span><span className={`xd-tag ${bandClass(c.band)}`}>{c.score.toFixed(1)}</span>
-            </div>
-          ))}
-          {d.courses.length > 4 && <button className="link" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `See all ${d.courses.length}`}</button>}
+      {versus.length > 0 && (
+        <div className="xd-block">
+          <strong>How it compares</strong>
+          {versus.map((x) => { const v = examVersus(x, exam, stream)!; return (
+            <button key={x} className="xd-vs" onClick={() => onExam(x)}><span><strong>{v.head}</strong><small>{v.why}</small></span><ChevronRight size={18} /></button>
+          ); })}
         </div>
       )}
-      {(near.easier || near.harder) && (
-        <div className="xd-near">
-          {near.harder && <button className="chip has-sub" onClick={() => onExam(near.harder!)}>{near.harder}<small>Harder than this</small></button>}
-          {near.easier && <button className="chip has-sub" onClick={() => onExam(near.easier!)}>{near.easier}<small>Easier than this</small></button>}
+      {groups.length > 1 && (
+        <div className="xd-block">
+          <strong>Which courses are harder to get</strong>
+          {groups.map((g) => (
+            <div key={g.label} className="xd-group"><small>{g.label}</small><div>{g.list.map((c) => <span key={c.name} className={`xd-course${c.mine ? ' mine' : ''}`}>{c.name}{c.mine && <em>Your pick</em>}</span>)}</div></div>
+          ))}
         </div>
       )}
       <small className="xd-note">
         {d.sure === 'strong' ? 'From closing ranks, seat counts and past papers.' : 'Some of this is estimated, because full numbers are not published.'}
         {category && category !== 'OPEN' && d.stream !== 'Humanities' ? ' Seats are counted for the General category. Seats kept for your category often close later.' : ''}
       </small>
+    </div>
+  );
+}
+
+/** Two or three colleges from easiest to hardest to get into, and why, in words. Nothing when last year's figures can't settle it. */
+export function CollegeDifficulty({ profile, ids }: { profile: Profile; ids: number[] }) {
+  if (!difficultyShown.on) return null; // the preview's "App today"
+  const r = easiestFirst(profile, ids);
+  const lines = r ? r.steps : pairsOf(profile, ids);
+  if (!lines.length) return null;
+  return (
+    <div className="xd xd-colleges">
+      <span className="xd-title"><span className="xd-ic"><Scale size={16} /></span><strong>Which is easier to get into?</strong></span>
+      {r && <ol className="xd-order">
+        {r.ids.map((id, i) => (
+          <li key={id}><span><strong>{shortName(collegeById.get(id)!)}</strong><small>{i === 0 ? 'Easiest of these' : i === r.ids.length - 1 ? 'Hardest of these' : 'In between'}</small></span>{r.bands[i] && <span className="xd-side"><span className={`xd-tag ${bandClass(r.bands[i]!)}`}>{r.bands[i]}</span><BandSteps band={r.bands[i]!} /></span>}</li>
+        ))}
+      </ol>}
+      {lines.map((v) => <p key={v.head} className="xd-because"><strong>{v.head}.</strong> {v.why}</p>)}
     </div>
   );
 }
