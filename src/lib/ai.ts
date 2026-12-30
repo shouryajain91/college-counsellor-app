@@ -261,15 +261,15 @@ export async function aiHistory(acct: AiAccount): Promise<{ messages: unknown[];
   return { messages: r.json.messages, linked: r.json.linked === true, canLink: r.json.canLink === true };
 }
 
-/** What the student sends us on WhatsApp to show those chats here. There is no code in it: it comes from their own
- *  WhatsApp, so the number is theirs, and the server matches it to the app that just asked. */
-export const LINK_WORDS = 'Show my chats in the app';
-/** Tells the server the student is about to confirm their number on WhatsApp, and gets our number to send the words to.
+/** What the student sends us on WhatsApp to verify their number. It says what it is for and has no code in it (Shourya,
+ *  30 Dec 2026): it comes from their own WhatsApp, so the number is theirs, and the server matches it to the app that just asked. */
+export const LINK_WORDS = 'Hi College Counsellor, please verify that this is my number, so I can see all my chats with you in one place.';
+/** Tells the server the student is about to confirm their number on WhatsApp, and gets the message and our number to send it to.
  *  A server from before 30 Dec 2026 answers with its older "LINK <code>" text, which works too. */
 export async function aiLink(acct: AiAccount): Promise<{ text: string; number: string } | null> {
   const r = await post<{ text?: unknown; number?: unknown }>({ action: 'link', id: acct.id, token: acct.token, plain: true });
   const t = r.json?.text, n = r.json?.number;
-  if (r.status !== 200 || typeof t !== 'string' || !(t === LINK_WORDS || /^LINK [A-Z0-9]{6}$/.test(t)) || typeof n !== 'string' || !/^\d{10,15}$/.test(n)) return null;
+  if (r.status !== 200 || typeof t !== 'string' || !(/\bverify\b.*\bnumber\b/i.test(t) && t.length <= 220 || /^LINK [A-Z0-9]{6}$/.test(t)) || typeof n !== 'string' || !/^\d{10,15}$/.test(n)) return null;
   return { text: t, number: n };
 }
 

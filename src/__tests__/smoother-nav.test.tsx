@@ -111,6 +111,7 @@ describe('what goes to the online counsellor', () => {
     expect(await aiLink(acct)).toEqual({ text: LINK_WORDS, number: '919876543210' });
     expect(bodies[bodies.length - 1]?.plain).toBe(true);
     expect(LINK_WORDS).not.toMatch(/\d|LINK/);
+    expect(LINK_WORDS).toMatch(/verify that this is my number, so I can see all my chats/);
   });
 });
 

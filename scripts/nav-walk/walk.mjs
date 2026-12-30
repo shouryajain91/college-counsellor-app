@@ -53,7 +53,7 @@ async function phone({ chat = 'down', plain = true, who = profile } = {}) {
     if (req.method() === 'GET') return json({ ready: chat !== 'down' });
     const b = JSON.parse(req.postData() || '{}');
     if (b.action === 'history') return json({ messages: linked ? [{ role: 'user', text: 'Hi, this is from WhatsApp', via: 'whatsapp', at: new Date(Date.now() - 3e5).toISOString() }] : [], linked, canLink: !linked });
-    if (b.action === 'link') return json({ text: plain && b.plain ? 'Show my chats in the app' : 'LINK ABC234', number: '919000000199' });
+    if (b.action === 'link') return json({ text: plain && b.plain ? 'Hi College Counsellor, please verify that this is my number, so I can see all my chats with you in one place.' : 'LINK ABC234', number: '919000000199' });
     if (b.action === 'chat') { asked.push(b); return chat === 'down' ? json({ error: 'chat unavailable' }, 503) : json({ text: 'A stub answer.', chips: [] }); }
     return json({ ok: true, items: [] });
   });
@@ -235,8 +235,8 @@ walk('WhatsApp', async () => { // 3: WhatsApp chats without a code
   await tab('Counsellor'); await wait(700);
   await page.evaluate(() => window.scrollTo(0, 0)); await wait(200);
   await shot('whatsapp-card');
-  await page.locator('.chat-link button', { hasText: 'Show my WhatsApp chats' }).click(); await wait(600);
-  check('WhatsApp opens with a plain line, no code', opened.some((u) => /Show(%20|\+)my(%20|\+)chats(%20|\+)in(%20|\+)the(%20|\+)app/.test(u) && !/LINK/.test(u)), opened);
+  await page.locator('.chat-link button', { hasText: 'Verify on WhatsApp' }).click(); await wait(600);
+  check('WhatsApp opens with a message that explains itself, no code', opened.some((u) => /verify that this is my number/.test(decodeURIComponent(u)) && !/LINK/.test(u)), opened);
   await page.bringToFront();
   await page.waitForSelector('.bubble.via-whatsapp', { timeout: 12000 }).catch(() => {});
   check('the WhatsApp chat appears by itself', await page.locator('.bubble.via-whatsapp').count() === 1);
