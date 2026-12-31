@@ -55,7 +55,8 @@ export function easiestWay(p: Profile, id: number, accepted: (string | NamedExam
   // This college's own seats through each exam, when every exam has them; else the exams alone.
   const at = new Map<string, Place>();
   for (const x of placesOf(p, id)) if (!at.has(x.exam)) at.set(x.exam, x);
-  const placed = doors.filter((d) => at.has(d.exam)), rated = doors.filter((d) => !d.late && rate(d.exam, stream) != null);
+  // A science institute's own test and CUET often lead to different degrees there (ISI), so the exams alone can't settle it.
+  const placed = doors.filter((d) => at.has(d.exam)), rated = stream === 'Sciences' ? [] : doors.filter((d) => !d.late && rate(d.exam, stream) != null);
   // Their number in one exam is outside the cutoffs here: another exam is the way that is left.
   const gone = doors.filter((d) => d.chance === 'Unlikely'), left = doors.filter((d) => d.chance !== 'Unlikely');
   if (gone.length && left.length) {
@@ -71,8 +72,7 @@ export function easiestWay(p: Profile, id: number, accepted: (string | NamedExam
     return { best, others: rest(best), sure: false, head: doors.length > 4 ? `${doors.length} exams can get you into ${name}` : `You can get into ${name} through ${orList(doors.map((d) => d.exam))}`, why };
   }
   const score = (d: Door) => (bySeats ? at.get(d.exam)!.score : rate(d.exam, stream)!), [a, b] = [...list].sort((x, y) => score(x) - score(y));
-  // A science institute's own test and CUET often lead to different degrees there (ISI), so the exams alone can't settle it.
-  const word = !bySeats && stream === 'Sciences' ? null : gapWord(score(a) - score(b));
+  const word = gapWord(score(a) - score(b));
   if (!word) {
     const own = [a, b].find((d) => d.mine) ?? [a, b].find((d) => stateOfExam(d.exam)) ?? a, other = own === a ? b : a, state = stateOfExam(own.exam);
     return { best: own, others: rest(own), sure: true, head: `${own.mine ? 'Stay with' : 'Start with'} ${own.exam} for ${name}`, why: `${other.exam} also gets you in, and is about as hard.${own.mine ? '' : state ? ` Its ${own.exam} seats are kept for ${state} students.` : ''}` };
