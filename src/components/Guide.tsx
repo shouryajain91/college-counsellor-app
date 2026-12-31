@@ -2,9 +2,10 @@
 // and after each one an offer of its alerts, then the next three. Everything is answered where it is asked; when it opens
 // another page, Back returns here to the offer (Shourya's rule, 14 Dec). lib/guide.ts decides what to recommend.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Check, ChevronDown, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
 import { aboutName, aboutReply } from '../lib/aboutChat';
 import type { ChatAbout } from '../lib/ai';
+import { aidLead } from '../lib/aidLead';
 import { answerHere, answerQuestion } from '../lib/answer';
 import { reply } from '../lib/chat';
 import { collegeById } from '../lib/data';
@@ -22,11 +23,12 @@ import { saveApplication, setExamStage } from '../lib/progress';
 import { hasNumber } from '../lib/scores';
 import { restQuestion } from '../lib/signals';
 import { openExternal } from '../lib/sources';
-import { getState, setState } from '../lib/store';
+import { getState, setState, useStore } from '../lib/store';
 import type { AppStatus, College } from '../lib/types';
 import type { DateEntry } from '../screens/HowToGetIn';
 import type { Trust } from '../lib/trust';
 import { useKept } from '../lib/visit';
+import { AidCard } from './AidCard';
 import { Choices, Face, useKnown } from './Counsellor';
 import { useNav } from './ui';
 
@@ -40,8 +42,8 @@ type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answe
 let opening: Alert | null = null;
 const openingHere = (on: On): Step | null => (opening && opening.key === ('college' in on ? on.college : 'exam' in on ? on.exam : '') ? { t: 'offer', alert: opening } : null);
 
-export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void; /** Shown right under the advice, and kept when the counsellor has nothing to say. */ under?: ReactNode }
-export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel, under }: GuideProps) {
+export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void; /** Shown right under the advice, and kept when the counsellor has nothing to say. */ under?: ReactNode; /** Home: a card of its own is asking something, so only the advice shows here. */ quiet?: boolean }
+export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel, under, quiet }: GuideProps) {
   const nav = useNav();
   const { s, sig, lean, u } = useKnown(), live = useLiveStatus();
   const [step, setStep] = useKept<Step | null>('gd-step', () => openingHere(on));
@@ -174,9 +176,9 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
   if (sig.off || (!g.verdict && !set.length && !step)) return under ? <section className="gd">{under}</section> : null;
   return (
     <section ref={box} className="gd" aria-label={g.verdict ? 'What I would tell you' : 'What I would do next'}>
-      {g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <div className="gd-hi">{g.say && <p><Face /><span>{g.say}</span></p>}<h2 className="gd-next">What I would do next</h2></div>}
-      {under}
-      {step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
+      {'home' in on && g.verdict ? <HomeTop v={g.verdict} say={g.say} first={g.first} n={lean.matches.length} /> : g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <div className="gd-hi">{g.say && <p><Face /><span>{g.say}</span></p>}<h2 className="gd-next">What I would do next</h2></div>}
+      {under}{g.aidAt && <HomeAid at={g.aidAt} />}
+      {quiet ? null : step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
         <div className="gd-body" role="status">
           <strong className="gd-q">{step.rec.after!.ask}</strong>
           <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={() => { const r = step.rec, f = r.after!; if (f.exam) setExamStage(f.exam, 'registered'); if (f.college) saveApplication(f.college, { status: 'applied' }); finish(r, 'Well done. That is an important step complete.'); }}>Yes, done</button>
@@ -238,6 +240,27 @@ function Verdict({ head, line, you, way, onExam }: { head: string; line: string;
       {(rest || n > 1) && !all && <button className="gd-more" onClick={() => setAll(true)}>{n > 1 ? `See the ${n} exams that get you in` : 'Tell me more'} <ChevronDown size={15} /></button>}
     </div>
   );
+}
+
+/** Home: where they stand and what I would look at first, what I know about them so far, and the way there. */
+function HomeTop({ v, say, first, n }: { v: { head: string; line: string }; say?: string; first?: College; n: number }) {
+  const nav = useNav();
+  return (
+    <div className="gd-top gd-home">
+      <h2>{v.head}</h2><p>{v.line}</p>
+      {say && <p className="gd-you">{say}</p>}
+      <button className="gd-more" onClick={() => (first ? nav.push({ name: 'college', id: first.id }) : nav.tab({ name: 'colleges', mode: n ? 'foryou' : 'explore' }))}>{first ? `See ${shortName(first)}` : n > 1 ? `See all ${n.toLocaleString('en-IN')} colleges open to you` : 'See the colleges'} <ChevronRight size={15} /></button>
+    </div>
+  );
+}
+/** Home: the scholarship at a college they care about, the same card its own page shows. */
+function HomeAid({ at }: { at: College[] }) {
+  const nav = useNav(), p = useStore((x) => x.profile)!;
+  const found = useMemo(() => {
+    const all = at.flatMap((c) => { const a = aidLead(c, p); return a ? [{ a, c }] : []; });
+    return all.find((x) => x.a.s && !x.a.ask) ?? all.find((x) => x.a.s) ?? all[0] ?? null;
+  }, [at.map((c) => c.id).join(), p]); // eslint-disable-line react-hooks/exhaustive-deps
+  return found && <AidCard a={found.a} c={found.c} name={shortName(found.c)} home onAll={() => nav.tab({ name: 'scholarships' })} />;
 }
 
 /** After every step they take: alerts for what it was about. A no is remembered and never asked again. */

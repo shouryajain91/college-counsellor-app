@@ -30,6 +30,7 @@ import { collegeFacts, officialSite } from './info';
 import { askRange, askAbout, nextQuestion, SURE, type Choice, type HereAsk, type Question, type Understanding } from './know';
 import { shortName } from './names';
 import { nirfSortKey } from './nirf';
+import { otherBranchOnly } from './otherBranch';
 import { examTimeline } from './notify';
 import { applicationOf, appStatusInfo, pastForm, stageOf } from './progress';
 import { hasPrep } from './prep/bank';
@@ -67,7 +68,7 @@ export interface Ctx {
   /** Home: a card above already asks about an open form. */ formAsked?: boolean;
   /** College page only. */ accepted?: string[]; dates?: DateEntry[]; windows?: ApplyWindow[]; trust?: Trust; schemes?: number;
 }
-export interface Guidance { verdict: Verdict | null; way: EasiestWay | null; recs: Rec[]; /** Home: what I know about them so far. */ say?: string; /** For answering a worry: what to aim for, the easiest seat, how it picks. */ tips?: { aim: string; easy: string; enter: string } }
+export interface Guidance { verdict: Verdict | null; way: EasiestWay | null; recs: Rec[]; /** Home: what I know about them so far. */ say?: string; /** Home: the college the advice starts from, for its button. */ first?: College; /** Home: colleges whose scholarships are worth showing, the likeliest first. */ aidAt?: College[]; /** For answering a worry: what to aim for, the easiest seat, how it picks. */ tips?: { aim: string; easy: string; enter: string } }
 
 const examAlert = (exam: string): Alert => ({ kind: 'exams', key: exam, name: exam, what: 'forms, admit card or result' });
 const collegeAlert = (c: College): Alert => ({ kind: 'colleges', key: c.id, name: shortName(c), what: 'dates, rounds or news' });
@@ -299,7 +300,8 @@ export function homeGuide(ctx: Ctx): Guidance {
   // With a score, the best their own branch reaches; before that, what the lists would bring up, but not one that only repeats an exam above.
   const best = betterFits(p, null, ctx.matches), named = new Set(examIdeas(p).slice(0, 2).map((x) => x.c?.id));
   const look = best.length ? best : (ctx.picks?.length ? ctx.picks.filter((c) => !named.has(c.id)).map((c) => ({ c, why: suitLine(p, c, u) })) : starterFor(p).filter((x) => !named.has(x.c.id)).map((x) => ({ c: x.c, why: `${x.why}.` })));
-  look.filter((x) => !seen.has(x.c.id)).slice(0, 2).forEach(({ c, why }, i) => { recs.push({ id: `see:${c.id}`, kind: 'college', w: (best.length ? 80 : toldCount(u) ? 77 : 64) - i * 12, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
+  const lead = homeVerdict(ctx, today, best.length ? best.map((x) => x.c) : [], !best.length && look.length ? { ...look[0], told: !!ctx.picks?.length } : null);
+  look.filter((x) => !seen.has(x.c.id) && x.c.id !== lead.first?.id).slice(0, 2).forEach(({ c, why }, i) => { recs.push({ id: `see:${c.id}`, kind: 'college', w: (best.length ? 80 : toldCount(u) ? 77 : 64) - i * 12, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
   if (s.shortlist.length >= 2) recs.push({ id: 'compare:list', kind: 'here', w: 51, title: 'Put two colleges on your list side by side', why: 'Fees, chances and pay in one view make it easier to choose.', cta: 'Compare', act: { t: 'compare', ids: s.shortlist.slice(-2) } });
   if (!p.domicile && stream === 'Engineering') recs.push({ id: 'domicile', kind: 'profile', w: 46, title: 'Which states count you as their student?', why: 'State seats usually close later, so this can open more colleges.', cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
   if (p.incomeInr == null) recs.push({ id: 'income', kind: 'profile', w: 42, title: 'See which scholarships fit you', why: 'Your family income and class 12 marks decide most of them.', cta: 'Add them', act: { t: 'open', screen: { name: 'profile', why: 'Add your family income and class 12 marks so I can check which scholarships you qualify for.' } } });
@@ -308,7 +310,28 @@ export function homeGuide(ctx: Ctx): Guidance {
   // What still worries them somewhere is taken up again here, with a college that is better on just that.
   const open = worriesOf(p).find((w) => w.a === 'still'), at = open && collegeById.get(open.cid), alt = at && insteadFor(open.kind, p, at, u, ctx.matches);
   if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You had a concern about ${worryAt(open.kind, shortName(at))}. ${open.kind === 'fees' ? alt.why.replace(/, against .*/, '.') : alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
-  return { verdict: null, way: null, recs, say: knownSoFar(p, u) };
+  const offers = (p.applications ?? []).filter((a) => a.status === 'offer').map((a) => a.c);
+  const aidAt = [...new Set([...offers, ...s.shortlist, ...look.map((x) => x.c.id)])].flatMap((id) => collegeById.get(id) ?? []).slice(0, 5);
+  return { verdict: lead.v, first: lead.first, way: null, recs, say: knownSoFar(p, u), aidAt };
+}
+/** Home opens with advice, as a college does (Shourya, 31 Dec 2026: Home "with this approach"): where they stand, and what I
+ *  would look at first. `best` are the colleges their own number reaches, `start` where to begin without one. */
+function homeVerdict(ctx: Ctx, today: string, best: College[], start: { c: College; why: string; told: boolean } | null): { v: Verdict; first?: College } {
+  const p = ctx.s.profile!, offer = (p.applications ?? []).find((a) => a.status === 'offer'), at = offer && collegeById.get(offer.c);
+  const own = ctx.matches.filter((m) => !otherBranchOnly(p, m)), strong = own.filter((m) => m.chance === 'Safe').length, good = own.filter((m) => m.chance === 'Good').length;
+  const n = (x: number, tail: string, one: string) => `${x === 1 ? 'One college' : `${fmtNum(x)} colleges`} ${x === 1 ? one : tail}`;
+  if (at) return { v: { head: `You have a seat at ${shortName(at)}`, line: strong + good > 1 ? `Before you accept it, compare it with the ${fmtNum(strong + good)} colleges your score can get you.` : 'Before you accept it, check the full cost and the last date to pay.' } };
+  if (ctx.matches.length) {
+    const names = best.slice(0, 2).map(shortName), rough = Object.values(p.scores).some((x) => x.band);
+    return { v: { head: strong ? n(strong, 'are a strong chance for you', 'is a strong chance for you') : good ? n(good, 'are a good chance for you', 'is a good chance for you') : own.length ? n(own.length, 'are possible for you', 'is possible for you') : n(ctx.matches.length, 'are open to you in other branches', 'is open to you in another branch'),
+      line: `${names.length ? `I would look at ${andList(names)} first.` : 'Add another exam, and I can look for more.'}${rough ? ' This goes by the range you expect, so it will change with your result.' : ''}` } };
+  }
+  const due = awaitingScore(p, today).find((e) => !hasNumber(p.scores[e]));
+  if (due) return { v: { head: `Your ${due} result is out`, line: 'Add your rank or score, and I can show you where you can get in.' } };
+  if (Object.values(p.scores).some(hasNumber)) return { v: { head: 'No college matches this score yet', line: 'One more exam can open several, so I would add one.' } };
+  if (!start) return { v: { head: "Let's find the colleges that suit you", line: 'Tell me what matters to you, and I will narrow them down.' } };
+  const exam = doorsInto(p, start.c.id).map((d) => d.exam).find((e) => e in p.scores), day = exam && examByName.get(exam)?.examDate, d = day ? daysTo(day, today) : -1;
+  return { first: start.c, v: { head: start.told ? `${shortName(start.c)} fits what you told me` : `I would start with ${shortName(start.c)}`, line: `${start.why.replace(/\.$/, '')}.${d > 0 ? ` ${exam} is ${d === 1 ? 'tomorrow' : `in ${fmtNum(d)} days`}.` : ''}` } };
 }
 /** The step for a college found because of a worry. */
 export const lookAt = (c: College, why: string): Rec => ({ id: `see:${c.id}`, kind: 'college', w: 0, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) });

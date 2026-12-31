@@ -47,7 +47,7 @@ describe('For you and Home before results', () => {
       expect(fy).toContain('No score needed yet');
       expect(fy).not.toContain('Add my score');
       const home = plain(renderToString(createElement(Home)));
-      expect(home).toContain('No score needed yet');
+      expect(home).toMatch(/I would start with|fits what you told me|Let.{1,6}s find the colleges that suit you/);
       expect(home).not.toContain('Add your score');
     });
   }
@@ -61,6 +61,6 @@ describe('For you and Home before results', () => {
     const fy = plain(renderToString(createElement(Colleges, { mode: 'foryou' })));
     expect(fy).toContain('UCEED result is out');
     expect(fy).toContain('Add my score');
-    expect(plain(renderToString(createElement(Home)))).toContain('Add your rank');
+    expect(plain(renderToString(createElement(Home)))).toContain('UCEED result is out');
   });
 });
