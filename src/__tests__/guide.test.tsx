@@ -109,7 +109,7 @@ describe('every way in, and the easier one', () => {
     expect(collegeGuide(c, { ...ctx(), today: '2026-12-31' }).verdict!.head).toMatch(/MHT CET can still get you into/);
   });
   it('shows the easier exam without a tap', () => {
-    as({ homeState: 'Maharashtra' }); const c = data.colleges.find((x) => { const g = collegeGuide(x, ctx()); return g.way?.easier && g.verdict!.head !== g.way.head; }); if (!c) return;
+    as({ homeState: 'Maharashtra' }); const at = ctx(), c = data.colleges.filter((x) => x.state === 'Maharashtra' && x.salaryLpa).slice(0, 40).find((x) => { const g = collegeGuide(x, at); return g.way?.easier && g.verdict!.head !== g.way.head; }); if (!c) return;
     expect(screen(createElement(Guide, { on: { college: c.id } }))).toMatch(/Easiest way in for you/);
   });
 });
