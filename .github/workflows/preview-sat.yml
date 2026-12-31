@@ -1,0 +1,51 @@
+name: SAT as a way in, preview (sat-way branch only)
+
+# Builds a try-it page of "Tell me more" for made-up students, walks it in headless Chrome at a phone size, and saves the
+# page and pictures on a preview branch. android-apk.yml builds only main, so students never get this.
+on:
+  push:
+    branches: [sat-way]
+
+concurrency:
+  group: preview-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install, with headless Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Bundle the full data
+        run: |
+          npm run data
+          npx vite-node scripts/pull-full.ts && npm run data
+      - name: Build the page and walk it
+        run: |
+          mkdir -p /tmp/out
+          npx tsc --noEmit -p tsconfig.json 2>&1 | tee /tmp/out/types.txt || true
+          npx vite-node scripts/preview-tell/record.ts > scripts/preview-tell/recorded.json 2> /tmp/out/edges.txt || { cat /tmp/out/edges.txt; exit 1; }
+          cat /tmp/out/edges.txt
+          npx vite build --config scripts/preview-tell/vite.config.ts
+          ls -la scripts/preview-tell/dist scripts/preview-tell/dist/assets
+          ! grep -rohiE "shourya[a-z0-9]*" scripts/preview-tell/dist | grep -viE "^shouryajain91$"
+          tar -czf /tmp/out/dist.tgz -C scripts/preview-tell/dist .
+          node scripts/preview-tell/walk-sat.mjs scripts/preview-tell/dist /tmp/out
+      - name: Save the page and pictures
+        if: always()
+        run: |
+          rm -rf /tmp/save && git init -q /tmp/save && cp /tmp/out/* /tmp/save/ && cd /tmp/save
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Tell me more preview from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/preview-sat"

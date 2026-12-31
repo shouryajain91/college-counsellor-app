@@ -296,7 +296,7 @@ function Offer({ alert, note, onDone }: { alert: Alert; note: string | null; onD
 /** The exams that open this college, the easiest one marked. */
 function Way({ way, said, onExam }: { way: EasiestWay; said: boolean; onExam: (e: string) => void }) {
   if (!way.others.length) return null;
-  const all = [way.best, ...way.others].slice(0, 4);
+  const all = [way.best, ...way.others]; // every route, always (Shourya, 18 Dec)
   return (
     <div className="gd-way">
       {!said && <p><b>{way.head}.</b> {way.why}</p>}

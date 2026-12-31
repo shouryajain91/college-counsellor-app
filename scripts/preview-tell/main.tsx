@@ -22,7 +22,7 @@ const start = (key: string, on: boolean, then?: Screen) => {
 };
 const ALL = 'all';
 function Preview() {
-  const [key, setKey] = useState(() => { const k = location.hash.slice(1), v = STUDENTS.some((x) => x.key === k) ? k : ALL; if (v !== ALL) start(v, true); return v; });
+  const [key, setKey] = useState(() => { const [k, at] = location.hash.slice(1).split('@'), v = STUDENTS.some((x) => x.key === k) ? k : ALL; if (v !== ALL) start(v, true, at ? { name: 'college', id: Number(at) } : undefined); return v; });
   const [n, setN] = useState(0);
   const go = (k: string, then?: Screen) => { if (k !== ALL) start(k, true, then); setKey(k); setN(n + 1); window.scrollTo(0, 0); };
   if (key === ALL) {

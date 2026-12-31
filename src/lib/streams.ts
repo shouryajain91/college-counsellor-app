@@ -233,6 +233,9 @@ export function setListedStreams(exams: { name: string; streams?: string[] }[]) 
 /** The field of an exam outside the streams (Nursing for AIIMS B.Sc Nursing), or null. */
 export const otherField = (exam: string): string | null => OTHER_FIELD.get(exam) ?? LISTED_OTHER.get(exam) ?? null;
 
+/** SAT and ACT: tests for any course, so where a college takes them they are a way in for every stream. */
+export const openTest = (exam: string) => otherField(exam) === 'International test';
+
 /** Every stream an exam belongs to (CUET UG serves both Sciences and Commerce). */
 export function examStreams(exam: string): Stream[] {
   const out = STREAMS.filter((s) => s.groups.some(([, list]) => list.includes(exam))).map((s) => s.id);

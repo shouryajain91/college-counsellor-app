@@ -23,6 +23,7 @@ import { confirmDue, rangeFor, rangesOf, suggestRange, withRange } from '../lib/
 import { ScoreSheet } from '../screens/ScoreSheet';
 import { shortName } from '../lib/names';
 import { setExamStage } from '../lib/progress';
+import { setListedStreams } from '../lib/streams';
 import { keepBoth, toggleScheme } from '../lib/follow';
 import { Saved } from '../screens/Saved';
 import { getSignals, setAffinityOff } from '../lib/signals';
@@ -63,6 +64,24 @@ describe('the easiest way in', () => {
     as({ scores: { 'JEE Main': { status: 'taken', rank: 300 } } });
     const two = data.colleges.find((c) => doorsInto(getState().profile!, c.id).length > 1 && doorsInto(getState().profile!, c.id).some((d) => d.exam === 'JEE Main' && d.chance === 'Safe'));
     if (two) expect(easiestWay(getState().profile!, two.id)).toMatchObject({ best: { exam: 'JEE Main' }, sure: true });
+  });
+});
+
+describe('SAT as a way in', () => {
+  const takes = ['ACT', 'JEE Main', 'SAT'], P = () => getState().profile!;
+  // A college with no cutoffs of its own, like Plaksha.
+  const bare = () => data.colleges.find((c) => !cutoffsByCollege.get(c.id)?.length && !doorsInto(P(), c.id).length)!;
+  it("names every exam the college's own pages name, the stream's own first", () => {
+    setListedStreams([{ name: 'ACT', streams: ['International test'] }]); as(); const c = bare(), w = easiestWay(P(), c.id, takes, '2026-12-31')!;
+    expect(doorsInto(P(), c.id, takes, '2026-12-31').map((d) => d.exam)).toEqual(['JEE Main', 'SAT', 'ACT']);
+    expect(w.best.exam).toBe('JEE Main'); expect(w.head).toBe(`${shortName(c)} takes JEE Main, SAT or ACT scores`); expect(w.why).toMatch(/Stay with JEE Main.*SAT or ACT score counts here too/);
+    expect(collegeGuide(c, { ...ctx(), accepted: takes }).way?.others.map((d) => d.exam)).toEqual(['SAT', 'ACT']);
+  });
+  it('starts a student with no exam on the stream\'s own one, and leaves SAT out where it is not taken or was turned down', () => {
+    as({ scores: {} }); const c = bare();
+    expect(easiestWay(P(), c.id, ['SAT', 'JEE Main'], '2026-12-31')).toMatchObject({ best: { exam: 'JEE Main' }, others: [{ exam: 'SAT' }] });
+    expect(easiestWay(P(), c.id, ['JEE Main'], '2026-12-31')!.head).toMatch(/JEE Main is the way into/);
+    as({ notTaking: ['SAT'] }); expect(doorsInto(P(), c.id, ['JEE Main', 'SAT'], '2026-12-31').map((d) => d.exam)).toEqual(['JEE Main']);
   });
 });
 

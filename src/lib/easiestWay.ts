@@ -10,7 +10,7 @@ import { examsForCollege } from './notify';
 import { homeStates, predictCollege } from './predict';
 import { hasNumber } from './scores';
 import { collegeRows } from './similar';
-import { examsOf, streamOf } from './streams';
+import { examsOf, openTest, streamOf } from './streams';
 import type { Chance, Profile } from './types';
 import { formOpen, stateOfExam } from './worth';
 
@@ -19,12 +19,14 @@ export interface EasiestWay { best: Door; others: Door[]; head: string; why: str
 
 /** Exams that open this college to this student, still worth sitting. accepted: more exams its own pages name. */
 export function doorsInto(p: Profile, id: number, accepted: string[] = [], today = todayISO()): Door[] {
+  // SAT and ACT count at any college whose own pages name them (Shourya, 31 Dec: Plaksha said only JEE Main); they come after the stream's own exams.
+  const late = (e: string) => (openTest(e) ? (e === 'SAT' ? 1 : 2) : 0);
   const stream = streamOf(p), ours = new Set(examsOf(stream)), no = new Set(p.notTaking ?? []), homes = homeStates(p);
   const rows = collegeRows(id, p), cut = rows.map((r) => ROUTE_EXAM.get(r.r)).filter((e): e is string => !!e);
   // An exam whose cutoffs here are all for seats this student can't take opens nothing for them.
   const shut = new Set(examsForCollege(id).filter((e) => !cut.includes(e) && stateOfExam(e) && !homes.includes(stateOfExam(e)!)));
   return [...new Set([...cut, ...examsForCollege(id), ...accepted])]
-    .filter((e) => ours.has(e) && !no.has(e) && !shut.has(e) && (cut.includes(e) || !stateOfExam(e) || homes.includes(stateOfExam(e)!)) && (e in p.scores || formOpen(e, p, today)))
+    .sort((a, b) => late(a) - late(b)).filter((e) => (ours.has(e) || openTest(e)) && !no.has(e) && !shut.has(e) && (cut.includes(e) || !stateOfExam(e) || homes.includes(stateOfExam(e)!)) && (e in p.scores || formOpen(e, p, today)))
     .map((exam) => {
       const own = p.scores[exam], pred = hasNumber(own) ? predictCollege({ ...p, scores: { [exam]: own } }, id) : null;
       return { exam, mine: exam in p.scores, ...(pred ? { chance: pred.chance } : {}) };
@@ -47,6 +49,13 @@ export function easiestWay(p: Profile, id: number, accepted: string[] = [], toda
   for (const x of placesOf(p, id)) if (!at.has(x.exam)) at.set(x.exam, x);
   const placed = doors.filter((d) => at.has(d.exam)), rated = doors.filter((d) => examDifficulty(d.exam, stream));
   const bySeats = placed.length >= 2, list = bySeats ? placed : rated;
+  const open = doors.filter((d) => openTest(d.exam)).map((d) => d.exam), or = (l: string[]) => andList(l).replace(' and ', ' or ');
+  if (list.length < 2 && open.length) {
+    const best = doors.find((d) => d.mine) ?? doors[0], more = open.filter((e) => e !== best.exam);
+    const why = best.mine ? `Stay with ${best.exam}, which is already on your list.${more.length ? ` A good ${or(more)} score counts here too, if you want a second chance.` : ''}`
+      : `You don't have to take them all. I would start with ${best.exam}.`;
+    return { best, others: rest(best), sure: false, head: `${name} takes ${or(doors.map((d) => d.exam))} scores`, why };
+  }
   if (list.length < 2) return { best: doors.find((d) => d.mine) ?? doors[0], others: rest(doors.find((d) => d.mine) ?? doors[0]), sure: false, head: `${doors.length} exams open ${name}`, why: "I can't yet say which one is easier, so go with the one you are already preparing for." };
   const score = (d: Door) => (bySeats ? at.get(d.exam)!.score : examDifficulty(d.exam, stream)!.score), [a, b] = [...list].sort((x, y) => score(x) - score(y));
   const word = gapWord(score(a) - score(b));

@@ -29,7 +29,7 @@ async function main() {
   for (const { s, list } of rows) {
     store.resetState(); store.setState((x) => ({ ...x, profile: s.profile })); const st = store.getState(), a = affinityNow();
     const first = homeGuide({ s: st, u: understand(st, a.leanings), sig: getSignals(), matches: a.matches, picks: a.picks.map((x) => x.c) }).first;
-    for (const id of new Set([...list.map((e) => e.c.id), ...(first ? [first.id] : [])])) {
+    for (const id of new Set([...list.map((e) => e.c.id), ...(first ? [first.id] : []), 2272, 2284, 2294, 2334, 2343, 1690])) {
     await live.loadCollegeCourses(id, s.profile, { f: recording }); await live.loadCollegeFacts(id, { f: recording }); await live.loadAcceptedExams(id, { f: recording });
     await live.loadAdmissionRoutes(id, { f: recording }); await live.loadApplyWindows(id, { f: recording }); await live.loadOfferedCourses(id, { f: recording }); await live.readTrust(id).catch(() => null);
     }
