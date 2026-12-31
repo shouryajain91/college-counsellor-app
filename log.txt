@@ -1,0 +1,61 @@
+ok   an exam opens at its top
+ok   the exam page has an Ask button
+ok   Back from an exam returns to the Exams tab
+ok   Back finds the spot in the list
+ok   WhatsApp opens with a message that explains itself, no code
+ok   no rank: it says what rank they need
+ok   up: the chat opens on its newest message
+ok   down: the chat opens on its newest message
+ok   up: it says what it is about
+ok   down: it says what it is about
+ok   no rank: the slider changes the answer
+ok   "My colleges" opens Colleges at the top
+ok   a tab opened by a link has a Back arrow
+ok   no rank: adding a score opens over the page
+ok   Back from it returns to the exam, not Home
+ok   no rank: closing it stays on the page
+ok   Back again returns to the search the student typed
+ok   the WhatsApp chat appears by itself
+ok   the card is gone
+ok   no rank: the slider is where they left it
+ok   fees that differ by seat are listed, not one figure
+ok   a college opens at its top, on its answers
+ok   it answers "Can I get in?" for this rank
+ok   the chance named is for the branch the student picked, by its own closing
+ok   NAAC, NBA and the fee source show when the server has them
+ok   a tap on the scholarship card opens the scholarships
+ok   a college scholarship opens in full
+ok   closing it stays with the scholarships
+ok   Back returns to the scholarship card
+ok   "Fees and scholarships" opens at its start
+ok   "All answers" returns to the spot
+ok   "Steps, dates and documents" opens at its start
+ok   Back from the steps returns to the spot
+ok   an exam opened from far down a college page opens at its top
+ok   Back returns to the spot on the college page
+ok   "Every branch and exam" opens at its start
+ok   Similar cutoffs opens at its top
+ok   Back lands on the branches it was opened from
+ok   Back from the chat returns to the branches
+ok   up: "placement" goes out with the college
+ok   down: "placement" is answered for DTU
+ok   Back again returns to the answers
+ok   Back from the college returns to the search
+ok   up: Back from the chat returns to the college
+ok   up: the chat opened from a tab has no college
+ok   the app reopens where the student was
+ok   down: "fees" is answered for DTU
+ok   up: a question there goes out without a college
+ok   down: "cutoff" is answered for DTU
+ok   up: the exam goes out with the question
+ok   up: the newest answer is in view
+ok   up: a college opened from the chat opens at its top
+ok   up: Back returns to that spot in the chat
+ok   down: "Is it a good choice for me?" is answered for DTU
+ok   down: Back from the chat returns to the college
+ok   down: the chat opened from a tab has no college
+ok   down: a question there goes out without a college
+ok   down: "dates" is answered for JEE Main
+ok   down: the newest answer is in view
+ok   down: a college opened from the chat opens at its top
+ok   down: Back returns to that spot in the chat
