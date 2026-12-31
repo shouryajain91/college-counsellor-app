@@ -22,7 +22,8 @@ import { readFit, toldCount } from './fit';
 import { dressed, dressedHere } from './options';
 import { insteadFor, minded, talkedAbout, worriesOf, worryAt, worryChoices } from './worry';
 import { starterFor, type Start } from './starter';
-import { earlyClose, edgeOf, edgesFor, edgeWords, type Edge } from './edge';
+import { mainAsks } from './aidAsk';
+import { earlyClose, edgeGroups, edgeOf, edgeWords, type Edge } from './edge';
 import { exampleColleges, examTileLine } from './examInfo';
 import { collegeById, cutoffsByCollege, examByName, routeByName } from './data';
 import { feeWords, isEstimate } from './fees';
@@ -57,7 +58,7 @@ export type Act =
   /** Answered on the spot from the app's own data, and kept in the chat. */ | { t: 'answer'; text: string }
   /** Asked in the chat, where the online counsellor answers. */ | { t: 'chat'; text: string }
   /** What worries them about a college, or keeps them from an exam (lib/worry). */ | { t: 'worry'; id: number } | { t: 'doubt'; exam: string }
-  | { t: 'tell'; lines: string[] };
+  | { t: 'tell'; lines: string[] } /** Asked right there, in a sheet over the page (lib/askHere.ts). */ | { t: 'ask'; ids: string[] };
 /** What alerts to offer once it is done. */
 export interface Alert { kind: 'exams' | 'colleges'; key: string | number; name: string; what: string }
 export interface Rec {
@@ -72,7 +73,7 @@ export interface Ctx {
   /** Home: a card above already asks about an open form. */ formAsked?: boolean;
   /** College page only. */ accepted?: (string | NamedExam)[]; dates?: DateEntry[]; windows?: ApplyWindow[]; trust?: Trust; schemes?: number;
 }
-export interface Guidance { verdict: Verdict | null; way: EasiestWay | null; recs: Rec[]; /** Home: what I know about them so far. */ say?: string; /** Home: the college the advice starts from, for its button. */ first?: College; /** Home, before a score: where seats go later to this student than to most (lib/edge.ts). More than one can be looked through; `own` when the advice is about that and nothing else. */ edge?: { list: Edge[]; own: boolean }; /** Home: the colleges the advice names, the first one first. A scholarship beside it is always about one of these. */ aidAt?: College[]; /** For answering a worry: what to aim for, the easiest seat, how it picks. */ tips?: { aim: string; easy: string; enter: string } }
+export interface Guidance { verdict: Verdict | null; way: EasiestWay | null; recs: Rec[]; /** Home: what I know about them so far. */ say?: string; /** Home: the college the advice starts from, for its button. */ first?: College; /** Home, before a score: where seats go later to this student than to most (lib/edge.ts). More than one can be looked through; `own` when the advice is about that and nothing else. */ edge?: { list: Edge[][]; own: boolean }; /** Home: the colleges the advice names, the first one first. A scholarship beside it is always about one of these. */ aidAt?: College[]; /** For answering a worry: what to aim for, the easiest seat, how it picks. */ tips?: { aim: string; easy: string; enter: string } }
 
 const examAlert = (exam: string): Alert => ({ kind: 'exams', key: exam, name: exam, what: 'forms, admit card or result' });
 const collegeAlert = (c: College): Alert => ({ kind: 'colleges', key: c.id, name: shortName(c), what: 'dates, rounds or news' });
@@ -311,19 +312,19 @@ export function homeGuide(ctx: Ctx): Guidance {
   const look = best.length ? best : (ctx.picks?.length ? ctx.picks.filter((c) => !named.has(c.id)).map((c) => ({ c, why: suitLine(p, c, u) })) : starterFor(p).filter((x) => !named.has(x.c.id)).map((x) => ({ c: x.c, why: `${x.why}.` })));
   // With nothing told yet, the college where they have an edge leads; one they saved or that fits shows its edge, if it has one.
   let start = best.length ? null : startAt(ctx);
-  const own = start?.how === 'new' ? edgesFor(p) : [], at0 = start && start.how !== 'new' ? edgeOf(start.c, p) : null;
-  if (own.length) start = { c: own[0].c, why: edgeWords(own[0], p).line, how: 'edge' };
+  const own = start?.how === 'new' ? edgeGroups(p) : [], at0 = start && start.how !== 'new' ? edgeOf(start.c, p) : null;
+  if (own.length) { const w = edgeWords(own[0], p, own.length > 1); start = { c: own[0][0].c, why: w.line, how: 'edge', head: w.head, names: own[0].map((e) => e.c) }; }
   const lead = homeVerdict(ctx, today, best.length ? best.map((x) => x.c) : [], start), shown = !!start && lead.first === start.c;
-  look.filter((x) => !seen.has(x.c.id) && x.c.id !== lead.first?.id).slice(0, 2).forEach(({ c, why }, i) => { recs.push({ id: `see:${c.id}`, kind: 'college', w: (best.length ? 80 : toldCount(u) ? 77 : 64) - i * 12, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
+  look.filter((x) => !seen.has(x.c.id) && x.c.id !== lead.first?.id && !(shown && own[0]?.some((e) => e.c.id === x.c.id))).slice(0, 2).forEach(({ c, why }, i) => { recs.push({ id: `see:${c.id}`, kind: 'college', w: (best.length ? 80 : toldCount(u) ? 77 : 64) - i * 12, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
   if (s.shortlist.length >= 2) recs.push({ id: 'compare:list', kind: 'here', w: 51, title: 'Put two colleges on your list side by side', why: 'Fees, chances and pay in one view make it easier to choose.', cta: 'Compare', act: { t: 'compare', ids: s.shortlist.slice(-2) } });
   if (!p.domicile && stream === 'Engineering') recs.push({ id: 'domicile', kind: 'profile', w: 46, title: 'Which states count you as their student?', why: 'State seats usually close later, so this can open more colleges.', cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
-  if (p.incomeInr == null) recs.push({ id: 'income', kind: 'profile', w: 42, title: 'See which scholarships fit you', why: 'Your family income and class 12 marks decide most of them.', cta: 'Add them', act: { t: 'open', screen: { name: 'profile', why: 'Add your family income and class 12 marks so I can check which scholarships you qualify for.' } } });
+  if (p.incomeInr == null) recs.push({ id: 'income', kind: 'profile', w: 42, title: 'See which scholarships fit you', why: 'Your family income and class 12 marks decide most of them.', cta: 'Add them', act: { t: 'ask', ids: mainAsks(p) } });
   if (u.goal.conf < SURE && !['Medical', 'Law'].includes(streamOf(p))) recs.push({ id: 'q:unsure', kind: 'question', w: 38, title: 'I am not sure what to study. Where do I start?', why: 'We can work it out together in the chat.', cta: 'Ask in the chat', act: { t: 'chat', text: 'I am not sure what to study. Where do I start?' } });
   recs.push({ id: 'q:exams', kind: 'question', w: 37, title: 'Which exams should I take?', why: '', cta: 'Tell me', act: { t: 'answer', text: 'Which exams should I take?' } });
   // What still worries them somewhere is taken up again here, with a college that is better on just that.
   const open = worriesOf(p).find((w) => w.a === 'still'), at = open && collegeById.get(open.cid), alt = at && insteadFor(open.kind, p, at, u, ctx.matches);
   if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You had a concern about ${worryAt(open.kind, shortName(at))}. ${open.kind === 'fees' ? alt.why.replace(/, against .*/, '.') : alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
-  return { verdict: lead.v, first: lead.first, way: null, recs, say: lead.due && !toldCount(u) ? undefined : knownSoFar(p, u, shown && own.length > 0), aidAt: lead.names ?? [], ...(shown && own.length ? { edge: { list: own, own: true } } : shown && at0 ? { edge: { list: [at0], own: false } } : {}) };
+  return { verdict: lead.v, first: lead.first, way: null, recs, say: lead.due && !toldCount(u) ? undefined : knownSoFar(p, u, shown && own.length > 0), aidAt: lead.names ?? [], ...(shown && own.length ? { edge: { list: own, own: true } } : shown && at0 ? { edge: { list: [[at0]], own: false } } : {}) };
 }
 /** Home opens with advice, as a college does (Shourya, 31 Dec 2026: Home "with this approach"): where they stand, and what I
  *  would look at first. `best` are the colleges their own number reaches, `start` where to begin without one. */
@@ -341,11 +342,11 @@ function homeVerdict(ctx: Ctx, today: string, best: College[], start: Begin | nu
   if (due) return { due: true, v: { head: `Your ${due} result is out`, line: 'Add your rank or score, and I can show you where you can get in.' } };
   if (Object.values(p.scores).some(hasNumber)) return { v: { head: 'No college matches this score yet', line: 'One more exam can open several, so I would add one.' } };
   if (!start) return { v: { head: "Let's find the colleges that suit you", line: 'Tell me what matters to you, and I will narrow them down.' } };
-  if (start.how === 'edge') return { first: start.c, names: [start.c], v: { head: `${shortName(start.c)} is easier for you to get into than for most`, line: start.why } };
+  if (start.how === 'edge') return { first: start.c, names: start.names, v: { head: start.head!, line: start.why } };
   const exam = doorsInto(p, start.c.id).map((d) => d.exam).find((e) => e in p.scores), day = exam && examByName.get(exam)?.examDate, d = day ? daysTo(day, today) : -1;
   return { first: start.c, names: [start.c], v: { head: start.how === 'told' ? `${shortName(start.c)} fits what you told me` : `I would start with ${shortName(start.c)}`, line: `${start.why.replace(/\.$/, '')}.${d > 0 ? ` ${start.why.includes(exam!) ? 'It' : exam} is ${d === 1 ? 'tomorrow' : `in ${fmtNum(d)} days`}.` : ''}` } };
 }
-interface Begin { c: College; why: string; how: 'saved' | 'told' | 'new' | 'edge' }
+interface Begin { c: College; why: string; how: 'saved' | 'told' | 'new' | 'edge'; /** An edge: what it says, and every college it holds for. */ head?: string; names?: College[] }
 /** Which kinds of first college say most to a new student; one that is only near comes last. */
 const FIRST: Start['kind'][] = ['edge', 'top', 'home', 'worth', 'exam', 'women', 'near'];
 /** Where to begin without a number: the college they saved, else the one that has most of what they asked for and least

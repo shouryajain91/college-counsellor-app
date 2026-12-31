@@ -15,6 +15,7 @@ import { linked, newVisit, numbered, pushed, showsTabs, tabbed, type Entry } fro
 import { forgetAllVisits, forgetVisit, undoStep, VisitContext } from './lib/visit';
 import { STAFF } from './lib/staff';
 import { About } from './screens/About';
+import { AskHere } from './components/AskHere';
 import { KeyboardNote } from './components/KeyboardNote';
 import { Privacy } from './screens/Privacy';
 import { Alerts } from './screens/Alerts';
@@ -354,6 +355,7 @@ export default function App() {
       <div className="app">
         {body}
         {toast && <div className="toast" role="status">{toast}</div>}
+        <AskHere />
         <KeyboardNote />
       </div>
     </NavContext.Provider>

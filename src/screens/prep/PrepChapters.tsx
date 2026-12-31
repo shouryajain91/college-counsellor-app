@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Badge, Card, Section, TopBar, useNav } from '../../components/ui';
 import { todayISO } from '../../lib/format';
 import { adminOn } from '../../lib/staff';
+import { askHere } from '../../lib/askHere';
 import { useStore } from '../../lib/store';
 import { chapterKey, chapterList } from '../../lib/prep/engine';
 import { coverage, coverageLine, type Pacing } from '../../lib/prep/coverage';
@@ -109,7 +110,7 @@ export function PrepChapters() {
             ))}
           </Section>
         ) : (
-          <p className="muted small">{classLevel === 'other' ? "You've finished class 12, so every chapter is in your practice." : 'Set your class in your profile to tick chapters.'}</p>
+          <p className="muted small">{classLevel === 'other' ? "You've finished class 12, so every chapter is in your practice." : <button type="button" className="link small" onClick={() => askHere({ ids: ['class'] })}>Set your class to tick chapters</button>}</p>
         )}
 
         <label className="toggle">

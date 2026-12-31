@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { ChevronRight, Wallet } from 'lucide-react';
 import { costAfterAid, missingFields, rupees, tuitionUnknown, type AidLine } from '../lib/aid';
+import { aidResult } from '../lib/aidAsk';
+import { askHere } from '../lib/askHere';
 import { describeTier, roundOf } from '../lib/scholarships';
 import { joinYear } from '../lib/season';
 import type { College, Profile } from '../lib/types';
 import { ODDS_WORD, SchemeSheet } from './SchemeSheet';
-import { useNav } from './ui';
 
 function Line({ l, onOpen }: { l: AidLine; onOpen: () => void }) {
   const amount = l.save != null && l.save > 0 ? `${l.upTo ? 'Up to ' : l.odds === 'Sure' || l.odds === 'Likely' ? 'Saves ' : 'Worth '}${rupees(l.save)}` : describeTier(l.tier);
@@ -26,7 +27,6 @@ function Line({ l, onOpen }: { l: AidLine; onOpen: () => void }) {
 }
 
 export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
-  const nav = useNav();
   const [open, setOpen] = useState<AidLine | null>(null);
   const v = costAfterAid(c, p);
   if (!v.lines.length) return null;
@@ -34,7 +34,7 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
   // What the student can go for now, then what still needs checking; a round that has closed is left to the Scholarships page.
   const extra = v.lines.filter((l) => !l.counted && !roundOf(l.s, new Date(), joinYear(p)).closed);
   const more = extra.slice(4), firmMore = more.filter((l) => l.odds !== 'Check').length;
-  const asks = missingFields(v.lines, p).size;
+  const ids = [...missingFields(v.lines, p)], asks = ids.length;
   const drop = v.fee != null && v.afterLikely != null && v.afterLikely < v.fee;
   return (
     <>
@@ -61,7 +61,7 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
         </>
       )}
       {asks > 0 && (
-        <button className="link small cp-link" onClick={() => nav.push({ name: 'profile', why: 'A few answers under "For scholarships" tell us which of these you get. You come back to the college once it is saved.' })}>
+        <button className="link small cp-link" onClick={() => askHere({ ids, result: (x) => aidResult(x, null) })}>
           Answer {asks} quick question{asks === 1 ? '' : 's'} to firm these up <ChevronRight size={14} />
         </button>
       )}

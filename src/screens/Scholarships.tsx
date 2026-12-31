@@ -24,7 +24,7 @@ import { joinYear, seasonWords } from '../lib/season';
 import { setState, useStore } from '../lib/store';
 import type { College, Profile, Scholarship } from '../lib/types';
 import { ASKS, askById, AskInput, KeptLine } from './scholarAsk';
-import { SEASON_QUESTION, scoreQuestion, type Question } from './questions';
+import { CORE_QUESTIONS, SEASON_QUESTION, scoreQuestion, type Question } from './questions';
 import { useKept, useTabJumps } from '../lib/visit';
 
 const GROUPS: { g: Group; title: string; sub?: string }[] = [
@@ -190,7 +190,9 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts' | 'saved
         <button type="button" className="sc-used" aria-expanded={used} onClick={() => setUsed(!used)}><ListChecks size={16} /><span>Checked with your answers</span><ChevronDown size={16} className={`sc-caret ${used ? 'up' : ''}`} /></button>
         {used && (
           <div className="sc-used-list">
-            <p className="muted small">From your profile: {p.homeState || 'no home state yet'}, {p.category === 'OPEN' ? 'General' : p.category}, {p.stream ?? 'Engineering'}, Class {p.classLevel === '11' ? 11 : 12}. <button type="button" className="link small" onClick={() => nav.push({ name: 'profile', why: 'Change your state, category or stream here. You come back to your scholarships once it is saved.' })}>Change</button></p>
+            <div className="chips">
+              {[['state', p.homeState || 'Add your home state'], ['category', p.category === 'OPEN' ? 'General' : p.category], ['stream', p.stream ?? 'Engineering'], ['class', `Class ${p.classLevel === '11' ? 11 : 12}`]].map(([id, label]) => <Chip key={id} label={label} active onClick={() => setScore(CORE_QUESTIONS.find((q) => q.id === id)!)} />)}
+            </div>
             <div className="chips">
               {answers.map(({ a, said }) => <Chip key={a.id} label={said!} active onClick={() => setAsking(a.id)} />)}
               {(p.local?.skipped ?? []).filter((id) => askById.has(id) && !answers.some((x) => x.a.id === id)).map((id) => <Chip key={id} label={`Skipped: ${SHORT[id]}`} onClick={() => setAsking(id)} />)}

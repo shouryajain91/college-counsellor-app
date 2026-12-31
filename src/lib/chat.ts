@@ -142,8 +142,8 @@ export function examAdvice(stream: Stream, profile: Profile | null): BotReply {
   };
   const main = info.main.join(', ').replace(/, ([^,]*)$/, ' and $1');
   return {
-    text: `That's fine, you don't need to know yet. For ${noun}, start with ${main}: ${info.main.length > 1 ? 'these are' : "it's"} the main ${info.main.length > 1 ? 'exams' : 'exam'} most colleges take.\n${info.main.map(line).join('\n')}\n\nOthers worth a look${home.length ? ', including your state exam' : ''}:\n${others.map(line).join('\n')}\n\nYou can pick your exams in your profile any time. Meanwhile, ask me for colleges and I'll show the top ones.`,
-    chips: ['Suggest colleges for me', 'Upcoming deadlines', 'Open my profile'],
+    text: `That's fine, you don't need to know yet. For ${noun}, start with ${main}: ${info.main.length > 1 ? 'these are' : "it's"} the main ${info.main.length > 1 ? 'exams' : 'exam'} most colleges take.\n${info.main.map(line).join('\n')}\n\nOthers worth a look${home.length ? ', including your state exam' : ''}:\n${others.map(line).join('\n')}\n\nYou can pick your exams here any time. Meanwhile, ask me for colleges and I'll show the top ones.`,
+    chips: ['Suggest colleges for me', 'Upcoming deadlines', 'Pick my exams'],
   };
 }
 
@@ -197,7 +197,7 @@ export function reply(text: string, profile: Profile | null, ctx: { shown?: numb
     const v = runCheck(merged, [], []);
     const open = v.anywhere.filter((r) => OPEN_TO_YOU.includes(r.group));
     const res = (open.length ? open : v.anywhere.filter((r) => r.group !== 'no' && r.group !== 'later')).slice(0, 5);
-    if (!res.length) return { text: 'I could not match a scholarship yet. Adding your family income and Class 12 marks in your profile helps.', chips: ['Open my profile'] };
+    if (!res.length) return { text: 'I could not match a scholarship yet. Tell me your family income and Class 12 marks, and I can check again.', chips: ['Add income and marks'] };
     const lines = res.map((r) => `• ${r.s.name}: ${describeTier(r.tier)} (${{ sure: 'you meet every rule', likely: 'likely', apply: 'you can apply', ask: 'needs a detail', open: 'to check', later: 'closed for this year', no: 'not for you' }[r.group]})`).join('\n');
     return { text: `${open.length ? `You can go for ${open.length} government and trust scholarships. The first few` : 'Scholarships that may fit you'}:\n${lines}`, chips: ['See all scholarships'] };
   }

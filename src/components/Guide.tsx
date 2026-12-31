@@ -26,6 +26,8 @@ import { hasNumber } from '../lib/scores';
 import { restQuestion } from '../lib/signals';
 import { openExternal } from '../lib/sources';
 import { getState, setState, useStore } from '../lib/store';
+import { aidResult } from '../lib/aidAsk';
+import { askHere } from '../lib/askHere';
 import { edgeWords, type Edge } from '../lib/edge';
 import type { AppStatus, College, Profile } from '../lib/types';
 import type { DateEntry } from '../screens/HowToGetIn';
@@ -90,6 +92,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
         nav.push(a.screen); return;
       }
       case 'link': openExternal(a.url); if (rec.after) setStep({ t: 'back', rec }); else finish(rec, null); return;
+      case 'ask': askHere({ ids: a.ids, result: (x) => aidResult(x, null), then: () => finish(rec, null) }); return;
       case 'panel': finish(rec, null); onPanel?.(a.panel); return;
       case 'addExam': setExamStage(a.exam, 'planning', undefined, true); finish(rec, `${a.exam} is on your plan now.`); return;
       case 'save': shortlistQuiet(a.id); finish(rec, 'Saved to your list.'); return;
@@ -183,7 +186,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
   return (
     <section ref={box} className="gd" aria-label={g.verdict ? 'What I would tell you' : 'What I would do next'}>
       {'home' in on && g.verdict ? <HomeTop v={g.verdict} say={g.say} first={g.first} n={lean.matches.length} p={s.profile!} edge={g.edge && { ...g.edge, at: turn }} onNext={() => setTurn(turn + 1)} /> : g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <div className="gd-hi">{g.say && <p><Face /><span>{g.say}</span></p>}<h2 className="gd-next">What I would do next</h2></div>}
-      {under}{g.aidAt && <HomeAid at={g.edge?.own ? [edgeTurn(g.edge.list, turn).c] : g.aidAt} />}
+      {under}{g.aidAt && <HomeAid at={g.edge?.own ? edgeTurn(g.edge.list, turn).slice(0, 3).map((e) => e.c) : g.aidAt} />}
       {quiet ? null : step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
         <div className="gd-body" role="status">
           <strong className="gd-q">{step.rec.after!.ask}</strong>
@@ -253,20 +256,20 @@ function Verdict({ head, line, you, way, onExam }: { head: string; line: string;
 /** "Get in through JEE Main, SAT or ACT": the exams by name, so none needs a tap to be seen. */
 const doorWords = (e: string[]) => (e.length <= 3 ? `Get in through ${e.join(', ').replace(/, ([^,]*)$/, ' or $1')}` : `Get in through ${e[0]}, ${e[1]} or ${e.length - 2} more`);
 /** Home: where they stand and what I would look at first, what I know about them so far, and the way there. */
-export function HomeTop({ v, say, first, n, p, edge, onNext }: { v: { head: string; line: string }; say?: string; first?: College; n: number; p: Profile; /** Where they have it easier than most, and which one is showing. */ edge?: { list: Edge[]; own: boolean; at: number }; onNext?: () => void }) {
-  const nav = useNav(), e = edge && edgeTurn(edge.list, edge.at), to = e?.c ?? first;
+export function HomeTop({ v, say, first, n, p, edge, onNext }: { v: { head: string; line: string }; say?: string; first?: College; n: number; p: Profile; /** Where they have it easier than most, and which one is showing. */ edge?: { list: Edge[][]; own: boolean; at: number }; onNext?: () => void }) {
+  const nav = useNav(), e = edge && edgeTurn(edge.list, edge.at), to = e?.[0].c ?? first, many = edge ? edge.list.length : 0;
   return (
     <div className="gd-top gd-home">
-      {e && edge.own && <small className="gd-tag">Your edge</small>}
-      <h2>{e && edge.own ? edgeWords(e, p).head : v.head}</h2>{!(e && edge.own) && <p>{v.line}</p>}
-      {e && <YourEdge e={e} p={p} />}
+      {e && edge.own && <small className="gd-tag">Your edge{many > 1 ? `, ${(edge.at % many) + 1} of ${many}` : ''}</small>}
+      <h2>{e && edge.own ? edgeWords(e, p, many > 1).head : v.head}</h2>{!(e && edge.own) && <p>{v.line}</p>}
+      {e && <YourEdge key={edge.at % many} g={e} p={p} />}
       {say && <p className="gd-you">{say}</p>}
-      <div className="gd-turn"><button className="gd-more" onClick={() => (to ? nav.push({ name: 'college', id: to.id }) : nav.tab({ name: 'colleges', mode: n ? 'foryou' : 'explore' }))}>{to ? `See ${shortName(to)}` : n > 1 ? `See all ${n.toLocaleString('en-IN')} colleges open to you` : 'See the colleges'} <ChevronRight size={15} /></button>
-        {edge && edge.list.length > 1 && <button className="gd-more" onClick={onNext}>Show another</button>}</div>
+      <div className="gd-turn">{!(e && e.length > 1) && <button className="gd-more" onClick={() => (to ? nav.push({ name: 'college', id: to.id }) : nav.tab({ name: 'colleges', mode: n ? 'foryou' : 'explore' }))}>{to ? `See ${shortName(to)}` : n > 1 ? `See all ${n.toLocaleString('en-IN')} colleges open to you` : 'See the colleges'} <ChevronRight size={15} /></button>}
+        {many > 1 && <button className="gd-more" onClick={onNext}>See my other edge{many > 2 ? 's' : ''}</button>}</div>
     </div>
   );
 }
-const edgeTurn = (list: Edge[], n: number) => list[n % list.length];
+const edgeTurn = (list: Edge[][], n: number) => list[n % list.length];
 /** Home: the scholarship at the college the advice names, the same card its own page shows; with none named, those for many. */
 function HomeAid({ at }: { at: College[] }) {
   const nav = useNav(), p = useStore((x) => x.profile)!, all = () => nav.tab({ name: 'scholarships' });

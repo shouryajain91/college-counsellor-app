@@ -12,6 +12,7 @@ import { fmtNum, todayISO } from '../lib/format';
 import { loadRouteCourses } from '../lib/live';
 import { matchesCollege, shortName } from '../lib/names';
 import { canUse } from '../lib/plan';
+import { askHere } from '../lib/askHere';
 import { setState, useStore } from '../lib/store';
 import { openWhatsApp } from '../lib/share';
 import { ScoreSheet, sheetExams } from './ScoreSheet';
@@ -94,7 +95,7 @@ export function Choices() {
           <Empty icon={<ListOrdered size={28} />}>
             Your list is built from your rank or score, so add it first. Your expected score is fine. You stay on this page.
             <br /><button className="btn btn-primary" onClick={() => sheetExams(p).length ? setScoreOpen(true)
-              : nav.push({ name: 'profile', why: 'Pick the exams you are taking. You come back to your choice-filling list once it is saved.' })}>Add my score</button>
+              : askHere({ ids: ['exams'], then: () => setScoreOpen(true) })}>Add my score</button>
           </Empty>
         ) : (
           <>

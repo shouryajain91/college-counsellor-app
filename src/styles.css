@@ -1822,3 +1822,29 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .tab-face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 48%); pointer-events: none; }
 .tabbar .tab-mid.on::before { display: none; } .tabbar .tab-mid.on { color: var(--brand); } .tab-mid.on .tab-face { width: 34px; height: 30px; margin-top: 0; border-radius: 15px; box-shadow: none; } .tab-mid.on .tab-face svg { width: 20px; height: 20px; }
 @media (max-width: 345px) { .tabbar button { font-size: 10.5px; } }
+
+/* Several colleges with the same edge, in one card. */
+.edge-cols, .edge-row { display: grid; grid-template-columns: minmax(0, 1fr) 62px 62px; align-items: center; gap: 8px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; } .edge-cols > :first-child, .edge-row > :first-child { text-align: left; }
+.edge-cols { margin-top: 12px; padding-bottom: 6px; font-size: 12px; font-weight: 500; line-height: 1.3; color: #cfe2f8; } .edge-cols b { font-weight: 600; color: #fff; }
+.edge-row { min-height: 46px; padding: 6px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, .2); background: none; color: #d6e8fb; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; } .edge-row > span:first-child { font-weight: 600; color: #fff; line-height: 1.3; } .edge-row > span:first-child svg { margin-left: 2px; vertical-align: -2px; opacity: .8; } .edge-row small { display: block; font-size: 12px; font-weight: 500; color: #cfe2f8; } .edge-row b { font-weight: 600; color: #a9f3d2; }
+.edge-many + .gd-turn:empty { display: none; }
+
+/* Questions asked in place, over the page that asked. */
+.ah { display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; } .ah .q-hint { margin: 0; } .ah-n { display: block; margin-bottom: 4px; font-size: 12.5px; font-weight: 600; color: #46566d; }
+.ah-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ah-foot .link { min-height: 44px; } .ah-end { margin: 0; font-size: 15px; line-height: 1.5; color: #22344e; }
+.ss-more { justify-content: center; gap: 8px; }
+
+/* Quieter type for what the counsellor says (Shourya, 1 Jan 2027: "look professional", "not by color but more by font size and
+   font pattern"). Three sizes only: 17px for the point of a card, 14px for the rest, 12.5px for labels; nothing heavier than 650. */
+.gd-top { padding: 16px 18px 14px; } .gd-top h2 { font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -.005em; } .gd-top p { margin-top: 6px; font-size: 14px; }
+.gd-tag { margin-bottom: 3px; font-size: 12.5px; font-weight: 600; } .gd-more { font-size: 13.5px; font-weight: 600; } .gd-top .gd-you { font-size: 13.5px; font-weight: 500; }
+.gd-top .edge p { font-size: 13.5px; } .gd-top .edge .edge-what { margin-top: 10px; font-size: 12.5px; font-weight: 500; } .edge dl { gap: 8px; } .edge dt { font-size: 13.5px; } .edge dd { font-size: 14px; font-weight: 600; } .edge .edge-you dt { font-weight: 600; } .edge .edge-you dd { font-size: 16px; font-weight: 650; letter-spacing: 0; } .edge i { height: 6px; }
+.gd-hi > p { font-size: 14px; } .gd-next { font-size: 13px; font-weight: 600; } .gd-door b { font-weight: 600; }
+.aidc { gap: 8px; padding: 14px 18px; } .aidc-main { gap: 2px; font-size: 14px; font-weight: 500; line-height: 1.4; } .aidc-main small { font-size: 12.5px; font-weight: 600; } .aidc-money b { font-size: 19px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; } .aidc-money s { font-size: 14px; font-weight: 500; text-decoration-thickness: 1px; }
+.aidc-one strong { font-size: 14px; font-weight: 600; line-height: 1.4; } .aidc-one p, .aidc-kept { font-size: 13.5px; } .aidc-one .aidc-tie { font-weight: 500; } .aidc-kept, .aidc-link { font-weight: 600; } .aidc-link { font-size: 13.5px; }
+.gd-body { gap: 10px; padding: 15px 18px 13px; } .gd-item strong, .gd-q { font-size: 15.5px; line-height: 1.4; font-weight: 600; letter-spacing: 0; } .gd-item p, .gd-offer > p:not(.gd-note), .gd-end, .gd-said p { margin-top: 4px; font-size: 14px; } .gd-said p { margin-top: 0; } .gd-note { font-size: 13.5px; font-weight: 500; } .gd-acts { margin-top: 12px; }
+.gd .btn, .aidc .btn { font-size: 13.5px; font-weight: 600; } .gd .chip { font-weight: 500; } .cn-choices.counted .chip span { font-weight: 600; } .cn-choices.counted .chip small { font-size: 12px; } .chip.cn-best em { font-size: 11.5px; font-weight: 600; } .cn-live p, .cn-fit { font-size: 13.5px; font-weight: 500; }
+.calm .section-head h2, .calm .bucket-title h2 { font-size: 15px; font-weight: 600; } .calm .section-head .link, .calm .bucket-head > .link { font-size: 13.5px; font-weight: 600; }
+.calm .hero-stat small { font-size: 12.5px; font-weight: 500; } .calm .hero-stat strong { font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -.01em; } .calm .hero-stat strong.sm { font-size: 17px; font-weight: 600; } .calm .hero-stat span { font-size: 13.5px; }
+.calm .college-top strong, .calm .task-tile strong, .calm .tm-entry strong, .calm .es-later-text strong, .calm .pg-check-head strong, .calm .dc-entry strong { font-size: 14px; font-weight: 600; } .calm .tl-date strong { font-weight: 600; } .calm .tl-body span { font-weight: 500; }
+.calm .lean-why { font-size: 12.5px; font-weight: 500; } .calm .stat { font-weight: 500; }

@@ -14,6 +14,10 @@ import { ensureColleges } from '../lib/live';
 import { PHONE_QUESTION, validPhone } from './questions';
 import { EditSheet } from '../components/EditSheet';
 import { hello } from '../lib/start';
+import { aidResult, mainAsks } from '../lib/aidAsk';
+import { askHere } from '../lib/askHere';
+import { hasNumber } from '../lib/scores';
+import { sheetExams } from './ScoreSheet';
 import { uid } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { predictCollege } from '../lib/predict';
@@ -144,6 +148,9 @@ export function Chat({ prompt, ask, from, college, exam }: { prompt?: string; as
       nav.toast('Saved to your profile');
       return;
     }
+    if (msg === 'Add income and marks') { const ids = mainAsks(getState().profile!); askHere({ ids: ids.length ? ids : ['income', 'marks'], result: (x) => aidResult(x, null) }); return; }
+    if (msg === 'Pick my exams') { askHere({ ids: ['exams'], then: () => nav.toast('Your exams are saved') }); return; }
+    if (msg === 'Add my score') { const p = getState().profile!, e = sheetExams(p).filter((x) => !hasNumber(p.scores[x])); askHere({ ids: e.length ? e.slice(0, 1).map((x) => `score:${x}`) : ['exams'], then: () => nav.toast('Saved. Ask me again to see your chance') }); return; }
     if (msg === 'Open my profile') { nav.push({ name: 'profile' }); return; }
     if (msg === 'See all scholarships') { nav.tab({ name: 'scholarships' }); return; }
     const alertFor = msg.match(/^Alert me for (.+)$/);

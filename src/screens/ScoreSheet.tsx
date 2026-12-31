@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Sheet, useNav } from '../components/ui';
+import { Chip, Sheet, useNav } from '../components/ui';
+import { askHere } from '../lib/askHere';
 import { examInput, hasNumber, resultOut } from '../lib/scores';
-import { setState, useStore } from '../lib/store';
+import { getState, setState, useStore } from '../lib/store';
 import type { Profile } from '../lib/types';
 import { ScoreEditor } from './questions';
 
@@ -19,10 +20,12 @@ export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onCl
   const nav = useNav();
   const profile = useStore((x) => x.profile);
   const [draft, setDraft] = useState<Profile | null>(null);
-  const [wasOpen, setWasOpen] = useState(false);
-  if (open !== wasOpen) { setWasOpen(open); setDraft(open ? profile : null); }
+  const [wasOpen, setWasOpen] = useState(false), [more, setMore] = useState(false);
+  if (open !== wasOpen) { setWasOpen(open); setMore(false); setDraft(open ? profile : null); }
   if (!open || !profile || !draft) return null;
   const exams = sheetExams(draft, only);
+  // Changed over this sheet, so nothing typed here is lost (Shourya, 1 Jan 2027: ask in place, not on My profile).
+  const change = (id: string) => askHere({ ids: [id], then: () => setDraft((d) => { const p = getState().profile!; return { ...p, scores: Object.fromEntries(Object.entries(p.scores).map(([e, v]) => [e, d?.scores[e] ?? v])) }; }) });
   const empty = exams.filter((e) => !hasNumber(draft.scores[e]));
 
   return (
@@ -34,7 +37,8 @@ export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onCl
           nav.toast('Updated your college matches');
         }}>Save</button>
       )}
-      <button className="btn btn-ghost btn-block" onClick={() => { onClose(); nav.push({ name: 'profile', why: 'Change your exams, category or home state. You come back once it is saved.' }); }}>Change exams, category or home state</button>
+      {more ? <div className="chips ss-more" role="group" aria-label="What to change">{([['exams', 'Exams'], ['category', 'Category'], ['state', 'Home state']] as const).map(([id, label]) => <Chip key={id} label={label} onClick={() => change(id)} />)}</div>
+        : <button className="btn btn-ghost btn-block" onClick={() => (exams.length ? setMore(true) : change('exams'))}>{exams.length ? 'Change exams, category or home state' : 'Pick my exams'}</button>}
     </>}>
       {exams.length === 0 ? (
         <p className="muted">Pick the exams you're taking first, then add a rank or score for each.</p>

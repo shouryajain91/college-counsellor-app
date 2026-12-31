@@ -3,8 +3,9 @@
 // scholarship together. lib/aidLead.ts decides which one leads and how far its amount may be promised.
 import { Check, ChevronRight, Heart } from 'lucide-react';
 import { plainName, tieOf, type AidLead } from '../lib/aidLead';
+import { checkAid, mainAsks } from '../lib/aidAsk';
 import { keepBoth } from '../lib/follow';
-import { useStore } from '../lib/store';
+import { getState, useStore } from '../lib/store';
 import type { College } from '../lib/types';
 import { useNav } from './ui';
 
@@ -23,7 +24,7 @@ export function AidCard({ a, c, name, onAll, home }: { a: AidLead; c: College; /
       <div className="aidc-acts">
         {both ? <button className="btn btn-sm" onClick={() => nav.push({ name: 'shortlist' })}>See my list</button>
           : <button className="btn btn-sm" onClick={() => keepBoth(c.id, a.s)}><Heart size={16} /> {!a.s ? `Save ${name}` : listed ? 'Save this scholarship' : kept ? `Save ${name} too` : name.length <= 6 ? `Save it with ${name}` : 'Save both'}</button>}
-        {a.ask ? <button className="aidc-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so I can check which scholarships you qualify for. You come back here once it is saved.' })}>Check if I qualify</button>
+        {a.ask ? <button className="aidc-link" onClick={() => checkAid(a, c)}>Check if I qualify</button>
           : <button className="aidc-link" onClick={onAll}>{home ? 'See all' : a.n > 1 ? `See all ${a.n}` : 'See its rules'}</button>}
       </div>
     </section>
@@ -32,7 +33,6 @@ export function AidCard({ a, c, name, onAll, home }: { a: AidLead; c: College; /
 
 /** Home, while no college has been named yet: only the ones that work at many colleges, said as that. */
 export function AidAnywhere({ n, ask, onAll }: { n: number; /** Their income or marks would narrow it down. */ ask: boolean; onAll: () => void }) {
-  const nav = useNav();
   return (
     <section className="aidc" aria-label="Scholarships for many colleges">
       <button className="aidc-main" onClick={onAll}>
@@ -42,7 +42,7 @@ export function AidAnywhere({ n, ask, onAll }: { n: number; /** Their income or 
       </button>
       <div className="aidc-one"><p>{ask ? 'Tell me your family income and class 12 marks, and I can narrow them down.' : 'Each one shows which of its rules you already meet.'}</p></div>
       <div className="aidc-acts"><button className="btn btn-sm" onClick={onAll}>See them</button>
-        {ask && <button className="aidc-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so I can check which scholarships you qualify for. You come back here once it is saved.' })}>Check if I qualify</button>}</div>
+        {ask && <button className="aidc-link" onClick={() => checkAid({ s: null, asks: mainAsks(getState().profile!) })}>Check if I qualify</button>}</div>
     </section>
   );
 }

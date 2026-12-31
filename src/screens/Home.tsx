@@ -17,7 +17,7 @@ import { canUse, planStatus } from '../lib/plan';
 import { hasAnyScore } from '../lib/predict';
 import { anyExpected, awaitingScore, nextResult } from '../lib/scores';
 import { ownColleges, reachColleges, runCheck } from '../lib/check';
-import { useStore } from '../lib/store';
+import { getState, useStore } from '../lib/store';
 import { streamInfo, streamOf } from '../lib/streams';
 import { otherBranchOnly } from '../lib/otherBranch';
 import { useMemo, useState } from 'react';
@@ -35,7 +35,8 @@ import { TellMore } from '../components/TellMore';
 import { laterAsk } from '../lib/start';
 import { progressChecks } from '../lib/progress';
 import { hello } from '../lib/start';
-import { edgesFor } from '../lib/edge';
+import { askHere } from '../lib/askHere';
+import { edgeGroups } from '../lib/edge';
 
 export function Home() {
   const nav = useNav();
@@ -53,8 +54,8 @@ export function Home() {
   const quiet = progressChecks(s, new Map(), todayISO()).length > 0;
   const off = useSignals().off, start = useMemo(() => !off && starterFor(p).length > 0, [p, off]);
   const later = laterAsk(s, 'home');
-  // The college the advice leads with isn't shown a second time in the first list.
-  const edgeId = off ? undefined : edgesFor(p)[0]?.c.id, edged = useMemo(() => (edgeId == null ? undefined : new Set([edgeId])), [edgeId]);
+  // The colleges the advice names aren't shown a second time in the first list.
+  const edged = useMemo(() => { const g = off ? [] : edgeGroups(p); return g.length ? new Set(g.flat().map((e) => e.c.id)) : undefined; }, [p, off]);
   const pool = streamPool(streamOf(p)).sort((a, b) => nirfSortKey(a.id, streamOf(p)) - nirfSortKey(b.id, streamOf(p)));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
@@ -67,7 +68,7 @@ export function Home() {
   const openPrep = () => nav.push({ name: 'prep', from: 'home' });
 
   const scored = hasAnyScore(p);
-  const chances = () => (scored ? nav.tab({ name: 'colleges', mode: 'foryou' }) : awaitingScore(p).length ? setScoreOpen(true) : nav.push({ name: 'profile', why: 'Pick the exams you are taking, so we can show where your rank or score gets you in.' }));
+  const chances = () => (scored ? nav.tab({ name: 'colleges', mode: 'foryou' }) : awaitingScore(p).length ? setScoreOpen(true) : askHere({ ids: ['exams'], then: () => { if (awaitingScore(getState().profile!).length) setScoreOpen(true); } }));
   const tile: Record<HomeTask, { icon: ReactNode; title: string; sub: string; tone: string; go: () => void }> = {
     practise: { icon: <BookOpenCheck size={20} />, title: 'Practise daily', tone: 't-green', go: openPrep,
       sub: dailyToday >= 10 ? 'Daily 10 done today. Nice work!' : dailyToday ? `${dailyToday} of 10 done today` : 'Ten questions a day, and timed mock tests' },

@@ -25,7 +25,7 @@ const student = async (key) => {
     await page.goto(`http://localhost:8099/#${key}`); await page.waitForSelector('.gd-home', { timeout: 60000 });
     const lead = async () => ({ head: await text(page.locator('.gd-home h2')), aid: (await page.locator('.aidc').count()) ? (await text(page.locator('.aidc').first())).slice(0, 160) : null });
     log[key] = { top: await text(page.locator('.gd-home')), ...(await lead()), rest: (await text(page.locator('.page'))).slice(0, 1100) }; await shot('home'); await shot('home-full', true);
-    if (await page.getByText('Show another').count()) { await page.getByText('Show another').click(); await page.waitForTimeout(300); log[key].next = await lead(); await shot('another'); }
+    if (await page.getByText('See my other edge').count()) { await page.getByText('See my other edge').click(); await page.waitForTimeout(300); log[key].next = await lead(); await shot('another'); }
     // "Not now" brings the next step.
     log[key].steps = []; for (let i = 0; i < 4 && (await page.locator('.gd-item').count()); i++) { log[key].steps.push((await text(page.locator('.gd-item'))).slice(0, 170)); if (!(await page.locator('.gd-item .link').count())) break; await page.locator('.gd-item .link').click(); await page.waitForTimeout(250); }
     await page.locator('.gd-home .gd-more').first().click(); await page.waitForTimeout(600); log[key].opened = (await text(page.locator('.page').first())).slice(0, 260); await shot('opened');

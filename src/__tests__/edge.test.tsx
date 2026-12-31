@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext, type Nav } from '../components/ui';
 import { Home } from '../screens/Home';
 import { data, reindex } from '../lib/data';
-import { earlyClose, edgeOf, edgesFor } from '../lib/edge';
+import { earlyClose, edgeGroups, edgeOf, edgesFor, edgeWords, reasonOf } from '../lib/edge';
 import { homeGuide } from '../lib/guide';
 import { affinityNow } from '../lib/affinityNow';
 import { understand } from '../lib/know';
@@ -56,14 +56,32 @@ describe('your edge', () => {
     expect(edgesFor({ ...P, notTaking: ['JEE Main'] })).toEqual([]);
     expect(edgesFor({ ...P, domicile: { school: { c11_12: 'Rajasthan' } } }).filter((e) => e.route === NIT)).toEqual([]);
   });
+  it('says each edge once: no two cards share a college or a reason, and colleges with the same one stand together', () => {
+    for (const homeState of ['Delhi', 'Uttar Pradesh', 'Maharashtra', 'Odisha', 'Telangana', 'Karnataka']) for (const gender of ['male', 'female'] as const) {
+      const scores = Object.fromEntries(['JEE Main', 'MHT CET', 'COMEDK UGET', 'TG EAPCET', 'IPU CET'].map((e) => [e, { status: 'upcoming' as const }]));
+      const g = edgeGroups({ ...P, homeState, gender, scores }), ids = g.flat().map((e) => e.c.id), why = g.map((x) => reasonOf(x[0]));
+      expect(new Set(ids).size).toBe(ids.length); expect(new Set(why).size).toBe(why.length);
+      for (const x of g) expect(new Set(x.map(reasonOf)).size).toBe(1);
+      const heads = g.map((x) => edgeWords(x, P, g.length > 1).head); expect(new Set(heads).size).toBe(heads.length);
+    }
+  });
+  it('puts several colleges with the same edge in one card, each with its own numbers and its own page', () => {
+    const p = { ...P, homeState: 'Delhi' }, g = edgeGroups(p)[0]; expect(g.length).toBeGreaterThan(1);
+    as(p); const h = home(), t = guide();
+    expect(t.verdict!.head).toMatch(/^(Two|Three|Four|Five|Six) Delhi colleges are easier for you to get into than for most/);
+    expect(t.aidAt!.map((c) => c.id)).toEqual(g.map((e) => e.c.id));
+    expect(h.match(/class="edge-row"/g)).toHaveLength(Math.min(3, g.length)); for (const e of g.slice(0, 3)) expect(h).toContain(`${shortName(e.c)}: `);
+    expect(h).toContain('who pass Class 12 in Delhi'); expect(h).not.toContain('Show another');
+    for (const e of g) expect(t.recs.map((r) => r.id)).not.toContain(`see:${e.c.id}`);
+  });
   it('opens Home with it, and the scholarship, the button and the first list go by the same college', () => {
     put([row('H', CSE, 9635), row('O', CSE, 4266)]); as(P);
-    const top = edgesFor(P)[0], g = guide(), h = home();
-    expect(g.verdict!.head).toBe(`${shortName(top.c)} is easier for you to get into than for most`);
-    expect(g.aidAt!.map((c) => c.id)).toEqual([top.c.id]); expect(g.first!.id).toBe(top.c.id); expect(g.say).toBeUndefined();
+    const g0 = edgeGroups(P)[0], top = g0[0], g = guide(), h = home();
+    expect(g.verdict!.head).toBe(edgeWords(g0, P, edgeGroups(P).length > 1).head);
+    expect(g.aidAt!.map((c) => c.id)).toEqual(g0.map((e) => e.c.id)); expect(g.first!.id).toBe(top.c.id); expect(g.say).toBeUndefined();
     expect(g.recs.map((r) => r.id)).not.toContain(`see:${top.c.id}`);
-    expect(h).toContain('Students from Odisha, like you'); expect(h).toContain('who pass Class 12 in Odisha'); expect(h).toContain(`See ${shortName(top.c)}`);
-    expect(h.match(/like you/g)).toHaveLength(1);
+    expect(h).toContain('who pass Class 12 in Odisha'); expect(h).toContain(shortName(top.c));
+    if (g0.length === 1) { expect(h).toContain('Students from Odisha, like you'); expect(h).toContain(`See ${shortName(top.c)}`); }
   });
   it('never opens Home for a boy with a college only for women, also where there is no edge', () => {
     for (const homeState of ['Rajasthan', 'Delhi', 'Tamil Nadu', 'Maharashtra', 'Telangana']) for (const likes of [[], ['state:' + homeState]]) {

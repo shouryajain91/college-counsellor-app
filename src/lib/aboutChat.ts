@@ -105,7 +105,7 @@ function collegeReply(t: string, c: College, p: Profile, now: string): BotReply 
       return `• ${r.r} (${seats}): ${v.s != null && v.sn ? `${v.sn} closed at ${unit} ${est}${fmtNum(v.s)}; the easiest course${v.an ? `, ${v.an},` : ''} at ${est}${fmtNum(v.a)}` : r.e === 'model' ? `closed at ${unit} ${est}${fmtNum(r.m)}` : `the easiest course${v.an ? `, ${v.an},` : ''} closed at ${unit} ${est}${fmtNum(v.a)}`}${r.e ? ' (estimated)' : ''}`;
     });
     if (!lines.length) return [];
-    return [`Last year's cutoffs at ${name}:`, ...lines, pred ? `Your chance there: ${CHANCE_LABEL[pred.chance].toLowerCase()}${pred.estimated ? ' (estimated)' : ''}.` : 'Add your score in your profile to see your chance.'];
+    return [`Last year's cutoffs at ${name}:`, ...lines, pred ? `Your chance there: ${CHANCE_LABEL[pred.chance].toLowerCase()}${pred.estimated ? ' (estimated)' : ''}.` : 'Add your score to see your chance.'];
   };
   const noCut = `${name} has no published cutoff in my data. Its Admissions tab shows how it picks students.`;
   const how = () => [
@@ -116,7 +116,7 @@ function collegeReply(t: string, c: College, p: Profile, now: string): BotReply 
   if (has(t, PLACED)) return answer(placed(), `I don't have placement figures for ${name} yet.`);
   if (has(t, FEES)) return answer([...fees(), ...(has(t, SCHOLAR) ? schemes() : [])], `I don't have the fees for ${name} yet.`);
   if (has(t, SCHOLAR)) return answer(schemes(), `I haven't found a scholarship of ${name}'s own. Government ones may still cover you there: its page shows them under Fees and scholarships.`);
-  if (has(t, CUT)) return answer(cut(), noCut);
+  if (has(t, CUT)) { const r = answer(cut(), noCut); return pred || !cut().length ? r : { ...r, chips: ['Add my score'] }; }
   if (has(t, HOW)) return answer(how(), '');
   if (has(t, DATES)) return answer([exams.length > 0 && `Next dates for ${name}:`, ...dateLines(exams, now, 4)], `I don't have upcoming dates for ${name} yet.`);
   // "Is it a good choice for me?" and anything else: the student's chance first, then the numbers that matter
