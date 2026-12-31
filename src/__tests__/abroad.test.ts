@@ -6,6 +6,8 @@ import raw from '../data/abroad.json';
 import { affinityTraits, leanClusters, standing } from '../lib/affinity';
 import { affinityNow } from '../lib/affinityNow';
 import { collegeById, cutoffsByCollege, data } from '../lib/data';
+import { readFit } from '../lib/fit';
+import { examPath, understand } from '../lib/know';
 import { nirfSortKey } from '../lib/nirf';
 import { streamPool } from '../lib/pool';
 import { getState, resetState, setState } from '../lib/store';
@@ -34,6 +36,18 @@ describe('a route abroad', () => {
     expect(readTold('Any college which can help me go outside india', p).map((x) => x.k)).toContain('goal:ms');
     expect(readTold('I want to settle in Canada', p).map((x) => x.k)).toContain('goal:ms');
     expect(readTold("I don't want to go abroad", p).map((x) => x.k)).not.toContain('goal:ms');
+  });
+  it('is said where the counsellor explains why a college suits them', () => {
+    as(); const a = affinityNow(), x = a.picks.find((k) => abroadRoute(k.c.id) && !k.other)!, p = getState().profile!;
+    expect(readFit(p, x.c, understand(getState(), a.leanings)).good.join(', ')).toMatch(/abroad/);
+  });
+});
+
+describe('the exams that open a list', () => {
+  it('count every exam a college takes, not only the ones with a cutoff', async () => {
+    const takes = (await import('../data/college-exams.json')).default as Record<string, string[]>;
+    const c = streamPool('Engineering').find((x) => takes[x.id]?.includes('JEE Main') && !cutoffsByCollege.has(x.id)); if (!c) return;
+    as(); expect(examPath(getState().profile!, [c]).have).toEqual([{ exam: 'JEE Main', n: 1 }]);
   });
 });
 

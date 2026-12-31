@@ -15,6 +15,9 @@ for (const [who, width] of [['kabir', 390], ['kabir', 320], ['tara', 390], ['zoy
     L.home = (await page.locator('body').innerText()).slice(0, 3000); await page.screenshot({ path: path.join(out, `${tag}-home.png`), fullPage: true }); await wide('home');
     await page.locator('nav button, .tabbar button', { hasText: 'Colleges' }).first().click(); await page.waitForTimeout(1200);
     L.colleges = (await page.locator('body').innerText()).slice(0, 5000); await page.screenshot({ path: path.join(out, `${tag}-colleges.png`), fullPage: true }); await wide('colleges');
+    const own = page.locator('.lean-card', { hasText: who === 'zoya' ? 'NLSIU' : who === 'om' ? 'CEPT' : 'Plaksha' }).first();
+    if (await own.count()) { await own.evaluate((e) => e.scrollIntoView({ inline: 'start', block: 'center' })); await page.waitForTimeout(500); await page.screenshot({ path: path.join(out, `${tag}-pick.png`) }); }
+    const change = page.locator('.lean-row .link.small').first(); if (await change.count()) { await change.click(); await page.waitForTimeout(700); L.change = (await page.locator('body').innerText()).slice(0, 1500); await page.screenshot({ path: path.join(out, `${tag}-change.png`), fullPage: true }); await wide('change'); }
     if (who === 'kabir' && !/Plaksha/.test(L.colleges)) errors.push(`${tag}: no Plaksha`);
   } catch (e) { errors.push(`${tag}: ${String(e).slice(0, 300)}`); await page.screenshot({ path: path.join(out, `${tag}-err.png`) }).catch(() => {}); }
   await ctx.close();

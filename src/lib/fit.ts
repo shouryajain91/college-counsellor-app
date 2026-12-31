@@ -2,6 +2,7 @@
 // to be smart in the recommendation piece.. if nothing then atleast push for preferences"). Everything else known about the
 // college is set beside what the student told us: fees, place, who runs it, pay, further study. With nothing told yet, the
 // college's own strongest point, and a question.
+import { ABROAD_GOALS, abroadRoute } from './abroad';
 import { affinityTraits, kindName, overBy, streamMarks, tooDear, tooFar } from './affinity';
 import { placementsMatter } from './clusters';
 import { collegeVersus, placesOf } from './collegeVersus';
@@ -38,7 +39,7 @@ const firmFee = (c: College) => (c.fee4yLakh != null && !isEstimate(c) ? c.fee4y
 export interface Read { /** What suits them, from what they told us, as "the fees are inside your range". */ good: string[]; /** What doesn't. */ off: { word: string; say: string }[]; /** The college's own strong points, the strongest first. */ facts: { head: string; say: string }[] }
 export function readFit(p: Profile, c: College, u: Understanding, trust?: Trust): Read {
   const t = affinityTraits(c, p), w = wants(p, u), m = streamMarks(streamOf(p)), homes = homeStates(p), fee = firmFee(c), over = overBy(c, p), good: string[] = [], off: Read['off'] = [], facts: Read['facts'] = [], jobs = placementsMatter(streamOf(p));
-  const govt = runByGovt(c) || t.run === 'run:govt', name = shortName(c);
+  const govt = runByGovt(c) || t.run === 'run:govt', name = shortName(c), away = p.goals?.some((g) => ABROAD_GOALS.includes(g)) ? abroadRoute(c.id) : null;
   if (over && tooDear(c, p)) off.push({ word: 'fees', say: `it costs about ₹${fmtNum(over)} lakh more than what suits you` });
   else if (!over && u.fees.cap && u.fees.ok && u.fees.ok < 60 && fee != null) good.push('the fees are inside your range');
   else if (p.likes?.includes('fee:low') && t.fee === 'fee:low') good.push('the fees are on the lower side');
@@ -49,6 +50,7 @@ export function readFit(p: Profile, c: College, u: Understanding, trust?: Trust)
   if (w.govt) { if (govt) good.push('it is a government college'); else if (runPrivately(c)) off.push({ word: 'type', say: 'it is private, and you prefer government colleges' }); }
   if (c.kind && p.likes?.includes(`kind:${c.kind}`)) good.push(`it is one of the ${kindName(c.kind) ?? c.kind}`);
   if (w.jobs && c.salaryLpa != null) { if (t.jobs === 'jobs:high') good.push('its placements are strong'); else if (m.pay && c.salaryLpa < 0.55 * m.pay) off.push({ word: 'placements', say: `its graduates earn about ${feeWords(c.salaryLpa)} a year, which is not high` }); }
+  if (away) good.push(away.k === 'degree' ? 'it has a route to a degree abroad' : 'it offers a term abroad');
   if (w.study && t.study) good.push('it is strong for further study');
 
   const badge = nirfOf(c.id, streamOf(p))?.badge, rank = nirfSortKey(c.id, streamOf(p));
