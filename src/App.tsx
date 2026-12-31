@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { GraduationCap, House, MessageCircle, NotebookPen, SlidersHorizontal, Wallet } from 'lucide-react';
-import { NavContext, type Nav, type Screen } from './components/ui';
+import { NavContext, type Nav } from './components/ui';
 import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
 import { listenForReminderTaps, showNow, syncReminders } from './lib/notify';
 import { accountOf, fetchAnnouncements, syncNow } from './lib/sync';
