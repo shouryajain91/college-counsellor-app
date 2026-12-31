@@ -27,9 +27,9 @@ const degree: Record<Stream, RegExp> = { Engineering: /B\.?\s?Tech|B\.\s?E\b/i, 
 /** Does the way lead to a course of this stream? All its courses count, as the page's own stream is the student's. */
 const leadsHere = (w: WayIn, stream: Stream) => {
   const own = w.courses.some((c) => degree[stream].test(c) && !/lateral/i.test(c)), mine = examStreams(w.db!).includes(stream);
-  if (own) return true;
-  // Without the degree's name on it: CUET, SAT, ACT, a university's own test or an exam of this stream, but not NEET or a BBA test for B.Tech.
+  // An exam of this stream, or CUET, SAT, ACT or a university's own test. Another stream's national or state exam (CLAT or MHT CET for BBA) opens nothing worth advising.
   if (!mine && w.db !== 'CUET UG' && !openTest(w.db!) && !collegeRun(w.db!)) return false;
+  if (own) return true;
   return w.allCourses ? !w.courses.length || !w.courses.every((c) => /lateral/i.test(c)) : stream === 'Engineering' && (mine || w.db === 'CUET UG') && w.courses.some((c) => !OTHER_COURSE.test(c) && !/lateral/i.test(c));
 };
 /** Every exam that is a way in for the student's stream, for the advice: from its accepted exams, and from its own
