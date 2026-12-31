@@ -4,6 +4,8 @@ import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AidCard } from '../components/AidCard';
+import { doorExams } from '../lib/accepted';
+import type { WayIn } from '../lib/howIn';
 import { Guide } from '../components/Guide';
 import { Home } from '../screens/Home';
 import { NavContext, type Nav } from '../components/ui';
@@ -74,7 +76,7 @@ describe('SAT as a way in', () => {
   it("names every exam the college's own pages name, the stream's own first", () => {
     setListedStreams([{ name: 'ACT', streams: ['International test'] }]); as(); const c = bare(), w = easiestWay(P(), c.id, takes, '2026-12-31')!;
     expect(doorsInto(P(), c.id, takes, '2026-12-31').map((d) => d.exam)).toEqual(['JEE Main', 'SAT', 'ACT']);
-    expect(w.best.exam).toBe('JEE Main'); expect(w.head).toBe(`${shortName(c)} takes JEE Main, SAT or ACT scores`); expect(w.why).toMatch(/Stay with JEE Main.*SAT or ACT score counts here too/);
+    expect(w.best.exam).toBe('JEE Main'); expect(w.head).toBe(`You can get into ${shortName(c)} through JEE Main, SAT or ACT`); expect(w.why).toMatch(/Stay with JEE Main.*SAT or ACT score counts here too/);
     expect(collegeGuide(c, { ...ctx(), accepted: takes }).way?.others.map((d) => d.exam)).toEqual(['SAT', 'ACT']);
   });
   it('starts a student with no exam on the stream\'s own one, and leaves SAT out where it is not taken or was turned down', () => {
@@ -82,6 +84,32 @@ describe('SAT as a way in', () => {
     expect(easiestWay(P(), c.id, ['SAT', 'JEE Main'], '2026-12-31')).toMatchObject({ best: { exam: 'JEE Main' }, others: [{ exam: 'SAT' }] });
     expect(easiestWay(P(), c.id, ['JEE Main'], '2026-12-31')!.head).toMatch(/JEE Main is the way into/);
     as({ notTaking: ['SAT'] }); expect(doorsInto(P(), c.id, ['JEE Main', 'SAT'], '2026-12-31').map((d) => d.exam)).toEqual(['JEE Main']);
+  });
+});
+
+describe('every way in, and the easier one', () => {
+  const P = () => getState().profile!, way = (over: Partial<WayIn>): WayIn => ({ key: 'x', label: 'CUET UG', db: 'CUET UG', kind: 'exam', uses: [{ route: {} as never, use: null }], courses: [], ncourses: 0, allCourses: false, ...over });
+  const bare = () => data.colleges.find((c) => !cutoffsByCollege.get(c.id)?.length && !doorsInto(P(), c.id).length)!;
+  it("takes an exam of another stream where the college's own route names it for this one's courses", () => {
+    expect(doorExams(['JEE Main'], [way({ courses: ['B.Tech CSE'] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main', 'CUET UG']);
+    expect(doorExams(['JEE Main'], [way({ courses: ['BBA', 'B.Sc Physics'] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
+    expect(doorExams(['JEE Main'], [way({ allCourses: true, uses: [{ route: {} as never, use: 'accepted for scholarships (FAQ), not stated as admission route' }] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
+    expect(doorExams(['JEE Main', 'NATA'], [], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
+  });
+  it('says when an exam only fills the seats that are left', () => {
+    as(); const c = bare(), named = doorExams(['JEE Main'], [way({ courses: ['Information Technology'], uses: [{ route: {} as never, use: 'Merit in special rounds for B.Tech; main basis for those other courses' }] })], 'Engineering');
+    expect(named[1]).toEqual({ e: 'CUET UG', late: true }); const w = easiestWay(P(), c.id, named, '2026-12-31')!;
+    expect(w.best.exam).toBe('JEE Main'); expect(w.why).toMatch(/Seats left after the main rounds go by CUET UG/); expect(w.easier).toBeFalsy();
+  });
+  it('turns to another exam when their number in one is out of reach', () => {
+    as({ homeState: 'Maharashtra', scores: { 'JEE Main': { status: 'taken', rank: 900000 } } });
+    const c = data.colleges.find((x) => { const d = doorsInto(P(), x.id, [], '2026-12-31'); return d.some((y) => y.chance === 'Unlikely') && d.some((y) => y.exam === 'MHT CET'); }); if (!c) return;
+    const w = easiestWay(P(), c.id, [], '2026-12-31')!; expect(w).toMatchObject({ best: { exam: 'MHT CET' }, easier: true }); expect(w.head).toMatch(/MHT CET can still get you into/);
+    expect(collegeGuide(c, { ...ctx(), today: '2026-12-31' }).verdict!.head).toMatch(/MHT CET can still get you into/);
+  });
+  it('shows the easier exam without a tap', () => {
+    as({ homeState: 'Maharashtra' }); const c = data.colleges.find((x) => { const w = easiestWay(P(), x.id, [], '2026-12-31'); return w?.easier && collegeGuide(x, ctx()).verdict!.head !== w.head; }); if (!c) return;
+    expect(screen(createElement(Guide, { on: { college: c.id } }))).toMatch(/Easiest way in for you/);
   });
 });
 

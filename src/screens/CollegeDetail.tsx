@@ -22,7 +22,7 @@ import { useKept, useTabJumps } from '../lib/visit';
 import type { Unit } from '../lib/types';
 import { Guide } from '../components/Guide';
 import { routeStream, streamOf, wantsHeadline } from '../lib/streams';
-import { collegeExamChips, type AcceptedExam } from '../lib/accepted';
+import { collegeExamChips, doorExams, type AcceptedExam } from '../lib/accepted';
 import { courseWord, fitsWithoutCutoff, whyFits } from '../lib/why';
 import { courseLabel, GROUP_LABEL, groupCourses, inBranch, type EngGroup } from '../lib/courses';
 import { preferredCourse, rowView } from '../lib/cutoffs';
@@ -154,6 +154,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const loadingCourses = rows.length > 0 && !rows.some((r) => rowView(r).courses.length) && courseState === 'loading';
   const routes = routeList ? routesFor(routeList, stream) : [];
   const ways = waysIn(routes);
+  // Every exam that opens it for their stream, with the ones only its admission pages name (CUET for B.Tech).
+  const doorsHere = doorExams(exams, ways, stream), chipsHere = [...new Set([...exams, ...doorsHere.map((x) => x.e)])];
   const elig = commonElig(routes);
   // Exams the student said they are taking or applying for (a score or an expected score), and exams they follow.
   const mine = [...new Set([...Object.keys(p.scores ?? {}), ...s.follows.exams])];
@@ -213,7 +215,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             <div className="cp-pills"><ApplicationPill cid={id} /><StateSeatsTag collegeId={id} withCourses /></div>
           </div>
 
-          <Guide on={{ college: id }} priced={priced} accepted={exams} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))}
+          <Guide on={{ college: id }} priced={priced} accepted={doorsHere} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))}
             under={lead ? <AidCard a={lead} c={c} name={short.length <= 16 ? short : 'this college'} onAll={toAid} /> : undefined} />
 
           <div className="ca-list">
@@ -255,9 +257,9 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <CoursesOffered id={id} profile={p} />
           <Affiliates id={id} name={short} />
 
-          {(exams.length > 0 || examChips.own.length > 0 || examChips.nri.length > 0) && (
+          {(chipsHere.length > 0 || examChips.own.length > 0 || examChips.nri.length > 0) && (
             <Section title="Exams that lead here">
-              {exams.length > 0 && <div className="chips">{exams.map((e) => <button key={e} className="chip" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}</div>}
+              {chipsHere.length > 0 && <div className="chips">{chipsHere.map((e) => <button key={e} className="chip" onClick={() => nav.push({ name: 'exam', exam: e })}>{e}</button>)}</div>}
               {exams.includes('JEE Advanced') && <p className="fine">JEE Advanced comes after JEE Main: only the top 2.5 lakh in JEE Main may sit it.</p>}
               {examChips.own.length > 0 && (
                 <>

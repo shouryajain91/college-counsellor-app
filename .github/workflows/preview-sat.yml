@@ -14,6 +14,26 @@ permissions:
   contents: write
 
 jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run data
+      - name: Check every college
+        run: |
+          mkdir -p /tmp/out && npx vite-node scripts/audit-ways.ts /tmp/out/audit.json
+      - name: Save it
+        run: |
+          rm -rf /tmp/save && git init -q /tmp/save && cp /tmp/out/* /tmp/save/ && cd /tmp/save
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Ways in, checked from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/audit-ways"
+
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 30

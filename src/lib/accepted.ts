@@ -1,6 +1,7 @@
 // Every exam a college accepts, for the "Exams that lead here" section (Shourya, 18 Dec: always show every exam route a college has).
 // The cutoff lists only name the exams with published closings; a college's own admission pages often name more (Plaksha takes JEE Main, SAT or ACT).
-import { examsOf, examStreams, otherField, type Stream } from './streams';
+import type { WayIn } from './howIn';
+import { examsOf, examStreams, openTest, otherField, type Stream } from './streams';
 
 /** One accepted exam from the database: e name, l in the app's exam list, n only for NRI / foreign seats,
  *  s only a step to another exam here (JEE Main at IITs, which only lets students sit JEE Advanced). */
@@ -13,6 +14,25 @@ export interface ExamChips {
   own: string[];
   /** Exams the college takes only for NRI / foreign / international seats. */
   nri: string[];
+}
+
+/** An exam that opens this college to the student's stream. late: only for seats left after the main rounds. */
+export interface NamedExam { e: string; late?: boolean }
+const LATE = /special rounds|secondary channel|seats? (left|after)|vacant seats/i, NOT_ENTRY = /accepted for scholarships|not stated as admission|not tied to|step only/i;
+const OTHER_COURSE = /^\W*(B\.?\s?Sc|BBA|BCA|BMS|B\.?\s?Com|B\.?\s?A\b|B\.?\s?Des|B\.?\s?Arch|B\.?\s?Plan|B\.?\s?Pharm|B\.?\s?Ed|LL|M\.|MBA|MCA|Diploma|Pharm|Other|4-year|Hotel|Fashion|ITEP)/i;
+/** Does the way lead to a course of this stream? All its courses count, and the page's own stream is the student's. */
+const leadsHere = (w: WayIn, stream: Stream) => w.allCourses || w.courses.some((c) => (stream === 'Engineering' ? /B\.?\s?Tech|B\.\s?E\b/i.test(c) || !OTHER_COURSE.test(c) : stream === 'Law' ? /LL\.?\s?B|law/i.test(c) : stream === 'Design' ? /des(ign|\b)|fashion/i.test(c) : false));
+/** Every exam that is a way in for the student's stream, for the advice: from its accepted exams, and from its own
+ *  admission routes where they name an exam of another stream for these courses (CUET for B.Tech). Shourya, 31 Dec 2026. */
+export function doorExams(main: string[], ways: WayIn[], stream: Stream): NamedExam[] {
+  const out = new Map<string, NamedExam>();
+  for (const e of main) if (otherField(e) ? openTest(e) : examStreams(e).includes(stream)) out.set(e, { e });
+  if (stream !== 'Medical') for (const w of ways) {
+    const uses = w.uses.filter((u) => !NOT_ENTRY.test(u.use ?? ''));
+    if (w.kind !== 'exam' || !w.db || !uses.length || (otherField(w.db) && !openTest(w.db)) || !leadsHere(w, stream)) continue;
+    if (!out.has(w.db)) out.set(w.db, { e: w.db, ...(uses.every((u) => LATE.test(u.use ?? '')) ? { late: true } : {}) });
+  }
+  return [...out.values()];
 }
 
 const inStream = (e: string, stream: Stream) => examsOf(stream).includes(e) || examStreams(e).includes(stream) || otherField(e) != null;

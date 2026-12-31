@@ -10,6 +10,7 @@ import { answerHere, answerQuestion } from '../lib/answer';
 import { reply } from '../lib/chat';
 import { OPEN_TO_YOU, runCheck } from '../lib/check';
 import { collegeById } from '../lib/data';
+import type { NamedExam } from '../lib/accepted';
 import type { EasiestWay } from '../lib/easiestWay';
 import { shortlistQuiet, toggleFollow } from '../lib/follow';
 import { liveLine } from '../lib/options';
@@ -45,7 +46,7 @@ type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answe
 let opening: Alert | null = null;
 const openingHere = (on: On): Step | null => (opening && opening.key === ('college' in on ? on.college : 'exam' in on ? on.exam : '') ? { t: 'offer', alert: opening } : null);
 
-export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void; /** Shown right under the advice, and kept when the counsellor has nothing to say. */ under?: ReactNode; /** Home: a card of its own is asking something, so only the advice shows here. */ quiet?: boolean }
+export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: (string | NamedExam)[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void; /** Shown right under the advice, and kept when the counsellor has nothing to say. */ under?: ReactNode; /** Home: a card of its own is asking something, so only the advice shows here. */ quiet?: boolean }
 export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel, under, quiet }: GuideProps) {
   const nav = useNav();
   const { s, sig, lean, u } = useKnown(), live = useLiveStatus();
@@ -62,7 +63,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
   const g: Guidance = useMemo(() => {
     const ctx = { s, u, sig, matches: lean.matches, picks: lean.picks.map((x) => x.c), accepted, dates, trust, schemes, formAsked };
     return c ? collegeGuide(c, ctx) : exam ? examGuide(exam, ctx) : homeGuide(ctx);
-  }, [s, u, sig, lean, cid, c?.fee4yLakh, exam, accepted?.join('|'), dates?.map((d) => `${d.title}${d.cd?.start.getTime()}`).join('|'), trust, schemes, formAsked, live.version, live.courses]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s, u, sig, lean, cid, c?.fee4yLakh, exam, JSON.stringify(accepted), dates?.map((d) => `${d.title}${d.cd?.start.getTime()}`).join('|'), trust, schemes, formAsked, live.version, live.courses]); // eslint-disable-line react-hooks/exhaustive-deps
   // The set stays put once the student has started on it, so nothing moves under their thumb while dates load.
   const kept = ids && ids.map((id) => g.recs.find((r) => r.id === id)).filter((r): r is Rec => !!r && !done.includes(r.id));
   const set = kept?.length ? kept : nextSet(g.recs, sig.rest, done);
@@ -237,12 +238,14 @@ function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; 
 /** The advice: one line and one reason. The rest, and every exam that gets them in, opens on a tap. */
 function Verdict({ head, line, you, way, onExam }: { head: string; line: string; you?: string; way: EasiestWay | null; onExam: (e: string) => void }) {
   const [all, setAll] = useKept('gd-all', false), [first, rest] = you ? [you, line] : splitLine(line), n = way ? way.others.length + 1 : 0;
+  // Where it takes several exams and one is easier, that shows without a tap (Shourya, 31 Dec 2026).
+  const lead = way?.easier && n > 1 && head !== way.head ? way.best.exam : null;
   return (
     <div className="gd-top">
       <h2>{head}</h2><p className={you ? 'gd-you' : undefined}>{first}</p>
       {all && rest && <p>{rest}</p>}
       {all && n > 1 && <Way way={way!} said={head === way!.head} onExam={onExam} />}
-      {(rest || n > 1) && !all && <button className="gd-more" onClick={() => setAll(true)}>{n > 1 ? `See the ${n} exams that get you in` : 'Tell me more'} <ChevronDown size={15} /></button>}
+      {(rest || n > 1) && !all && <button className={`gd-more${lead ? ' lead' : ''}`} onClick={() => setAll(true)}>{lead ? <><Sparkles size={14} /><span>Easiest way in for you: <b>{lead}</b></span></> : n > 1 ? `See the ${n} exams that get you in` : 'Tell me more'} <ChevronDown size={15} /></button>}
     </div>
   );
 }
@@ -300,7 +303,7 @@ function Way({ way, said, onExam }: { way: EasiestWay; said: boolean; onExam: (e
   return (
     <div className="gd-way">
       {!said && <p><b>{way.head}.</b> {way.why}</p>}
-      <div>{all.map((d) => <button key={d.exam} className={`gd-door${way.sure && d === way.best ? ' best' : ''}`} onClick={() => onExam(d.exam)}>{way.sure && d === way.best && <Sparkles size={13} />}{d.mine && !(way.sure && d === way.best) && <Check size={13} strokeWidth={3} />}<b>{d.exam}</b><small>{way.sure && d === way.best ? 'easiest for you' : d.mine ? 'on your list' : 'also works'}</small></button>)}</div>
+      <div>{all.map((d) => <button key={d.exam} className={`gd-door${way.sure && d === way.best ? ' best' : ''}`} onClick={() => onExam(d.exam)}>{way.sure && d === way.best && <Sparkles size={13} />}{d.mine && !(way.sure && d === way.best) && <Check size={13} strokeWidth={3} />}<b>{d.exam}</b><small>{way.sure && d === way.best ? 'easiest for you' : d.late ? 'for seats left over' : d.mine ? 'on your list' : 'also works'}</small></button>)}</div>
     </div>
   );
 }

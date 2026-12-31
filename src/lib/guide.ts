@@ -14,6 +14,7 @@ import { betterFits, bestInBranch, rowOf, type Fit } from './betterFits';
 import { placementsMatter } from './clusters';
 import { rowView } from './cutoffs';
 import { andList, compareWith, examVersus, gapWord, examDifficulty } from './difficulty';
+import type { NamedExam } from './accepted';
 import { doorsInto, easiestWay, share, type EasiestWay } from './easiestWay';
 import { admissionGuide, modeShort } from './admission';
 import { placesOf } from './collegeVersus';
@@ -69,7 +70,7 @@ export type On = { college: number } | { exam: string } | { home: true };
 export interface Ctx {
   s: AppState; u: Understanding; sig: Signals; matches: Prediction[]; today?: string; /** Colleges the lists would bring up, for Home. */ picks?: College[];
   /** Home: a card above already asks about an open form. */ formAsked?: boolean;
-  /** College page only. */ accepted?: string[]; dates?: DateEntry[]; windows?: ApplyWindow[]; trust?: Trust; schemes?: number;
+  /** College page only. */ accepted?: (string | NamedExam)[]; dates?: DateEntry[]; windows?: ApplyWindow[]; trust?: Trust; schemes?: number;
 }
 export interface Guidance { verdict: Verdict | null; way: EasiestWay | null; recs: Rec[]; /** Home: what I know about them so far. */ say?: string; /** Home: the college the advice starts from, for its button. */ first?: College; /** Home, before a score: where seats go later to this student than to most (lib/edge.ts). More than one can be looked through; `own` when the advice is about that and nothing else. */ edge?: { list: Edge[]; own: boolean }; /** Home: the colleges the advice names, the first one first. A scholarship beside it is always about one of these. */ aidAt?: College[]; /** For answering a worry: what to aim for, the easiest seat, how it picks. */ tips?: { aim: string; easy: string; enter: string } }
 
@@ -158,6 +159,8 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   // With a range, a seat its better end would have got is not out of reach yet.
   const end = pred ? bestEnd(pred.exam, p, unit) : null, hope = end != null && !inside.length && (rungs.length ? rungs.some((r) => passes(unit, end, r.v)) : passes(unit, end, pred!.anyClosing));
   const out = !hope && !!pred && (!rungs.length ? pred.chance === 'Unlikely' && pred.anyChance === 'Unlikely' : branch ? !got : !inside.length && pred.chance !== 'Safe' && pred.chance !== 'Good');
+  // Out of reach on the exam they have a number in, but another one still opens it.
+  const other = pred && way?.easier && way.best.exam !== pred.exam && way.best.chance == null ? way.best : null;
   const fits = betterFits(p, c, ctx.matches, { u, ...(over && !out ? { cheaper: true } : {}) }), read = pred ? null : readFit(p, c, u, ctx.trust), told = toldCount(u);
   // It publishes no cutoff: how it picks students comes from its own admission page where we have read it.
   const bare = !(cutoffsByCollege.get(id) ?? []).some((r) => !r.e), page = bare ? admissionGuide(id) : null;
@@ -175,10 +178,10 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   }
 
   // --- the way in: the easiest exam, its form, their score
-  if (!sent && !out) {
+  if (!sent && (!out || other)) {
     const lead = way?.best;
-    if (lead && !lead.mine) { const x = examRecs(lead.exam, ctx, today, lead.exam === 'JEE Advanced' ? 'You sit it after JEE Main, if you are among the top 2.5 lakh there.' : 'Then I can watch its form and dates for you.')[0]; if (x) recs.push({ ...x, w: doors.some((e) => e in p.scores) || (page && !page.tests.includes(lead.exam)) ? 78 : 96 }); }
-    for (const e of doors.filter((x) => x in p.scores).slice(0, 2)) recs.push(...examRecs(e, ctx, today, `${name} takes students through it.`));
+    if (lead && !lead.mine) { const x = examRecs(lead.exam, ctx, today, lead.exam === 'JEE Advanced' ? 'You sit it after JEE Main, if you are among the top 2.5 lakh there.' : 'Then I can watch its form and dates for you.')[0]; if (x) recs.push({ ...x, w: other && out ? 96 : doors.some((e) => e in p.scores) || (page && !page.tests.includes(lead.exam)) ? 78 : 96 }); }
+    for (const e of doors.filter((x) => x in p.scores && !out).slice(0, 2)) recs.push(...examRecs(e, ctx, today, `${name} takes students through it.`));
     const own1 = (ctx.dates ?? []).find((d) => d.kind === 'apply' && !d.exam && d.cd?.status === 'now'), site = officialSite(id);
     if (own1 && site) recs.push({ id: `apply:${id}`, kind: 'outside', w: 90, title: `Apply to ${name}`, why: `Its own form is open till ${fmtDate(iso(own1.cd!.end))}${own1.cd!.tentative ? ", going by last cycle's dates" : ''}.`, cta: 'Open its site', act: { t: 'link', url: site.url }, alert: collegeAlert(c), after: { ask: `Did you apply to ${name}?`, college: id } });
   }
@@ -224,6 +227,7 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   function verdictOf(): Verdict | null {
     if (app && ['offer', 'joined'].includes(app.status)) return { head: `You have a seat at ${name}. Let's decide it well`, line: app.status === 'joined' ? 'You have paid here, so I will help with what comes next.' : 'Before you pay, check the refund rule and what else is still coming.' };
     if (sent) return { head: `You have applied to ${name}`, line: 'I will watch what comes next here. Tell me when you hear from them.' };
+    if (out && other && pred) return { head: way!.head, line: `On ${pred.exam} it is out of reach: ${rungs.length ? `its easiest ${word}, ${rungs[rungs.length - 1].name}, closed at ${fmtNum(rungs[rungs.length - 1].v)}` : `its last seat went at ${fmtNum(pred.anyClosing)}`}, and ${mineWords(pred.exam, p, mine)}. ${other.late ? `Seats left after its rounds are given on ${other.exam}.` : `${other.exam} gives you a fresh chance here.`}` };
     const cost = over ? ` It costs about ₹${fmtNum(over)} lakh more than what suits you.` : '';
     if (pred && row && rungs.length) {
       const you = mineWords(pred.exam, p, mine), b = branch ? branchName(stream, branch) : '', plain = own[0], alt = fits.find((x) => x.course);
