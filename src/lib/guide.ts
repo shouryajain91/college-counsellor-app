@@ -20,7 +20,7 @@ import { placesOf } from './collegeVersus';
 import { readFit, toldCount } from './fit';
 import { dressed, dressedHere } from './options';
 import { insteadFor, minded, talkedAbout, worriesOf, worryAt, worryChoices } from './worry';
-import { starterFor } from './starter';
+import { starterFor, type Start } from './starter';
 import { exampleColleges, examTileLine } from './examInfo';
 import { collegeById, cutoffsByCollege, examByName, routeByName } from './data';
 import { feeWords, isEstimate } from './fees';
@@ -300,7 +300,7 @@ export function homeGuide(ctx: Ctx): Guidance {
   // With a score, the best their own branch reaches; before that, what the lists would bring up, but not one that only repeats an exam above.
   const best = betterFits(p, null, ctx.matches), named = new Set(examIdeas(p).slice(0, 2).map((x) => x.c?.id));
   const look = best.length ? best : (ctx.picks?.length ? ctx.picks.filter((c) => !named.has(c.id)).map((c) => ({ c, why: suitLine(p, c, u) })) : starterFor(p).filter((x) => !named.has(x.c.id)).map((x) => ({ c: x.c, why: `${x.why}.` })));
-  const lead = homeVerdict(ctx, today, best.length ? best.map((x) => x.c) : [], !best.length && look.length ? { ...look[0], told: !!ctx.picks?.length } : null);
+  const lead = homeVerdict(ctx, today, best.length ? best.map((x) => x.c) : [], best.length ? null : startAt(ctx));
   look.filter((x) => !seen.has(x.c.id) && x.c.id !== lead.first?.id).slice(0, 2).forEach(({ c, why }, i) => { recs.push({ id: `see:${c.id}`, kind: 'college', w: (best.length ? 80 : toldCount(u) ? 77 : 64) - i * 12, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) }); });
   if (s.shortlist.length >= 2) recs.push({ id: 'compare:list', kind: 'here', w: 51, title: 'Put two colleges on your list side by side', why: 'Fees, chances and pay in one view make it easier to choose.', cta: 'Compare', act: { t: 'compare', ids: s.shortlist.slice(-2) } });
   if (!p.domicile && stream === 'Engineering') recs.push({ id: 'domicile', kind: 'profile', w: 46, title: 'Which states count you as their student?', why: 'State seats usually close later, so this can open more colleges.', cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
@@ -311,12 +311,12 @@ export function homeGuide(ctx: Ctx): Guidance {
   const open = worriesOf(p).find((w) => w.a === 'still'), at = open && collegeById.get(open.cid), alt = at && insteadFor(open.kind, p, at, u, ctx.matches);
   if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You had a concern about ${worryAt(open.kind, shortName(at))}. ${open.kind === 'fees' ? alt.why.replace(/, against .*/, '.') : alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
   const offers = (p.applications ?? []).filter((a) => a.status === 'offer').map((a) => a.c);
-  const aidAt = [...new Set([...offers, ...s.shortlist, ...look.map((x) => x.c.id)])].flatMap((id) => collegeById.get(id) ?? []).slice(0, 5);
-  return { verdict: lead.v, first: lead.first, way: null, recs, say: knownSoFar(p, u), aidAt };
+  const aidAt = [...new Set([...offers, ...s.shortlist, ...(lead.first ? [lead.first.id] : []), ...look.map((x) => x.c.id)])].flatMap((id) => collegeById.get(id) ?? []).slice(0, 5);
+  return { verdict: lead.v, first: lead.first, way: null, recs, say: lead.due && !toldCount(u) ? undefined : knownSoFar(p, u), aidAt };
 }
 /** Home opens with advice, as a college does (Shourya, 31 Dec 2026: Home "with this approach"): where they stand, and what I
  *  would look at first. `best` are the colleges their own number reaches, `start` where to begin without one. */
-function homeVerdict(ctx: Ctx, today: string, best: College[], start: { c: College; why: string; told: boolean } | null): { v: Verdict; first?: College } {
+function homeVerdict(ctx: Ctx, today: string, best: College[], start: Begin | null): { v: Verdict; first?: College; /** The only thing to say is that a result is out. */ due?: boolean } {
   const p = ctx.s.profile!, offer = (p.applications ?? []).find((a) => a.status === 'offer'), at = offer && collegeById.get(offer.c);
   const own = ctx.matches.filter((m) => !otherBranchOnly(p, m)), strong = own.filter((m) => m.chance === 'Safe').length, good = own.filter((m) => m.chance === 'Good').length;
   const n = (x: number, tail: string, one: string) => `${x === 1 ? 'One college' : `${fmtNum(x)} colleges`} ${x === 1 ? one : tail}`;
@@ -327,11 +327,25 @@ function homeVerdict(ctx: Ctx, today: string, best: College[], start: { c: Colle
       line: `${names.length ? `I would look at ${andList(names)} first.` : 'Add another exam, and I can look for more.'}${rough ? ' This goes by the range you expect, so it will change with your result.' : ''}` } };
   }
   const due = awaitingScore(p, today).find((e) => !hasNumber(p.scores[e]));
-  if (due) return { v: { head: `Your ${due} result is out`, line: 'Add your rank or score, and I can show you where you can get in.' } };
+  if (due) return { due: true, v: { head: `Your ${due} result is out`, line: 'Add your rank or score, and I can show you where you can get in.' } };
   if (Object.values(p.scores).some(hasNumber)) return { v: { head: 'No college matches this score yet', line: 'One more exam can open several, so I would add one.' } };
   if (!start) return { v: { head: "Let's find the colleges that suit you", line: 'Tell me what matters to you, and I will narrow them down.' } };
   const exam = doorsInto(p, start.c.id).map((d) => d.exam).find((e) => e in p.scores), day = exam && examByName.get(exam)?.examDate, d = day ? daysTo(day, today) : -1;
-  return { first: start.c, v: { head: start.told ? `${shortName(start.c)} fits what you told me` : `I would start with ${shortName(start.c)}`, line: `${start.why.replace(/\.$/, '')}.${d > 0 ? ` ${exam} is ${d === 1 ? 'tomorrow' : `in ${fmtNum(d)} days`}.` : ''}` } };
+  return { first: start.c, v: { head: start.how === 'told' ? `${shortName(start.c)} fits what you told me` : `I would start with ${shortName(start.c)}`, line: `${start.why.replace(/\.$/, '')}.${d > 0 ? ` ${start.why.includes(exam!) ? 'It' : exam} is ${d === 1 ? 'tomorrow' : `in ${fmtNum(d)} days`}.` : ''}` } };
+}
+interface Begin { c: College; why: string; how: 'saved' | 'told' | 'new' }
+/** Which kinds of first college say most to a new student; one that is only near comes last. */
+const FIRST: Start['kind'][] = ['edge', 'top', 'home', 'worth', 'exam', 'women', 'near'];
+/** Where to begin without a number: the college they saved, else the one that has most of what they asked for and least
+ *  against it, else the best reason in their first list. */
+function startAt(ctx: Ctx): Begin | null {
+  const { s, u } = ctx, p = s.profile!, kept = s.shortlist.map((id) => collegeById.get(id)).find(Boolean);
+  if (kept) { const w = easiestWay(p, kept.id); return { c: kept, why: `It is on your list${w ? `, and ${w.best.exam} is ${w.others.length ? 'one way' : 'the way'} in` : ''}`, how: 'saved' }; }
+  const mark = (c: College) => { const f = readFit(p, c, u); return f.good.length - 2 * f.off.length; };
+  const told = (ctx.picks ?? []).map((c) => ({ c, n: mark(c) })).sort((a, b) => b.n - a.n)[0];
+  if (told) return { c: told.c, why: suitLine(p, told.c, u), how: 'told' };
+  const x = [...starterFor(p)].sort((a, b) => FIRST.indexOf(a.kind) - FIRST.indexOf(b.kind))[0];
+  return x ? { c: x.c, why: x.why, how: 'new' } : null;
 }
 /** The step for a college found because of a worry. */
 export const lookAt = (c: College, why: string): Rec => ({ id: `see:${c.id}`, kind: 'college', w: 0, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) });
@@ -340,7 +354,7 @@ function knownSoFar(p: Profile, u: Understanding): string {
   const known = [u.place, u.budget, u.goal, u.kind, u.branch].filter((k) => k.line && k.conf >= 0.3).sort((a, b) => b.conf - a.conf).slice(0, 2).map((k) => `${k.line!.replace(/^After college: (.+)$/, 'You want $1 after college')}.`);
   const w = worriesOf(p)[0], at = w && collegeById.get(w.cid);
   if (at) known.splice(1, 1, `You asked me about ${worryAt(w.kind, shortName(at))}.`);
-  return known.length ? known.join(' ') : 'My advice is general for now. Each preference you share narrows it to the colleges that suit you.';
+  return known.length ? known.join(' ') : 'My advice is general for now. Tell me what you prefer, and it becomes yours.';
 }
 /** Why it is on their Home: what it has of what they asked for, else how they get in. */
 function suitLine(p: Profile, c: College, u: Understanding): string {

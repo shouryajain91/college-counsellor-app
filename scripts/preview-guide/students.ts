@@ -14,6 +14,6 @@ export const STUDENTS: Student[] = [
   { key: 'dev', pick: 'Dev: Maharashtra, CLAT', did: 'On NLSIU Bangalore', college: 3022, profile: { ...base, name: 'Dev', stream: 'Law', homeState: 'Maharashtra', scores: exams('CLAT') } },
   { key: 'riya', pick: 'Riya: class 11, nothing told yet, no cutoff', did: 'On Plaksha, which publishes no cutoff', college: 2272, profile: { ...base, name: 'Riya', classLevel: '11', homeState: 'Punjab', scores: {} } },
   { key: 'omar', pick: 'Omar: wants low fees and jobs, no score', did: 'On KIIT, which picks by its own test', college: 2331, profile: { ...base, name: 'Omar', homeState: 'West Bengal', likes: ['fee:low', 'jobs:high'] } },
-  { key: 'kabir', pick: 'Kabir: wants IIT Bombay, 96% in class 12', did: 'On IIT Bombay, where getting in is the question', college: 1, profile: { ...base, name: 'Kabir', homeState: 'Gujarat', branches: ['Computer Science'], class12Pct: 96, scores: exams('JEE Main', 'JEE Advanced') } },
+  { key: 'kabir', pick: 'Kabir: wants IIT Bombay, 96% in class 12', did: 'On IIT Bombay, where getting in is the question', college: 1, profile: { ...base, name: 'Kabir', homeState: 'Gujarat', branches: ['Computer Science'], class12Pct: 96, scores: exams('JEE Main', 'JEE Advanced') }, list: [1] },
   { key: 'tara', pick: 'Tara: design, wrote NID DAT, result awaited', did: 'On an NID, after the paper', college: 2646, profile: { ...base, name: 'Tara', stream: 'Design', homeState: 'Delhi', scores: { 'NID DAT': { status: 'upcoming', stage: 'appeared', band: '2', bandAt: '2026-12-01', rank: 480 } } } },
 ];

@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AidCard } from '../components/AidCard';
 import { Guide } from '../components/Guide';
+import { Home } from '../screens/Home';
 import { NavContext, type Nav } from '../components/ui';
 import { aidLead } from '../lib/aidLead';
 import { affinityNow } from '../lib/affinityNow';
@@ -289,5 +290,28 @@ describe('the concerns offered', () => {
     const dear = [...data.colleges].filter((c) => c.kind === 'Private' && c.fee4yLakh != null).sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[0];
     as({ heard: [{ t: 'budget', a: '5', at: '2026-12-30T10:00:00Z' }] });
     if (dear) expect(concernsAt(getState().profile!, dear)[0].k).toBe('fees');
+  });
+});
+
+describe('Home opens like a college page', () => {
+  it('has advice for a student of every stream, with no score, a range or a result', () => {
+    for (const [stream, exam] of [['Engineering', 'JEE Main'], ['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Design', 'NIFT'], ['Commerce', 'CUET UG'], ['Sciences', 'CUET UG']] as const)
+      for (const x of [{ status: 'upcoming' as const }, withRange(exam, { status: 'upcoming' }, '3'), { status: 'taken' as const, rank: 9000 }]) {
+        as({ stream, scores: { [exam]: x } }); const g = homeGuide(ctx());
+        expect(g.verdict!.head).toBeTruthy(); expect(g.verdict!.line).toMatch(/[.]$/); expect(JSON.stringify([g.verdict, g.say])).not.toMatch(/undefined|NaN|\.\./);
+        if (g.first) expect(g.recs.some((r) => r.id === `see:${g.first!.id}`)).toBe(false); // named on top, so not again below
+      }
+  });
+  it('says the seat they were offered first, and that a range is only a range', () => {
+    as({ applications: [{ c: dtu()?.id ?? data.colleges[0].id, status: 'offer', at: '2026-12-29T00:00:00Z' }], scores: { 'JEE Main': { status: 'taken', rank: 9000 } } });
+    expect(homeGuide(ctx()).verdict!.head).toMatch(/^You have a seat at /);
+    as({ scores: { 'JEE Main': withRange('JEE Main', { status: 'upcoming' }, '2') } });
+    if (ctx().matches.length) expect(homeGuide(ctx()).verdict!.line).toMatch(/goes by the range you expect/);
+  });
+  it('shows the advice, then the scholarship, then one step, and none of it once they turned it off', () => {
+    if (!collegeById.has(138)) return;
+    as({}, { shortlist: [138] }); const h = screen(createElement(Home));
+    expect(h.indexOf('gd-home')).toBeGreaterThan(0); expect(h.indexOf('aidc')).toBeGreaterThan(h.indexOf('gd-home')); expect(h).toContain('Scholarships for you at DTU'); expect(h).not.toContain('No score needed yet');
+    setAffinityOff(true); expect(screen(createElement(Home))).not.toContain('gd-home');
   });
 });
