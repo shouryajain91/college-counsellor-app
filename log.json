@@ -1,0 +1,139 @@
+{
+ "errors": [],
+ "log": {
+  "aarav": {
+   "open": "Tell me more about you Only if you'd like to. The more I know, the better I can suggest for you. Not sure where to start? What I enjoy Where I want to study Fees we can manage About my family What worries me Saved with your profile, so I can use it here and in our chat. You can remove it any time. Please leave out passwords and ID or card numbers. Or add a detail Fees that suit you So I put colleges you can manage first. Where you want to study Close to home, or anywhere. Your plans after college Colleges are strong at different things. Family income Most scholarships stop at an income limit. Show 13 more",
+   "read": "Did I understand you right? Untick anything that isn't right. I'll keep your own words too. Robotics and Mechatronics A branch that may suit you, since you enjoy robots Fees up to ₹8 lakh for the whole course Colleges in Karnataka Not in Bihar Change my words Yes, use this",
+   "done": "Thank you, Aarav Only 2 colleges open to you fit all of this, so I will show the closest ones too. Tell me one more thing Done",
+   "detail": "What would you like to do after college? Back If you are still deciding, I would start with a good job. An MBA or a master's stays possible after it. Choose as many as you like. My suggestion Good placements and a job 156 colleges MBA later 32 colleges MS or study abroad 32 colleges Research or PhD 32 colleges Not sure yet",
+   "backOnHome": 1,
+   "known": "Anything else I should know? Only if you'd like to, in your own words Fees up to about ₹8 lakh suit you Sure You set a budget of ₹8 lakh. Change That's not right You like Karnataka Fairly sure You picked Karnataka. Change That's not right You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me Your plans after college Tell me In your own words I love building robots. Our budget is under 8 lakh and I want to study in Karnataka, not Bihar. I noted: fees up to ₹8 lakh, Karnataka and not Bihar. You told me on 31 Dec 2026. Forget this What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Odisha 85 colleges Lower fees 206 colleges Strong placements 156 colleges Government colleges 230 colleges NITs 30 colleges IITs 0 colleges Karnataka 7 colleges + Another state Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Delhi Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Pondicherry Punjab Rajasthan Sikkim Tamil Nadu Telangana Tripura Uttar Pradesh Uttarakhand West Bengal 2 colleges out of 1,365 open to you fit all you told me. How it works I go by what you tell me, the colleges you save, follow and compare, the latest filters you pick, and what you ask the counsellor. Once I'm sure of something, I stop asking ",
+   "forgotten": true,
+   "after": "Want to tell me more about you? Only if you'd like to, in your own words You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me The fees that suit you Tell me Where you want to study Tell me Your plans after college Tell me What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Odisha 85 colleges Lower fees 206 colleges Strong placements 156 colleges Government",
+   "bar": [
+    "Home",
+    "Colleges",
+    "Counsellor",
+    "Exams",
+    "Preferences"
+   ],
+   "fits": true,
+   "prefs": {
+    "title": "Your preferences I use this to pick colleges and exams for you",
+    "back": 0,
+    "on": "Preferences"
+   },
+   "chatOn": "Counsellor",
+   "prep": "Prep Practice questions with full solutions Today's Daily 10 for boards and JEE Main 0 days Ten questions, about 15 minutes 4 Maths, 3 Chemistry, 3 Physics. Mos",
+   "prepBack": "Home",
+   "all": "Tell me more about you Only if you'd like to. The more I know, the better I can suggest for you. Not sure where to start? What I enjoy Where I want to study Fees we can manage About my family What worries me Saved with your profile, so I can use it here and in our chat. You can remove it any time. Please leave out passwords and ID or card numbers. Or add a detail Fees that suit you So I put colleges you can manage first. Where you want to study Close to home, or anywhere. Your plans after college Colleges are strong at different things. Family income Most scholarships stop at an income limit. Your marks Merit scholarships have a minimum percentage. First in your family at college Some fee concessions are only for first graduates. Government school Some schemes are only for government-school students, like Azim Premji for girls and the Tamil Nadu fee waiver. Hostel Some schemes pay for hostel and food. Sports Pick the highest level. Many colleges cut the fee for players. Class 12 board Some colleges set different marks for each board. Physics, Chemistry and Maths average Some engineering colleges use this in place of the overall percentage. Class 10 marks A few scholarships also look at your Class 10 result. A parent in the forces or police Serving, retired and martyred all count. Many colleges and the PM Scholarship Scheme help these families. Family and awards Colleges and the government have separate help for each. Tick any that fit, or none. Ration card Some schemes pay the full tuition for families with a low-income ration card. Disability certificate Four national schemes and many colleges support students with a disability certificate. Community The government and some colleges have scholarships for minority communities."
+  },
+  "divya": {
+   "open": "Tell me more about you Only if you'd like to. The more I know, the better I can suggest for you. Not sure where to start? What I enjoy Where I want to study Fees we can manage About my family What worries me Saved with your profile, so I can use it here and in our chat. You can remove it any time. Please leave out passwords and ID or card numbers. Or add a detail Fees that suit you So I put colleges you can manage first. Where you want to study Close to home, or anywhere. Your plans after college Colleges are strong at different things. Family income Most scholarships stop at an income limit. Show 13 more",
+   "read": "Did I understand you right? Untick anything that isn't right. I'll keep your own words too. First in your family to go to college For scholarships Family income of ₹2 lakh a year For scholarships A parent who is a worker or farmer For scholarships You will stay in a hostel For scholarships that pay for it Change my words Yes, use this",
+   "done": "Thank you, Divya 10 more scholarships are open to you with this. Tell me one more thing Done",
+   "detail": "What fees would suit your family for the whole course? Back If your family is comfortable with it, I would include ₹5 to 10 lakh. 18 of the 50 best ranked colleges open to you cost that much. Choose as many as you like. Up to ₹5 lakh 924 colleges My suggestion ₹5 to 10 lakh 270 colleges ₹10 to 20 lakh 123 colleges Any fee is fine 1,365 colleges Not sure yet",
+   "backOnHome": 1,
+   "known": "Anything else I should know? Only if you'd like to, in your own words You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me The fees that suit you Tell me Where you want to study Tell me Your plans after college Tell me In your own words I am the first in my family to go to college. My father is a farmer and earns 2 lakh a year. I will need a hostel. I noted: first in the family at college, family income, a parent's work and hostel. You told me on 31 Dec 2026. Forget this What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Tamil Nadu 26 colleges Lower fees 206 colleges Strong placements 156 colleges Government colleges 230 colleges NITs 30 colleges IITs 0 colleges + Another state Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Delhi Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Karnataka Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Odisha Pondicherry Punjab Rajasthan Sikkim Telangana Tripura Uttar Pradesh Uttarakhand West Bengal How it works I go by what you tell me, the colleges you save, follow and compare, the latest filters you pick, and what you ask the counsellor. Once I'm sure of something, I stop asking about it. I don't keep a record of the pages you open, your searches or your taps. Your category, family income, marks and sc",
+   "forgotten": true,
+   "after": "Want to tell me more about you? Only if you'd like to, in your own words You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me The fees that suit you Tell me Where you want to study Tell me Your plans after college Tell me What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Tamil Nadu 26 colleges Lower fees 206 colleges Strong placements 156 colleges Govern",
+   "bar": [
+    "Home",
+    "Colleges",
+    "Counsellor",
+    "Exams",
+    "Preferences"
+   ],
+   "fits": true,
+   "prefs": {
+    "title": "Your preferences I use this to pick colleges and exams for you",
+    "back": 0,
+    "on": "Preferences"
+   },
+   "chatOn": "Counsellor",
+   "prep": "Prep Practice questions with full solutions Today's Daily 10 for boards and JEE Main 0 days Ten questions, about 15 minutes 5 Maths, 4 Physics, 1 Chemistry. Mos",
+   "prepBack": "Home"
+  },
+  "neel": {
+   "open": "Tell me more about you Only if you'd like to. The more I know, the better I can suggest for you. Not sure where to start? What I enjoy Where I want to study Fees we can manage About my family What worries me Saved with your profile, so I can use it here and in our chat. You can remove it any time. Please leave out passwords and ID or card numbers. Or add a detail Fees that suit you So I put colleges you can manage first. Where you want to study Close to home, or anywhere. Your plans after college Colleges are strong at different things. Family income Most scholarships stop at an income limit. Show 13 more",
+   "read": "Thank you, Neel I have kept this in your own words, and I will keep it in mind when we talk. Talk to me about it now Tell me one more thing Done",
+   "done": "Thank you, Neel I have kept this in your own words, and I will keep it in mind when we talk. Talk to me about it now Tell me one more thing Done",
+   "detail": "What fees would suit your family for the whole course? Back If your family is comfortable with it, I would include ₹5 to 10 lakh. 18 of the 50 best ranked colleges open to you cost that much. Choose as many as you like. Up to ₹5 lakh 924 colleges My suggestion ₹5 to 10 lakh 270 colleges ₹10 to 20 lakh 123 colleges Any fee is fine 1,365 colleges Not sure yet",
+   "backOnHome": 1,
+   "known": "Anything else I should know? Only if you'd like to, in your own words You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me The fees that suit you Tell me Where you want to study Tell me Your plans after college Tell me In your own words I am worried that I will not like engineering. I love music and I sing in a band. You told me on 31 Dec 2026. Forget this What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Delhi 31 colleges Lower fees 206 colleges Strong placements 156 colleges Government colleges 230 colleges NITs 30 colleges IITs 0 colleges + Another state Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Karnataka Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Odisha Pondicherry Punjab Rajasthan Sikkim Tamil Nadu Telangana Tripura Uttar Pradesh Uttarakhand West Bengal How it works I go by what you tell me, the colleges you save, follow and compare, the latest filters you pick, and what you ask the counsellor. Once I'm sure of something, I stop asking about it. I don't keep a record of the pages you open, your searches or your taps. Your category, family income, marks and scholarship answers are never used to guess what you like. Use this to sort my lists Forget what I said in chats",
+   "forgotten": true,
+   "after": "Want to tell me more about you? Only if you'd like to, in your own words You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me The fees that suit you Tell me Where you want to study Tell me Your plans after college Tell me What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Delhi 31 colleges Lower fees 206 colleges Strong placements 156 colleges Government ",
+   "bar": [
+    "Home",
+    "Colleges",
+    "Counsellor",
+    "Exams",
+    "Preferences"
+   ],
+   "fits": true,
+   "prefs": {
+    "title": "Your preferences I use this to pick colleges and exams for you",
+    "back": 0,
+    "on": "Preferences"
+   },
+   "chatOn": "Counsellor",
+   "prep": "Prep Practice questions with full solutions Today's Daily 10 for boards and JEE Main 0 days Ten questions, about 15 minutes 4 Maths, 3 Chemistry, 3 Physics. Mos",
+   "prepBack": "Home",
+   "care": "I am glad you told me What you are feeling matters far more than any exam or college. You don't have to carry it alone. Are you having thoughts of ending your life or hurting yourself? Please talk to someone now. Tele MANAS is the government's free helpline, open day and night, in many Indian languages. Call Tele MANAS, 14416 In danger right now? Call 112 If you can, stay near someone you trust, like a parent, a friend or a teacher, and tell them what you told me. I have not saved what you wrote.",
+   "careSaved": 0
+  },
+  "meera": {
+   "open": "Tell me more about you Only if you'd like to. The more I know, the better I can suggest for you. Not sure where to start? What I enjoy Where I want to study Fees we can manage About my family What worries me Saved with your profile, so I can use it here and in our chat. You can remove it any time. Please leave out passwords and ID or card numbers. Or add a detail Fees that suit you So I put colleges you can manage first. Where you want to study Close to home, or anywhere. Your plans after college Colleges are strong at different things. The course you want So I look at its seats first. Show 13 more",
+   "read": "Did I understand you right? Untick anything that isn't right. I'll keep your own words too. Colleges in Rajasthan and nearby states After college: Research 91% in Class 12 For scholarships Change my words Yes, use this",
+   "done": "Thank you, Meera 14 of the 911 colleges open to you fit what you told me, and they come first now. Tell me one more thing Done",
+   "detail": "What fees would suit your family for the whole course? Back If your family is comfortable with it, I would include up to ₹5 lakh. 33 of the 50 best ranked colleges open to you cost that much. Choose as many as you like. My suggestion Up to ₹5 lakh 505 colleges ₹5 to 10 lakh 82 colleges ₹10 to 20 lakh 33 colleges Any fee is fine 911 colleges Not sure yet",
+   "backOnHome": 1,
+   "known": "Anything else I should know? Only if you'd like to, in your own words Rajasthan and the states around it suit you Sure You told me nearby states are fine, not further. Change That's not right After college: research Sure You told me: research. Change That's not right I don't know yet Your score Tell me The fees that suit you Tell me The course you want Tell me In your own words I want to stay close to home and do research later. I got 91% in class 12. I noted: near home, research and 91% in Class 12. You told me on 31 Dec 2026. Forget this What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Rajasthan 54 colleges Lower fees 254 colleges Government colleges 522 colleges AIIMS 21 colleges + Another state Andaman and Nicobar Islands Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Delhi Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Karnataka Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Odisha Pondicherry Punjab Sikkim Tamil Nadu Telangana Tripura Uttar Pradesh Uttarakhand West Bengal How it works I go by what you tell me, the colleges you save, follow and compare, the latest filters you pick, and what you ask the counsellor. Once I'm sure of something, I stop asking about it. I don't keep a record of the pages you open, your searches or your taps. Your category, family income, marks and scholarship answers are never",
+   "forgotten": true,
+   "after": "Want to tell me more about you? Only if you'd like to, in your own words I don't know yet Your score Tell me The fees that suit you Tell me Where you want to study Tell me Your plans after college Tell me The course you want Tell me What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Rajasthan 54 colleges Lower fees 254 colleges Government colleges 522 colleges AIIMS 21 colleges + Another state Andaman and Nicobar Islands Andhra Prad",
+   "bar": [
+    "Home",
+    "Colleges",
+    "Counsellor",
+    "Exams",
+    "Preferences"
+   ],
+   "fits": true,
+   "prefs": {
+    "title": "Your preferences I use this to pick colleges and exams for you",
+    "back": 0,
+    "on": "Preferences"
+   },
+   "chatOn": "Counsellor",
+   "prep": "Prep Practice questions with full solutions Today's Daily 10 for boards and NEET UG 0 days Ten questions, about 15 minutes 7 Chemistry, 3 Biology. Mostly JEE Ma",
+   "prepBack": "Home"
+  },
+  "aarav-320": {
+   "open": "Tell me more about you Only if you'd like to. The more I know, the better I can suggest for you. Not sure where to start? What I enjoy Where I want to study Fees we can manage About my family What worries me Saved with your profile, so I can use it here and in our chat. You can remove it any time. Please leave out passwords and ID or card numbers. Or add a detail Fees that suit you So I put colleges you can manage first. Where you want to study Close to home, or anywhere. Your plans after college Colleges are strong at different things. Family income Most scholarships stop at an income limit. Show 13 more",
+   "read": "Did I understand you right? Untick anything that isn't right. I'll keep your own words too. Robotics and Mechatronics A branch that may suit you, since you enjoy robots Fees up to ₹8 lakh for the whole course Colleges in Karnataka Not in Bihar Change my words Yes, use this",
+   "done": "Thank you, Aarav Only 2 colleges open to you fit all of this, so I will show the closest ones too. Tell me one more thing Done",
+   "detail": "What would you like to do after college? Back If you are still deciding, I would start with a good job. An MBA or a master's stays possible after it. Choose as many as you like. My suggestion Good placements and a job 156 colleges MBA later 32 colleges MS or study abroad 32 colleges Research or PhD 32 colleges Not sure yet",
+   "backOnHome": 1,
+   "known": "Anything else I should know? Only if you'd like to, in your own words Fees up to about ₹8 lakh suit you Sure You set a budget of ₹8 lakh. Change That's not right You like Karnataka Fairly sure You picked Karnataka. Change That's not right You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me Your plans after college Tell me In your own words I love building robots. Our budget is under 8 lakh and I want to study in Karnataka, not Bihar. I noted: fees up to ₹8 lakh, Karnataka and not Bihar. You told me on 31 Dec 2026. Forget this What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Odisha 85 colleges Lower fees 206 colleges Strong placements 156 colleges Government colleges 230 colleges NITs 30 colleges IITs 0 colleges Karnataka 7 colleges + Another state Andhra Pradesh Arunachal Pradesh Assam Bihar Chandigarh Chhattisgarh Dadra and Nagar Haveli and Daman and Diu Delhi Goa Gujarat Haryana Himachal Pradesh Jammu and Kashmir Jharkhand Kerala Madhya Pradesh Maharashtra Manipur Meghalaya Mizoram Nagaland Pondicherry Punjab Rajasthan Sikkim Tamil Nadu Telangana Tripura Uttar Pradesh Uttarakhand West Bengal 2 colleges out of 1,365 open to you fit all you told me. How it works I go by what you tell me, the colleges you save, follow and compare, the latest filters you pick, and what you ask the counsellor. Once I'm sure of something, I stop asking ",
+   "forgotten": true,
+   "after": "Want to tell me more about you? Only if you'd like to, in your own words You want Computer Science (CSE) Sure You picked Computer Science (CSE). Change That's not right I don't know yet Your score Tell me The fees that suit you Tell me Where you want to study Tell me Your plans after college Tell me What you like Tap to add or take off. These colleges come first in your lists. Your chances stay the same. Stay in Odisha 85 colleges Lower fees 206 colleges Strong placements 156 colleges Government",
+   "bar": [
+    "Home",
+    "Colleges",
+    "Counsellor",
+    "Exams",
+    "Preferences"
+   ],
+   "fits": true,
+   "prefs": {
+    "title": "Your preferences I use this to pick colleges and exams for you",
+    "back": 0,
+    "on": "Preferences"
+   },
+   "chatOn": "Counsellor",
+   "prep": "Prep Practice questions with full solutions Today's Daily 10 for boards and JEE Main 0 days Ten questions, about 15 minutes 4 Maths, 3 Chemistry, 3 Physics. Mos",
+   "prepBack": "Home",
+   "all": "Tell me more about you Only if you'd like to. The more I know, the better I can suggest for you. Not sure where to start? What I enjoy Where I want to study Fees we can manage About my family What worries me Saved with your profile, so I can use it here and in our chat. You can remove it any time. Please leave out passwords and ID or card numbers. Or add a detail Fees that suit you So I put colleges you can manage first. Where you want to study Close to home, or anywhere. Your plans after college Colleges are strong at different things. Family income Most scholarships stop at an income limit. Your marks Merit scholarships have a minimum percentage. First in your family at college Some fee concessions are only for first graduates. Government school Some schemes are only for government-school students, like Azim Premji for girls and the Tamil Nadu fee waiver. Hostel Some schemes pay for hostel and food. Sports Pick the highest level. Many colleges cut the fee for players. Class 12 board Some colleges set different marks for each board. Physics, Chemistry and Maths average Some engineering colleges use this in place of the overall percentage. Class 10 marks A few scholarships also look at your Class 10 result. A parent in the forces or police Serving, retired and martyred all count. Many colleges and the PM Scholarship Scheme help these families. Family and awards Colleges and the government have separate help for each. Tick any that fit, or none. Ration card Some schemes pay the full tuition for families with a low-income ration card. Disability certificate Four national schemes and many colleges support students with a disability certificate. Community The government and some colleges have scholarships for minority communities."
+  }
+ }
+}
