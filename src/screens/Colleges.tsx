@@ -225,7 +225,8 @@ export function LeanRow({ lean, calm }: { lean: Affinity; /** On Home: the colle
 /** For a student with no score: good places to start, each with the reason, from their sign-up answers (lib/starter.ts). */
 export function StarterRow({ skip, calm }: { skip?: Set<number>; calm?: boolean }) {
   const p = useStore((x) => x.profile)!, off = useSignals().off;
-  const list = useMemo(() => (off ? [] : starterFor(p, skip)), [p, skip, off]);
+  // Under "Your edge" on Home, that reason has been given once, so no card here repeats it.
+  const list = useMemo(() => (off ? [] : starterFor(p, skip).filter((x) => !(calm && skip && x.kind === 'edge'))), [p, skip, off, calm]);
   if (!list.length) return null;
   const name = firstName(p);
   return (

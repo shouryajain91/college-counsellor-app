@@ -72,6 +72,7 @@ describe('your edge', () => {
     expect(t.aidAt!.map((c) => c.id)).toEqual(g.map((e) => e.c.id));
     expect(h.match(/class="edge-row"/g)).toHaveLength(g.length > 4 ? 3 : g.length); for (const e of g.slice(0, 3)) expect(h).toContain(`${shortName(e.c)}: `);
     expect(h).toContain('who pass Class 12 in Delhi'); expect(h).not.toContain('Show another');
+    expect(h).not.toContain('start-edge');
     for (const e of g) expect(t.recs.map((r) => r.id)).not.toContain(`see:${e.c.id}`);
   });
   it('opens Home with it, and the scholarship, the button and the first list go by the same college', () => {
