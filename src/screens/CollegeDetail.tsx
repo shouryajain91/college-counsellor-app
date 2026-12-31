@@ -155,7 +155,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const routes = routeList ? routesFor(routeList, stream) : [];
   const ways = waysIn(routes);
   // Every exam that opens it for their stream, with the ones only its admission pages name (CUET for B.Tech).
-  const doorsHere = doorExams(exams, ways, stream), chipsHere = [...new Set([...exams, ...doorsHere.map((x) => x.e)])];
+  const doorsHere = doorExams(exams, ways, stream, examChips.nri), chipsHere = [...new Set([...exams, ...doorsHere.map((x) => x.e)])];
   const elig = commonElig(routes);
   // Exams the student said they are taking or applying for (a score or an expected score), and exams they follow.
   const mine = [...new Set([...Object.keys(p.scores ?? {}), ...s.follows.exams])];

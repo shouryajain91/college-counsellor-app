@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci && npm run data
+      - run: npm ci && npm run data && npx vite-node scripts/pull-full.ts && npm run data
       - name: Check every college
         run: |
           mkdir -p /tmp/out && npx vite-node scripts/audit-ways.ts /tmp/out/audit.json

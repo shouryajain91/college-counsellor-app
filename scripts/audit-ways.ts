@@ -17,7 +17,7 @@ async function main() {
       for (let c = queue.pop(); c; c = queue.pop()) {
         try {
           const a = await live.fetchAcceptedExams(c.id), r = stream === 'Medical' || !(a.length || nf.examsForCollege(c.id).length) ? [] : await live.fetchAdmissionRoutes(c.id);
-          const chips = acc.collegeExamChips(nf.examsForCollege(c.id), a, stream).main, ways = how.waysIn(how.routesFor(r, stream)), named = acc.doorExams(chips, ways, stream);
+          const all0 = acc.collegeExamChips(nf.examsForCollege(c.id), a, stream), chips = all0.main, ways = how.waysIn(how.routesFor(r, stream)), named = acc.doorExams(chips, ways, stream, all0.nri);
           const p: Profile = { ...base, stream, homeState: c.state as Profile['homeState'], scores: { [MAIN[stream]]: { status: 'upcoming' } } };
           const now = w.doorsInto(p, c.id, named, today), had = now.filter((d) => st.examsOf(stream).includes(d.exam)), all = new Set([...chips, ...named.map((x) => x.e)]);
           if (all.size > 1) n.several++;

@@ -81,7 +81,8 @@ export function easiestWay(p: Profile, id: number, accepted: (string | NamedExam
     const x = at.get(a.exam)!, y = at.get(b.exam)!, r = partReasons(x.parts, y.parts, examWords(a.exam, 'its seats here'));
     why = Math.abs(share(x.share) - share(y.share)) >= 0.5 && x.share > y.share && x.label === y.label
       ? `Last year ${seatWord(x)} went to about the top ${share(x.share)}% in ${a.exam}, against the top ${share(y.share)}% in ${b.exam}.`
-      : `${up(andList(r.easier))}.${r.harder.length ? ` But ${r.harder[0]}.` : ''}`;
+      : `${up(andList(r.easier.map((x, i) => (i ? x.replace(`${a.exam} `, '') : x))))}.${r.harder.length ? ` But ${r.harder[0]}.` : ''}`;
   } else why = examVersus(a.exam, b.exam, stream)?.why ?? '';
-  return { best: a, others: rest(a), sure: true, easier: true, head: `${a.exam} is your easiest way into ${name}`, why };
+  // By the exams alone, with no closing ranks here for each, it is a likely way and is said so.
+  return { best: a, others: rest(a), sure: true, easier: true, head: bySeats ? `${a.exam} is your easiest way into ${name}` : `${a.exam} looks like your easiest way into ${name}`, why: bySeats ? why : `${a.exam} is the easier exam: ${why[0]?.toLowerCase()}${why.slice(1)}` };
 }

@@ -244,12 +244,14 @@ function Verdict({ head, line, you, way, onExam }: { head: string; line: string;
     <div className="gd-top">
       <h2>{head}</h2><p className={you ? 'gd-you' : undefined}>{first}</p>
       {all && rest && <p>{rest}</p>}
-      {all && n > 1 && <Way way={way!} said={head === way!.head} onExam={onExam} />}
-      {(rest || n > 1) && !all && <button className={`gd-more${lead ? ' lead' : ''}`} onClick={() => setAll(true)}>{lead ? <><Sparkles size={14} /><span>Easiest way in for you: <b>{lead}</b></span></> : n > 1 ? `See the ${n} exams that get you in` : 'Tell me more'} <ChevronDown size={15} /></button>}
+      {all && n > 1 && <Way way={way!} said={head === way!.head || line.includes(way!.head)} onExam={onExam} />}
+      {(rest || n > 1) && !all && <button className={`gd-more${lead ? ' lead' : ''}`} onClick={() => setAll(true)}>{lead ? <><Sparkles size={14} /><span>Easiest way in for you: <b>{lead}</b></span></> : n > 1 ? doorWords([way!.best, ...way!.others].map((d) => d.exam)) : 'Tell me more'} <ChevronDown size={15} /></button>}
     </div>
   );
 }
 
+/** "Get in through JEE Main, SAT or ACT": the exams by name, so none needs a tap to be seen. */
+const doorWords = (e: string[]) => (e.length <= 3 ? `Get in through ${e.join(', ').replace(/, ([^,]*)$/, ' or $1')}` : `Get in through ${e[0]}, ${e[1]} or ${e.length - 2} more`);
 /** Home: where they stand and what I would look at first, what I know about them so far, and the way there. */
 export function HomeTop({ v, say, first, n, p, edge, onNext }: { v: { head: string; line: string }; say?: string; first?: College; n: number; p: Profile; /** Where they have it easier than most, and which one is showing. */ edge?: { list: Edge[]; own: boolean; at: number }; onNext?: () => void }) {
   const nav = useNav(), e = edge && edgeTurn(edge.list, edge.at), to = e?.c ?? first;

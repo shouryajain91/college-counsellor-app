@@ -13,7 +13,7 @@ import raw from '../data/exam-overview.json';
 import { collegeById, data, EXAM_INPUTS, examByName } from './data';
 import { shortName } from './names';
 import { NIRF_ORDER, nirfOf, nirfSortKey } from './nirf';
-import { examStreams, otherField, type Stream } from './streams';
+import { examStreams, openTest, otherField, type Stream } from './streams';
 import type { College } from './types';
 
 export interface OverviewCollege { id: number; name: string; city: string; state: string; /** has closing ranks for this exam */ k?: number }
@@ -64,6 +64,7 @@ const COURSES: Record<Stream, string> = {
 /** "For engineering (B.Tech, B.E.)", with the student's own stream first when the exam serves several. */
 export function whoFor(exam: string, mine?: Stream): string {
   const other = otherField(exam);
+  if (openTest(exam)) return 'For any course, at colleges that take it';
   if (other) return `For ${other.toLowerCase()} courses`;
   const all = examStreams(exam);
   const list = mine && all.includes(mine) ? [mine, ...all.filter((s) => s !== mine)] : all;

@@ -94,7 +94,8 @@ describe('every way in, and the easier one', () => {
     expect(doorExams(['JEE Main'], [way({ courses: ['B.Tech CSE'] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main', 'CUET UG']);
     expect(doorExams(['JEE Main'], [way({ courses: ['BBA', 'B.Sc Physics'] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
     expect(doorExams(['JEE Main'], [way({ allCourses: true, uses: [{ route: {} as never, use: 'accepted for scholarships (FAQ), not stated as admission route' }] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
-    expect(doorExams(['JEE Main', 'NATA'], [], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
+    expect(doorExams(['JEE Main', 'NATA', 'INMO'], [way({ db: 'NEET UG', courses: ['Food Technology'] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
+    expect(doorExams(['NIFT'], [way({ db: 'SAT', courses: ['Fashion Design'] })], 'Design', ['SAT']).map((x) => x.e)).toEqual(['NIFT']);
   });
   it('says when an exam only fills the seats that are left', () => {
     as(); const c = bare(), named = doorExams(['JEE Main'], [way({ courses: ['Information Technology'], uses: [{ route: {} as never, use: 'Merit in special rounds for B.Tech; main basis for those other courses' }] })], 'Engineering');
@@ -108,7 +109,7 @@ describe('every way in, and the easier one', () => {
     expect(collegeGuide(c, { ...ctx(), today: '2026-12-31' }).verdict!.head).toMatch(/MHT CET can still get you into/);
   });
   it('shows the easier exam without a tap', () => {
-    as({ homeState: 'Maharashtra' }); const c = data.colleges.find((x) => { const w = easiestWay(P(), x.id, [], '2026-12-31'); return w?.easier && collegeGuide(x, ctx()).verdict!.head !== w.head; }); if (!c) return;
+    as({ homeState: 'Maharashtra' }); const c = data.colleges.find((x) => { const g = collegeGuide(x, ctx()); return g.way?.easier && g.verdict!.head !== g.way.head; }); if (!c) return;
     expect(screen(createElement(Guide, { on: { college: c.id } }))).toMatch(/Easiest way in for you/);
   });
 });
