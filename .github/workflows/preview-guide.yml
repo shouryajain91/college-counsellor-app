@@ -27,7 +27,7 @@ jobs:
       - name: Install, with headless Chromium
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          timeout 240 npx playwright install chromium
       - name: Bundle the full data
         run: |
           npm run data
