@@ -31,7 +31,8 @@ import { askRange, askAbout, nextQuestion, SURE, type Choice, type HereAsk, type
 import { shortName } from './names';
 import { nirfSortKey } from './nirf';
 import { otherBranchOnly } from './otherBranch';
-import { examTimeline } from './notify';
+import { examsForCollege, examTimeline } from './notify';
+import { streamPool } from './pool';
 import { applicationOf, appStatusInfo, pastForm, stageOf } from './progress';
 import { hasPrep } from './prep/bank';
 import { homeStates, predictCollege, type Prediction } from './predict';
@@ -341,9 +342,13 @@ const FIRST: Start['kind'][] = ['edge', 'top', 'home', 'worth', 'exam', 'women',
 function startAt(ctx: Ctx): Begin | null {
   const { s, u } = ctx, p = s.profile!, kept = s.shortlist.map((id) => collegeById.get(id)).find(Boolean);
   if (kept) { const w = easiestWay(p, kept.id); return { c: kept, why: `It is on your list${w ? `, and ${w.best.exam} is ${w.others.length ? 'one way' : 'the way'} in` : ''}`, how: 'saved' }; }
-  const mark = (c: College) => { const f = readFit(p, c, u); return f.good.length - 2 * f.off.length; };
-  const told = (ctx.picks ?? []).map((c) => ({ c, n: mark(c) })).sort((a, b) => b.n - a.n)[0];
-  if (told) return { c: told.c, why: suitLine(p, told.c, u), how: 'told' };
+  if (toldCount(u) || p.likes?.length) {
+    // Only one that has something they asked for and nothing against it is said to fit, so low fees never bring up a dear one.
+    const mark = (c: College) => { const f = readFit(p, c, u); return f.off.length ? 0 : f.good.length; }, stream = streamOf(p), mine = (c: College) => { const ex = examsForCollege(c.id); return !ex.length || ex.some((e) => e in p.scores); };
+    const known = streamPool(stream).filter(mine).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream)).slice(0, 80);
+    const best = [...new Set([...(ctx.picks ?? []), ...known])].map((c) => ({ c, n: mark(c) })).sort((a, b) => b.n - a.n)[0];
+    if (best?.n) return { c: best.c, why: suitLine(p, best.c, u), how: 'told' };
+  }
   const x = [...starterFor(p)].sort((a, b) => FIRST.indexOf(a.kind) - FIRST.indexOf(b.kind))[0];
   return x ? { c: x.c, why: x.why, how: 'new' } : null;
 }

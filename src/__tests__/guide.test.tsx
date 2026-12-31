@@ -15,6 +15,7 @@ import { doorsInto, easiestWay } from '../lib/easiestWay';
 import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Ctx } from '../lib/guide';
 import { answerQuestion } from '../lib/answer';
 import { affinityTraits } from '../lib/affinity';
+import { readFit } from '../lib/fit';
 import { dressed, liveLine, openTo, outcome, withAnswer } from '../lib/options';
 import { askRange, hear, questionOn, understand } from '../lib/know';
 import { concernsAt, ease, insteadFor } from '../lib/worry';
@@ -301,6 +302,9 @@ describe('Home opens like a college page', () => {
         expect(g.verdict!.head).toBeTruthy(); expect(g.verdict!.line).toMatch(/[.]$/); expect(JSON.stringify([g.verdict, g.say])).not.toMatch(/undefined|NaN|\.\./);
         if (g.first) expect(g.recs.some((r) => r.id === `see:${g.first!.id}`)).toBe(false); // named on top, so not again below
       }
+  });
+  it('says a college fits only when nothing they told me speaks against it', () => {
+    for (const likes of [['fee:low', 'jobs:high'], ['run:govt'], ['state:Delhi'], ['fee:low']]) { as({ likes }); const g = homeGuide(ctx()); if (/fits what you told me/.test(g.verdict!.head)) { const f = readFit(getState().profile!, g.first!, ctx().u); expect(f.off).toEqual([]); expect(f.good.length).toBeGreaterThan(0); } }
   });
   it('says the seat they were offered first, and that a range is only a range', () => {
     as({ applications: [{ c: dtu()?.id ?? data.colleges[0].id, status: 'offer', at: '2026-12-29T00:00:00Z' }], scores: { 'JEE Main': { status: 'taken', rank: 9000 } } });
