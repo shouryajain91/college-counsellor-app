@@ -245,7 +245,7 @@ function Verdict({ head, line, you, way, onExam }: { head: string; line: string;
       <h2>{head}</h2><p className={you ? 'gd-you' : undefined}>{first}</p>
       {all && rest && <p>{rest}</p>}
       {all && n > 1 && <Way way={way!} said={head === way!.head || line.includes(way!.head)} onExam={onExam} />}
-      {(rest || n > 1) && !all && <button className={`gd-more${lead ? ' lead' : ''}`} onClick={() => setAll(true)}>{lead ? <><Sparkles size={14} /><span>Easiest way in for you: <b>{lead}</b></span></> : n > 1 ? doorWords([way!.best, ...way!.others].map((d) => d.exam)) : 'Tell me more'} <ChevronDown size={15} /></button>}
+      {(rest || n > 1) && !all && <button className={`gd-more${lead ? ' lead' : ''}`} onClick={() => setAll(true)}>{lead ? <><Sparkles size={14} /><span>Easiest way in for you: <b>{lead}</b></span></> : n > 1 && head === way!.head ? (n === 2 ? 'See both exams' : `See the ${n} exams`) : n > 1 ? doorWords([way!.best, ...way!.others].map((d) => d.exam)) : 'Tell me more'} <ChevronDown size={15} /></button>}
     </div>
   );
 }

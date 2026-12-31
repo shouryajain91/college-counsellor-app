@@ -23,7 +23,7 @@ async function main() {
           if (all.size > 1) n.several++;
           if (now.length > had.length) { n.oldMissed++; if (!had.length) n.oldNone++; for (const d of now) if (!had.includes(d)) gained[d.exam] = (gained[d.exam] ?? 0) + 1; }
           for (const e of all) if (!now.some((d) => d.exam === e)) { const k = `${st.otherField(e) && !st.openTest(e) ? 'other field' : !wo.formOpen(e, p, today) ? 'form closed' : wo.stateOfExam(e) && wo.stateOfExam(e) !== c.state ? 'other state' : 'OTHER'}: ${e}`; why[k] = (why[k] ?? 0) + 1; }
-          if (now.length > 1) { const x = w.easiestWay(p, c.id, named, today)!, kind = x.easier ? 'easier' : x.sure ? 'same' : 'unsure'; n[kind]++; if (now.some((d) => d.late)) n.late++; if (kind === 'unsure') { const k = now.map((d) => d.exam + (d.late ? '*' : '')).join('+'); un[k] = (un[k] ?? 0) + 1; }
+          if (now.length > 1) { const x = w.easiestWay(p, c.id, named, today)!, kind = x.easier ? 'easier' : x.sure || /^Keep both/.test(x.head) ? 'same' : 'unsure'; n[kind]++; if (now.some((d) => d.late)) n.late++; if (kind === 'unsure') { const k = now.map((d) => d.exam + (d.late ? '*' : '')).join('+'); un[k] = (un[k] ?? 0) + 1; }
             const key = `${kind}|${x.best.exam}|${x.others.map((o) => o.exam).join('+')}`; (picks[key] ??= []).push(`${names.shortName(c)} [${c.id}]: ${x.head}. ${x.why}`); }
         } catch { failed.push(c.id); }
       }

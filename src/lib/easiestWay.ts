@@ -77,6 +77,11 @@ export function easiestWay(p: Profile, id: number, accepted: (string | NamedExam
     const own = [a, b].find((d) => d.mine) ?? [a, b].find((d) => stateOfExam(d.exam)) ?? a, other = own === a ? b : a, state = stateOfExam(own.exam);
     return { best: own, others: rest(own), sure: true, head: `${own.mine ? 'Stay with' : 'Start with'} ${own.exam} for ${name}`, why: `${other.exam} also gets you in, and is about as hard.${own.mine ? '' : state ? ` Its ${own.exam} seats are kept for ${state} students.` : ''}` };
   }
+  // The easier paper, but its seats here go to a smaller share of its students: neither is plainly easier, so say both sides.
+  if (bySeats) {
+    const x = at.get(a.exam)!, y = at.get(b.exam)!, own = [a, b].find((d) => d.mine) ?? a;
+    if (x.label === y.label && x.share < y.share * 0.8) return { best: own, others: rest(own), sure: false, head: `Keep both ${a.exam} and ${b.exam} open for ${name}`, why: `${a.exam} is the easier paper, but ${seatWord(x)} here went to about the top ${share(x.share)}% in it last year, against the top ${share(y.share)}% in ${b.exam}.` };
+  }
   let why: string;
   if (bySeats) {
     const x = at.get(a.exam)!, y = at.get(b.exam)!, r = partReasons(x.parts, y.parts, examWords(a.exam, 'its seats here'));
