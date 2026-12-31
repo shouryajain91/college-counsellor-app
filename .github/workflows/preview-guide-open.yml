@@ -1,4 +1,4 @@
-# Opens the saved preview page (Home, scholarship tied to the college) the way it is published, page plus script file, and checks that it runs.
+# check of the page form, 1 Jan 2027, ba8b711
 name: Counsellor-led pages, open the published form
 on: { push: { branches: [counsellor-page-open] } }
 permissions: { contents: read }
