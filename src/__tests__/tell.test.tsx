@@ -30,6 +30,7 @@ describe('reading their own words', () => {
   it('takes what they enjoy as a branch to think about, not ticked for them', () => {
     const f = readTold('I love building robots and coding', P);
     expect(f.map((x) => [x.k, x.on])).toEqual(expect.arrayContaining([['branch:Robotics', false], ['branch:Computer Science', false]]));
+    expect(keys('I love building robots')).toEqual(['branch:Robotics']);
     expect(keys('I love building robots', { stream: 'Law' })).toEqual([]);
   });
   it('reads the family and school for scholarships, never as a wish', () => {

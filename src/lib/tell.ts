@@ -40,7 +40,7 @@ const WORKER = /\b(father|mother|dad|mom|papa|mummy|parents?)\b[^.?!]*\b(farmers
 const ENJOY: [RegExp, string, string][] = [
   [/\b(coding|programming|apps?|websites?|software|computers?(?! (science|engg|engineering))|games?|gaming)\b/, 'Computer Science', 'coding and computers'], [/\b(robots?|robotics|drones?)\b/, 'Robotics', 'robots'],
   [/\b(cars?|bikes?|engines?|machines?)\b/, 'Mechanical', 'cars and machines'], [/\b(circuits?|gadgets?|arduino|chips?)\b/, 'Electronics', 'circuits and gadgets'],
-  [/\b(buildings?|bridges?|construction|architecture)\b/, 'Civil', 'buildings'], [/\b(space|rockets?|planes?|aircraft|flying|isro)\b/, 'Aerospace', 'space and flying'], [/\b(biology|genetics)\b/, 'Biotech', 'biology']];
+  [/\b(buildings|bridges?|construction|architecture)\b/, 'Civil', 'buildings'], [/\b(space|rockets?|planes?|aircraft|flying|isro)\b/, 'Aerospace', 'space and flying'], [/\b(biology|genetics)\b/, 'Biotech', 'biology']];
 const LIKES = /\b(love|like|enjoy|interested|interest|passion\w*|hobby|hobbies|fond|fun|build|building|built|make|making|made|fascinat\w*|pasand|shauk)\b/;
 const GOAL: [RegExp, string[]][] = [
   [/\bmba\b/, ['mba']], [/\b(masters?|m\.?s\.? (in|abroad)|abroad|foreign university)\b/, ['ms', 'abroad', 'llm']], [/\b(research|ph\.?d|scientist)\b/, ['research']],

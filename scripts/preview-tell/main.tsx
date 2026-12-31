@@ -29,7 +29,7 @@ function Preview() {
     return (
       <main className="pv-all">
         <h1>Tell me more, as a made-up student</h1>
-        <p>Students can now add anything else about themselves, only if they want to. Open the app as one of them, tap “Want to tell me more about you?” on Home, and write the line shown or your own.</p>
+        <p>This is a preview, and students do not see it yet. They could add anything else about themselves, only if they want to. Open the app as one of them, tap “Want to tell me more about you?” on Home, and write the line shown or your own.</p>
         <div className="pv-grid">
           {STUDENTS.map((x) => (
             <article key={x.key}>
