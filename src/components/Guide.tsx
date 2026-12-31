@@ -8,6 +8,7 @@ import type { ChatAbout } from '../lib/ai';
 import { aidLead } from '../lib/aidLead';
 import { answerHere, answerQuestion } from '../lib/answer';
 import { reply } from '../lib/chat';
+import { OPEN_TO_YOU, runCheck } from '../lib/check';
 import { collegeById } from '../lib/data';
 import type { EasiestWay } from '../lib/easiestWay';
 import { shortlistQuiet, toggleFollow } from '../lib/follow';
@@ -28,7 +29,7 @@ import type { AppStatus, College } from '../lib/types';
 import type { DateEntry } from '../screens/HowToGetIn';
 import type { Trust } from '../lib/trust';
 import { useKept } from '../lib/visit';
-import { AidCard } from './AidCard';
+import { AidAnywhere, AidCard } from './AidCard';
 import { Choices, Face, useKnown } from './Counsellor';
 import { useNav } from './ui';
 
@@ -253,14 +254,16 @@ function HomeTop({ v, say, first, n }: { v: { head: string; line: string }; say?
     </div>
   );
 }
-/** Home: the scholarship at a college they care about, the same card its own page shows. */
+/** Home: the scholarship at the college the advice names, the same card its own page shows; with none named, those for many. */
 function HomeAid({ at }: { at: College[] }) {
-  const nav = useNav(), p = useStore((x) => x.profile)!;
+  const nav = useNav(), p = useStore((x) => x.profile)!, all = () => nav.tab({ name: 'scholarships' });
   const found = useMemo(() => {
-    const all = at.flatMap((c) => { const a = aidLead(c, p); return a ? [{ a, c }] : []; });
-    return all.find((x) => x.a.s && !x.a.ask) ?? all.find((x) => x.a.s) ?? all[0] ?? null;
+    const here = at.flatMap((c) => { const a = aidLead(c, p); return a ? [{ a, c }] : []; });
+    return here.find((x) => x.a.s) ?? here[0] ?? null;
   }, [at.map((c) => c.id).join(), p]); // eslint-disable-line react-hooks/exhaustive-deps
-  return found && <AidCard a={found.a} c={found.c} name={shortName(found.c)} home onAll={() => nav.tab({ name: 'scholarships' })} />;
+  const many = useMemo(() => (found ? 0 : runCheck(p, [], []).anywhere.filter((r) => OPEN_TO_YOU.includes(r.group) || r.group === 'ask').length), [found, p]);
+  if (found) return <AidCard a={found.a} c={found.c} name={shortName(found.c)} home onAll={all} />;
+  return many ? <AidAnywhere n={many} ask={p.incomeInr == null || p.class12Pct == null} onAll={all} /> : null;
 }
 
 /** After every step they take: alerts for what it was about. A no is remembered and never asked again. */

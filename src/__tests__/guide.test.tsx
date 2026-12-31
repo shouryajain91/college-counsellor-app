@@ -7,7 +7,7 @@ import { AidCard } from '../components/AidCard';
 import { Guide } from '../components/Guide';
 import { Home } from '../screens/Home';
 import { NavContext, type Nav } from '../components/ui';
-import { aidLead } from '../lib/aidLead';
+import { aidLead, tieOf } from '../lib/aidLead';
 import { affinityNow } from '../lib/affinityNow';
 import { admissionGuide } from '../lib/admission';
 import { collegeById, cutoffsByCollege, data, examByName, EXAM_INPUTS } from '../lib/data';
@@ -21,6 +21,7 @@ import { askRange, hear, questionOn, understand } from '../lib/know';
 import { concernsAt, ease, insteadFor } from '../lib/worry';
 import { confirmDue, rangeFor, rangesOf, suggestRange, withRange } from '../lib/scores';
 import { ScoreSheet } from '../screens/ScoreSheet';
+import { shortName } from '../lib/names';
 import { setExamStage } from '../lib/progress';
 import { keepBoth, toggleScheme } from '../lib/follow';
 import { Saved } from '../screens/Saved';
@@ -315,7 +316,15 @@ describe('Home opens like a college page', () => {
   it('shows the advice, then the scholarship, then one step, and none of it once they turned it off', () => {
     if (!collegeById.has(138)) return;
     as({}, { shortlist: [138] }); const h = screen(createElement(Home));
-    expect(h.indexOf('gd-home')).toBeGreaterThan(0); expect(h.indexOf('aidc')).toBeGreaterThan(h.indexOf('gd-home')); expect(h).toContain('Scholarships for you at DTU'); expect(h).not.toContain('No score needed yet');
+    expect(h.indexOf('gd-home')).toBeGreaterThan(0); expect(h.indexOf('aidc')).toBeGreaterThan(h.indexOf('gd-home')); expect(h).toMatch(/DTU's own scholarship|A scholarship for many colleges|Scholarships at DTU/); expect(h).not.toContain('No score needed yet');
     setAffinityOff(true); expect(screen(createElement(Home))).not.toContain('gd-home');
+  });
+  it('ties the scholarship to a college the advice names, and says when it is for many', () => {
+    for (const p of [{}, { scores: { 'JEE Main': { status: 'taken' as const, rank: 9000 } } }, { scores: { 'JEE Main': { status: 'taken' as const, rank: 60000 } }, branches: ['Computer Science'], homeState: 'Karnataka' }, { likes: ['fee:low'] }, { stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' as const } } }]) {
+      as(p); const g = homeGuide(ctx()); expect(g.aidAt).toBeDefined();
+      for (const c of g.aidAt!) expect(`${g.verdict!.head} ${g.verdict!.line}`).toContain(shortName(c));
+    }
+    const own = data.scholarships.find((s) => s.level === 'college' && s.college_ids?.length === 1)!, wide = data.scholarships.find((s) => s.level === 'central')!;
+    expect(tieOf(own, 'DTU').head).toBe("DTU's own scholarship"); expect(tieOf(wide, 'DTU')).toMatchObject({ kind: 'many', head: 'A scholarship for many colleges' }); expect(tieOf(wide, 'DTU').line).toMatch(/other colleges it covers/);
   });
 });

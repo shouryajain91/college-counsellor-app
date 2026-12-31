@@ -3,7 +3,7 @@
 // college/scholarship in their preference/shortlist"). Every amount comes from lib/aid.ts, and is promised only as far as its
 // odds allow: what the fee falls to when the rules are met, what they can apply for, or what one answer of theirs would settle.
 import { costAfterAid, oddsOf, rupees, type AidLine } from './aid';
-import { roundOf } from './scholarships';
+import { isTrust, roundOf } from './scholarships';
 import { joinYear } from './season';
 import type { College, Profile, Scholarship } from './types';
 
@@ -46,4 +46,16 @@ export function aidLead(c: College, p: Profile, today = new Date()): AidLead | n
   if (may) return { s: may.s, n, ask: true, big: amount(may), what: 'is a scholarship you may get here', why: `Tell me ${andWords(waits(may)!.map((q) => ASK[q]))}, and I can check it for you.` };
   const ask = p.incomeInr == null || p.class12Pct == null;
   return { s: null, n, ask, big: n === 1 ? 'One scholarship' : `${n} scholarships`, what: 'may suit you here', why: ask ? 'Tell me your family income and class 12 marks, and I can narrow them down.' : 'Each one shows which of its rules you already meet.' };
+}
+
+/** Whose money it is, so a scholarship is never taken for the college's own when it isn't, or the other way round (Shourya, 31
+ *  Dec 2026: it is "closely tied to college or its a generic one , in which case it should be communicated that ways"). */
+export function tieOf(s: Scholarship | null, name: string): { kind: 'own' | 'group' | 'many' | 'none'; head: string; line: string } {
+  const at = name === 'this college' ? 'This college' : name;
+  if (!s) return { kind: 'none', head: `Scholarships at ${name}`, line: '' };
+  // One rule for every IIT, and one for every NIT, though each college's page lists it as its own.
+  const group = s.level === 'college' ? /^(IIT|NIT) tuition/.exec(s.name)?.[1] : undefined;
+  if (group) return { kind: 'group', head: `Scholarship for ${group} students`, line: `It works at any ${group}, ${name} included.` };
+  if (s.level === 'college') return { kind: 'own', head: `${at}'s own scholarship`, line: `${at} gives it to its own students.` };
+  return { kind: 'many', head: 'A scholarship for many colleges', line: `${isTrust(s) ? 'A company or trust' : 'The government'} gives it, so you can also use it at other colleges it covers.` };
 }
