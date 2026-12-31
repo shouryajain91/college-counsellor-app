@@ -305,7 +305,7 @@ function Way({ way, said, onExam }: { way: EasiestWay; said: boolean; onExam: (e
   return (
     <div className="gd-way">
       {!said && <p><b>{way.head}.</b> {way.why}</p>}
-      <div>{all.map((d) => <button key={d.exam} className={`gd-door${way.sure && d === way.best ? ' best' : ''}`} onClick={() => onExam(d.exam)}>{way.sure && d === way.best && <Sparkles size={13} />}{d.mine && !(way.sure && d === way.best) && <Check size={13} strokeWidth={3} />}<b>{d.exam}</b><small>{way.sure && d === way.best ? 'easiest for you' : d.late ? 'for seats left over' : d.mine ? 'on your list' : 'also works'}</small></button>)}</div>
+      <div>{all.map((d) => <button key={d.exam} className={`gd-door${way.sure && d === way.best ? ' easy' : ''}`} onClick={() => onExam(d.exam)}>{way.sure && d === way.best && <Sparkles size={13} />}{d.mine && !(way.sure && d === way.best) && <Check size={13} strokeWidth={3} />}<b>{d.exam}</b><small>{way.sure && d === way.best ? 'easiest for you' : d.late ? 'for seats left over' : d.mine ? 'on your list' : 'also works'}</small></button>)}</div>
     </div>
   );
 }
