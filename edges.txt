@@ -1,0 +1,7 @@
+EDGE aarav: National Institute of Technology Rourkela [Computer Science and Engineering (4 Years, Bachelor of Technology), JoSAA (NIT/IIIT/GFTI) 2026] 9635 v 4266
+EDGE divya: National Institute of Technology Tiruchirappalli [Computer Science and Engineering (4 Years, Bachelor of Technology), JoSAA (NIT/IIIT/GFTI) 2026] 5732 v 1373 girls
+EDGE neel: Delhi Technological University [Computer Science and Engineering, JAC Delhi 2026] 14806 v 7060 || Netaji Subhas University of Technology (NSUT) [CSE, JAC Delhi 2026] 15825 v 7573 || Indraprastha Institute of Information Technology [CSE, JAC Delhi 2026] 27754 v 15816
+EDGE meera: none
+EDGE isha: Visvesvaraya National Institute of Technology, Nagpur [Computer Science and Engineering (4 Years, Bachelor of Technology), JoSAA (NIT/IIIT/GFTI) 2026] 14376 v 7419 girls
+EDGE ravi: none
+recorded 119 answers, 1910 colleges, 8992 courses, 2428 girls' rows
