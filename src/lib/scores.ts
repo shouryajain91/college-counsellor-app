@@ -110,6 +110,18 @@ export function confirmDue(exam: string, s: ExamScore | undefined, today = today
   const day = examByName.get(exam)?.examDate;
   return !!day && day < today && hasNumber(s) && s!.status !== 'taken' && !resultOut(exam, s, today) && (s!.bandAt ?? '') <= day;
 }
+/** "you have 9,000" for a result, "you expect rank 160 to 800" for a range, so a guess is never said as a fact. */
+export const mineWords = (exam: string, p: Profile, mine: number): string => {
+  const s = p.scores[exam], r = rangeOf(exam, s?.band), n = mine.toLocaleString('en-IN');
+  return r ? `you expect ${r.words}` : isExpected(s) ? `you expect ${n}` : `you have ${n}`;
+};
+/** The best number of the range they gave, in the unit a cutoff uses, or null without a range. */
+export function bestEnd(exam: string, p: Profile, unit: string): number | null {
+  const s = p.scores[exam], list = rangesOf(exam), i = list.findIndex((x) => x.a === s?.band);
+  if (i < 0) return null;
+  const e = i ? list[i - 1].edge! : null, pct = list[0].value.percentile != null;
+  return unit === 'rank' ? (e == null ? 1 : pct ? rankFromPercentile(e) : e) : e ?? (pct ? 100 : examInput(exam)?.max ?? 200);
+}
 /** Where I would start, and why: another exam they have a number in, their class 12 marks, else the middle one. */
 export function suggestRange(exam: string, p: Profile): { a: string; why: string } | null {
   const list = rangesOf(exam);

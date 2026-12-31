@@ -149,7 +149,7 @@ function dressUp(q: Question, p: Profile): Question {
   // an exam that opens few of those, how many of the colleges that take it.
   if (q.topic === 'score' && q.exam) {
     const top = streamPool(stream).filter((c) => nirfSortKey(c.id, stream) <= 100), reach = (l: College[]) => choices.map((x) => inReach(withAnswer(p, q, [x.a]), l).length), best = reach(top);
-    if (best.filter((x) => x > 0).length > 2) choices = choices.map((x, i) => ({ ...x, sub: `${best[i]} of the top 100` }));
+    if (Math.max(...best) >= 5 && new Set(best).size > 2) choices = choices.map((x, i) => ({ ...x, sub: `${best[i]} of the top 100` }));
     else { const takes = streamPool(stream).filter((c) => examsForCollege(c.id).includes(q.exam!)), all = reach(takes); if (Math.max(...all) > 0) choices = choices.map((x, i) => (all[i] ? { ...x, n: all[i] } : x)); }
   }
   // Branch lists load college by college; a half-loaded count would mislead.

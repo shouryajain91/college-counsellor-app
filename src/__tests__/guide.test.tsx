@@ -218,7 +218,7 @@ describe('scholarships lead the college page', () => {
   it('keeps the college and the scholarship with one tap, on My list, and lets them go again', () => {
     as({ incomeInr: 300000, class12Pct: 90 });
     const c = data.colleges.find((x) => aidLead(x, getState().profile!)?.s)!, a = aidLead(c, getState().profile!)!, card = () => screen(<AidCard a={a} c={c} name="it" onAll={() => {}} />);
-    expect(card()).toContain('Save it with it');
+    expect(card()).toMatch(/Save it with it|Save both/);
     keepBoth(c.id, a.s);
     expect(getState().shortlist).toContain(c.id);
     expect(getState().profile!.schemes).toEqual([a.s!.id]);
@@ -268,6 +268,11 @@ describe('a score before its result', () => {
       expect(exact.title).toBe('Add your JEE Main result'); expect(exact.why).toMatch(/exact number.*You expected 85 to 95 percentile/); expect(exact.act.t).toBe('score');
       expect(screen(<ScoreSheet open only={['JEE Main']} onClose={() => {}} />)).not.toContain('class="sr"');
     } finally { Object.assign(e, was); }
+  });
+  it('is never said back as a result, and leaves the top of the range open', () => {
+    as({ scores: { 'JEE Main': withRange('JEE Main', undefined, '3', '2026-12-30') } });
+    for (const c of data.colleges.slice(0, 150)) { const g = collegeGuide(c, ctx()), t = JSON.stringify([g.verdict, g.recs]); expect(t).not.toMatch(/you have \d/); }
+    expect(collegeGuide(dtu() ?? data.colleges[0], ctx()).verdict!.head).not.toMatch(/out of reach/);
   });
   it('keeps a number they typed when they say it still holds', () => {
     expect(withRange('JEE Main', { status: 'upcoming', percentile: 96.4 }, '2', '2027-01-30')).toEqual({ status: 'upcoming', percentile: 96.4, bandAt: '2027-01-30' });

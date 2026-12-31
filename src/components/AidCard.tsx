@@ -22,7 +22,7 @@ export function AidCard({ a, c, name, onAll }: { a: AidLead; c: College; /** Sho
       {both && <p className="aidc-kept" role="status"><Check size={15} strokeWidth={3} /> {a.s ? 'Both are on your list.' : `${name === 'this college' ? 'This college' : name} is on your list.`}{told ? ' I will tell you when dates come.' : ''}</p>}
       <div className="aidc-acts">
         {both ? <button className="btn btn-sm" onClick={() => nav.push({ name: 'shortlist' })}>See my list</button>
-          : <button className="btn btn-sm" onClick={() => keepBoth(c.id, a.s)}><Heart size={16} /> {!a.s ? `Save ${name}` : listed ? 'Save this scholarship' : kept ? `Save ${name} too` : `Save it with ${name}`}</button>}
+          : <button className="btn btn-sm" onClick={() => keepBoth(c.id, a.s)}><Heart size={16} /> {!a.s ? `Save ${name}` : listed ? 'Save this scholarship' : kept ? `Save ${name} too` : name.length <= 6 ? `Save it with ${name}` : 'Save both'}</button>}
         {a.ask ? <button className="aidc-link" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so I can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Check if I qualify</button>
           : <button className="aidc-link" onClick={onAll}>{a.n > 1 ? `See all ${a.n}` : 'See its rules'}</button>}
       </div>

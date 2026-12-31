@@ -114,9 +114,9 @@ describe('what an answer changes', () => {
   it('turns a rough place in the exam into chances, marked as a rough guess', () => {
     put();
     const text = answerQuestion({ topic: 'score', exam: 'JEE Main', lead: '', ask: '', choices: [] }, '3');
-    expect(getState().profile!.scores['JEE Main']).toMatchObject({ status: 'upcoming', band: '3', percentile: 98 });
+    expect(getState().profile!.scores['JEE Main']).toMatchObject({ status: 'upcoming', band: '3', percentile: 90 });
     expect(text).toMatch(/colleges look within your reach/);
-    expect(u().score.line).toBe('You expect to be in the top 3% in JEE Main');
+    expect(u().score.line).toBe('You expect 85 to 95 percentile in JEE Main');
   });
   it('shows a costlier college only after a yes', () => {
     put({ budgetLakh: 5, likes: ['run:private'] }); remember();

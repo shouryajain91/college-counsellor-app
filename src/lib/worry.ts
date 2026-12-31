@@ -17,7 +17,7 @@ import { fmtNum, todayISO } from './format';
 import { collegeFacts, officialSite } from './info';
 import type { Choice, Understanding } from './know';
 import { examTimeline } from './notify';
-import { resultOut } from './scores';
+import { mineWords, resultOut } from './scores';
 import { shortName } from './names';
 import { nearbyStates } from './nearby';
 import { nirfOf, nirfSortKey } from './nirf';
@@ -110,7 +110,7 @@ export function ease(k: WorryKind, p: Profile, c: College, x: EaseWith): Eased {
   if (k === 'in') {
     const pred = predictCollege(p, c.id);
     if (pred) { const ok = chanceOk(pred); return { ok, head: ok ? 'Your chances look good here' : pred.chance === 'Reach' ? 'It is a stretch, but not out of reach' : 'It will be hard on last year\'s cutoffs', next: ['apply:', 'form:', 'save:'], lines: [
-      `A typical seat went at ${fmtNum(pred.closing)} last year, and you have ${fmtNum(pred.mine)}.`, x.easy ?? '', ok ? '' : 'Keep it on your list, with two colleges beside it that you are surer of.'].filter(Boolean) }; }
+      `A typical seat went at ${fmtNum(pred.closing)} last year, and ${mineWords(pred.exam, p, pred.mine)}.`, x.easy ?? '', ok ? '' : 'Keep it on your list, with two colleges beside it that you are surer of.'].filter(Boolean) }; }
     return { ok: true, head: 'It is too early to rule it out', next: ['score:', 'how:', 'add:'], lines: [x.aim || x.enter || 'It publishes no cutoff, so there is no reliable number to go by.', x.easy ?? '', 'Tell me roughly where you see yourself, and I can say how close you are.'].filter(Boolean) };
   }
   if (k === 'branch') {
@@ -121,7 +121,7 @@ export function ease(k: WorryKind, p: Profile, c: College, x: EaseWith): Eased {
     const inside = rungs.filter((y) => passes(pred.unit, pred.mine, y.v)), own = row ? ownChances(row, p, pred.mine)[0] : null, sure = own && (own.chance === 'Safe' || own.chance === 'Good');
     return { ok: own ? !!sure : inside.length > 0, next: ['apply:', 'form:', 'save:'],
       head: own ? (sure ? `Your chances for ${own.name} look good here` : `${own.name} is hard to get here`) : inside.length === rungs.length ? `All its ${many} are in your reach` : inside.length ? `${inside.length} of its ${rungs.length} ${many} are in your reach` : `None of its ${many} is in reach on last year's cutoffs`,
-      lines: [own ? `${own.name} closed at ${at(own.v)}, and you have ${fmtNum(pred.mine)}.` : spread, !sure && inside.length ? `The most wanted one inside your number is ${inside[0].name}, which closed at ${at(inside[0].v)}.` : '', sure ? '' : `If this ${word} matters more to you than the college, I can look for it elsewhere.`].filter(Boolean) };
+      lines: [own ? `${own.name} closed at ${at(own.v)}, and ${mineWords(pred.exam, p, pred.mine)}.` : spread, !sure && inside.length ? `The most wanted one inside your number is ${inside[0].name}, which closed at ${at(inside[0].v)}.` : '', sure ? '' : `If this ${word} matters more to you than the college, I can look for it elsewhere.`].filter(Boolean) };
   }
   if (k === 'prep') {
     const w = hardExam(p, c), exam = w?.exam ?? easiestWay(p, c.id)?.best.exam;

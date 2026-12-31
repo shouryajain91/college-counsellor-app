@@ -12,6 +12,7 @@ import { ownChances, ownCourseName, passes, pickRungs, rungsOf, trySpec, type Ru
 import type { CollegeFacts } from '../lib/info';
 import type { Prediction } from '../lib/predict';
 import { scoreForRoute } from '../lib/predict';
+import { bestEnd, mineWords, rangeOf } from '../lib/scores';
 import { openExternal } from '../lib/sources';
 import type { Standing } from '../lib/standing';
 import type { Stream } from '../lib/streams';
@@ -67,7 +68,8 @@ export function GetIn({ row, pred, p, word, chanceCourse, loading, onAll, onScor
   const unit = routeByName.get(row.r)?.unit ?? 'rank';
   const mine = scoreForRoute(p, row.r, row.k !== 'OPEN') ?? 0;
   const all = rungsOf(row), n = all.length, k = all.filter((r) => passes(unit, mine, r.v)).length;
-  const words = many(word), num = `${NOUN[unit]} of ${fmtNum(mine)}`;
+  const range = rangeOf(pred.exam, p.scores[pred.exam]?.band), end = range && !k ? bestEnd(pred.exam, p, unit) : null, hope = end != null && all.some((r) => passes(unit, end, r.v)); // a range is said as one, never as a result
+  const words = many(word), num = range ? `${NOUN[unit]} of about ${fmtNum(mine)}, the middle of your range,` : `${NOUN[unit]} of ${fmtNum(mine)}`;
   const on = pred.expected ? 'expected ' : '';
   const own = ownChances(row, p, mine), miss = own.filter((x) => !passes(unit, mine, x.v));
   const chips = own.length ? own : [{ name: chanceCourse ?? `A typical ${word} here`, chance: pred.chance }];
@@ -76,11 +78,11 @@ export function GetIn({ row, pred, p, word, chanceCourse, loading, onAll, onScor
       <Say>{n < 2 ? `${CHANCE_LABEL[pred.chance]} on your ${on}${NOUN[unit]}`
         : k === n ? `Yes, for all ${n} ${words}`
         : k > 0 ? `Yes, for ${k} of its ${n} ${words}`
-        : `Not on last year's cutoffs`}</Say>
-      <p className="ca-sub">{n < 2 ? (loading ? `Getting the ${words}…` : `${unit === 'rank' ? 'It closed at rank' : 'The last seat went at'} ${fmtNum(rowView(row).a)} last year. You have ${fmtNum(mine)}.`)
+        : hope ? 'Only at the top of your range' : `Not on last year's cutoffs`}</Say>
+      <p className="ca-sub">{n < 2 ? (loading ? `Getting the ${words}…` : `${unit === 'rank' ? 'It closed at rank' : 'The last seat went at'} ${fmtNum(rowView(row).a)} last year, and ${mineWords(pred.exam, p, mine)}.`)
         : k === n ? `Your ${on}${num} is inside last year's last seat in every ${word}.`
         : k > 0 ? `Your ${on}${num} is inside last year's last seat there${miss.length ? `, but not for ${miss.map((x) => x.name).join(' or ')}` : ''}.`
-        : `The easiest ${word}, ${all[n - 1].name}, went at ${fmtNum(all[n - 1].v)}. Your ${on}${NOUN[unit]} is ${fmtNum(mine)}.`}{pred.estimated ? ' These cutoffs are estimated.' : ''}</p>
+        : `The easiest ${word}, ${all[n - 1].name}, went at ${fmtNum(all[n - 1].v)}. ${range ? `You expect ${range.words}.` : `Your ${on}${NOUN[unit]} is ${fmtNum(mine)}.`}`}{pred.estimated ? ' These cutoffs are estimated.' : ''}</p>
       <div className="ca-owns"><small>Your chance is for</small>{chips.map((x) => <div key={x.name} className="ca-own"><strong>{x.name}</strong><ChanceBadge chance={x.chance} estimated={!!pred.estimated} /></div>)}</div>
       {n > 1 && <><Ladder rungs={pickRungs(all, ownCourseName(row, p) ?? chanceCourse)} unit={unit} mine={mine} /><small className="ca-fine">The dark line is your {NOUN[unit]}. {where(row)}, seats open to all.</small></>}
       {children}

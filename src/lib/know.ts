@@ -208,7 +208,7 @@ export function scoreExam(p: Profile): string | null {
 export function askRange(exam: string, p: Profile): Question {
   const sc = p.scores[exam], again = confirmDue(exam, sc), said = again ? (sc.band ?? null) : null, tip = suggestRange(exam, p), first = rangesOf(exam)[0], best = said ?? tip?.a;
   const what = first?.value.score != null ? 'score' : first?.value.percentile != null ? 'percentile' : 'rank';
-  const lead = again ? `The paper is over, so your own feel for it now says more than any guess. ${said ? `Before it you expected ${rangeOf(exam, said)?.words}.` : ''} I will ask for the exact ${what} when the result is out.`
+  const lead = again ? `The paper is over, so you can judge this better now. ${said ? `Before it you expected ${rangeOf(exam, said)?.words}.` : ''} I will ask for the exact ${what} when the result is out.`
     : `A range is enough until the result is out. ${tip ? `If you are not sure, I would start with ${rangeOf(exam, tip.a)!.words}, ${tip.why}.` : ''}`;
   return { topic: 'score', exam, again, lead: lead.replace(/  +/g, ' ').trim(), ask: again ? `How did ${exam} go? Which ${what} do you expect now?` : `What ${what} do you expect in ${exam}?`,
     choices: [...rangesOf(exam).map((x) => ({ a: x.a, label: x.label, ...(x.a === best ? { best: true, ...(said ? { tag: 'You said this before' } : {}) } : {}) })), { a: 'unsure', label: again ? 'I cannot say' : 'Too early to say' }] };

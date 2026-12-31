@@ -34,7 +34,7 @@ import { examTimeline } from './notify';
 import { applicationOf, appStatusInfo, pastForm, stageOf } from './progress';
 import { hasPrep } from './prep/bank';
 import { homeStates, predictCollege, type Prediction } from './predict';
-import { awaitingScore, confirmDue, examInput, hasNumber, rangeOf, rangesOf, resultOut } from './scores';
+import { awaitingScore, bestEnd, confirmDue, examInput, mineWords, hasNumber, rangeOf, rangesOf, resultOut } from './scores';
 import type { Signals } from './signals';
 import { examSource } from './sources';
 import { branchName } from './similar';
@@ -149,7 +149,9 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   const rungs = row ? rungsOf(row) : [], unit = pred?.unit ?? 'rank', mine = pred?.mine ?? 0, inside = rungs.filter((r) => passes(unit, mine, r.v));
   const own = row ? ownChances(row, p, mine) : [], got = row && branch ? bestInBranch(row, p, branch, mine) : null;
   // Before its courses have loaded, the summary number decides.
-  const out = !!pred && (!rungs.length ? pred.chance === 'Unlikely' && pred.anyChance === 'Unlikely' : branch ? !got : !inside.length && pred.chance !== 'Safe' && pred.chance !== 'Good');
+  // With a range, a seat its better end would have got is not out of reach yet.
+  const end = pred ? bestEnd(pred.exam, p, unit) : null, hope = end != null && !inside.length ? rungs.filter((r) => passes(unit, end, r.v)) : [];
+  const out = !hope.length && !!pred && (!rungs.length ? pred.chance === 'Unlikely' && pred.anyChance === 'Unlikely' : branch ? !got : !inside.length && pred.chance !== 'Safe' && pred.chance !== 'Good');
   const fits = betterFits(p, c, ctx.matches, { u, ...(over && !out ? { cheaper: true } : {}) }), read = pred ? null : readFit(p, c, u, ctx.trust), told = toldCount(u);
   // It publishes no cutoff: how it picks students comes from its own admission page where we have read it.
   const bare = !(cutoffsByCollege.get(id) ?? []).some((r) => !r.e), page = bare ? admissionGuide(id) : null;
@@ -218,17 +220,18 @@ function readCollege(c: College, ctx: Ctx): Guidance {
     if (sent) return { head: `You have applied to ${name}`, line: 'I will watch what comes next here. Tell me when you hear from them.' };
     const cost = over ? ` It costs about ₹${fmtNum(over)} lakh more than what suits you.` : '';
     if (pred && row && rungs.length) {
-      const you = `you have ${fmtNum(mine)}`, b = branch ? branchName(stream, branch) : '', plain = own[0], alt = fits.find((x) => x.course);
+      const you = mineWords(pred.exam, p, mine), b = branch ? branchName(stream, branch) : '', plain = own[0], alt = fits.find((x) => x.course);
       const keep = inside[0]; // the most wanted one they can get
       if (branch && got) return { head: over ? `${name} is in your reach, but above your fee range` : `${name} fits you for ${b}`, line: `${got.name} closed at ${fmtNum(got.v)} last year, and ${you}.${cost}` };
       if (branch && keep && first === 'college') return { head: `Keep ${name}, through ${keep.name}`, line: `You said the college matters more. ${keep.name} closed at ${fmtNum(keep.v)}, and ${you}.${cost}` };
       if (branch && plain && keep) return { head: alt ? `For ${b}, look at ${shortName(alt.c)} first` : `${b} is out of reach here, other ${word === 'branch' ? 'branches' : 'courses'} are not`, line: `${plain.name} closed at ${fmtNum(plain.v)} here, and ${you}. Keep ${name} if ${keep.name} is fine with you.${cost}` };
+      if (hope.length) return { head: `${name} is possible at the top of your range`, line: `Its easiest ${word}, ${rungs[rungs.length - 1].name}, closed at ${fmtNum(rungs[rungs.length - 1].v)}, and ${you}.${cost}` };
       if (!inside.length) return { head: `${name} is out of reach on last year's cutoffs`, line: `Its easiest ${word}, ${rungs[rungs.length - 1].name}, closed at ${fmtNum(rungs[rungs.length - 1].v)}, and ${you}.${fits.length ? ` I'd put my energy into ${andList(fits.slice(0, 2).map((x) => shortName(x.c)))}.` : ''}` };
-      return { head: `${name} is in your reach`, line: `Your number is inside last year's cutoff for ${inside.length === rungs.length ? `all ${rungs.length}` : `${inside.length} of its ${rungs.length}`} ${word === 'branch' ? 'branches' : 'courses'}.${cost}` };
+      return { head: `${name} is in your reach`, line: `${rangeOf(pred.exam, p.scores[pred.exam]?.band) ? 'The middle of your range' : 'Your number'} is inside last year's cutoff for ${inside.length === rungs.length ? `all ${rungs.length}` : `${inside.length} of its ${rungs.length}`} ${word === 'branch' ? 'branches' : 'courses'}.${cost}` };
     }
     if (pred) return pred.chance === 'Unlikely' && pred.anyChance === 'Unlikely'
-      ? { head: `${name} is out of reach on last year's cutoffs`, line: `Its last seat went at ${fmtNum(pred.anyClosing)}, and you have ${fmtNum(mine)}.${fits.length ? ` I'd put my energy into ${andList(fits.slice(0, 2).map((x) => shortName(x.c)))}.` : ''}` }
-      : { head: pred.chance === 'Safe' || pred.chance === 'Good' ? `${name} is in your reach` : `${name} is a stretch, but keep it in mind`, line: `A typical seat went at ${fmtNum(pred.closing)} last year, and you have ${fmtNum(mine)}.${cost}` };
+      ? { head: `${name} is out of reach on last year's cutoffs`, line: `Its last seat went at ${fmtNum(pred.anyClosing)}, and ${mineWords(pred.exam, p, mine)}.${fits.length ? ` I'd put my energy into ${andList(fits.slice(0, 2).map((x) => shortName(x.c)))}.` : ''}` }
+      : { head: pred.chance === 'Safe' || pred.chance === 'Good' ? `${name} is in your reach` : `${name} is a stretch, but keep it in mind`, line: `A typical seat went at ${fmtNum(pred.closing)} last year, and ${mineWords(pred.exam, p, mine)}.${cost}` };
     // No number to go by, or none published: what they told us decides, then the college's own strong points.
     const { good, off, facts } = read!, cap = (t: string) => t[0].toUpperCase() + t.slice(1), aim = aimLine(), enter = way && !page ? [way.others.length || !way.best.mine ? `${way.head}.` : '', way.why, aim || easyEnd()].filter(Boolean).join(' ') : howIn();
     if (off.length) return { head: good.length ? `${name} suits you, except on ${off[0].word}` : `${name} may not suit you`, line: [`${cap(off[0].say)}${good.length ? `, but ${andList(good.slice(0, 2))}` : ''}.`, enter].filter(Boolean).join(' ') };
