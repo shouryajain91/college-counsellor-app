@@ -39,7 +39,7 @@ export const Face = () => <span className="cn-face" aria-hidden><GraduationCap s
 /** The options, each with how many colleges fall in it and the counsellor's own suggestion marked. With multi, several can be
  *  picked: a line under them says what the picks leave, and Done saves them. */
 export function Choices({ list, multi, live, now, onPick }: { list: Choice[]; multi?: boolean; /** The one that holds today, where a pick can be changed in place. */ now?: string; live?: (a: string[]) => string; onPick: (a: string[]) => void }) {
-  const [on, setOn] = useState<string[]>([]), counted = list.some((x) => x.n != null || x.sub);
+  const [on, setOn] = useState<string[]>([]), counted = list.some((x) => x.n != null || x.sub || x.best);
   const tap = (a: string) => (!multi || a === 'unsure' ? onPick([a]) : setOn(on.includes(a) ? on.filter((x) => x !== a) : [...on, a]));
   return (
     <div className="cn-pick">
