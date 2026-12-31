@@ -125,8 +125,10 @@ export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categ
   /** Where the student is with the exam before its result (lib/progress.ts): planning to apply, registered (form filled),
    *  or appeared (written, result awaited). Unset until they say. The result itself is status 'taken'. */
   stage?: ExamStage;
-  /** The number is worked out from a broad range they picked ("3": the top 3%), so it is only a rough guide. */
+  /** The number is the middle of a broad range they picked before the result (scores.ts rangesOf), so it is only a rough guide. */
   band?: string;
+  /** The day they picked it, or last said it still holds (ISO date). It is asked once more after the paper. */
+  bandAt?: string;
   /** When the student last set the stage (ISO date). */
   stageAt?: string }
 export type ExamStage = 'planning' | 'registered' | 'appeared';
@@ -197,6 +199,8 @@ export interface Profile {
   goals?: string[];
   /** Preferences the student added themselves (lib/prefs.ts): state:Karnataka, kind:NIT, run:govt, fee:low, jobs:high. */
   likes?: string[];
+  /** Scholarships kept on their list (ids), beside the colleges they shortlisted. */
+  schemes?: number[];
   /** Broad answers to the counsellor's questions (lib/know.ts), newest last. */
   heard?: Heard[];
   /** The filters they picked on Explore, the latest of each kind. */
@@ -231,7 +235,7 @@ export interface Profile {
 /** budget: a broad fee range. cost: fees like this college's (x lakh) are fine, a little high or too high. over: show costlier
  *  ones too. place: how far from home. more: more colleges in the state s. school: class 11-12 school in the home state. */
 /** first: which matters more to them, the branch or the college. */
-export interface Heard { t: 'budget' | 'cost' | 'over' | 'place' | 'more' | 'school' | 'first'; a: string; x?: number; s?: string; at: string }
+export interface Heard { t: 'budget' | 'cost' | 'over' | 'place' | 'more' | 'school' | 'first' | 'worry'; a: string; x?: number; s?: string; at: string }
 export interface PickedFilters { state?: { v: string; at: string }; kind?: { v: string; at: string }; sort?: { v: string; at: string } }
 export type Knows = Partial<Record<'budget' | 'place' | 'goal' | 'kind' | 'branch' | 'score', { conf: number; line: string }>> & { feesOk?: number; feesStretch?: number; scope?: 'home' | 'near' | 'any' };
 

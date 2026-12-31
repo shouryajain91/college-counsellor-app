@@ -116,7 +116,9 @@ function traitsOf(c: College, m: Marks): Record<string, string | null> {
 }
 /** The fee the cheapest third stay under, and the pay the best quarter reach, in this stream. */
 export const streamMarks = (stream: Stream) => marks(stream, streamPool(stream));
-export const affinityTraits = (c: College, p: Profile) => traitsOf(c, marks(streamOf(p), streamPool(streamOf(p))));
+/** The traits of many colleges for one student: the stream is measured once, not again for every college. */
+export const traitsFor = (p: Profile) => { const m = streamMarks(streamOf(p)); return (c: College) => traitsOf(c, m); };
+export const affinityTraits = (c: College, p: Profile) => traitsFor(p)(c);
 const dimOf = (k: string) => k.split(':')[0];
 
 /** The colleges the app was showing first anyway, which a student's taps have to stand out from. */

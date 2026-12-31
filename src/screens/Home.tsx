@@ -29,13 +29,12 @@ import { shortName } from '../lib/names';
 import { homeTasks, type HomeTask } from '../lib/hometasks';
 import type { ReactNode } from 'react';
 import { ProgressCheck } from '../components/ProgressCheck';
-import { YourEdge } from '../components/YourEdge';
-import { edgesFor } from '../lib/edge';
 import { SharpenCard } from '../components/SharpenCard';
 import { Guide } from '../components/Guide';
 import { laterAsk } from '../lib/start';
 import { progressChecks } from '../lib/progress';
 import { hello } from '../lib/start';
+import { edgesFor } from '../lib/edge';
 
 export function Home() {
   const nav = useNav();
@@ -52,8 +51,9 @@ export function Home() {
   // One question on the page at a time: a form or result check goes before the counsellor's.
   const quiet = progressChecks(s, new Map(), todayISO()).length > 0;
   const off = useSignals().off, start = useMemo(() => !off && starterFor(p).length > 0, [p, off]);
-  // The college on the edge card isn't shown a second time in the first list.
-  const edgeId = edgesFor(p)[0]?.c.id, edged = useMemo(() => (edgeId == null ? undefined : new Set([edgeId])), [edgeId]);
+  const later = laterAsk(s, 'home');
+  // The college the advice leads with isn't shown a second time in the first list.
+  const edgeId = off ? undefined : edgesFor(p)[0]?.c.id, edged = useMemo(() => (edgeId == null ? undefined : new Set([edgeId])), [edgeId]);
   const pool = streamPool(streamOf(p)).sort((a, b) => nirfSortKey(a.id, streamOf(p)) - nirfSortKey(b.id, streamOf(p)));
   const next = nextResult(p);
   const predictorOn = canUse(s, 'predictor');
@@ -92,7 +92,12 @@ export function Home() {
       <div className="page calm">
         {planStatus(s).tier !== 'open' && <PlanBanner />}
 
-        {top.length > 0 ? (
+        <ProgressCheck />
+        {/* Advice first, then the money, then one thing to answer: a form or result question goes before the counsellor's. */}
+        {!off && <Guide on={{ home: true }} quiet={quiet || !!later} onScore={() => setScoreOpen(true)} />}
+        {!quiet && (off || later) && <SharpenCard place="home" />}
+
+        {off && (top.length > 0 ? (
           <div className="hero-stat" role="button" tabIndex={0} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>
             <div>
               <small>Colleges that match you</small>
@@ -110,17 +115,13 @@ export function Home() {
             <ArrowRight size={22} />
           </button>
         ) : (
-          <YourEdge p={p} fallback={<button className="hero-stat" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>
+          <button className="hero-stat" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>
             {next
               ? <div><small>{next.exam} results around {fmtShort(next.date)}</small><strong className="sm">No score needed yet</strong><span>Explore colleges now. We'll ask for your rank once results are out.</span></div>
               : <div><small>Explore while you wait</small><strong className="sm">No score needed yet</strong><span>We'll ask for your rank once results are out.</span></div>}
             <ArrowRight size={22} />
-          </button>} />
-        )}
-
-        <ProgressCheck />
-        {/* One thing to answer at a time: a form or result question first, then the counsellor's next step. */}
-        {quiet ? null : off || laterAsk(s, 'home') ? <SharpenCard place="home" /> : <Guide on={{ home: true }} onScore={() => setScoreOpen(true)} />}
+          </button>
+        ))}
 
         {top.length === 0 && (lean.picks.length ? <LeanRow lean={lean} calm /> : <StarterRow calm skip={edged} />)}
         {top.length === 0 && !lean.picks.length && !start && pool.length > 0 && (
@@ -152,7 +153,7 @@ export function Home() {
             {upcoming.map((i) => (
               <div className="tl-row" key={i.key}>
                 <div className="tl-date"><strong>{fmtShort(i.date)}</strong><small>{relDays(i.date)}</small></div>
-                <div className="tl-body"><span>{i.title}</span><small className="muted">{EVENT_KIND[i.kind] ?? i.kind}{sureTag(i.conf)}</small><SourceLink url={i.source} /></div>
+                <div className="tl-body"><span>{i.title}</span><small className="muted">{EVENT_KIND[i.kind] ?? 'Notice'}{sureTag(i.conf)}</small><SourceLink url={i.source} /></div>
               </div>
             ))}
             {!following && <button className="link small" onClick={() => nav.push({ name: 'exam', exam: firstExam })}><CalendarDays size={14} /> Get reminders for {firstExam}</button>}

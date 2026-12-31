@@ -1,10 +1,10 @@
-// "Your edge" on Home for a student with no score (lib/edge.ts, components/YourEdge.tsx).
+// "Your edge" leads Home for a student with no score (lib/edge.ts, components/YourEdge.tsx).
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext, type Nav } from '../components/ui';
-import { YourEdge } from '../components/YourEdge';
+import { Home } from '../screens/Home';
 import { data, reindex } from '../lib/data';
-import { earlyClose, edgesFor } from '../lib/edge';
+import { earlyClose, edgeOf, edgesFor } from '../lib/edge';
 import { homeGuide } from '../lib/guide';
 import { affinityNow } from '../lib/affinityNow';
 import { understand } from '../lib/know';
@@ -15,14 +15,16 @@ import { shortName } from '../lib/names';
 import type { Course, Profile } from '../lib/types';
 
 const nav: Nav = { push: () => {}, back: () => {}, tab: () => {}, toast: () => {} };
-const card = (p: Profile) => renderToString(<NavContext.Provider value={nav}><YourEdge p={p} fallback={<b>as before</b>} /></NavContext.Provider>).replace(/<!-- -->/g, '');
+const as = (p: Profile, more: object = {}) => setState((x) => ({ ...x, profile: p, shortlist: [], follows: { exams: [], colleges: [] }, ...more }));
+const home = () => renderToString(<NavContext.Provider value={nav}><Home /></NavContext.Provider>).replace(/<!-- -->/g, '').replace(/&#x27;/g, "'");
+const guide = (today = '2026-12-31') => { const s = getState(), a = affinityNow(); return homeGuide({ s, u: understand(s, a.leanings), sig: getSignals(), matches: a.matches, picks: a.picks.map((x) => x.c), today }); };
 const P: Profile = { name: 'Asha', stream: 'Engineering', classLevel: '12', homeState: 'Odisha', category: 'OPEN', gender: 'male', scores: { 'JEE Main': { status: 'upcoming' } }, branches: ['Computer Science'] };
 const NIT = 'JoSAA (NIT/IIIT/GFTI)', CSE = 'Computer Science and Engineering (4 Years, Bachelor of Technology)', CIVIL = 'Civil Engineering (4 Years, Bachelor of Technology)';
 const odisha = () => data.colleges.find((c) => c.state === 'Odisha' && data.cutoffs.some((r) => r.c === c.id && r.r === NIT && r.q === 'H'))!;
 const saved = { courses: data.courses, girls: data.girls };
 const put = (courses: Course[], girls: Course[] = []) => { data.courses = courses; data.girls = girls; reindex(); };
 const row = (q: 'H' | 'O', n: string, v: number): Course => ({ c: odisha().id, r: NIT, k: 'OPEN', q, n, v });
-afterEach(() => { data.courses = saved.courses; data.girls = saved.girls; reindex(); });
+afterEach(() => { data.courses = saved.courses; data.girls = saved.girls; reindex(); resetState(); });
 
 describe('your edge', () => {
   it('finds a college in the student\'s own state where the last seat goes later to them, and differs by state', () => {
@@ -52,29 +54,35 @@ describe('your edge', () => {
     expect(edgesFor({ ...P, notTaking: ['JEE Main'] })).toEqual([]);
     expect(edgesFor({ ...P, domicile: { school: { c11_12: 'Rajasthan' } } }).filter((e) => e.route === NIT)).toEqual([]);
   });
-  it('says it in plain words, and the counsellor does not name the same college below it', () => {
-    put([row('H', CSE, 9635), row('O', CSE, 4266)]);
-    const top = edgesFor(P)[0], h = card(P);
-    expect(h).toContain(`${shortName(top.c)} is easier for you to get into than for most`);
-    expect(h).toContain('Students from Odisha, like you');
-    expect(h).toContain('who pass Class 12 in Odisha');
-    setState((x) => ({ ...x, profile: P, follows: { exams: [], colleges: [] } }));
-    const st = getState(), a = affinityNow(), g = homeGuide({ s: st, u: understand(st, a.leanings), sig: getSignals(), matches: a.matches, picks: [top.c, ...a.picks.map((x) => x.c)], today: '2026-12-30' });
+  it('opens Home with it, and the scholarship, the button and the first list go by the same college', () => {
+    put([row('H', CSE, 9635), row('O', CSE, 4266)]); as(P);
+    const top = edgesFor(P)[0], g = guide(), h = home();
+    expect(g.verdict!.head).toBe(`${shortName(top.c)} is easier for you to get into than for most`);
+    expect(g.aidAt!.map((c) => c.id)).toEqual([top.c.id]); expect(g.first!.id).toBe(top.c.id); expect(g.say).toBeUndefined();
     expect(g.recs.map((r) => r.id)).not.toContain(`see:${top.c.id}`);
-    resetState();
+    expect(h).toContain('Students from Odisha, like you'); expect(h).toContain('who pass Class 12 in Odisha'); expect(h).toContain(`See ${shortName(top.c)}`);
+    expect(h.match(/like you/g)).toHaveLength(1);
+  });
+  it('gives way to a college they saved, and shows the edge there when there is one', () => {
+    const top = edgesFor(P)[0], far = data.colleges.find((c) => c.state === 'Kerala' && /National Institute of Technology/.test(c.name))!;
+    as(P, { shortlist: [top.c.id] }); expect(guide().verdict!.head).toBe(`I would start with ${shortName(top.c)}`); expect(guide().edge).toMatchObject({ own: false });
+    as(P, { shortlist: [far.id] }); expect(guide().edge).toBeUndefined(); expect(edgeOf(far, P)).toBeNull();
   });
 });
 
-describe('when there is no edge', () => {
+describe('a form that closes before the first result', () => {
   const old = data.exams, main = () => data.exams.find((e) => e.name === 'JEE Main')!;
-  afterEach(() => { data.exams = old; reindex(); });
+  afterEach(() => { data.exams = old; reindex(); resetState(); });
   const dates = (conf = 'exact') => { data.exams = old.map((e) => (e.name === 'JEE Main' ? { ...main(), conf, dateConfs: undefined, apply: [['2026-10-24', '2026-11-26'], ['2027-01-05', '2027-02-03']], examDate: '2027-01-20', resultDate: '2027-02-12' } : e)); reindex(); };
-  const none: Profile = { ...P, homeState: 'Ladakh' };
-  it('warns about a form that closes before the first result, never on an estimated date', () => {
-    dates(); expect(earlyClose(none, '2026-12-31')).toMatchObject({ exam: 'JEE Main', close: '2027-02-03', result: '2027-02-12' });
-    expect(earlyClose({ ...none, scores: { 'JEE Main': { status: 'taken', rank: 5 } } }, '2026-12-31')).toBeNull();
-    expect(earlyClose(none, '2027-02-04')).toBeNull();
-    dates('estimated'); expect(earlyClose(none, '2026-12-31')).toBeNull();
+  it('is found only while it can still be filled, and never on an estimated date', () => {
+    dates(); expect(earlyClose(P, 'JEE Main', '2026-12-31')).toMatchObject({ close: '2027-02-03', result: '2027-02-12' });
+    expect(earlyClose({ ...P, scores: { 'JEE Main': { status: 'taken', rank: 5 } } }, 'JEE Main', '2026-12-31')).toBeNull();
+    expect(earlyClose(P, 'JEE Main', '2027-02-04')).toBeNull();
+    dates('estimated'); expect(earlyClose(P, 'JEE Main', '2026-12-31')).toBeNull();
   });
-  it('keeps Home as it was when there is nothing to say', () => { expect(card({ ...none, stream: 'Law', scores: {} })).toContain('as before'); });
+  it('is one of the next steps on Home before the form opens, and part of the form step after', () => {
+    dates(); as(P);
+    expect(guide('2026-12-31').recs.find((r) => r.id === 'early:JEE Main')!.why).toMatch(/closes on 3 Feb 2027.*comes on 12 Feb 2027/);
+    const open = guide('2027-01-06').recs; expect(open.some((r) => r.id === 'early:JEE Main')).toBe(false); expect(open.find((r) => r.id === 'form:JEE Main')!.why).toMatch(/would not wait for it/);
+  });
 });

@@ -7,9 +7,13 @@ import { PrefPicker } from '../components/Prefs';
 import { Card, Empty, Section, TopBar, useNav } from '../components/ui';
 import { shortTitle } from '../lib/affinity';
 import { answerQuestion } from '../lib/answer';
+import { collegeById } from '../lib/data';
+import { dressed, liveLine } from '../lib/options';
+import { shortName } from '../lib/names';
+import { worriesOf, worryAt } from '../lib/worry';
 import { FAIR, forgetTopic, questionOn, sureWord, SURE, type Topic } from '../lib/know';
 import { forgetChats, meAfterAll, notMe, setAffinityOff } from '../lib/signals';
-import { useStore } from '../lib/store';
+import { setState, useStore } from '../lib/store';
 
 const ORDER: Topic[] = ['score', 'budget', 'place', 'goal', 'branch', 'kind'];
 const NAME: Record<Topic, string> = { score: 'your score', budget: 'the fees that suit you', place: 'where you want to study', goal: 'your plans after college', branch: 'the course you want', kind: 'the kind of college you like' };
@@ -24,10 +28,11 @@ export function Noticed() {
   const leanings = guesses.filter((l) => !covered(l.key));
   const [forget, setForget] = useState(false), [edit, setEdit] = useState<Topic | null>(null);
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+  const worries = worriesOf(p).filter((w) => collegeById.has(w.cid)).slice(0, 4);
   const known = ORDER.filter((t) => u[t].line), open = ORDER.filter((t) => !u[t].line && questionOn(t, s, u, lean.matches));
   const form = (t: Topic) => {
-    const q = questionOn(t, s, u, lean.matches);
-    return q && edit === t ? <Choices list={q.choices} onPick={(a) => { nav.toast(answerQuestion(q, a)); setEdit(null); }} /> : null;
+    const plain = edit === t ? questionOn(t, s, u, lean.matches) : null, q = plain && dressed(plain, p);
+    return q ? <Choices list={q.choices} multi={q.multi} live={(a) => liveLine(s, q, a)} onPick={(a) => { nav.toast(answerQuestion(q, a)); setEdit(null); }} /> : null;
   };
   return (
     <>
@@ -59,6 +64,18 @@ export function Noticed() {
               </Section>
             )}
           </>
+        )}
+        {worries.length > 0 && (
+          <Section title="Your concerns">
+            <div className="lean-list">
+              {worries.map((w) => { const c = collegeById.get(w.cid)!; return (
+                <div className="lean-item kn-item" key={`${w.kind}${w.cid}`}>
+                  <div className="lean-top"><strong>{cap(worryAt(w.kind, shortName(c)))}</strong><span className={`lean-much${w.a === 'ok' ? ' on' : ''}`}>{w.a === 'ok' ? 'Settled' : 'Still open'}</span></div>
+                  <button className="link small" onClick={() => { setState((x) => ({ ...x, profile: { ...x.profile!, heard: (x.profile!.heard ?? []).filter((h) => !(h.t === 'worry' && h.s === w.kind && h.x === w.cid)) } })); nav.toast('Okay, I have cleared that'); }}>Forget this</button>
+                </div>
+              ); })}
+            </div>
+          </Section>
         )}
         <Section title="What you like"><Card className="lean-intro"><p>Tap to add or take off. These colleges come first in your lists. Your chances stay the same.</p><PrefPicker p={p} /></Card></Section>
 

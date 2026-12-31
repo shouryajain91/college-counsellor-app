@@ -30,10 +30,15 @@ async function main() {
     process.stderr.write(`COVER ${category} ${gender} ${branch}: ${on.length} of ${states.length}: ${on.join('; ')}\n`);
   }
   globalThis.fetch = recording;
-  for (const { s, list } of rows) for (const e of list) {
-    const id = e.c.id;
+  // Every college their Home can open: their edges, and for those without one the college the advice names.
+  const [store, { homeGuide }, { affinityNow }, { understand }, { getSignals }] = await Promise.all([import('../../src/lib/store'), import('../../src/lib/guide'), import('../../src/lib/affinityNow'), import('../../src/lib/know'), import('../../src/lib/signals')]);
+  for (const { s, list } of rows) {
+    store.resetState(); store.setState((x) => ({ ...x, profile: s.profile })); const st = store.getState(), a = affinityNow();
+    const first = homeGuide({ s: st, u: understand(st, a.leanings), sig: getSignals(), matches: a.matches, picks: a.picks.map((x) => x.c) }).first;
+    for (const id of new Set([...list.map((e) => e.c.id), ...(first ? [first.id] : [])])) {
     await live.loadCollegeCourses(id, s.profile, { f: recording }); await live.loadCollegeFacts(id, { f: recording }); await live.loadAcceptedExams(id, { f: recording });
     await live.loadAdmissionRoutes(id, { f: recording }); await live.loadApplyWindows(id, { f: recording }); await live.loadOfferedCourses(id, { f: recording }); await live.readTrust(id).catch(() => null);
+    }
   }
   process.stderr.write(`recorded ${Object.keys(seen).length} answers, ${payload.colleges.length} colleges, ${payload.courses!.length} courses, ${payload.girls!.length} girls' rows\n`);
   process.stdout.write(JSON.stringify({ payload, seen }));

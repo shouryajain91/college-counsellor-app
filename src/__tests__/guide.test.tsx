@@ -3,15 +3,28 @@
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AidCard } from '../components/AidCard';
 import { Guide } from '../components/Guide';
+import { Home } from '../screens/Home';
 import { NavContext, type Nav } from '../components/ui';
+import { aidLead, tieOf } from '../lib/aidLead';
 import { affinityNow } from '../lib/affinityNow';
 import { admissionGuide } from '../lib/admission';
-import { collegeById, cutoffsByCollege, data } from '../lib/data';
+import { collegeById, cutoffsByCollege, data, examByName, EXAM_INPUTS } from '../lib/data';
 import { doorsInto, easiestWay } from '../lib/easiestWay';
 import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Ctx } from '../lib/guide';
-import { hear, understand } from '../lib/know';
+import { answerQuestion } from '../lib/answer';
+import { affinityTraits } from '../lib/affinity';
+import { readFit } from '../lib/fit';
+import { dressed, liveLine, openTo, outcome, withAnswer } from '../lib/options';
+import { askRange, hear, questionOn, understand } from '../lib/know';
+import { concernsAt, ease, insteadFor } from '../lib/worry';
+import { confirmDue, rangeFor, rangesOf, suggestRange, withRange } from '../lib/scores';
+import { ScoreSheet } from '../screens/ScoreSheet';
+import { shortName } from '../lib/names';
 import { setExamStage } from '../lib/progress';
+import { keepBoth, toggleScheme } from '../lib/follow';
+import { Saved } from '../screens/Saved';
 import { getSignals, setAffinityOff } from '../lib/signals';
 import { getState, resetState, setState } from '../lib/store';
 import type { Profile } from '../lib/types';
@@ -134,5 +147,187 @@ describe('with no score, or no cutoff', () => {
     expect(said.length).toBeGreaterThan(3);
     for (const v of said) expect(v.head + v.line).not.toMatch(/undefined|NaN|null/);
     expect(said.filter((v) => /(^|[.] )(Picks|Several|Mostly) /.test(v.line)).length).toBeGreaterThan(said.length / 2);
+  });
+});
+
+describe('what worries them', () => {
+  const said = (a: string, k: string, x: number) => ({ t: 'worry' as const, a, s: k, x, at: '2026-12-30T10:00:00Z' });
+  it('is asked after the advice, once for a college, and not after applying', () => {
+    const c = dtu() ?? data.colleges[0], talk = () => collegeGuide(c, ctx()).recs.find((r) => r.id === `talk:${c.id}`);
+    as({ likes: ['fee:low'] }); const q = talk()!;
+    expect(q.choices!.map((x) => x.a)).toEqual(expect.arrayContaining(['fees', 'none', 'other'])); expect(q.choices!.length).toBeLessThanOrEqual(6);
+    as({ heard: [said('ok', 'fees', c.id)] }); expect(talk()).toBeUndefined();
+    as({ applications: [{ c: c.id, status: 'applied', at: '2026-12-01' } as never] }); expect(talk()).toBeUndefined();
+  });
+  it('gets an answer at every college, and never an empty one', () => {
+    as(); const p = getState().profile!, x = ctx();
+    for (const c of data.colleges.slice(0, 120)) { const tips = collegeGuide(c, x).tips; for (const k of ['fees', 'in', 'branch', 'prep', 'far', 'jobs', 'trust', 'family', 'bond'] as const) {
+      const e = ease(k, p, c, { u: x.u, schemes: 1, ...tips });
+      expect(e.lines.length).toBeGreaterThan(0); expect(`${e.head} ${e.lines.join(' ')}`).not.toMatch(/undefined|NaN|null/);
+    } }
+  });
+  it('that stays open brings up a college that is better on just that, and the next college answers it first', () => {
+    const c = [...data.colleges].filter((x) => x.fee4yLakh != null && x.feeConf !== 'estimate').sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[3];
+    as({ heard: [said('still', 'fees', c.id)] }); const x = ctx(), p = getState().profile!, alt = insteadFor('fees', p, c, x.u, x.matches);
+    expect(alt!.c.fee4yLakh!).toBeLessThan(c.fee4yLakh!);
+    expect(collegeGuide(alt!.c, x).verdict!.you).toMatch(/^You had a concern about fees\. This one costs about .*less than /);
+    const home = homeGuide(x); expect(home.say).toMatch(/You asked me about the fees at /); expect(home.recs.find((r) => r.id.startsWith('again:'))!.w).toBeGreaterThan(80);
+    as({ homeState: 'Ladakh' }); expect(homeGuide(ctx()).say).toMatch(/^My advice is general for now/);
+    // Their own edge is not general advice (lib/edge.ts).
+    as(); const mineToo = homeGuide(ctx()); if (mineToo.edge?.own) expect(mineToo.say).toBeUndefined();
+  });
+});
+
+describe('the options of a question', () => {
+  const ask = (t: 'budget' | 'place' | 'goal') => { const s = getState(); return dressed(questionOn(t, s, understand(s), ctx().matches)!, s.profile!); };
+  it('say how many colleges fall in each, and one is suggested with a reason', () => {
+    as({ scores: {} }); const q = collegeGuide(dtu() ?? data.colleges[0], ctx()).recs.find((r) => r.id === 'pref:matters')!;
+    const pool = openTo(getState().profile!), low = q.choices!.find((c) => c.a === 'fee:low')!;
+    expect(low.n).toBe(pool.filter((c) => affinityTraits(c, getState().profile!).fee === 'fee:low').length);
+    expect(q.choices!.filter((c) => c.best)).toHaveLength(1); expect(q.why).toMatch(/^I would start with /);
+  });
+  it('can be picked together, and what they leave is counted before and after', () => {
+    as({ scores: {} }); const s = getState(), q = ask('place'), few = outcome(s, withAnswer(s.profile!, q, ['home'])).n, more = outcome(s, withAnswer(s.profile!, q, ['home', 'near'])).n;
+    expect(q.multi).toBe(true); expect(more).toBeGreaterThan(few); expect(liveLine(s, q, ['home', 'near'])).toMatch(new RegExp(`^${more.toLocaleString('en-IN')} colleges out of .* fit these`));
+    expect(answerQuestion(q, ['home', 'near'])).toMatch(new RegExp(`^Thank you\\. ${more.toLocaleString('en-IN')} of the `));
+    expect(liveLine(getState(), ask('budget'), ['5'])).toMatch(/fits? this and your earlier choices/);
+    answerQuestion(ask('budget'), ['5', '10']); expect(understand(getState()).fees.ok).toBe(10);
+    answerQuestion(ask('goal'), ['placements', 'ms']); expect(getState().profile!.goals).toEqual(['placements', 'ms']);
+  });
+  it('are counted fast enough to open at once', () => {
+    as({ scores: {} }); ask('goal'); const t = performance.now();
+    for (let i = 0; i < 5; i++) { as({ scores: {}, likes: i ? ['fee:low'] : [] }); ask('budget'); ask('place'); outcome(getState(), getState().profile!); }
+    expect((performance.now() - t) / 5).toBeLessThan(400);
+  });
+  it('never use a word that sounds casual', () => {
+    as(); const x = ctx(); for (const c of data.colleges.slice(0, 40)) { const g = collegeGuide(c, x); expect([g.verdict?.head, g.verdict?.line, ...g.recs.flatMap((r) => [r.title, r.why, r.cta, ...(r.choices ?? []).map((y) => y.label)])].join(' ')).not.toMatch(/honest|worr(y|ied)|frankly/i); }
+  });
+});
+
+// Shourya, 31 Dec 2026: "scholarship bit should come out and not hide behind the cost question".
+describe('scholarships lead the college page', () => {
+  it('says money only as far as the rules allow, and asks only for what would settle it', () => {
+    for (const more of [{}, { incomeInr: 300000, class12Pct: 90 }] as Partial<Profile>[]) {
+      as(more);
+      let some = 0;
+      for (const c of data.colleges.slice(0, 120)) {
+        const a = aidLead(c, getState().profile!); if (!a) continue;
+        some++;
+        expect(`${a.was ?? ''} ${a.big} ${a.what} ${a.why}`).not.toMatch(/undefined|NaN|null|  \w.*undefined|I need/);
+        if (/you may get/.test(a.what)) { expect(a.ask).toBe(true); expect(a.why).toMatch(/^Tell me .*(income|marks|graduate).*check it for you\.$/); }
+        if (more.incomeInr) expect(a.why).not.toMatch(/income/);
+      }
+      expect(some).toBeGreaterThan(50);
+    }
+  });
+  it('keeps the college and the scholarship with one tap, on My list, and lets them go again', () => {
+    as({ incomeInr: 300000, class12Pct: 90 });
+    const c = data.colleges.find((x) => aidLead(x, getState().profile!)?.s)!, a = aidLead(c, getState().profile!)!, card = () => screen(<AidCard a={a} c={c} name="it" onAll={() => {}} />);
+    expect(card()).toMatch(/Save it with it|Save both/);
+    keepBoth(c.id, a.s);
+    expect(getState().shortlist).toContain(c.id);
+    expect(getState().profile!.schemes).toEqual([a.s!.id]);
+    expect(card()).toContain('Both are on your list.');
+    expect(screen(<Saved />)).toContain('Saved scholarships (1)');
+    keepBoth(c.id, a.s);
+    expect(getState().profile!.schemes).toEqual([a.s!.id]);
+    toggleScheme(a.s!);
+    expect(getState().profile!.schemes).toEqual([]);
+    expect(getState().follows.scholarships ?? []).not.toContain(a.s!.id);
+    expect(getState().shortlist).toContain(c.id);
+  });
+  it('is not suggested a second time by the counsellor below it', () => {
+    as();
+    for (const c of data.colleges.slice(0, 60)) expect(collegeGuide(c, { ...ctx(), schemes: 3 }).recs.some((r) => r.id === 'income' || r.id.startsWith('aid:'))).toBe(false);
+  });
+});
+
+// Shourya, 31 Dec 2026: ranges to tap until the result is out, "ask the user to confirm it once the paper has happened", and
+// the exact score once the result is out.
+describe('a score before its result', () => {
+  it('is asked as five broad ranges in every exam, with one suggested, and each keeps its own number', () => {
+    as({ class12Pct: 82 });
+    for (const { exam } of EXAM_INPUTS) {
+      const list = rangesOf(exam); if (!list.length) continue;
+      expect(list, exam).toHaveLength(5);
+      expect(new Set(list.map((x) => x.label)).size).toBe(5);
+      for (const x of list) expect(rangeFor(exam, { status: 'upcoming', ...x.value })?.a, `${exam} ${x.label}`).toBe(x.a);
+      expect(list.map((x) => x.a)).toContain(suggestRange(exam, getState().profile!)!.a);
+      expect(askRange(exam, getState().profile!).choices.filter((x) => x.best)).toHaveLength(1);
+    }
+  });
+  it('is checked once more after the paper, then asked for exactly once the result is out', () => {
+    const e = examByName.get('JEE Main')!, was = { ...e }, day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    try {
+      Object.assign(e, { examDate: day(-3), resultDate: day(20) });
+      as({ scores: { 'JEE Main': withRange('JEE Main', { status: 'upcoming' }, '2', day(-30)) } });
+      const rec = () => collegeGuide(dtu() ?? data.colleges[0], { ...ctx(), today: day(0) }).recs, sure = rec().find((r) => r.id === 'sure:JEE Main')!;
+      expect(confirmDue('JEE Main', getState().profile!.scores['JEE Main'])).toBe(true);
+      expect(sure.title).toMatch(/^How did JEE Main go/);
+      expect(sure.choices!.find((x) => x.best)).toMatchObject({ a: '2', tag: 'You said this before' });
+      if (sure.act.t === 'topic') answerQuestion(sure.act.q, ['3']);
+      expect(getState().profile!.scores['JEE Main']).toMatchObject({ band: '3', status: 'upcoming', bandAt: day(0) });
+      expect(rec().some((r) => r.id === 'sure:JEE Main')).toBe(false);
+      Object.assign(e, { resultDate: day(-1) });
+      const exact = rec().find((r) => r.id === 'score:JEE Main')!;
+      expect(exact.title).toBe('Add your JEE Main result'); expect(exact.why).toMatch(/exact number.*You expected 85 to 95 percentile/); expect(exact.act.t).toBe('score');
+      expect(screen(<ScoreSheet open only={['JEE Main']} onClose={() => {}} />)).not.toContain('class="sr"');
+    } finally { Object.assign(e, was); }
+  });
+  it('is never said back as a result, and leaves the top of the range open', () => {
+    as({ scores: { 'JEE Main': withRange('JEE Main', undefined, '3', '2026-12-30') } });
+    for (const c of data.colleges.slice(0, 150)) { const g = collegeGuide(c, ctx()), t = JSON.stringify([g.verdict, g.recs]); expect(t).not.toMatch(/you have \d/); }
+    expect(collegeGuide(dtu() ?? data.colleges[0], ctx()).verdict!.head).not.toMatch(/out of reach/);
+  });
+  it('keeps a number they typed when they say it still holds', () => {
+    expect(withRange('JEE Main', { status: 'upcoming', percentile: 96.4 }, '2', '2027-01-30')).toEqual({ status: 'upcoming', percentile: 96.4, bandAt: '2027-01-30' });
+    expect(withRange('JEE Main', { status: 'upcoming', percentile: 96.4 }, '3', '2027-01-30')).toMatchObject({ band: '3', percentile: 90 });
+  });
+});
+
+// Shourya, 31 Dec 2026: "For questions on colleges like IIT, the biggest point will be Will I get in? rather than fees concern".
+describe('the concerns offered', () => {
+  it('start with getting in at an IIT, and with the fees at a costly private college', () => {
+    as({ scores: { 'JEE Main': { status: 'upcoming' }, 'JEE Advanced': { status: 'upcoming' } } });
+    const p = getState().profile!, iit = data.colleges.filter((c) => /^Indian Institute of Technology/.test(c.name) && (cutoffsByCollege.get(c.id) ?? []).length).slice(0, 5);
+    for (const c of iit) { const k = concernsAt(p, c).map((x) => x.k); expect(k[0], c.name).toBe('in'); if (k.includes('fees')) expect(k.indexOf('fees')).toBeGreaterThan(1); }
+    const dear = [...data.colleges].filter((c) => c.kind === 'Private' && c.fee4yLakh != null).sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[0];
+    as({ heard: [{ t: 'budget', a: '5', at: '2026-12-30T10:00:00Z' }] });
+    if (dear) expect(concernsAt(getState().profile!, dear)[0].k).toBe('fees');
+  });
+});
+
+describe('Home opens like a college page', () => {
+  it('has advice for a student of every stream, with no score, a range or a result', () => {
+    for (const [stream, exam] of [['Engineering', 'JEE Main'], ['Medical', 'NEET UG'], ['Law', 'CLAT'], ['Design', 'NIFT'], ['Commerce', 'CUET UG'], ['Sciences', 'CUET UG']] as const)
+      for (const x of [{ status: 'upcoming' as const }, withRange(exam, { status: 'upcoming' }, '3'), { status: 'taken' as const, rank: 9000 }]) {
+        as({ stream, scores: { [exam]: x } }); const g = homeGuide(ctx());
+        expect(g.verdict!.head).toBeTruthy(); expect(g.verdict!.line).toMatch(/[.]$/); expect(JSON.stringify([g.verdict, g.say])).not.toMatch(/undefined|NaN|\.\./);
+        if (g.first) expect(g.recs.some((r) => r.id === `see:${g.first!.id}`)).toBe(false); // named on top, so not again below
+      }
+  });
+  it('says a college fits only when nothing they told me speaks against it', () => {
+    for (const likes of [['fee:low', 'jobs:high'], ['run:govt'], ['state:Delhi'], ['fee:low']]) { as({ likes }); const g = homeGuide(ctx()); if (/fits what you told me/.test(g.verdict!.head)) { const f = readFit(getState().profile!, g.first!, ctx().u); expect(f.off).toEqual([]); expect(f.good.length).toBeGreaterThan(0); } }
+  });
+  it('says the seat they were offered first, and that a range is only a range', () => {
+    as({ applications: [{ c: dtu()?.id ?? data.colleges[0].id, status: 'offer', at: '2026-12-29T00:00:00Z' }], scores: { 'JEE Main': { status: 'taken', rank: 9000 } } });
+    expect(homeGuide(ctx()).verdict!.head).toMatch(/^You have a seat at /);
+    as({ scores: { 'JEE Main': withRange('JEE Main', { status: 'upcoming' }, '2') } });
+    if (ctx().matches.length) expect(homeGuide(ctx()).verdict!.line).toMatch(/goes by the range you expect/);
+  });
+  it('shows the advice, then the scholarship, then one step, and none of it once they turned it off', () => {
+    if (!collegeById.has(138)) return;
+    as({}, { shortlist: [138] }); const h = screen(createElement(Home));
+    expect(h.indexOf('gd-home')).toBeGreaterThan(0); expect(h.indexOf('aidc')).toBeGreaterThan(h.indexOf('gd-home')); expect(h).toMatch(/DTU's own scholarship|A scholarship for many colleges|Scholarships at DTU/); expect(h).not.toContain('No score needed yet');
+    setAffinityOff(true); expect(screen(createElement(Home))).not.toContain('gd-home');
+  });
+  it('ties the scholarship to a college the advice names, and says when it is for many', () => {
+    const students: Partial<Profile>[] = [{}, { scores: { 'JEE Main': { status: 'taken' as const, rank: 9000 } } }, { scores: { 'JEE Main': { status: 'taken' as const, rank: 60000 } }, branches: ['Computer Science'], homeState: 'Karnataka' }, { likes: ['fee:low'] }, { stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' as const } } }];
+    for (const p of students) {
+      as(p); const g = homeGuide(ctx()); expect(g.aidAt).toBeDefined();
+      for (const c of g.aidAt!) expect(`${g.verdict!.head} ${g.verdict!.line}`).toContain(shortName(c));
+    }
+    const own = data.scholarships.find((s) => s.level === 'college' && s.college_ids?.length === 1)!, wide = data.scholarships.find((s) => s.level === 'central')!;
+    expect(tieOf(own, 'DTU').head).toBe("DTU's own scholarship"); expect(tieOf(wide, 'DTU')).toMatchObject({ kind: 'many', head: 'A scholarship for many colleges' }); expect(tieOf(wide, 'DTU').line).toMatch(/other colleges it covers/);
   });
 });

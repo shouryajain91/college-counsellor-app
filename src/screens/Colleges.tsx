@@ -14,7 +14,7 @@ import { cutoffsByCollege, EXAM_INPUTS, STATES } from '../lib/data';
 import { fmtDate, fmtNum, placeOf, sureTag, todayISO } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
-import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult } from '../lib/scores';
+import { anyExpected, awaitingScore, describeScore, hasNumber, nextResult, rangeOf } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
 import { getListShown, getUi, setListShown, setUi } from '../lib/ui';
 import { ScoreSheet } from './ScoreSheet';
@@ -32,7 +32,7 @@ import { restQuestion, useSignals } from '../lib/signals';
 import { starterFor } from '../lib/starter';
 import { PrefsHere } from '../components/Prefs';
 import { CounsellorCard, ExamPath, Face } from '../components/Counsellor';
-import { bandLabel, kindKeyOf, rememberFilter } from '../lib/know';
+import { kindKeyOf, rememberFilter } from '../lib/know';
 import { setExamStage } from '../lib/progress';
 import { readMessage } from '../lib/said';
 import { examTimeline } from '../lib/notify';
@@ -370,7 +370,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
   const unlocked = canUse(s, 'predictor');
   const { all, other, free } = useMatches(p);
   const lean = useAffinity(), above = useMemo(() => new Set(lean.picks.map((x) => x.c.id)), [lean]);
-  const learning = !useSignals().off, rough = Object.values(p.scores).find((x) => x.band);
+  const learning = !useSignals().off, rough = Object.entries(p.scores).find(([, x]) => x.band);
   // A state's own exam picked outside the student's home state: ask whether they also count as a student there.
   const askState = Object.keys(p.scores).map((exam) => ({ exam, state: examHomeState(exam) })).find((x): x is { exam: string; state: string } => shouldAskState(p, x.state));
   const setOthers = (v: 'keep' | 'hide') => setState((x) => ({ ...x, profile: x.profile ? { ...x.profile, otherBranches: v } : x.profile }));
@@ -416,7 +416,7 @@ function ForYou({ fresh, onExplore }: { fresh?: boolean; onExplore: () => void }
       <button className="based-on" onClick={() => setScoreFor([])}>
         <span><small>Based on</small>{whoLine(p)}</span><Pencil size={16} />
       </button>
-      {anyExpected(p) && <p className="note">{rough ? `I worked these out from the middle of the ${bandLabel(rough.band!)}${rough.rank ? `, about rank ${fmtNum(rough.rank)}` : ''}. It is a rough guide, so change it any time.` : 'These use your expected score. Update it on result day for exact chances.'}</p>}
+      {anyExpected(p) && <p className="note">{rough ? `I worked these out from the middle of the range you gave: ${rangeOf(rough[0], rough[1].band)?.words ?? 'a rough one'}. It is a rough guide until your ${rough[0]} result, so change it any time.` : 'These use your expected score. Update it on result day for exact chances.'}</p>}
       {askState && <HomeStateAsk state={askState.state} via={askState.exam} exam />}
       {!askState && (lean.ask ? <LeanAskCard ask={lean.ask} /> : learning ? <CounsellorCard /> : <SharpenCard place="colleges" />)}
       {other.size > 0 && <OtherBranchNote count={other.size} branch={firstBranch(p)} setting={p.otherBranches} what="college" onSet={setOthers} />}

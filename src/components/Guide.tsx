@@ -1,42 +1,52 @@
 // The counsellor leading on a college, an exam or Home (Shourya, 30 Dec 2026): what I'd advise, up to three things to do,
 // and after each one an offer of its alerts, then the next three. Everything is answered where it is asked; when it opens
 // another page, Back returns here to the offer (Shourya's rule, 14 Dec). lib/guide.ts decides what to recommend.
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronDown, ChevronRight, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
 import { aboutName, aboutReply } from '../lib/aboutChat';
 import type { ChatAbout } from '../lib/ai';
+import { aidLead } from '../lib/aidLead';
 import { answerHere, answerQuestion } from '../lib/answer';
 import { reply } from '../lib/chat';
+import { OPEN_TO_YOU, runCheck } from '../lib/check';
 import { collegeById } from '../lib/data';
 import type { EasiestWay } from '../lib/easiestWay';
 import { shortlistQuiet, toggleFollow } from '../lib/follow';
-import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Alert, type Guidance, type On, type Rec } from '../lib/guide';
+import { liveLine } from '../lib/options';
+import { alertDue, collegeGuide, examGuide, homeGuide, lookAt, nextSet, type Alert, type Guidance, type On, type Rec } from '../lib/guide';
 import { hear } from '../lib/know';
 import { useLiveStatus } from '../lib/live';
-import { fullName } from '../lib/names';
+import { fullName, shortName } from '../lib/names';
+import { examTimeline } from '../lib/notify';
+import { openWhatsApp, payloadFor, shareText } from '../lib/share';
+import { ease, easeExam, examDoubts, insteadFor, worryAt, WORRY_WORD, type Eased, type WorryKind } from '../lib/worry';
 import { saveApplication, setExamStage } from '../lib/progress';
 import { hasNumber } from '../lib/scores';
 import { restQuestion } from '../lib/signals';
 import { openExternal } from '../lib/sources';
-import { getState, setState } from '../lib/store';
-import type { AppStatus, College } from '../lib/types';
+import { getState, setState, useStore } from '../lib/store';
+import { edgeWords, type Edge } from '../lib/edge';
+import type { AppStatus, College, Profile } from '../lib/types';
 import type { DateEntry } from '../screens/HowToGetIn';
 import type { Trust } from '../lib/trust';
 import { useKept } from '../lib/visit';
-import { Choices, useKnown } from './Counsellor';
+import { AidAnywhere, AidCard } from './AidCard';
+import { Choices, Face, useKnown } from './Counsellor';
 import { useNav } from './ui';
+import { YourEdge } from './YourEdge';
 
 /** The first sentence, and the rest for whoever wants it. A dot inside a name ("R.V.") doesn't end one. */
 export const splitLine = (t: string): [string, string] => { const m = /[a-z0-9)%]{2}[.] (?=[A-Z])/.exec(t); return m ? [t.slice(0, m.index + m[0].length - 1), t.slice(m.index + m[0].length)] : [t, '']; };
 const NEVER = 3650;
-type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answer'; rec: Rec; lines: string[]; ids?: number[] };
+type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answer'; rec: Rec; lines: string[]; ids?: number[] }
+  /** What worries them, answered; then it is settled or it is not. */ | { t: 'eased'; rec: Rec; k: string; say: Eased } | { t: 'do'; rec: Rec };
 
 /** A suggestion they tapped asks about its alerts on the page it opens, under the advice there. */
 let opening: Alert | null = null;
 const openingHere = (on: On): Step | null => (opening && opening.key === ('college' in on ? on.college : 'exam' in on ? on.exam : '') ? { t: 'offer', alert: opening } : null);
 
-export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void }
-export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel }: GuideProps) {
+export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void; /** Shown right under the advice, and kept when the counsellor has nothing to say. */ under?: ReactNode; /** Home: a card of its own is asking something, so only the advice shows here. */ quiet?: boolean }
+export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel, under, quiet }: GuideProps) {
   const nav = useNav();
   const { s, sig, lean, u } = useKnown(), live = useLiveStatus();
   const [step, setStep] = useKept<Step | null>('gd-step', () => openingHere(on));
@@ -45,6 +55,8 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
   const [ids, setIds] = useKept<string[] | null>('gd-ids', null);
   const [note, setNote] = useKept<string | null>('gd-note', null);
   const [open, setOpen] = useKept<string | null>('gd-open', null);
+  /** Home: which of their edges is showing. The scholarship under it follows. */
+  const [turn, setTurn] = useKept('gd-edge', 0);
   const [scoring, setScoring] = useState<Rec | null>(null);
   const cid = 'college' in on ? on.college : null, exam = 'exam' in on ? on.exam : null, c = cid != null ? priced ?? collegeById.get(cid) : undefined;
   const g: Guidance = useMemo(() => {
@@ -93,15 +105,69 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
       default:
     }
   };
-  const choose = (rec: Rec, a: string) => {
+  /** What we just talked about joins the chat, so they can carry on from it there. */
+  const toChat = (asked: string, lines: string[]) => {
+    const on = about(), at = new Date().toISOString(), id = `g${Date.now()}`;
+    setState((x) => ({ ...x, chat: [...x.chat, { id, from: 'me' as const, text: asked, at, ...(on ? { about: aboutName(on) } : {}) }, { id: `${id}a`, from: 'bot' as const, text: lines.join('\n'), at }].slice(-60) }));
+  };
+  /** On to a step without asking about alerts in between: that step offers its own. */
+  const onward = (rec: Rec, said: string, next: string[] = []) => {
+    const gone = [...done, rec.id], n = next.map((id) => g.recs.find((r) => r.id.startsWith(id) && !gone.includes(r.id) && !((sig.rest[`rec:${r.id}`] ?? '') > new Date().toISOString()))).find(Boolean);
+    setNote(said); renew(gone); if (n) setIds([n.id]);
+  };
+  const worry = (rec: Rec, a: string) => {
+    if (rec.act.t === 'worry' && c) {
+      if (a === 'other') { restQuestion(`rec:${rec.id}`, 7); finish(rec, null); nav.push({ name: 'chat', college: { id: c.id, name: fullName(c) } }); return; }
+      hear({ t: 'worry', s: a, x: c.id, a: a === 'none' ? 'ok' : 'asked' });
+      if (a === 'none') { onward(rec, "Good. Then let's take the next step."); return; }
+      const say = ease(a as WorryKind, s.profile!, c, { u, trust, schemes, ...g.tips });
+      toChat(`I have a concern about ${worryAt(a as WorryKind, shortName(c), true)}.`, [`${say.head}.`, ...say.lines]);
+      setStep({ t: 'eased', rec, k: a, say }); return;
+    }
+    if (rec.act.t === 'doubt') {
+      const e = rec.act.exam;
+      if (a === 'skip') { restQuestion(`rec:add:${e}`, 7); setDone([...done, `add:${e}`, rec.id]); setStep(null); setIds(null); return; }
+      if (a === 'other') { restQuestion(`rec:add:${e}`, 7); setDone([...done, `add:${e}`, rec.id]); setStep(null); setIds(null); nav.push({ name: 'chat', exam: e }); return; }
+      const easier = g.recs.find((r) => r.id.startsWith('add:') && r.id !== `add:${e}`), day = examTimeline(e).find((i) => i.kind === 'exam')?.date ?? null;
+      setStep({ t: 'eased', rec, k: a, say: easeExam(a, e, s.profile!, easier && easier.act.t === 'addExam' ? easier.act.exam : null, day) });
+    }
+  };
+  const settled = (x: Step & { t: 'eased' }, yes: boolean) => {
+    const a = x.rec.act;
+    if (a.t === 'doubt') {
+      const add = g.recs.find((r) => r.id === `add:${a.exam}`), easier = g.recs.find((r) => r.id.startsWith('add:') && r.id !== `add:${a.exam}`);
+      setDone([...done, x.rec.id]);
+      if (yes && add) { setNote("Good. Then let's put it on your plan."); setStep({ t: 'do', rec: add }); return; }
+      restQuestion(`rec:add:${a.exam}`, 7); setDone([...done, x.rec.id, `add:${a.exam}`]); setIds(null);
+      setNote(easier ? 'Understood. This one may suit you better.' : 'Understood. We can come back to it.'); setStep(easier ? { t: 'do', rec: easier } : null); return;
+    }
+    if (!c) return;
+    const k = x.k as WorryKind;
+    hear({ t: 'worry', s: k, x: c.id, a: yes ? 'ok' : 'still' });
+    if (yes) { onward(x.rec, k === 'family' ? "Good. Here is what I'd do next." : "Good. Then let's take the next step.", x.say.next); return; }
+    // It changes what comes up from now on, and they can take it back under "What I know about you".
+    if (k === 'fees' && c.fee4yLakh) hear({ t: 'cost', a: 'bit', x: Math.round(c.fee4yLakh * 10) / 10 });
+    if (k === 'far') hear({ t: 'more', a: 'no', s: c.state });
+    const other = insteadFor(k, getState().profile!, c, u, lean.matches);
+    setIds(null); setDone([...done, x.rec.id]); setNote(`Understood. I'll keep ${WORRY_WORD[k]} in mind with every college I show you.`);
+    setStep({ t: 'do', rec: other ? lookAt(other.c, other.why) : { id: `talk-on:${c.id}`, kind: 'question', w: 0, title: "Let's talk it through", why: 'Tell me a little more, and we can work out what would settle it.', cta: 'Open the chat', act: { t: 'chat', text: `I still have a concern about ${worryAt(k, shortName(c), true)}. What should I do?` } } });
+  };
+  const choose = (rec: Rec, picked: string[]) => {
+    const a = picked[0];
     const x = rec.act;
+    if (x.t === 'worry' || x.t === 'doubt') { setNote(null); worry(rec, a); return; }
     start(rec);
-    if (x.t === 'topic') { let said = answerQuestion(x.q, a); if (c && a !== 'unsure' && x.q.topic !== 'score') said = 'Thanks. I looked at this college again with that in mind.'; if (x.q.topic === 'school' && a === 'no') { finish(rec, said); nav.push({ name: 'domicile' }); return; } finish(rec, said); }
-    if (x.t === 'hereAsk') finish(rec, answerHere(x.q, a));
+    if (x.t === 'topic') { const said = answerQuestion(x.q, picked, c); if (x.q.topic === 'school' && a === 'no') { finish(rec, said); nav.push({ name: 'domicile' }); return; } finish(rec, said); }
+    if (x.t === 'hereAsk') finish(rec, answerHere(x.q, a, c));
     if (x.t === 'first') { if (a === 'unsure') restQuestion('rec:first', 30); else hear({ t: 'first', a }); finish(rec, a === 'college' ? 'Got it. I will look for a way into the college first.' : a === 'branch' ? 'Got it. I will put your course first when I suggest colleges.' : "That's fine. I will show you both."); }
     if (x.t === 'status') { if (a) { saveApplication(x.id, { status: a as AppStatus }); finish(rec, a === 'offer' ? 'That is wonderful news. Well done!' : a === 'rejected' ? "I'm sorry. Let's look at what is still open for you." : 'Thanks. I have noted it.'); } else { restQuestion(`rec:${rec.id}`, 14); finish(rec, "Okay. I'll ask again in two weeks."); } }
   };
-  const later = (rec: Rec) => { setNote(null); restQuestion(`rec:${rec.id}`, 7); setIds(set.filter((r) => r.id !== rec.id).map((r) => r.id)); setOpen(null); if (set.length === 1) setIds(null); };
+  const later = (rec: Rec) => {
+    setNote(null);
+    // "Not now" to an exam on its own page: ask once what holds them back, before letting it go.
+    if (exam && rec.id === `add:${exam}` && !done.includes(`doubt:${exam}`)) { setStep({ t: 'do', rec: { id: `doubt:${exam}`, kind: 'question', w: 0, title: `What is holding you back from ${exam}?`, why: '', cta: '', act: { t: 'doubt', exam }, choices: examDoubts() } }); return; }
+    if (step?.t === 'do') setStep(null);
+    restQuestion(`rec:${rec.id}`, 7); setIds(set.filter((r) => r.id !== rec.id).map((r) => r.id)); setOpen(null); if (set.length === 1) setIds(null); };
   useEffect(() => { if (scoring && Object.values(s.profile!.scores).some(hasNumber)) { const r = scoring; setScoring(null); finish(r, 'Thanks. Now I can tell you where you stand.'); } }, [scoring, s.profile]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The answer to a tap is often shorter than what was tapped, so its start could end up above the screen: bring it back.
@@ -112,15 +178,29 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
     begun.current = true;
   }, [step, note]);
 
-  if (sig.off || (!g.verdict && !set.length && !step)) return null;
+  if (sig.off || (!g.verdict && !set.length && !step)) return under ? <section className="gd">{under}</section> : null;
   return (
     <section ref={box} className="gd" aria-label={g.verdict ? 'What I would tell you' : 'What I would do next'}>
-      {g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <h2 className="gd-next">What I would do next</h2>}
-      {step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
+      {'home' in on && g.verdict ? <HomeTop v={g.verdict} say={g.say} first={g.first} n={lean.matches.length} p={s.profile!} edge={g.edge && { ...g.edge, at: turn }} onNext={() => setTurn(turn + 1)} /> : g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <div className="gd-hi">{g.say && <p><Face /><span>{g.say}</span></p>}<h2 className="gd-next">What I would do next</h2></div>}
+      {under}{g.aidAt && <HomeAid at={g.edge?.own ? [edgeTurn(g.edge.list, turn).c] : g.aidAt} />}
+      {quiet ? null : step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
         <div className="gd-body" role="status">
           <strong className="gd-q">{step.rec.after!.ask}</strong>
-          <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={() => { const r = step.rec, f = r.after!; if (f.exam) setExamStage(f.exam, 'registered'); if (f.college) saveApplication(f.college, { status: 'applied' }); finish(r, 'Well done. That is one less thing to worry about.'); }}>Yes, done</button>
+          <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={() => { const r = step.rec, f = r.after!; if (f.exam) setExamStage(f.exam, 'registered'); if (f.college) saveApplication(f.college, { status: 'applied' }); finish(r, 'Well done. That is an important step complete.'); }}>Yes, done</button>
             <button className="btn btn-soft btn-sm" onClick={() => { restQuestion(`rec:${step.rec.id}`, 2); finish(step.rec, "No problem. I'll bring it up again in two days."); }}>Not yet</button></div>
+        </div>
+      ) : step?.t === 'eased' ? (
+        <div className="gd-body" role="status">
+          <strong className="gd-q">{step.say.head}</strong>
+          <div className="gd-said">{step.say.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+          {step.k === 'family' && c && <button className="btn btn-soft btn-sm gd-share" onClick={() => { const x = payloadFor(getState(), { college: c }); openWhatsApp(shareText(x)); }}><MessageCircle size={15} /> Send it to them on WhatsApp</button>}
+          <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={() => settled(step, true)}>{step.k === 'family' ? 'Thanks, what next?' : 'That helps'}</button>
+            <button className="btn btn-soft btn-sm" onClick={() => settled(step, false)}>{step.k === 'family' ? 'They are still unsure' : 'Still a concern'}</button></div>
+        </div>
+      ) : step?.t === 'do' ? (
+        <div className="gd-body">
+          {note && <p className="gd-note" role="status"><Check size={15} strokeWidth={3} /> {note}</p>}
+          <Item key={step.rec.id} rec={step.rec} onRun={() => run(step.rec)} onChoose={(a) => choose(step.rec, a)} onLater={step.rec.act.t === 'doubt' ? undefined : () => later(step.rec)} />
         </div>
       ) : step?.t === 'answer' ? (
         <div className="gd-body" role="status">
@@ -141,29 +221,57 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
 }
 
 /** One suggestion at a time: what, why in a line, and the one thing to tap. "Not now" brings the next. */
-function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; onChoose: (a: string) => void; onLater: () => void }) {
+function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; onChoose: (a: string[]) => void; onLater?: () => void }) {
+  const q = rec.act.t === 'topic' ? rec.act.q : null;
   return (
     <div className="gd-item is-open" role="group" aria-label={rec.title}>
       <strong>{rec.title}</strong>
       {rec.why && <p>{rec.why}</p>}
-      {rec.choices ? <Choices list={rec.choices} onPick={onChoose} /> : null}
+      {rec.choices ? <Choices list={rec.choices} multi={q?.multi} live={q ? (a) => liveLine(getState(), q, a) : undefined} onPick={onChoose} /> : null}
       <div className="gd-acts">{!rec.choices && <button className="btn btn-primary btn-sm" onClick={onRun}>{rec.cta} {rec.act.t === 'link' ? <ExternalLink size={15} /> : null}</button>}
-        <button className="link small" onClick={onLater}>Not now</button></div>
+        {onLater && <button className="link small" onClick={onLater}>Not now</button>}</div>
     </div>
   );
 }
 
 /** The advice: one line and one reason. The rest, and every exam that gets them in, opens on a tap. */
-function Verdict({ head, line, way, onExam }: { head: string; line: string; way: EasiestWay | null; onExam: (e: string) => void }) {
-  const [all, setAll] = useKept('gd-all', false), [first, rest] = splitLine(line), n = way ? way.others.length + 1 : 0;
+function Verdict({ head, line, you, way, onExam }: { head: string; line: string; you?: string; way: EasiestWay | null; onExam: (e: string) => void }) {
+  const [all, setAll] = useKept('gd-all', false), [first, rest] = you ? [you, line] : splitLine(line), n = way ? way.others.length + 1 : 0;
   return (
     <div className="gd-top">
-      <h2>{head}</h2><p>{first}</p>
+      <h2>{head}</h2><p className={you ? 'gd-you' : undefined}>{first}</p>
       {all && rest && <p>{rest}</p>}
       {all && n > 1 && <Way way={way!} said={head === way!.head} onExam={onExam} />}
       {(rest || n > 1) && !all && <button className="gd-more" onClick={() => setAll(true)}>{n > 1 ? `See the ${n} exams that get you in` : 'Tell me more'} <ChevronDown size={15} /></button>}
     </div>
   );
+}
+
+/** Home: where they stand and what I would look at first, what I know about them so far, and the way there. */
+export function HomeTop({ v, say, first, n, p, edge, onNext }: { v: { head: string; line: string }; say?: string; first?: College; n: number; p: Profile; /** Where they have it easier than most, and which one is showing. */ edge?: { list: Edge[]; own: boolean; at: number }; onNext?: () => void }) {
+  const nav = useNav(), e = edge && edgeTurn(edge.list, edge.at), to = e?.c ?? first;
+  return (
+    <div className="gd-top gd-home">
+      {e && edge.own && <small className="gd-tag">Your edge</small>}
+      <h2>{e && edge.own ? edgeWords(e, p).head : v.head}</h2>{!(e && edge.own) && <p>{v.line}</p>}
+      {e && <YourEdge e={e} p={p} />}
+      {say && <p className="gd-you">{say}</p>}
+      <div className="gd-turn"><button className="gd-more" onClick={() => (to ? nav.push({ name: 'college', id: to.id }) : nav.tab({ name: 'colleges', mode: n ? 'foryou' : 'explore' }))}>{to ? `See ${shortName(to)}` : n > 1 ? `See all ${n.toLocaleString('en-IN')} colleges open to you` : 'See the colleges'} <ChevronRight size={15} /></button>
+        {edge && edge.list.length > 1 && <button className="gd-more" onClick={onNext}>Show another</button>}</div>
+    </div>
+  );
+}
+const edgeTurn = (list: Edge[], n: number) => list[n % list.length];
+/** Home: the scholarship at the college the advice names, the same card its own page shows; with none named, those for many. */
+function HomeAid({ at }: { at: College[] }) {
+  const nav = useNav(), p = useStore((x) => x.profile)!, all = () => nav.tab({ name: 'scholarships' });
+  const found = useMemo(() => {
+    const here = at.flatMap((c) => { const a = aidLead(c, p); return a ? [{ a, c }] : []; });
+    return here.find((x) => x.a.s) ?? here[0] ?? null;
+  }, [at.map((c) => c.id).join(), p]); // eslint-disable-line react-hooks/exhaustive-deps
+  const many = useMemo(() => (found ? 0 : runCheck(p, [], []).anywhere.filter((r) => OPEN_TO_YOU.includes(r.group) || r.group === 'ask').length), [found, p]);
+  if (found) return <AidCard a={found.a} c={found.c} name={shortName(found.c)} home onAll={all} />;
+  return many ? <AidAnywhere n={many} ask={p.incomeInr == null || p.class12Pct == null} onAll={all} /> : null;
 }
 
 /** After every step they take: alerts for what it was about. A no is remembered and never asked again. */

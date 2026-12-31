@@ -24,11 +24,13 @@ import { formOpen, stateOfExam } from './worth';
 /** How many of the things that shape a list they have told us, or shown clearly enough. */
 export const toldCount = (u: Understanding) => (['budget', 'place', 'goal', 'kind'] as const).filter((t) => u[t].conf >= 0.4).length;
 const STUDY = ['mba', 'ms', 'research', 'llm', 'pg'];
+/** What the student said still worries them at a college (lib/worry): it counts as something they want. */
+const still = (p: Profile, k: string) => !!p.heard?.some((h) => h.t === 'worry' && h.s === k && h.a === 'still');
 export const wants = (p: Profile, u: Understanding) => ({
-  cheap: !!p.likes?.includes('fee:low') || (!!u.fees.cap && (u.fees.ok ?? 99) < 60),
-  jobs: !!p.likes?.includes('jobs:high') || !!p.goals?.some((g) => g === 'placements' || g === 'corporate'),
+  cheap: still(p, 'fees') || !!p.likes?.includes('fee:low') || (!!u.fees.cap && (u.fees.ok ?? 99) < 60),
+  jobs: still(p, 'jobs') || !!p.likes?.includes('jobs:high') || !!p.goals?.some((g) => g === 'placements' || g === 'corporate'),
   study: !!p.goals?.some((g) => STUDY.includes(g)),
-  home: u.scope === 'home' || homeStates(p).some((s) => p.likes?.includes(`state:${s}`)),
+  home: still(p, 'far') || u.scope === 'home' || homeStates(p).some((s) => p.likes?.includes(`state:${s}`)),
   govt: !!p.likes?.includes('run:govt'),
 });
 const firmFee = (c: College) => (c.fee4yLakh != null && !isEstimate(c) ? c.fee4yLakh : null);
@@ -42,7 +44,7 @@ export function readFit(p: Profile, c: College, u: Understanding, trust?: Trust)
   else if (p.likes?.includes('fee:low') && t.fee === 'fee:low') good.push('the fees are on the lower side');
   else if (w.cheap && fee != null && m.fee && fee > 1.6 * m.fee) off.push({ word: 'fees', say: `it costs about ${feeWords(Math.round(fee * 10) / 10)}, and you want lower fees` });
   if (tooFar(c, p)) off.push({ word: 'place', say: `it is in ${c.state}, further than you want to go` });
-  else if (p.likes?.includes(`state:${c.state}`) || (w.home && homes.includes(c.state))) good.push(`you would stay in ${c.state}`);
+  else if (p.likes?.includes(`state:${c.state}`) || (w.home && homes.includes(c.state))) good.push(homes.includes(c.state) ? `you would stay in ${c.state}` : `it is in ${c.state} as you wanted`);
   else if (u.scope === 'near' && nearbyStates(homes).includes(c.state)) good.push(`${c.state} is close to home`);
   if (w.govt) { if (govt) good.push('it is a government college'); else if (runPrivately(c)) off.push({ word: 'type', say: 'it is private, and you prefer government colleges' }); }
   if (c.kind && p.likes?.includes(`kind:${c.kind}`)) good.push(`it is one of the ${kindName(c.kind) ?? c.kind}`);

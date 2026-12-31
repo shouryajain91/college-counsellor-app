@@ -6,7 +6,8 @@ import { ALL_STATES, examByName } from '../lib/data';
 import { examTileLine } from '../lib/examInfo';
 import { examDateConf, fmtDate, sureTag, todayISO } from '../lib/format';
 import { badStart, phoneDigits, typePhone, validPhone } from '../lib/phone';
-import { defaultStatus, examInput, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
+import { defaultStatus, examInput, hasNumber, rangesOf, rankFromPercentile, resultOut, sliderSpec } from '../lib/scores';
+import { ScoreRange } from '../components/ScoreRange';
 import { goalOptions, STREAMS, streamInfo, streamOf, withStream, type Stream } from '../lib/streams';
 import { STAGES } from '../lib/progress';
 import type { Category, ExamScore, ExamStage, Profile } from '../lib/types';
@@ -123,26 +124,31 @@ const toRank = (t: number, min: number, max: number) => niceRank(Math.exp(Math.l
 const fromRank = (r: number, min: number, max: number) => Math.round(((Math.log(Math.max(min, r)) - Math.log(min)) / (Math.log(max) - Math.log(min))) * 1000);
 
 export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { exam: string; value: ExamScore; category: Category; onChange: (s: ExamScore) => void; hideStatus?: boolean }) {
-  const status = value.status ?? defaultStatus(exam);
+  // Once the result is due, a range no longer does, unless they say it is late.
+  const [late, setLate] = useState(false);
+  const status = !late && value.band && defaultStatus(exam) === 'taken' ? 'taken' : value.status ?? defaultStatus(exam);
   const kind = examInput(exam)?.kind ?? 'rank';
   const spec = sliderSpec(exam);
   const e = examByName.get(exam);
   const upcoming = status === 'upcoming';
   const [mode, setMode] = useState<'percentile' | 'rank'>(exam === 'JEE Main' && !value.rank ? 'percentile' : 'rank');
-  const set = (patch: Partial<ExamScore>) => onChange({ ...value, status, band: undefined, ...patch }); // a number typed here is no longer the rough range
+  // A number typed here takes the place of the rough range, and of every number worked out from it.
+  const set = (patch: Partial<ExamScore>) => onChange({ ...value, status, ...(value.band ? { band: undefined, rank: undefined, percentile: undefined, score: undefined } : {}), ...(upcoming ? { bandAt: todayISO() } : {}), ...patch });
   const num = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
   const pctMode = kind === 'percentile' || (exam === 'JEE Main' && mode === 'percentile');
   const field: keyof ExamScore = pctMode ? 'percentile' : kind === 'rank' ? 'rank' : 'score';
-  const cur = value[field] as number | undefined;
+  const cur = value.band ? undefined : value[field] as number | undefined; // the middle of a range is not a result
   const label = pctMode ? 'percentile' : kind === 'rank' ? 'rank' : kind === 'mark' ? 'cutoff mark' : 'score';
+  // Until the result is out a range is enough; a number from mock tests can still be typed.
+  const ranges = upcoming && rangesOf(exam).length > 0, [typing, setTyping] = useState(hasNumber(value) && !value.band), exact = !ranges || typing;
 
   return (
     <div className="score-editor">
       {!hideStatus && (
         <div className="seg">
-          <button className={!upcoming ? 'on' : ''} onClick={() => set({ status: 'taken' })}>I have my result</button>
-          <button className={upcoming ? 'on' : ''} onClick={() => set({ status: 'upcoming' })}>Not yet</button>
+          <button className={!upcoming ? 'on' : ''} onClick={() => { setLate(false); onChange({ ...value, status: 'taken' }); }}>I have my result</button>
+          <button className={upcoming ? 'on' : ''} onClick={() => { setLate(true); onChange({ ...value, status: 'upcoming' }); }}>Not yet</button>
         </div>
       )}
       {upcoming && !hideStatus && (
@@ -151,21 +157,24 @@ export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { e
           <div className="chips">
             {STAGES.filter((x) => x.value !== 'result').map((x) => (
               <button key={x.value} className={`chip${value.stage === x.value ? ' chip-on' : ''}`} aria-pressed={value.stage === x.value}
-                onClick={() => set({ stage: value.stage === x.value ? undefined : x.value as ExamStage, stageAt: todayISO() })}>{x.short}</button>
+                onClick={() => onChange({ ...value, status, stage: value.stage === x.value ? undefined : x.value as ExamStage, stageAt: todayISO() })}>{x.short}</button>
             ))}
           </div>
         </div>
       )}
       {e?.examDate && <p className="muted small">{exam} {e.examDate >= todayISO() ? `is on ${fmtDate(e.examDate)}${sureTag(examDateConf(e, 'exam'), ' (')}${examDateConf(e, 'exam') === 'exact' ? '' : ')'}` : `was held on ${fmtDate(e.examDate)}`}{e.resultDate ? `, result ${e.resultDate >= todayISO() ? 'due' : 'out'} ${fmtDate(e.resultDate)}` : ''}.</p>}
 
-      {exam === 'JEE Main' && (
+      {ranges && <ScoreRange exam={exam} value={value} onChange={(x) => { setTyping(false); onChange(x); }} />}
+      {ranges && !typing && <button type="button" className="link small" onClick={() => setTyping(true)}>I have a number from mock tests</button>}
+
+      {exact && exam === 'JEE Main' && (
         <div className="seg seg-sm">
           <button className={mode === 'percentile' ? 'on' : ''} onClick={() => { setMode('percentile'); set({ rank: undefined }); }}>Percentile</button>
           <button className={mode === 'rank' ? 'on' : ''} onClick={() => { setMode('rank'); set({ percentile: undefined }); }}>Rank</button>
         </div>
       )}
 
-      <div className="big-number">
+      {exact && <div className="big-number">
         <small>{upcoming ? `Your expected ${label}` : `Your ${label}`}</small>
         <input
           inputMode="decimal"
@@ -175,9 +184,9 @@ export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { e
           aria-label={upcoming ? `Expected ${label}` : label}
         />
         {exam === 'JEE Main' && pctMode && cur ? <small className="est">About rank {n(rankFromPercentile(cur))} out of {n(e?.pool ?? 1400000)} students</small> : null}
-      </div>
+      </div>}
 
-      {upcoming && (
+      {upcoming && exact && (
         pctMode || kind !== 'rank' ? (
           <input type="range" className="slider" min={pctMode ? 50 : spec.min} max={pctMode ? 100 : spec.max} step={pctMode ? 0.1 : spec.step}
             value={cur ?? (pctMode ? 90 : Math.round((spec.min + spec.max) / 2))}
@@ -188,9 +197,9 @@ export function ScoreEditor({ exam, value, category, onChange, hideStatus }: { e
             onChange={(ev) => set({ rank: toRank(Number(ev.target.value), 1, spec.max) })} aria-label="Expected rank slider" />
         )
       )}
-      {upcoming && <p className="muted small">Drag to a realistic guess. Mock test results are a good guide.</p>}
+      {upcoming && exact && <p className="muted small">Drag to a realistic guess. Mock test results are a good guide.</p>}
 
-      {kind === 'rank' && category !== 'OPEN' && (!pctMode || exam !== 'JEE Main') && (
+      {exact && kind === 'rank' && category !== 'OPEN' && (!pctMode || exam !== 'JEE Main') && (
         <label className="field">
           <span className="field-label">{upcoming ? `Expected ${category} category rank` : `${category} category rank`} <small className="muted">optional</small></span>
           <input inputMode="numeric" value={value.categoryRank ?? ''} onChange={(ev) => set({ categoryRank: num(ev.target.value) })} placeholder="If you know it" />

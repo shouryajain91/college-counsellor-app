@@ -1,11 +1,12 @@
 // "Your edge" on Home, for a student with no score yet (Shourya, 30 Dec 2026: every student's dream college is the same, so
 // start from the student). One college where the last seat goes much later to this student than to most, because of where
 // they finish school and, for a girl, the seats kept for girls. It asks nothing: state, category, gender and branch are
-// known from the sign-up. When nobody has an edge worth the name, a date that closes before their first result takes its place.
+// known from the sign-up. It is the advice Home opens with (lib/guide.ts), so the scholarship under it is about the same college.
 import { tooDear, tooFar } from './affinity';
 import { branchHeadline, inBranch, parseCourse } from './courses';
 import { coursesByRow, cutoffsByCollege, data, dataVersion, ROUTE_EXAM, routeByName, rowKey } from './data';
-import { todayISO } from './format';
+import { fmtNum, todayISO } from './format';
+import { shortName } from './names';
 import { nirfSortKey } from './nirf';
 import { examTimeline } from './notify';
 import { homeStates } from './predict';
@@ -63,23 +64,30 @@ export function edgesFor(p: Profile): Edge[] {
   return last.out;
 }
 function build(p: Profile): Edge[] {
-  if (Object.values(p.scores).some(hasNumber)) return [];
+  if (scored(p)) return [];
   const homes = homeStates(p), stream = streamOf(p), rank = (id: number) => nirfSortKey(id, stream), worth = (e: Edge) => (rank(e.c.id) <= 100 ? 10 : 0) + Math.log(e.mine / e.others) / (1 + rank(e.c.id) / 100);
   // An easy seat at a college with no rank to its name is no news, and a women's college is only for girls.
   return data.colleges.filter((c) => homes.includes(c.state) && rank(c.id) <= 300 && (p.gender === 'female' || !WOMEN.test(c.name)) && !tooFar(c, p) && !(c.fee4yLakh != null && tooDear(c, p)))
     .flatMap((c) => { const e = edgeAt(c, p); return e ? [e] : []; }).sort((a, b) => worth(b) - worth(a)).slice(0, 3);
 }
+/** The edge at one college they already chose or that fits what they told me, if there is one. */
+export const edgeOf = (c: College, p: Profile): Edge | null => (scored(p) || !homeStates(p).includes(c.state) || (p.gender !== 'female' && WOMEN.test(c.name)) ? null : edgeAt(c, p));
+const scored = (p: Profile) => Object.values(p.scores).some(hasNumber);
 
-export interface Early { exam: string; close: string; closeConf: string; result: string; resultConf: string }
-/** A form that shuts before the student sees a result from the sitting before it: waiting for that result loses the next try. */
-export function earlyClose(p: Profile, today = todayISO()): Early | null {
-  for (const exam of Object.keys(p.scores)) {
-    const st = stageOf(p.scores[exam]);
-    if (st === 'result' || p.notTaking?.includes(exam)) continue;
-    const dates = examTimeline(exam), close = dates.find((x) => x.kind === 'apply_close' && x.date >= today), sat = dates.some((x) => x.kind === 'exam' && close && x.date < close.date);
-    const result = close && sat ? dates.find((x) => x.kind === 'result' && x.date > close.date) : undefined;
-    // An estimated date can't carry a warning.
-    if (close && result && [close, result].every((x) => x.conf === 'exact' || x.conf === 'tentative')) return { exam, close: close.date, closeConf: close.conf, result: result.date, resultConf: result.conf };
-  }
-  return null;
+/** Said in a sentence, for whoever reads the advice without the bars. */
+export function edgeWords(e: Edge, p: Profile): { head: string; line: string } {
+  return { head: `${shortName(e.c)} is easier for you to get into than for most`, line: `The last ${e.branch} seat in ${e.year} went to ${rankWord(e, p)} ${fmtNum(e.mine)} for ${groupOf(e, p)}, and ${fmtNum(e.others)} for ${e.girls ? 'other states, on seats open to all' : 'students from other states'}.` };
+}
+/** JoSAA ranks each category apart. */
+export const rankWord = (e: Edge, p: Profile) => (p.category !== 'OPEN' && e.route.startsWith('JoSAA') ? `${p.category} rank` : 'rank');
+export const groupOf = (e: Edge, p: Profile) => `${p.category === 'OPEN' ? '' : `${p.category} `}${e.girls ? 'girls' : 'students'} from ${e.c.state}`;
+
+export interface Early { close: string; closeConf: string; result: string; resultConf: string }
+/** An exam's form that shuts before the student sees a result from the sitting before it: waiting for that result loses the next try. */
+export function earlyClose(p: Profile, exam: string, today = todayISO()): Early | null {
+  if (!p.scores[exam] || stageOf(p.scores[exam]) === 'result' || p.notTaking?.includes(exam)) return null;
+  const dates = examTimeline(exam), close = dates.find((x) => x.kind === 'apply_close' && x.date >= today), sat = !!close && dates.some((x) => x.kind === 'exam' && x.date < close.date);
+  const result = sat ? dates.find((x) => x.kind === 'result' && x.date > close!.date) : undefined;
+  // An estimated date can't carry a warning.
+  return close && result && [close, result].every((x) => x.conf === 'exact' || x.conf === 'tentative') ? { close: close.date, closeConf: close.conf, result: result.date, resultConf: result.conf } : null;
 }

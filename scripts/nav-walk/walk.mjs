@@ -111,19 +111,19 @@ walk('Back and links', async () => { // 1 and 2
   check('it answers "Can I get in?" for this rank', /^(Yes, for|Not on)/.test(await page.locator('.ca-a').first().innerText()), await page.locator('.ca-a').first().innerText());
   check('the chance named is for the branch the student picked, by its own closing', !/Strong|Good/.test(await page.locator('.ca-own').first().innerText()) && /Computer Science/.test(await page.locator('.ca-own').first().innerText()), await page.locator('.ca-own').first().innerText());
   check('NAAC, NBA and the fee source show when the server has them', await page.locator('.ca-naac').count() === 1 && /NBA approved/.test(await page.locator('.ca').innerText()) && /listed by Sample Site/.test(await page.locator('.ca').innerText()));
-  const aid = page.locator('.ca-aid');
+  const aid = page.locator('.aidc-main');
   await aid.scrollIntoViewIfNeeded(); await scroll(await y()); const aidAt = await y();
   const box = await aid.boundingBox();
   await page.mouse.click(box.x + 40, box.y + 14); await wait(600);
   const aidTop = await page.evaluate(() => Math.round(document.querySelector('.cp-anchor[id^=cp-aid]').getBoundingClientRect().top));
-  check('a tap anywhere on the scholarship box opens the scholarships', aidTop >= 0 && aidTop < 200, aidTop);
+  check('a tap on the scholarship card opens the scholarships', aidTop >= 0 && aidTop < 200, aidTop);
   await shot('scholarships');
   await page.locator('.cp-scheme').first().click(); await wait(400);
   check('a college scholarship opens in full', await page.locator('.sheet').count() === 1);
   await page.locator('.sheet button[aria-label="Close"]').click(); await wait(300);
   check('closing it stays with the scholarships', await page.locator('.ca-subhead').isVisible() && await page.locator('.sheet').count() === 0);
   await back();
-  check('Back returns to the scholarship box', await answers() && near(await y(), aidAt), { aidAt, now: await y() });
+  check('Back returns to the scholarship card', await answers() && near(await y(), aidAt), { aidAt, now: await y() });
   const open = async (words, head) => {
     const b = page.locator('.ca .ca-more', { hasText: words }).first();
     await b.scrollIntoViewIfNeeded(); await scroll(await y()); const at = await y();

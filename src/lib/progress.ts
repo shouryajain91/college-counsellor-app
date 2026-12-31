@@ -15,7 +15,7 @@ import { dateSure, todayISO } from './format';
 import { applyDate } from './cycleDates';
 import type { ApplyWindow } from './live';
 import { shortName } from './names';
-import { hasNumber } from './scores';
+import { confirmDue, hasNumber } from './scores';
 import { getState, setState } from './store';
 import type { Application, AppState, AppStatus, ExamScore, ExamStage, Profile } from './types';
 
@@ -177,7 +177,7 @@ export function progressChecks(s: AppState, windows: Map<number, ApplyWindow[]> 
       }
     }
     // The exam day has passed (last 45 days) and they haven't said they wrote it.
-    if (e.examDate && st !== 'appeared' && !hasNumber(sc)) {
+    if (e.examDate && st !== 'appeared' && (!hasNumber(sc) || confirmDue(exam, sc, today))) {
       const ago = daysBetween(e.examDate, today);
       if (ago > 0 && ago <= 45 && (!e.resultDate || e.resultDate > today)) {
         out.push({ id: `sat:${exam}:${e.examDate}`, exam, order: 10, title: `Did you write ${exam}?`,

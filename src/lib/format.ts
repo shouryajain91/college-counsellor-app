@@ -18,7 +18,7 @@ export const relDays = (iso: string, today = todayISO()) => {
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 export const EVENT_KIND: Record<string, string> = {
   apply_open: 'Applications open', apply_close: 'Applications close', exam: 'Exam day', result: 'Result',
-  admit_card: 'Admit card', answer_key: 'Answer key', counselling_open: 'Counselling opens', choice_close: 'Choice filling closes',
+  correction_window: 'Form corrections', admit_card: 'Admit card', answer_key: 'Answer key', counselling_open: 'Counselling opens', choice_close: 'Choice filling closes',
   allotment: 'Seat allotment', fee_close: 'Fee deadline', college_apply_close: 'College application closes',
   college_exam: 'College test', college_result: 'College result', broadcast: 'Announcement',
 };

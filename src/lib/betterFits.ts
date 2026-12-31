@@ -13,6 +13,7 @@ import { shortName } from './names';
 import { nirfOf, nirfSortKey } from './nirf';
 import { homeStates, type Prediction } from './predict';
 import { passes } from './getIn';
+import { mineWords } from './scores';
 import { streamInfo, streamOf } from './streams';
 import type { College, Cutoff, Profile } from './types';
 
@@ -41,7 +42,7 @@ export function betterFits(p: Profile, c: College | null, matches: Prediction[],
       const row = rowOf(m); if (!row) continue;
       const got = branch ? bestInBranch(row, p, branch, m.mine) : null;
       if (branch ? !got : m.chance !== 'Safe' && m.chance !== 'Good') continue;
-      out.push({ c: m.college, ...(got ? { course: got.name } : {}), why: `${place(m.college, p)}${got ? `${got.name} closed at ${fmtNum(got.v)}, and you have ${fmtNum(m.mine)}.` : 'Your number is inside last year\'s cutoffs.'}${opts.cheaper ? ` It costs ${feeWords(m.college.fee4yLakh!)}.` : ''}` });
+      out.push({ c: m.college, ...(got ? { course: got.name } : {}), why: `${place(m.college, p)}${got ? `${got.name} closed at ${fmtNum(got.v)}, and ${mineWords(m.exam, p, m.mine)}.` : 'Your number is inside last year\'s cutoffs.'}${opts.cheaper ? ` It costs ${feeWords(m.college.fee4yLakh!)}.` : ''}` });
       if (out.length === max) break;
     }
     return out;

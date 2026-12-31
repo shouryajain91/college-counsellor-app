@@ -8,6 +8,6 @@ export const STUDENTS: { key: string; /** What they told the app. */ pick: strin
   { key: 'sana', pick: 'Girl, UP, OBC, wants Electronics', profile: { ...base, name: 'Sana', homeState: 'Uttar Pradesh', category: 'OBC', gender: 'female', branches: ['Electronics'] } },
   { key: 'farhan', pick: 'Boy, UP, General, wants Computer Science', profile: { ...base, name: 'Farhan', homeState: 'Uttar Pradesh' } },
   { key: 'nikhil', pick: 'Boy, Kerala, SC, wants Mechanical', profile: { ...base, name: 'Nikhil', homeState: 'Kerala', category: 'SC', branches: ['Mechanical'] } },
-  { key: 'kunal', pick: 'Boy, Rajasthan, General, wants Computer Science. No real edge at home', profile: { ...base, name: 'Kunal', homeState: 'Rajasthan' } },
-  { key: 'meera', pick: 'Girl, Rajasthan, General, takes NEET', profile: { ...base, name: 'Meera', stream: 'Medical', homeState: 'Rajasthan', gender: 'female', scores: { 'NEET UG': { status: 'upcoming' } }, branches: [] } },
+  { key: 'kunal', pick: 'Boy, Rajasthan, General, wants Computer Science. No edge there, so Home stays as it is now', profile: { ...base, name: 'Kunal', homeState: 'Rajasthan' } },
+  { key: 'meera', pick: 'Girl, Rajasthan, General, takes NEET. Home stays as it is now', profile: { ...base, name: 'Meera', stream: 'Medical', homeState: 'Rajasthan', gender: 'female', scores: { 'NEET UG': { status: 'upcoming' } }, branches: [] } },
 ];

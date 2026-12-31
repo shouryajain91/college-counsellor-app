@@ -3,7 +3,7 @@ import { openExternal } from '../lib/sources';
 
 /** The web copy of this page (college-finder/privacy.html), for the Play Store listing and for parents. */
 export const PRIVACY_URL = 'https://college-finder-eosin.vercel.app/privacy.html';
-export const PRIVACY_UPDATED = '30 December 2026';
+export const PRIVACY_UPDATED = '31 December 2026';
 /** Who runs the app and how to reach them (kept in step with college-finder/privacy.html). */
 export const PRIVACY_CONTACT = 'College Counsellor is run by Test User. Contact: testuser@example.com, or message us on our WhatsApp number.';
 
@@ -16,7 +16,7 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
   {
     title: 'Before you add a mobile number',
     lines: [
-      'Your name, profile, saved colleges, lists, ticks, practice answers and reminders stay on this phone.',
+      'Your name, profile, saved colleges, scholarships, lists, ticks, practice answers and reminders stay on this phone.',
       'If you told an older version of the app your community or state list, family situation, sports level, awards, school board or Class 10 marks, those answers stay on this phone until you save them again.',
       'To show cutoffs and college facts, the app reads our college database (Supabase). Those requests carry your category and the exams you picked, but never your name or number.',
       'App updates download from our page on GitHub, which sees only the phone’s internet address.',
@@ -25,16 +25,16 @@ export const PRIVACY_SECTIONS: { title: string; lines: string[] }[] = [
   {
     title: 'Once you add your mobile number',
     lines: [
-      'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams and ranks, home state, category, gender, class 12 marks, family income, budget and branches, and any scholarship answers you give (government school, hostel, defence or police family, disability, class 12 PCM marks, ration card, community or state list, family situation, sports level, awards, school board, Class 10 marks).',
-      'It also keeps your counsellor chat (the last 200 messages), the exams, colleges and scholarships you follow, your alerts, and a copy of your saved colleges, lists, choices, test prep settings and practice answers, so you can move to a new phone.',
+      'Our server (College Finder, run on Vercel, with data stored in Supabase) keeps your name, number and profile: class, stream, exams with your rank, score or the range you expect, home state, category, gender, class 12 marks, family income, budget and branches, and any scholarship answers you give (government school, hostel, defence or police family, disability, class 12 PCM marks, ration card, community or state list, family situation, sports level, awards, school board, Class 10 marks).',
+      'It also keeps your counsellor chat (the last 200 messages), the exams, colleges and scholarships you follow, your alerts, and a copy of your saved colleges and scholarships, lists, choices, test prep settings and practice answers, so you can move to a new phone.',
     ],
   },
   {
-    title: 'Lists sorted for you',
+    title: 'Advice and lists made for you',
     lines: [
-      'To decide which colleges and exams to show first, and what to ask you, the app uses your answers to the counsellor\u2019s questions (such as a rough range of fees or which states you are open to), the preferences you add, and your home state, category and exams. It also looks at the colleges you save, follow, compare, add to your choice list or apply to, the latest state, kind and sorting you pick on Explore, your budget and plans after college, and the places, kinds of college, fees and branches you ask the counsellor about. WhatsApp and website chats count only after you confirm your number. Your category, family income, marks and scholarship answers are never used to guess what you like.',
+      'To decide what to advise, which colleges and exams to show first, and what to ask you, the app uses your answers to the counsellor\u2019s questions (such as a rough range of fees or which states you are open to), the preferences you add, any concern you share about a college (such as its fees or how far it is), and your home state, category and exams. It also looks at the colleges you save, follow, compare, add to your choice list or apply to, the latest state, kind and sorting you pick on Explore, your budget and plans after college, and the places, kinds of college, fees and branches you ask the counsellor about. WhatsApp and website chats count only once your number is linked to the app. Your category, family income, marks and scholarship answers are never used to guess what you like. They are used to check your chances and scholarships, and your marks also to suggest a score range.',
       'For each preference the app keeps what it understood and how sure it is, so it can stop asking once it is sure. It does not keep a record of the pages you open, your searches or what you tap. Your last screen, search and filters stay on this phone, so you can carry on where you were.',
-      'Your answers, the preferences you add, the latest filters and what the app understood from them are saved with your profile. See them, change them or turn this off in My profile, under \u201cWhat I know about you\u201d.',
+      'Your answers, the preferences you add, your concerns, the latest filters and what the app understood from them are saved with your profile. See them, change them or turn this off in My profile, under \u201cWhat I know about you\u201d.',
     ],
   },
   {
