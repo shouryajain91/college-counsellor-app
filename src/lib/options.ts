@@ -1,9 +1,9 @@
 // What an answer would do, shown on the options themselves (Shourya, 31 Dec 2026: "we need to communicate that these
 // preferences will change the outcome": how many colleges fall in each, more than one pick, and the counsellor's own
 // suggestion). Every count and every reason here comes from the colleges this student can choose among today.
-import { affinityTraits, streamMarks } from './affinity';
+import { streamMarks, traitsFor } from './affinity';
 import { placementsMatter } from './clusters';
-import { cutoffsByCollege, dataVersion, examByName } from './data';
+import { cutoffsByCollege, data, dataVersion, examByName } from './data';
 import { inBranch } from './courses';
 import { rowView } from './cutoffs';
 import { fmtNum } from './format';
@@ -13,12 +13,11 @@ import { nirfSortKey } from './nirf';
 import { examsForCollege } from './notify';
 import { runByGovt, runPrivately } from './owner';
 import { streamPool } from './pool';
-import { hasAnyScore, homeStates } from './predict';
+import { hasAnyScore, homeStates, predictCollege } from './predict';
 import { prefChoices } from './prefs';
 import { examInput, rankFromPercentile } from './scores';
 import { routeInStream, streamOf } from './streams';
 import type { AppState, College, Heard, Profile } from './types';
-import { matches } from './why';
 
 const STUDY = new Set(['mba', 'ms', 'research', 'llm', 'pg', 'abroad']);
 const num = (n: number) => n.toLocaleString('en-IN');
@@ -27,15 +26,18 @@ const mid = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[Math.fl
 
 // ---- the colleges they choose among ----------------------------------------------------------------------------------
 
-let memo: { p: Profile; v: number; pool: College[] } | null = null;
+/** What decides which colleges are open to them. Likes, goals and fees don't, so tapping those counts within the same list. */
+const placeKey = (p: Profile) => JSON.stringify([dataVersion, streamOf(p), p.scores, p.category, homeStates(p), p.notTaking, p.gender]);
+const pools = new Map<string, College[]>();
+const kept = <T,>(m: Map<string, T>, k: string, make: () => T): T => { let v = m.get(k); if (v === undefined) { if (m.size > 24) m.clear(); v = make(); m.set(k, v); } return v; };
+/** Colleges with a real chance at one course or more, the same rule as the lists (lib/why matches), without putting them in order. */
+const inReach = (p: Profile): College[] => data.colleges.filter((c) => { const x = predictCollege(p, c.id); return !!x && (x.chance !== 'Unlikely' || x.anyChance !== 'Unlikely'); });
 /** With a score, the colleges in reach; before that, every college in the stream that takes an exam they are writing. */
 export function openTo(p: Profile): College[] {
-  if (memo && memo.p === p && memo.v === dataVersion) return memo.pool;
-  const mine = Object.keys(p.scores), no = new Set(p.notTaking ?? []);
-  const reach = hasAnyScore(p) ? [...new Set(matches(p).map((m) => m.college))] : [];
-  const pool = reach.length ? reach : streamPool(streamOf(p)).filter((c) => { const ex = examsForCollege(c.id); return !ex.length || !mine.length || ex.some((e) => mine.includes(e) && !no.has(e)); });
-  memo = { p, v: dataVersion, pool };
-  return pool;
+  return kept(pools, placeKey(p), () => {
+    const mine = Object.keys(p.scores), no = new Set(p.notTaking ?? []), reach = hasAnyScore(p) ? inReach(p) : [];
+    return reach.length ? reach : streamPool(streamOf(p)).filter((c) => { const ex = examsForCollege(c.id); return !ex.length || !mine.length || ex.some((e) => mine.includes(e) && !no.has(e)); });
+  });
 }
 /** "in your reach" once there is a number to say so by. */
 export const reachWord = (p: Profile) => (hasAnyScore(p) ? 'in your reach' : 'open to you');
@@ -44,9 +46,9 @@ export const reachWord = (p: Profile) => (hasAnyScore(p) ? 'in your reach' : 'op
 export function fitsTold(p: Profile, u: Understanding): (c: College) => boolean {
   const likes = p.likes ?? [], homes = homeStates(p), states = likes.filter((k) => k.startsWith('state:')).map((k) => k.slice(6)), kinds = likes.filter((k) => /^(run|kind):/.test(k)), goals = p.goals ?? [], cap = u.fees.cap && u.fees.ok && u.fees.ok < 60 && u.fees.open !== 'yes' ? u.fees.ok : null;
   const where = u.scope === 'any' ? null : u.scope === 'near' ? new Set([...homes, ...nearbyStates(homes), ...states]) : u.scope === 'home' ? new Set([...homes, ...states]) : states.length ? new Set(states) : null;
-  const jobs = placementsMatter(streamOf(p)) && goals.includes('placements'), study = goals.some((g) => STUDY.has(g));
+  const jobs = placementsMatter(streamOf(p)) && goals.includes('placements'), study = goals.some((g) => STUDY.has(g)), traits = traitsFor(p);
   return (c) => {
-    const t = affinityTraits(c, p);
+    const t = traits(c);
     if (where && !where.has(c.state)) return false;
     if (cap != null && !(c.fee4yLakh != null && c.fee4yLakh <= cap + 0.5) && !(u.fees.open === 'best' && nirfSortKey(c.id, streamOf(p)) <= 50)) return false;
     if (likes.includes('fee:low') && t.fee !== 'fee:low') return false;
@@ -97,7 +99,8 @@ export function liveLine(s: AppState, q: Question, picks: string[]): string {
 /** How many of the colleges they choose among have each thing a student can like. */
 export function likeCounts(p: Profile): Map<string, number> {
   const out = new Map<string, number>();
-  for (const c of openTo(p)) for (const k of new Set(Object.values(affinityTraits(c, p)))) if (k) out.set(k, (out.get(k) ?? 0) + 1);
+  const traits = traitsFor(p);
+  for (const c of openTo(p)) for (const k of new Set(Object.values(traits(c)))) if (k) out.set(k, (out.get(k) ?? 0) + 1);
   return out;
 }
 export function fitLine(s: AppState): string {
@@ -127,7 +130,7 @@ export function dressed(q: Question, p: Profile): Question {
   return had;
 }
 function dressUp(q: Question, p: Profile): Question {
-  const pool = openTo(p), homes = homeStates(p), near = nearbyStates(homes), stream = streamOf(p), t = new Map(pool.map((c) => [c, affinityTraits(c, p)])), count = (f: (c: College) => boolean) => pool.filter(f).length;
+  const pool = openTo(p), homes = homeStates(p), near = nearbyStates(homes), stream = streamOf(p), traits = traitsFor(p), t = new Map(pool.map((c) => [c, traits(c)])), count = (f: (c: College) => boolean) => pool.filter(f).length;
   const has = (k: string) => (c: College) => Object.values(t.get(c)!).includes(k);
   const list = q.topic === 'matters' ? prefChoices(p).slice(0, 5).map((x) => ({ a: x.k, label: x.label })) : q.choices.filter((x) => x.a !== 'unsure');
   const n = (a: string): number | undefined => {
@@ -137,7 +140,7 @@ function dressUp(q: Question, p: Profile): Question {
       case 'place': return a === 'home' ? count((c) => homes.includes(c.state)) : a === 'near' ? count((c) => near.includes(c.state)) : count((c) => !homes.includes(c.state) && !near.includes(c.state));
       case 'goal': return a === 'placements' ? (placementsMatter(stream) ? count(has('jobs:high')) : undefined) : STUDY.has(a) ? count(has('study:high')) : undefined;
       case 'branch': return count((c) => teaches(c, p, a));
-      case 'score': return q.exam ? matches(withAnswer(p, q, [a])).length : undefined;
+      case 'score': return q.exam ? openTo(withAnswer(p, q, [a])).length : undefined;
       default: return undefined;
     }
   };

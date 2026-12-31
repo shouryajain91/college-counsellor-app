@@ -37,16 +37,20 @@ jobs:
           mkdir -p /tmp/out
           npx vite-node scripts/preview-guide/record.ts > scripts/preview-guide/recorded.json
           ls -la scripts/preview-guide/recorded.json
-          npx vite-node scripts/preview-guide/dump.ts > /tmp/out/dump.txt 2>&1 || true
-          tail -5 /tmp/out/dump.txt
+          # what every student is told is printed while the page is built and walked, as neither needs the other
+          npx vite-node scripts/preview-guide/dump.ts > /tmp/out/dump.txt 2>&1 & said=$!
           npx vite build --config scripts/preview-guide/vite.config.ts
           node scripts/preview-guide/inline.mjs > /tmp/out/page.html
           ls -la /tmp/out
           ! grep -ohiE "shourya[a-z0-9]*" /tmp/out/page.html | grep -viE "^shouryajain91$"
-          node scripts/preview-guide/walk.mjs /tmp/out/page.html /tmp/out
+          node scripts/preview-guide/walk.mjs /tmp/out/page.html /tmp/out && walked=0 || walked=1
+          wait $said || true
+          tail -5 /tmp/out/dump.txt
+          exit $walked
       - name: Save the page and pictures
         if: always()
         run: |
+          [ -f /tmp/out/page.html ] || exit 0 # stopped before there was anything to save
           rm -rf /tmp/save && git init -q /tmp/save && cp /tmp/out/* /tmp/save/ && cd /tmp/save
           git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
           git add . && git commit -qm "Counsellor page preview from ${GITHUB_SHA::7}"
