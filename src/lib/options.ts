@@ -93,10 +93,13 @@ export function outcome(s: AppState, p: Profile, pool = openTo(p)): { n: number;
 /** Under the options while they choose. */
 export function liveLine(s: AppState, q: Question, picks: string[]): string {
   if (q.topic === 'branch') return 'I will look at these first in every college.';
-  const p = s.profile!, { n, of } = outcome(s, withAnswer(p, q, picks), openTo(p));
+  const p = s.profile!, pool = openTo(p), { n, of } = outcome(s, withAnswer(p, q, picks), pool);
+  // What they told me before counts too, so a small number is never put down to these picks alone.
+  const bare = { ...p, likes: [], goals: [], heard: [], budgetLakh: undefined, knows: undefined } as Profile, alone = outcome({ ...s, chat: [], chatServer: [], shortlist: [] }, withAnswer(bare, q, picks), pool).n;
+  const all = `${picks.length > 1 ? 'these' : 'this'}${alone !== n ? ' and your earlier choices' : ''}`;
   if (n === of && q.topic === 'goal') return 'I will weigh this in every college I suggest.';
-  if (n > 0 && n < 5) return `Only ${collegesWord(n)} ${reachWord(p)} ${n === 1 ? 'fits' : 'fit'} ${picks.length > 1 ? 'all of these' : 'this'}, so I would add the closest ones too.`;
-  return n ? `${collegesWord(n)} out of ${num(of)} ${reachWord(p)} fit ${picks.length > 1 ? 'these' : 'this'}.` : `No college ${reachWord(p)} has all of these, so I would show the closest ones.`;
+  if (!n) return `No college ${reachWord(p)} fits ${all}, so I would show the closest ones.`;
+  return n < 5 ? `Only ${collegesWord(n)} ${reachWord(p)} ${n === 1 ? 'fits' : 'fit'} ${all}, so I would add the closest ones too.` : `${collegesWord(n)} out of ${num(of)} ${reachWord(p)} fit ${all}.`;
 }
 /** How many of the colleges they choose among have each thing a student can like. */
 export function likeCounts(p: Profile): Map<string, number> {

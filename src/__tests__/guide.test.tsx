@@ -179,6 +179,7 @@ describe('the options of a question', () => {
     as({ scores: {} }); const s = getState(), q = ask('place'), few = outcome(s, withAnswer(s.profile!, q, ['home'])).n, more = outcome(s, withAnswer(s.profile!, q, ['home', 'near'])).n;
     expect(q.multi).toBe(true); expect(more).toBeGreaterThan(few); expect(liveLine(s, q, ['home', 'near'])).toMatch(new RegExp(`^${more.toLocaleString('en-IN')} colleges out of .* fit these`));
     expect(answerQuestion(q, ['home', 'near'])).toMatch(new RegExp(`^Thank you\\. ${more.toLocaleString('en-IN')} of the `));
+    expect(liveLine(getState(), ask('budget'), ['5'])).toMatch(/fits? this and your earlier choices/);
     answerQuestion(ask('budget'), ['5', '10']); expect(understand(getState()).fees.ok).toBe(10);
     answerQuestion(ask('goal'), ['placements', 'ms']); expect(getState().profile!.goals).toEqual(['placements', 'ms']);
   });
