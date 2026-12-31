@@ -182,7 +182,7 @@ export function rememberFilter(x: { state?: string; kind?: string; sort?: string
 
 // ---- what to ask next ------------------------------------------------------------------------------------------------
 
-export interface Choice { a: string; label: string; /** How many of the colleges open to them fall here (lib/options). */ n?: number; /** What I would pick for them. */ best?: boolean }
+export interface Choice { a: string; label: string; /** How many of the colleges open to them fall here (lib/options). */ n?: number; /** Said in place of the count, where another figure tells more. */ sub?: string; /** What I would pick for them. */ best?: boolean }
 export interface Question { topic: Topic | 'matters' | 'school'; /** Why it comes up, from what is on their list now. */ lead: string; ask: string; choices: Choice[]; exam?: string; /** More than one can be picked. */ multi?: boolean }
 const HARD_STOP = 0.15;
 

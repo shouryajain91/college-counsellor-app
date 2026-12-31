@@ -31,7 +31,7 @@ const placeKey = (p: Profile) => JSON.stringify([dataVersion, streamOf(p), p.sco
 const pools = new Map<string, College[]>();
 const kept = <T,>(m: Map<string, T>, k: string, make: () => T): T => { let v = m.get(k); if (v === undefined) { if (m.size > 24) m.clear(); v = make(); m.set(k, v); } return v; };
 /** Colleges with a real chance at one course or more, the same rule as the lists (lib/why matches), without putting them in order. */
-const inReach = (p: Profile): College[] => data.colleges.filter((c) => { const x = predictCollege(p, c.id); return !!x && (x.chance !== 'Unlikely' || x.anyChance !== 'Unlikely'); });
+const inReach = (p: Profile, among: Iterable<College> = data.colleges): College[] => [...among].filter((c) => { const x = predictCollege(p, c.id); return !!x && (x.chance !== 'Unlikely' || x.anyChance !== 'Unlikely'); });
 /** With a score, the colleges in reach; before that, every college in the stream that takes an exam they are writing. */
 export function openTo(p: Profile): College[] {
   return kept(pools, placeKey(p), () => {
@@ -94,6 +94,8 @@ export function outcome(s: AppState, p: Profile, pool = openTo(p)): { n: number;
 export function liveLine(s: AppState, q: Question, picks: string[]): string {
   if (q.topic === 'branch') return 'I will look at these first in every college.';
   const p = s.profile!, { n, of } = outcome(s, withAnswer(p, q, picks), openTo(p));
+  if (n === of && q.topic === 'goal') return 'I will weigh this in every college I suggest.';
+  if (n > 0 && n < 5) return `Only ${collegesWord(n)} ${reachWord(p)} ${n === 1 ? 'fits' : 'fit'} ${picks.length > 1 ? 'all of these' : 'this'}, so I would add the closest ones too.`;
   return n ? `${collegesWord(n)} out of ${num(of)} ${reachWord(p)} fit ${picks.length > 1 ? 'these' : 'this'}.` : `No college ${reachWord(p)} has all of these, so I would show the closest ones.`;
 }
 /** How many of the colleges they choose among have each thing a student can like. */
@@ -111,6 +113,7 @@ export function fitLine(s: AppState): string {
 export function outcomeLine(s: AppState, c?: College): string {
   const p = s.profile!, { n, of } = outcome(s, p), here = c && openTo(p).includes(c) ? (fitsTold(p, understand(s))(c) ? ' This college is one of them.' : ' This college is not one of them.') : '';
   if (!n) return `No college ${reachWord(p)} has all of this, so I will show the closest ones first.`;
+  if (n < 5) return `Thank you. Only ${collegesWord(n)} ${reachWord(p)} ${n === 1 ? 'fits' : 'fit'} all of this, so I will show the closest ones too.${here}`;
   return n === of ? `Thank you. All ${num(of)} colleges ${reachWord(p)} stay on your list.` : `Thank you. ${num(n)} of the ${num(of)} colleges ${reachWord(p)} fit what you told me, and they come first now.${here}`;
 }
 
@@ -140,11 +143,12 @@ function dressUp(q: Question, p: Profile): Question {
       case 'place': return a === 'home' ? count((c) => homes.includes(c.state)) : a === 'near' ? count((c) => near.includes(c.state)) : count((c) => !homes.includes(c.state) && !near.includes(c.state));
       case 'goal': return a === 'placements' ? (placementsMatter(stream) ? count(has('jobs:high')) : undefined) : STUDY.has(a) ? count(has('study:high')) : undefined;
       case 'branch': return count((c) => teaches(c, p, a));
-      case 'score': return q.exam ? openTo(withAnswer(p, q, [a])).length : undefined;
       default: return undefined;
     }
   };
   let choices: Choice[] = list.map((x) => { const v = n(x.a); return { ...x, ...(v != null ? { n: v } : {}) }; });
+  // A rough place hardly changes how many colleges are in reach, but it decides which: so it says how many of the best.
+  if (q.topic === 'score' && q.exam) { const top = new Set(streamPool(stream).filter((c) => nirfSortKey(c.id, stream) <= 100)); choices = choices.map((x) => ({ ...x, sub: `${inReach(withAnswer(p, q, [x.a]), top).length} of the top 100` })); }
   // Branch lists load college by college; a half-loaded count would mislead.
   if (q.topic === 'branch' && choices.some((x) => (x.n ?? 0) < 5)) choices = choices.map(({ n: _, ...x }) => x);
   if (q.topic === 'matters') choices = choices.filter((x) => x.n !== 0);
@@ -162,7 +166,10 @@ function suggest(q: Question, p: Profile, pool: College[], choices: Choice[]): {
     const govt = n('run:govt') >= 8 && g < 0.7 * v ? { picks: ['run:govt'], say: `I would start with government colleges. They cost about ₹${fmtNum(Math.round(g * 10) / 10)} lakh for the whole course, against ₹${fmtNum(Math.round(v * 10) / 10)} lakh at private ones.${many}` } : null;
     const state = seats >= 3 && n(home) >= 3 ? { picks: [home], say: `I would start with ${p.homeState}. ${seats} colleges there keep seats for students of the state, and those usually close later.${many}` } : null;
     const jobs = n('jobs:high') >= 5 ? { picks: ['jobs:high'], say: `I would start with strong placements, because pay decides how soon the fees come back.${many}` } : null;
-    return (stream === 'Engineering' || stream === 'Commerce' ? state ?? govt ?? jobs : govt ?? state) ?? null;
+    // Otherwise the kind most of the best ranked colleges are of.
+    const top = best50(pool, p), tr = traitsFor(p), lead = choices.filter((x) => /^(run|kind):/.test(x.a)).map((x) => ({ x, k: top.filter((c) => Object.values(tr(c)).includes(x.a)).length })).sort((a, b) => b.k - a.k)[0];
+    const best = lead && lead.k >= 10 ? { picks: [lead.x.a], say: `I would start with ${/^[A-Z][a-z]+ colleges$/.test(lead.x.label) ? lead.x.label.toLowerCase() : lead.x.label}. ${lead.k} of the ${top.length} best ranked colleges ${word} are among them.${many}` } : null;
+    return stream === 'Engineering' || stream === 'Commerce' ? state ?? govt ?? jobs ?? best : govt ?? state ?? best;
   }
   if (q.topic === 'budget') {
     const top = best50(pool, p).filter((c) => c.fee4yLakh != null), of = FEE_BANDS.filter((b) => b.ok).map((b, i) => ({ b, k: top.filter((c) => c.fee4yLakh! <= b.ok && c.fee4yLakh! > (i ? FEE_BANDS[i - 1].ok : -1)).length })).sort((x, y) => y.k - x.k)[0];
@@ -177,7 +184,7 @@ function suggest(q: Question, p: Profile, pool: College[], choices: Choice[]): {
   if (q.topic === 'goal') return { picks: [], say: 'Colleges are strong at different things, so this decides what I look for. Choose as many as you like.' };
   if (q.topic === 'branch' && stream === 'Engineering' && choices.some((x) => x.a === 'Electronics')) return { picks: ['Computer Science', 'Electronics'], say: 'I would keep Computer Science and Electronics together. Computer Science usually fills first, so a second choice keeps more colleges open.' };
   if (q.topic === 'branch') return { picks: [], say: `Seats in some courses go much earlier than in others.${many}` };
-  if (q.topic === 'score') return { picks: [], say: 'A rough idea is enough. If you are between two, I would choose the lower one, so your list stays safe.' };
+  if (q.topic === 'score') return { picks: [], say: 'This decides which colleges I put first. A rough idea is enough. If you are between two, I would choose the lower one, so your list stays safe.' };
   return null;
 }
 

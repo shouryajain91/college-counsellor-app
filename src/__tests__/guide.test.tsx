@@ -182,6 +182,11 @@ describe('the options of a question', () => {
     answerQuestion(ask('budget'), ['5', '10']); expect(understand(getState()).fees.ok).toBe(10);
     answerQuestion(ask('goal'), ['placements', 'ms']); expect(getState().profile!.goals).toEqual(['placements', 'ms']);
   });
+  it('are counted fast enough to open at once', () => {
+    as({ scores: {} }); ask('goal'); const t = performance.now();
+    for (let i = 0; i < 5; i++) { as({ scores: {}, likes: i ? ['fee:low'] : [] }); ask('budget'); ask('place'); outcome(getState(), getState().profile!); }
+    expect((performance.now() - t) / 5).toBeLessThan(400);
+  });
   it('never use a word that sounds casual', () => {
     as(); const x = ctx(); for (const c of data.colleges.slice(0, 40)) { const g = collegeGuide(c, x); expect([g.verdict?.head, g.verdict?.line, ...g.recs.flatMap((r) => [r.title, r.why, r.cta, ...(r.choices ?? []).map((y) => y.label)])].join(' ')).not.toMatch(/honest|worr(y|ied)|frankly/i); }
   });
