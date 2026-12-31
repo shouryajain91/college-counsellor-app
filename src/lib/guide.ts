@@ -27,14 +27,14 @@ import { feeWords, isEstimate } from './fees';
 import { fmtDate, fmtNum, sureTag, todayISO } from './format';
 import { ownChances, passes, rungsOf } from './getIn';
 import { collegeFacts, officialSite } from './info';
-import { askAbout, nextQuestion, SURE, type Choice, type HereAsk, type Question, type Understanding } from './know';
+import { askRange, askAbout, nextQuestion, SURE, type Choice, type HereAsk, type Question, type Understanding } from './know';
 import { shortName } from './names';
 import { nirfSortKey } from './nirf';
 import { examTimeline } from './notify';
 import { applicationOf, appStatusInfo, pastForm, stageOf } from './progress';
 import { hasPrep } from './prep/bank';
 import { homeStates, predictCollege, type Prediction } from './predict';
-import { awaitingScore, examInput, hasNumber, resultOut } from './scores';
+import { awaitingScore, confirmDue, examInput, hasNumber, rangeOf, rangesOf, resultOut } from './scores';
 import type { Signals } from './signals';
 import { examSource } from './sources';
 import { branchName } from './similar';
@@ -110,13 +110,14 @@ function examRecs(exam: string, ctx: Ctx, today: string, why?: string): Rec[] {
 /** Their score: the real one once results are out, a broad guess before that. */
 function scoreRec(exams: string[], ctx: Ctx, today: string, what: string): Rec | null {
   const p = ctx.s.profile!, wait = awaitingScore(p, today).find((e) => exams.includes(e));
-  if (wait) return { id: `score:${wait}`, kind: 'profile', w: 97, title: `Add your ${wait} result`, why: `It is out, so I can tell you ${what} for sure.`, cta: 'Add it', act: { t: 'score' }, alert: examAlert(wait) };
-  if (p.classLevel === '11' || Object.values(p.scores).some(hasNumber)) return null;
-  const exam = exams.find((e) => e in p.scores && !resultOut(e, p.scores[e]) && !!examInput(e));
+  const guess = wait && rangeOf(wait, p.scores[wait].band)?.words;
+  if (wait) return { id: `score:${wait}`, kind: 'profile', w: 97, title: `Add your ${wait} result`, why: `It is out, so the exact number counts now.${guess ? ` You expected ${guess}.` : ''} With it I can tell you ${what} for sure.`, cta: 'Add it', act: { t: 'score' }, alert: examAlert(wait) };
+  // After the paper the range is asked once more; before it, once.
+  const due = exams.find((e) => confirmDue(e, p.scores[e], today)), exam = due ?? (p.classLevel === '11' || exams.some((e) => hasNumber(p.scores[e])) ? undefined : exams.find((e) => e in p.scores && !resultOut(e, p.scores[e], today) && !!examInput(e)));
   if (!exam) return null;
-  const q = nextQuestion(ctx.s, { ...ctx.u, score: { ...ctx.u.score, conf: 0 } }, [], today, { ...ctx.sig, rest: {} }, true);
-  const rough = q?.topic === 'score' && q.exam === exam;
-  return { id: `score:${exam}`, kind: 'profile', w: 82, title: rough ? `Where do you see yourself in ${exam}?` : `Add the ${exam} score you expect`, why: rough ? dressed(q!, p).lead : `A rough idea is enough. I can then tell you ${what}.`, cta: 'Add it', ...(rough ? { act: { t: 'topic', q: dressed(q!, p) }, choices: dressed(q!, p).choices } : { act: { t: 'score' } }), alert: examAlert(exam) };
+  if (!rangesOf(exam).length) return { id: `score:${exam}`, kind: 'profile', w: 82, title: `Add the ${exam} score you expect`, why: `A rough idea is enough. I can then tell you ${what}.`, cta: 'Add it', act: { t: 'score' }, alert: examAlert(exam) };
+  const q = dressed(askRange(exam, p), p);
+  return { id: `${due ? 'sure' : 'score'}:${exam}`, kind: 'profile', w: due ? 97.5 : Object.values(p.scores).some(hasNumber) ? 67 : 82, title: q.ask, why: q.lead, cta: '', act: { t: 'topic', q }, choices: q.choices, alert: examAlert(exam) };
 }
 /** The preference whose answer would help most, as a recommendation. */
 function preferenceRec(ctx: Ctx, today: string): Rec | null {
@@ -287,7 +288,8 @@ export function homeGuide(ctx: Ctx): Guidance {
   const { s, u } = ctx, p = s.profile!, today = ctx.today ?? todayISO(), stream = streamOf(p), mine = Object.keys(p.scores), recs: Rec[] = [];
   mine.forEach((e) => recs.push(...examRecs(e, ctx, today).filter((r) => !ctx.formAsked || !r.id.startsWith('form:'))));
   examIdeas(p).slice(0, 2).forEach((x, i) => recs.push(...examRecs(x.exam, ctx, today, !x.c ? undefined : stateOfExam(x.exam) && x.c.state !== stateOfExam(x.exam) ? `It is ${stateOfExam(x.exam)}'s own exam.` : `It opens ${shortName(x.c)}${stateOfExam(x.exam) ? `, and is ${stateOfExam(x.exam)}'s own exam` : ''}.`).map((r) => ({ ...r, w: 70 - i * 8 }))));
-  const score = scoreRec(mine, ctx, today, 'which colleges are in your reach'); if (score) recs.push(score);
+  // While a card above asks whether they wrote it, how it went can wait.
+  const score = scoreRec(mine, ctx, today, 'which colleges are in your reach'); if (score && !(ctx.formAsked && score.id.startsWith('sure:'))) recs.push(score);
   const pref = preferenceRec(ctx, today); if (pref) recs.push({ ...pref, w: Math.max(68, pref.w) });
   const seen = new Set([...s.shortlist, ...s.follows.colleges]);
   // With a score, the best their own branch reaches; before that, what the lists would bring up, but not one that only repeats an exam above.

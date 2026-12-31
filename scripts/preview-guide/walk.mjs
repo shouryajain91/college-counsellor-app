@@ -5,7 +5,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 const [file, out] = process.argv.slice(2);
 const browser = await chromium.launch(), errors = [], log = {}, bad = (m) => errors.push(m);
-await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'riya', 'omar', 'tara'].map(async (key) => {
+await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'riya', 'omar', 'tara', 'kabir'].map(async (key) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const page = await ctx.newPage(); page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => bad(`${key}: ${e}`));
@@ -25,6 +25,9 @@ await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'ri
       steps.push(['AID', ...(await text('.aidc'))]);
       if (['neel', 'kavya', 'arjun', 'dev'].includes(key)) { const save = a.locator('.aidc-acts .btn'); await save.click(); await page.waitForTimeout(300); if (!(await page.locator('.aidc-kept').count())) bad(`${key}: the save did not stick`); await shot('1-saved');
         await save.click(); await page.waitForTimeout(500); steps.push(['LIST', ...(await text('.slim-main'))]); await shot('1-list', true); await back(); await page.waitForSelector('.aidc-kept'); }
+      // A score is asked as ranges until the result is out; closing the sheet saves nothing.
+      if (key === 'neel') { const f = page.locator('.ca-fold > .ca-q button').first(); await f.click(); await page.locator('.ca-fold .btn-block').filter({ hasText: 'Add my' }).first().click(); await page.waitForSelector('.sheet .sr'); await shot('1-range');
+        await page.locator('.sheet .sr .chip').nth(1).click(); await page.waitForTimeout(200); if (!(await page.locator('.sheet .sr .chip.on').count())) bad('neel: the range did not stay'); steps.push(['RANGE', ...(await text('.sheet .sr'))]); await shot('1-range-on'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.locator('.sheet').count()) await page.locator('.sheet-x, .sheet [aria-label="Close"]').first().click(); await page.waitForTimeout(200); await f.click(); }
       if (key === 'isha') { await a.locator('.aidc-main').click(); await page.waitForTimeout(400); if (!(await page.locator('.aid-cost').isVisible())) bad('isha: the scholarships did not open'); await shot('1-aid'); await back(); } } }
     for (let i = 0; i < 9; i++) {
       const items = await text('.gd-item'); if (!items.length) { steps.push(['END', ...(await text('.gd-body'))]); break; }

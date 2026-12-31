@@ -34,7 +34,7 @@ for (const st of STUDENTS) {
   const p = s.profile!, two = [st.college, pool[23]?.id].map((id) => collegeById.get(id!)).filter((c) => !!c);
   for (const c of two) {
     const g = collegeGuide(c!, ctx); console.log(`\n## TALK ${shortName(c!)} {${worryChoices(p, c!).map((x) => x.label).join(' / ')}}`);
-    for (const k of ['fees', 'in', 'far', 'jobs', 'trust', 'family'] as WorryKind[]) {
+    for (const k of ['fees', 'in', 'branch', 'prep', 'far', 'jobs', 'trust', 'family', 'bond'] as WorryKind[]) {
       const e = ease(k, p, c!, { u: ctx.u, schemes: 2, ...g.tips }), heard = [{ t: 'worry' as const, s: k, x: c!.id, a: 'still', at: '2026-12-30' }], after = { ...p, heard }, alt = insteadFor(k, after, c!, ctx.u, ctx.matches), next = pool[7] && pool[7].id !== c!.id ? pool[7] : pool[0];
       setState((x) => ({ ...x, profile: after })); const s2 = getState(), home = homeGuide({ ...ctx, s: s2, u: understand(s2, a.leanings) });
       console.log(`   ${k}: ${e.ok ? 'GOOD' : 'FAIR WORRY'} | ${e.head} | ${e.lines.join(' ')}\n      still -> ${alt ? `${shortName(alt.c)}: ${alt.why}` : 'the chat'} | next ${shortName(next)}: ${minded(after, next)?.say ?? '-'} | home: ${home.say}`);

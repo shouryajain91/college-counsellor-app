@@ -9,14 +9,16 @@ import { NavContext, type Nav } from '../components/ui';
 import { aidLead } from '../lib/aidLead';
 import { affinityNow } from '../lib/affinityNow';
 import { admissionGuide } from '../lib/admission';
-import { collegeById, cutoffsByCollege, data } from '../lib/data';
+import { collegeById, cutoffsByCollege, data, examByName, EXAM_INPUTS } from '../lib/data';
 import { doorsInto, easiestWay } from '../lib/easiestWay';
 import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Ctx } from '../lib/guide';
 import { answerQuestion } from '../lib/answer';
 import { affinityTraits } from '../lib/affinity';
 import { dressed, liveLine, openTo, outcome, withAnswer } from '../lib/options';
-import { hear, questionOn, understand } from '../lib/know';
-import { ease, insteadFor } from '../lib/worry';
+import { askRange, hear, questionOn, understand } from '../lib/know';
+import { concernsAt, ease, insteadFor } from '../lib/worry';
+import { confirmDue, rangeFor, rangesOf, suggestRange, withRange } from '../lib/scores';
+import { ScoreSheet } from '../screens/ScoreSheet';
 import { setExamStage } from '../lib/progress';
 import { keepBoth, toggleScheme } from '../lib/follow';
 import { Saved } from '../screens/Saved';
@@ -156,7 +158,7 @@ describe('what worries them', () => {
   });
   it('gets an answer at every college, and never an empty one', () => {
     as(); const p = getState().profile!, x = ctx();
-    for (const c of data.colleges.slice(0, 120)) { const tips = collegeGuide(c, x).tips; for (const k of ['fees', 'in', 'far', 'jobs', 'trust', 'family'] as const) {
+    for (const c of data.colleges.slice(0, 120)) { const tips = collegeGuide(c, x).tips; for (const k of ['fees', 'in', 'branch', 'prep', 'far', 'jobs', 'trust', 'family', 'bond'] as const) {
       const e = ease(k, p, c, { u: x.u, schemes: 1, ...tips });
       expect(e.lines.length).toBeGreaterThan(0); expect(`${e.head} ${e.lines.join(' ')}`).not.toMatch(/undefined|NaN|null/);
     } }
@@ -232,5 +234,55 @@ describe('scholarships lead the college page', () => {
   it('is not suggested a second time by the counsellor below it', () => {
     as();
     for (const c of data.colleges.slice(0, 60)) expect(collegeGuide(c, { ...ctx(), schemes: 3 }).recs.some((r) => r.id === 'income' || r.id.startsWith('aid:'))).toBe(false);
+  });
+});
+
+// Shourya, 31 Dec 2026: ranges to tap until the result is out, "ask the user to confirm it once the paper has happened", and
+// the exact score once the result is out.
+describe('a score before its result', () => {
+  it('is asked as five broad ranges in every exam, with one suggested, and each keeps its own number', () => {
+    as({ class12Pct: 82 });
+    for (const { exam } of EXAM_INPUTS) {
+      const list = rangesOf(exam); if (!list.length) continue;
+      expect(list, exam).toHaveLength(5);
+      expect(new Set(list.map((x) => x.label)).size).toBe(5);
+      for (const x of list) expect(rangeFor(exam, { status: 'upcoming', ...x.value })?.a, `${exam} ${x.label}`).toBe(x.a);
+      expect(list.map((x) => x.a)).toContain(suggestRange(exam, getState().profile!)!.a);
+      expect(askRange(exam, getState().profile!).choices.filter((x) => x.best)).toHaveLength(1);
+    }
+  });
+  it('is checked once more after the paper, then asked for exactly once the result is out', () => {
+    const e = examByName.get('JEE Main')!, was = { ...e }, day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    try {
+      Object.assign(e, { examDate: day(-3), resultDate: day(20) });
+      as({ scores: { 'JEE Main': withRange('JEE Main', { status: 'upcoming' }, '2', day(-30)) } });
+      const rec = () => collegeGuide(dtu() ?? data.colleges[0], { ...ctx(), today: day(0) }).recs, sure = rec().find((r) => r.id === 'sure:JEE Main')!;
+      expect(confirmDue('JEE Main', getState().profile!.scores['JEE Main'])).toBe(true);
+      expect(sure.title).toMatch(/^How did JEE Main go/);
+      expect(sure.choices!.find((x) => x.best)).toMatchObject({ a: '2', tag: 'You said this before' });
+      if (sure.act.t === 'topic') answerQuestion(sure.act.q, ['3']);
+      expect(getState().profile!.scores['JEE Main']).toMatchObject({ band: '3', status: 'upcoming', bandAt: day(0) });
+      expect(rec().some((r) => r.id === 'sure:JEE Main')).toBe(false);
+      Object.assign(e, { resultDate: day(-1) });
+      const exact = rec().find((r) => r.id === 'score:JEE Main')!;
+      expect(exact.title).toBe('Add your JEE Main result'); expect(exact.why).toMatch(/exact number.*You expected 85 to 95 percentile/); expect(exact.act.t).toBe('score');
+      expect(screen(<ScoreSheet open only={['JEE Main']} onClose={() => {}} />)).not.toContain('class="sr"');
+    } finally { Object.assign(e, was); }
+  });
+  it('keeps a number they typed when they say it still holds', () => {
+    expect(withRange('JEE Main', { status: 'upcoming', percentile: 96.4 }, '2', '2027-01-30')).toEqual({ status: 'upcoming', percentile: 96.4, bandAt: '2027-01-30' });
+    expect(withRange('JEE Main', { status: 'upcoming', percentile: 96.4 }, '3', '2027-01-30')).toMatchObject({ band: '3', percentile: 90 });
+  });
+});
+
+// Shourya, 31 Dec 2026: "For questions on colleges like IIT, the biggest point will be Will I get in? rather than fees concern".
+describe('the concerns offered', () => {
+  it('start with getting in at an IIT, and with the fees at a costly private college', () => {
+    as({ scores: { 'JEE Main': { status: 'upcoming' }, 'JEE Advanced': { status: 'upcoming' } } });
+    const p = getState().profile!, iit = data.colleges.filter((c) => /^Indian Institute of Technology/.test(c.name) && (cutoffsByCollege.get(c.id) ?? []).length).slice(0, 5);
+    for (const c of iit) { const k = concernsAt(p, c).map((x) => x.k); expect(k[0], c.name).toBe('in'); if (k.includes('fees')) expect(k.indexOf('fees')).toBeGreaterThan(1); }
+    const dear = [...data.colleges].filter((c) => c.kind === 'Private' && c.fee4yLakh != null).sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[0];
+    as({ heard: [{ t: 'budget', a: '5', at: '2026-12-30T10:00:00Z' }] });
+    if (dear) expect(concernsAt(getState().profile!, dear)[0].k).toBe('fees');
   });
 });

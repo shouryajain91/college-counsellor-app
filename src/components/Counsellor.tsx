@@ -38,16 +38,16 @@ const kept = { text: '', at: 0 };
 export const Face = () => <span className="cn-face" aria-hidden><GraduationCap size={20} /></span>;
 /** The options, each with how many colleges fall in it and the counsellor's own suggestion marked. With multi, several can be
  *  picked: a line under them says what the picks leave, and Done saves them. */
-export function Choices({ list, multi, live, onPick }: { list: Choice[]; multi?: boolean; live?: (a: string[]) => string; onPick: (a: string[]) => void }) {
+export function Choices({ list, multi, live, now, onPick }: { list: Choice[]; multi?: boolean; /** The one that holds today, where a pick can be changed in place. */ now?: string; live?: (a: string[]) => string; onPick: (a: string[]) => void }) {
   const [on, setOn] = useState<string[]>([]), counted = list.some((x) => x.n != null || x.sub);
   const tap = (a: string) => (!multi || a === 'unsure' ? onPick([a]) : setOn(on.includes(a) ? on.filter((x) => x !== a) : [...on, a]));
   return (
     <div className="cn-pick">
       <div className={`cn-choices${counted ? ' counted' : ''}`}>{list.map((x) => {
-        const mine = on.includes(x.a);
+        const mine = on.includes(x.a) || x.a === now;
         return (
-          <button key={x.a} className={`chip pref-chip${x.a === 'unsure' ? ' cn-unsure' : ''}${mine ? ' on' : ''}${x.best ? ' cn-best' : ''}`} {...(multi && x.a !== 'unsure' ? { 'aria-pressed': mine } : {})} onClick={() => tap(x.a)}>
-            {x.best && <em>My suggestion</em>}
+          <button key={x.a} className={`chip pref-chip${x.a === 'unsure' ? ' cn-unsure' : ''}${mine ? ' on' : ''}${x.best ? ' cn-best' : ''}`} {...((multi || now) && x.a !== 'unsure' ? { 'aria-pressed': mine } : {})} onClick={() => tap(x.a)}>
+            {x.best && <em>{x.tag ?? 'My suggestion'}</em>}
             <span>{mine && <Check size={14} strokeWidth={3} />}{x.label}</span>
             {x.sub ? <small>{x.sub}</small> : x.n != null && <small>{collegesWord(x.n)}</small>}
           </button>

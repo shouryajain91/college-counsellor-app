@@ -3,11 +3,11 @@
 // suggestion). Every count and every reason here comes from the colleges this student can choose among today.
 import { streamMarks, traitsFor } from './affinity';
 import { placementsMatter } from './clusters';
-import { cutoffsByCollege, data, dataVersion, examByName } from './data';
+import { cutoffsByCollege, data, dataVersion } from './data';
 import { inBranch } from './courses';
 import { rowView } from './cutoffs';
 import { fmtNum } from './format';
-import { FEE_BANDS, SCORE_BANDS, understand, type Choice, type HereAsk, type Question, type Understanding } from './know';
+import { FEE_BANDS, understand, type Choice, type HereAsk, type Question, type Understanding } from './know';
 import { nearbyStates } from './nearby';
 import { nirfSortKey } from './nirf';
 import { examsForCollege } from './notify';
@@ -15,7 +15,7 @@ import { runByGovt, runPrivately } from './owner';
 import { streamPool } from './pool';
 import { hasAnyScore, homeStates, predictCollege } from './predict';
 import { prefChoices } from './prefs';
-import { examInput, rankFromPercentile } from './scores';
+import { withRange } from './scores';
 import { routeInStream, streamOf } from './streams';
 import type { AppState, College, Heard, Profile } from './types';
 
@@ -62,11 +62,6 @@ export function fitsTold(p: Profile, u: Understanding): (c: College) => boolean 
 
 const heardWith = (p: Profile, h: Omit<Heard, 'at'>): Profile => ({ ...p, heard: [...(p.heard ?? []).filter((x) => x.t !== h.t), { ...h, at: new Date().toISOString() }] });
 const last = (a: string[], order: string[]) => [...order].reverse().find((x) => a.includes(x)) ?? a[0];
-/** A rough place in an exam as the number the chances are worked out from. */
-export function bandScore(exam: string, a: string) {
-  const band = SCORE_BANDS.find((x) => x.a === a)!, pct = Math.round((100 - band.mid * 100) * 100) / 100;
-  return examInput(exam)?.kind === 'percentile' ? { percentile: pct } : exam === 'JEE Main' ? { percentile: pct, rank: rankFromPercentile(pct) } : { rank: Math.max(1, Math.round((examByName.get(exam)?.pool ?? 100000) * band.mid)) };
-}
 /** The profile as it would be with these picks. With more than one, the widest fee range and the widest area count. */
 export function withAnswer(p: Profile, q: Pick<Question, 'topic' | 'exam' | 'choices'>, picks: string[]): Profile {
   const a = picks.filter((x) => x !== 'unsure');
@@ -81,7 +76,7 @@ export function withAnswer(p: Profile, q: Pick<Question, 'topic' | 'exam' | 'cho
     case 'goal': return { ...p, goals: a };
     case 'branch': return { ...p, branches: a };
     case 'school': return heardWith(p, { t: 'school', a: a[0] });
-    case 'score': return q.exam ? { ...p, scores: { ...p.scores, [q.exam]: { ...p.scores[q.exam], ...bandScore(q.exam, a[0]), status: 'upcoming', band: a[0] } } } : p;
+    case 'score': return q.exam ? { ...p, scores: { ...p.scores, [q.exam]: withRange(q.exam, p.scores[q.exam], a[0]) } } : p;
     default: return p;
   }
 }
@@ -131,7 +126,7 @@ let done: { p: Profile; v: number; by: Map<string, Question> } | null = null;
 /** The question with a count on each option, whether several can be picked, and what I would pick and why. */
 export function dressed(q: Question, p: Profile): Question {
   if (done?.p !== p || done.v !== dataVersion) done = { p, v: dataVersion, by: new Map() };
-  const key = `${q.topic}|${q.lead}`, had = done.by.get(key) ?? dressUp(q, p);
+  const key = `${q.topic}|${q.exam ?? ''}|${q.lead}`, had = done.by.get(key) ?? dressUp(q, p);
   done.by.set(key, had);
   return had;
 }
@@ -150,8 +145,13 @@ function dressUp(q: Question, p: Profile): Question {
     }
   };
   let choices: Choice[] = list.map((x) => { const v = n(x.a); return { ...x, ...(v != null ? { n: v } : {}) }; });
-  // A rough place hardly changes how many colleges are in reach, but it decides which: so it says how many of the best.
-  if (q.topic === 'score' && q.exam) { const top = new Set(streamPool(stream).filter((c) => nirfSortKey(c.id, stream) <= 100)); choices = choices.map((x) => ({ ...x, sub: `${inReach(withAnswer(p, q, [x.a]), top).length} of the top 100` })); }
+  // A range hardly changes how many colleges are in reach, but it decides which: so it says how many of the best, or for
+  // an exam that opens few of those, how many of the colleges that take it.
+  if (q.topic === 'score' && q.exam) {
+    const top = streamPool(stream).filter((c) => nirfSortKey(c.id, stream) <= 100), reach = (l: College[]) => choices.map((x) => inReach(withAnswer(p, q, [x.a]), l).length), best = reach(top);
+    if (best.filter((x) => x > 0).length > 2) choices = choices.map((x, i) => ({ ...x, sub: `${best[i]} of the top 100` }));
+    else { const takes = streamPool(stream).filter((c) => examsForCollege(c.id).includes(q.exam!)), all = reach(takes); if (Math.max(...all) > 0) choices = choices.map((x, i) => (all[i] ? { ...x, n: all[i] } : x)); }
+  }
   // Branch lists load college by college; a half-loaded count would mislead.
   if (q.topic === 'branch' && choices.some((x) => (x.n ?? 0) < 5)) choices = choices.map(({ n: _, ...x }) => x);
   if (q.topic === 'matters') choices = choices.filter((x) => x.n !== 0);
@@ -187,7 +187,6 @@ function suggest(q: Question, p: Profile, pool: College[], choices: Choice[]): {
   if (q.topic === 'goal') return { picks: [], say: 'Colleges are strong at different things, so this decides what I look for. Choose as many as you like.' };
   if (q.topic === 'branch' && stream === 'Engineering' && choices.some((x) => x.a === 'Electronics')) return { picks: ['Computer Science', 'Electronics'], say: 'I would keep Computer Science and Electronics together. Computer Science usually fills first, so a second choice keeps more colleges open.' };
   if (q.topic === 'branch') return { picks: [], say: `Seats in some courses go much earlier than in others.${many}` };
-  if (q.topic === 'score') return { picks: [], say: 'This decides which colleges I put first. A rough idea is enough. If you are between two, I would choose the lower one, so your list stays safe.' };
   return null;
 }
 

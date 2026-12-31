@@ -122,8 +122,10 @@ export interface ExamScore { status?: 'taken' | 'upcoming'; rank?: number; categ
   /** Where the student is with the exam before its result (lib/progress.ts): planning to apply, registered (form filled),
    *  or appeared (written, result awaited). Unset until they say. The result itself is status 'taken'. */
   stage?: ExamStage;
-  /** The number is worked out from a broad range they picked ("3": the top 3%), so it is only a rough guide. */
+  /** The number is the middle of a broad range they picked before the result (scores.ts rangesOf), so it is only a rough guide. */
   band?: string;
+  /** The day they picked it, or last said it still holds (ISO date). It is asked once more after the paper. */
+  bandAt?: string;
   /** When the student last set the stage (ISO date). */
   stageAt?: string }
 export type ExamStage = 'planning' | 'registered' | 'appeared';

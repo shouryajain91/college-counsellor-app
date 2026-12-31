@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Sheet, useNav } from '../components/ui';
-import { examInput, hasNumber } from '../lib/scores';
+import { examInput, hasNumber, resultOut } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
 import type { Profile } from '../lib/types';
 import { ScoreEditor } from './questions';
@@ -39,7 +39,7 @@ export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onCl
       {exams.length === 0 ? (
         <p className="muted">Pick the exams you're taking first, then add a rank or score for each.</p>
       ) : (
-        <p className="muted small">{empty.length ? 'Enter your rank or score, or your expected one if results aren\'t out. A guess from mock tests is fine.' : 'Change any score and save. Your matches update straight away.'}</p>
+        <p className="muted small">{empty.length ? (exams.some((e) => resultOut(e, draft.scores[e])) ? 'Once a result is out, add the exact rank or score. Until then a range is enough.' : 'A range is enough until the result is out. I will ask for the exact number then.') : 'Change any score and save. Your matches update straight away.'}</p>
       )}
       {exams.map((exam) => (
         <div key={exam} className="sheet-exam">
