@@ -25,14 +25,14 @@ await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'ri
       const pick = page.locator('.gd-item').nth(i % Math.min(2, items.length)); // now the first, now the second
       if (await pick.getAttribute('aria-expanded') === 'false') { await pick.click(); await page.waitForTimeout(150); }
       const open = page.locator('.gd-item.is-open'), t = (await text('.gd-item.is-open'))[0]; steps.push([`TAP ${t}`]);
-      if (await open.locator('.cn-choices .chip').count()) await open.locator('.cn-choices .chip').first().click(); else await open.locator('.btn-primary').click();
+      if (await open.locator('.cn-choices .chip').count()) { const chips = open.locator('.cn-choices .chip:not(.cn-unsure)'); await chips.first().click(); await page.waitForTimeout(150); const ok = open.locator('.cn-live .btn'); if (await ok.count()) { if (await chips.count() > 1) await chips.nth(1).click(); await page.waitForTimeout(150); steps.push(await text('.cn-live')); await shot(`2-${i}-picked`); await ok.click(); } } else await open.locator('.btn-primary').click();
       await page.waitForTimeout(500);
       if (await page.locator('.sheet').count()) { await shot(`2-${i}-sheet`); await page.locator('.sheet button').filter({ hasText: /^Save$/ }).click().catch(() => {}); await page.waitForTimeout(300); if (await page.locator('.sheet').count()) await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (!(await page.locator('.gd').count())) await back(); const later = page.locator('.gd-item.is-open .link'); if (await later.count()) await later.click(); continue; }
       if (!(await page.locator('.gd').count()) || (await page.locator('.cp-hero').count() && !(await page.locator('.gd-offer, .gd-item, .gd-q, .gd-end').count()))) { await shot(`2-${i}-opened`); await back(); }
       else if ((await text('.detail-title, .topbar h1')).join() !== steps.title && steps.title) { await shot(`2-${i}-opened`); await back(); }
       steps.title ??= (await text('.detail-title, .topbar h1')).join();
       if (await page.locator('.ca-subhead').count()) await back();
-      if (await page.locator('.gd-q').count() && !(await page.locator('.gd-offer').count())) { steps.push(await text('.gd-body')); await shot(`2-${i}-said`); { const still = page.locator('.gd-acts .btn-soft').filter({ hasText: /^(Still worried|They are still unsure)$/ }); if (['omar', 'kavya', 'zoya', 'tara'].includes(key) && await still.count()) await still.click(); else await page.locator('.gd-acts .btn-primary').first().click(); } await page.waitForTimeout(300); }
+      if (await page.locator('.gd-q').count() && !(await page.locator('.gd-offer').count())) { steps.push(await text('.gd-body')); await shot(`2-${i}-said`); { const still = page.locator('.gd-acts .btn-soft').filter({ hasText: /^(Still a concern|They are still unsure)$/ }); if (['omar', 'kavya', 'zoya', 'tara'].includes(key) && await still.count()) await still.click(); else await page.locator('.gd-acts .btn-primary').first().click(); } await page.waitForTimeout(300); }
       if (await page.locator('.gd-offer').count()) { steps.push(await text('.gd-offer')); await shot(`2-${i}-offer`); await page.locator('.gd-offer .btn').nth(i % 3 === 2 ? 1 : 0).click(); await page.waitForTimeout(300); }
       steps.push(['NEXT', ...(await text('.gd-note, .gd-item'))]); await shot(`2-${i}-next`);
     }

@@ -8,6 +8,7 @@ import { Card, Empty, Section, TopBar, useNav } from '../components/ui';
 import { shortTitle } from '../lib/affinity';
 import { answerQuestion } from '../lib/answer';
 import { collegeById } from '../lib/data';
+import { dressed, liveLine } from '../lib/options';
 import { shortName } from '../lib/names';
 import { worriesOf, worryAt } from '../lib/worry';
 import { FAIR, forgetTopic, questionOn, sureWord, SURE, type Topic } from '../lib/know';
@@ -30,8 +31,8 @@ export function Noticed() {
   const worries = worriesOf(p).filter((w) => collegeById.has(w.cid)).slice(0, 4);
   const known = ORDER.filter((t) => u[t].line), open = ORDER.filter((t) => !u[t].line && questionOn(t, s, u, lean.matches));
   const form = (t: Topic) => {
-    const q = questionOn(t, s, u, lean.matches);
-    return q && edit === t ? <Choices list={q.choices} onPick={(a) => { nav.toast(answerQuestion(q, a)); setEdit(null); }} /> : null;
+    const plain = edit === t ? questionOn(t, s, u, lean.matches) : null, q = plain && dressed(plain, p);
+    return q ? <Choices list={q.choices} multi={q.multi} live={(a) => liveLine(s, q, a)} onPick={(a) => { nav.toast(answerQuestion(q, a)); setEdit(null); }} /> : null;
   };
   return (
     <>
@@ -65,7 +66,7 @@ export function Noticed() {
           </>
         )}
         {worries.length > 0 && (
-          <Section title="What has worried you">
+          <Section title="Your concerns">
             <div className="lean-list">
               {worries.map((w) => { const c = collegeById.get(w.cid)!; return (
                 <div className="lean-item kn-item" key={`${w.kind}${w.cid}`}>

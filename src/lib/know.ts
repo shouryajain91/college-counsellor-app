@@ -46,7 +46,7 @@ const together = (xs: number[]) => Math.min(0.95, Math.round((1 - xs.reduce((n, 
 
 /** Broad fee ranges for the whole course, in lakh. 0 stands for no limit. */
 export const FEE_BANDS: { a: string; label: string; ok: number }[] = [
-  { a: '5', label: 'Up to ₹5 lakh', ok: 5 }, { a: '10', label: '₹5 to 10 lakh', ok: 10 }, { a: '20', label: '₹10 to 20 lakh', ok: 20 }, { a: '0', label: 'Fees are not a worry', ok: 0 },
+  { a: '5', label: 'Up to ₹5 lakh', ok: 5 }, { a: '10', label: '₹5 to 10 lakh', ok: 10 }, { a: '20', label: '₹10 to 20 lakh', ok: 20 }, { a: '0', label: 'Any fee is fine', ok: 0 },
 ];
 /** Broad places in an exam, as the share of students ahead. mid is what the chances are worked out from. */
 export const SCORE_BANDS: { a: string; label: string; mid: number }[] = [
@@ -90,7 +90,7 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   if (fresh(f.sort?.at, now, 60) && f.sort!.v === 'fee') b.push({ c: 0.2, why: 'You sorted by lowest fees', at: '' });
   const over = last('over'), open = over?.a === 'yes' ? 'yes' as const : over?.a === 'best' ? 'best' as const : undefined;
   const fees: Understanding['fees'] = { ...(cap ? { cap } : {}), ...(ok ? { ok, stretch: Math.max(ok * 1.25, open ? over!.x ?? 0 : 0) } : {}), ...(open ? { open } : {}) };
-  const feeLine = !ok ? (likes.includes('fee:low') ? 'You want lower fees' : null) : ok >= 60 ? 'Fees are not a big worry for you' : !cap ? `Fees around ₹${fmtNum(Math.round(ok))} lakh ${costs.length ? 'are fine for you' : 'may suit you'}` : `Fees up to about ₹${fmtNum(ok)} lakh suit you${open === 'yes' ? ', and a costlier college is fine if it is right' : open === 'best' ? ', and a bit more only for the very best' : ''}`;
+  const feeLine = !ok ? (likes.includes('fee:low') ? 'You want lower fees' : null) : ok >= 60 ? 'You are open to any fee' : !cap ? `Fees around ₹${fmtNum(Math.round(ok))} lakh ${costs.length ? 'are fine for you' : 'may suit you'}` : `Fees up to about ₹${fmtNum(ok)} lakh suit you${open === 'yes' ? ', and a costlier college is fine if it is right' : open === 'best' ? ', and a bit more only for the very best' : ''}`;
 
   // ---- place
   const pl: { c: number; why: string }[] = [], states = likes.filter((k) => k.startsWith('state:')).map((k) => k.slice(6)), scoped = last('place'), scope = scoped?.a as Understanding['scope'];
@@ -109,7 +109,7 @@ export function understand(s: AppState, leanings: Leaning[] = [], now = new Date
   if (likes.includes('jobs:high')) gl.push({ c: 0.6, why: 'You asked for strong placements' });
   if (fresh(f.sort?.at, now, 60) && f.sort!.v === 'salary') gl.push({ c: 0.2, why: 'You sorted by salary' });
   const worried = (k: string) => heard.find((h) => h.t === 'worry' && h.s === k && h.a === 'still'), jobWorry = worried('jobs');
-  if (jobWorry) gl.push({ c: 0.3, why: `Jobs after ${(collegeById.get(jobWorry.x!) ? shortName(collegeById.get(jobWorry.x!)!) : 'a college')} worried you` });
+  if (jobWorry) gl.push({ c: 0.3, why: `Jobs after ${(collegeById.get(jobWorry.x!) ? shortName(collegeById.get(jobWorry.x!)!) : 'a college')} concerned you` });
   const jobTalk = guess(/^jobs:/); if (jobTalk.length) gl.push({ c: 0.3, why: jobTalk[0].because[0] });
 
   // ---- kind of college
@@ -182,8 +182,8 @@ export function rememberFilter(x: { state?: string; kind?: string; sort?: string
 
 // ---- what to ask next ------------------------------------------------------------------------------------------------
 
-export interface Choice { a: string; label: string }
-export interface Question { topic: Topic | 'matters' | 'school'; /** Why it comes up, from what is on their list now. */ lead: string; ask: string; choices: Choice[]; exam?: string }
+export interface Choice { a: string; label: string; /** How many of the colleges open to them fall here (lib/options). */ n?: number; /** What I would pick for them. */ best?: boolean }
+export interface Question { topic: Topic | 'matters' | 'school'; /** Why it comes up, from what is on their list now. */ lead: string; ask: string; choices: Choice[]; exam?: string; /** More than one can be picked. */ multi?: boolean }
 const HARD_STOP = 0.15;
 
 /** The colleges this student is choosing among now: their matches, or the best known that take their exams. */
@@ -225,10 +225,10 @@ function wordIt(t: Question['topic'], p: Profile, list: College[], u: Understand
   switch (t) {
     case 'matters': return { topic: t, lead: "I'd like to find colleges that suit you, not just the famous ones.", ask: 'What matters most to you?', choices: [] };
     case 'score': return { topic: t, exam, lead: `I can then show colleges in your reach. A rough idea is enough, and you can change it any time.`, ask: `Where do you see yourself in ${exam}?`, choices: [...SCORE_BANDS, { a: 'unsure', label: 'Too early to say' }] };
-    case 'budget': return { topic: t, lead: `Colleges on your list cost from ₹${fmtNum(Math.round(f[Math.floor(f.length * 0.1)]))} lakh to ₹${fmtNum(Math.round(f[Math.floor((f.length - 1) * 0.9)]))} lakh for the whole course.${u.budget.line ? ` I think ${lower(u.budget.line)}.` : ''}`, ask: 'Roughly, what would suit your family?', choices: [...FEE_BANDS, { a: 'unsure', label: 'Not sure yet' }] };
-    case 'place': return { topic: t, lead: `Many good colleges for you are outside ${p.homeState}.`, ask: 'Can I suggest those too?', choices: [{ a: 'any', label: 'Yes, any state' }, { a: 'near', label: 'Only nearby states' }, { a: 'home', label: `No, keep me in ${p.homeState}` }] };
-    case 'goal': return { topic: t, lead: 'Colleges are strong at different things.', ask: 'What should I look for: what comes after college for you?', choices: [...goalOptions(streamOf(p)).filter((g) => g.value !== 'unsure').slice(0, 4).map((g) => ({ a: g.value, label: g.label })), { a: 'unsure', label: 'Not sure yet' }] };
-    case 'branch': { const sp = streamInfo(streamOf(p)).specialisations.filter((x) => x.key !== 'Any'), seen = new Set<string>(), first = sp.filter((x) => { const g = x.group ?? x.key; if (seen.has(g)) return false; seen.add(g); return true; }).slice(0, 5); return { topic: t, lead: 'Seats in some courses go much earlier than in others.', ask: 'Is there one you would like me to focus on?', choices: [...first.map((x) => ({ a: x.key, label: x.label })), { a: 'unsure', label: 'Not decided' }] }; }
+    case 'budget': return { topic: t, lead: `Colleges on your list cost from ₹${fmtNum(Math.round(f[Math.floor(f.length * 0.1)]))} lakh to ₹${fmtNum(Math.round(f[Math.floor((f.length - 1) * 0.9)]))} lakh for the whole course.${u.budget.line ? ` I think ${lower(u.budget.line)}.` : ''}`, ask: 'What fees would suit your family for the whole course?', choices: [...FEE_BANDS, { a: 'unsure', label: 'Not sure yet' }] };
+    case 'place': return { topic: t, lead: `Many good colleges for you are outside ${p.homeState}.`, ask: 'Where would you be comfortable studying?', choices: [{ a: 'home', label: `In ${p.homeState}` }, { a: 'near', label: 'In nearby states' }, { a: 'any', label: 'Further away' }] };
+    case 'goal': return { topic: t, lead: 'Colleges are strong at different things.', ask: 'What would you like to do after college?', choices: [...goalOptions(streamOf(p)).filter((g) => g.value !== 'unsure').slice(0, 4).map((g) => ({ a: g.value, label: g.label })), { a: 'unsure', label: 'Not sure yet' }] };
+    case 'branch': { const sp = streamInfo(streamOf(p)).specialisations.filter((x) => x.key !== 'Any'), seen = new Set<string>(), first = sp.filter((x) => { const g = x.group ?? x.key; if (seen.has(g)) return false; seen.add(g); return true; }).slice(0, 5); return { topic: t, lead: 'Seats in some courses go much earlier than in others.', ask: 'Which courses should I focus on?', choices: [...first.map((x) => ({ a: x.key, label: x.label })), { a: 'unsure', label: 'Not decided' }] }; }
     case 'school': return { topic: t, lead: `NITs and some other colleges keep seats for students who finish class 12 in the state.`, ask: `Is your class 11 and 12 school in ${p.homeState}?`, choices: [{ a: 'yes', label: `Yes, in ${p.homeState}` }, { a: 'no', label: 'No, in another state' }] };
     default: return { topic: 'place', lead: '', ask: '', choices: [] };
   }

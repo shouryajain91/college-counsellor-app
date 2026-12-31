@@ -2,7 +2,8 @@
 import { affinityNow } from '../../src/lib/affinityNow';
 import { collegeById } from '../../src/lib/data';
 import { collegeGuide, examGuide, homeGuide, nextSet, type Guidance } from '../../src/lib/guide';
-import { understand } from '../../src/lib/know';
+import { questionOn, understand } from '../../src/lib/know';
+import { dressed, liveLine } from '../../src/lib/options';
 import { shortName } from '../../src/lib/names';
 import { nirfSortKey } from '../../src/lib/nirf';
 import { streamPool } from '../../src/lib/pool';
@@ -16,7 +17,7 @@ applyLive(JSON.parse(readFileSync('scripts/preview-guide/recorded.json', 'utf8')
 const show = (g: Guidance, tag: string) => {
   console.log(`\n## ${tag}\n${g.verdict ? `>> ${g.verdict.head} | ${g.verdict.line}` : ''}${g.way ? `\n   way: ${g.way.head} | ${g.way.why} | ${[g.way.best, ...g.way.others].map((d) => d.exam).join(', ')}` : ''}`);
   const done: string[] = [];
-  for (let i = 0; i < 3; i++) { const set = nextSet(g.recs, {}, done); if (!set.length) break; console.log(set.map((r) => `   ${i + 1}. [${r.kind} ${Math.round(r.w)}] ${r.title} :: ${r.why}${r.choices ? ` {${r.choices.map((c) => c.label).join(' / ')}}` : ` (${r.cta})`}`).join('\n')); done.push(...set.map((r) => r.id)); }
+  for (let i = 0; i < 3; i++) { const set = nextSet(g.recs, {}, done); if (!set.length) break; console.log(set.map((r) => `   ${i + 1}. [${r.kind} ${Math.round(r.w)}] ${r.title} :: ${r.why}${r.choices ? ` {${r.choices.map((c) => `${c.best ? '*' : ''}${c.label}${c.n != null ? ` ${c.n}` : ''}`).join(' / ')}}` : ` (${r.cta})`}`).join('\n')); done.push(...set.map((r) => r.id)); }
 };
 let slow = 0;
 for (const st of STUDENTS) {
@@ -26,6 +27,8 @@ for (const st of STUDENTS) {
   const pool = [...streamPool(streamOf(s.profile!))].sort((x, y) => nirfSortKey(x.id, streamOf(s.profile!)) - nirfSortKey(y.id, streamOf(s.profile!)));
   for (const id of new Set([st.college, ...[0, 7, 23, 45, 90, 180, 400].map((i) => pool[i]?.id).filter(Boolean)])) { const c = collegeById.get(id); if (!c) { console.log('missing', id); continue; } const t = performance.now(); const g = collegeGuide(c, ctx); slow = Math.max(slow, performance.now() - t); show(g, shortName(c)); }
   show(homeGuide(ctx), 'HOME');
+  // Every question to this student, with the counts and my suggestion.
+  for (const t of ['matters', 'budget', 'place', 'goal', 'branch', 'score'] as const) { const t0 = performance.now(), raw = t === 'matters' ? { topic: t, lead: '', ask: 'What matters most to you?', choices: [] } : questionOn(t, s, ctx.u, a.matches), q = raw && dressed(raw, s.profile!); if (q) console.log(`   ASK ${t}${q.multi ? ' (several)' : ''}: ${q.ask} | ${q.lead} | ${q.choices.map((c) => `${c.best ? '*' : ''}${c.label}${c.n != null ? ` ${c.n}` : ''}`).join(' / ')}${q.multi ? ` | first two: ${liveLine(s, q, q.choices.slice(0, 2).map((c) => c.a))}` : ''} [${Math.round(performance.now() - t0)} ms]`); }
   // The talk about what worries them: every worry at two colleges, then what the next college and Home say after it.
   const p = s.profile!, two = [st.college, pool[23]?.id].map((id) => collegeById.get(id!)).filter((c) => !!c);
   for (const c of two) {

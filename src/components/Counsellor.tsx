@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, GraduationCap, Plus } from 'lucide-react';
 import { answerQuestion, quietToday, skip } from '../lib/answer';
 import { fmtDate, sureTag, todayISO } from '../lib/format';
-import { examPath, nextQuestion, remember, understand, type Question } from '../lib/know';
+import { examPath, nextQuestion, remember, understand, type Choice, type Question } from '../lib/know';
+import { collegesWord, dressed, liveLine, outcomeLine } from '../lib/options';
 import { examTimeline } from '../lib/notify';
 import { setExamStage } from '../lib/progress';
 import { useSignals } from '../lib/signals';
@@ -35,8 +36,26 @@ export function KeepKnown() {
 const kept = { text: '', at: 0 };
 
 export const Face = () => <span className="cn-face" aria-hidden><GraduationCap size={20} /></span>;
-export function Choices({ list, onPick }: { list: { a: string; label: string }[]; onPick: (a: string) => void }) {
-  return <div className="cn-choices">{list.map((x) => <button key={x.a} className={`chip pref-chip${x.a === 'unsure' ? ' cn-unsure' : ''}`} onClick={() => onPick(x.a)}>{x.label}</button>)}</div>;
+/** The options, each with how many colleges fall in it and the counsellor's own suggestion marked. With multi, several can be
+ *  picked: a line under them says what the picks leave, and Done saves them. */
+export function Choices({ list, multi, live, onPick }: { list: Choice[]; multi?: boolean; live?: (a: string[]) => string; onPick: (a: string[]) => void }) {
+  const [on, setOn] = useState<string[]>([]), counted = list.some((x) => x.n != null);
+  const tap = (a: string) => (!multi || a === 'unsure' ? onPick([a]) : setOn(on.includes(a) ? on.filter((x) => x !== a) : [...on, a]));
+  return (
+    <div className="cn-pick">
+      <div className={`cn-choices${counted ? ' counted' : ''}`}>{list.map((x) => {
+        const mine = on.includes(x.a);
+        return (
+          <button key={x.a} className={`chip pref-chip${x.a === 'unsure' ? ' cn-unsure' : ''}${mine ? ' on' : ''}${x.best ? ' cn-best' : ''}`} {...(multi && x.a !== 'unsure' ? { 'aria-pressed': mine } : {})} onClick={() => tap(x.a)}>
+            {x.best && <em>My suggestion</em>}
+            <span>{mine && <Check size={14} strokeWidth={3} />}{x.label}</span>
+            {x.n != null && <small>{collegesWord(x.n)}</small>}
+          </button>
+        );
+      })}</div>
+      {multi && on.length > 0 && <div className="cn-live" role="status">{live && <p>{live(on)}</p>}<button className="btn btn-primary btn-sm" onClick={() => onPick(on)}>{on.length > 1 ? `Use these ${on.length}` : 'Use this'}</button></div>}
+    </div>
+  );
 }
 
 /** The one thing worth asking now, on Colleges and Home. After an answer it says what changed and offers to go on. */
@@ -47,7 +66,7 @@ export function CounsellorCard() {
   const [done, setDone] = useState<string | null>(() => (Date.now() - kept.at < 1500 ? kept.text : null)), [open, setOpen] = useState<Question | null>(null);
   const due = useMemo(() => nextQuestion(s, u, lean.matches, todayISO(), sig), [s, u, lean, sig]);
   const next = useMemo(() => (done ? nextQuestion(s, u, lean.matches, todayISO(), sig, true) : null), [done, s, u, lean, sig]);
-  const q = open ?? due;
+  const plain = open ?? due, q = useMemo(() => (plain ? dressed(plain, s.profile!) : null), [plain, s.profile]);
   // A student picking what matters taps several times, so that question stays until they press Done.
   useEffect(() => { if (due?.topic === 'matters' && !done) setOpen(due); }, [due, done]);
   if (sig.off) return null;
@@ -63,8 +82,8 @@ export function CounsellorCard() {
   }
   if (!q) return null;
   const name = firstName(p), any = !!p.likes?.length;
-  const pick = (a: string) => {
-    const text = answerQuestion(q, a);
+  const pick = (picked: string[]) => {
+    const text = answerQuestion(q, picked), a = picked[0];
     Object.assign(kept, { text, at: Date.now() });
     setOpen(null); setDone(text);
     if (q.topic === 'school' && a === 'no') { nav.toast('Tell me where you studied, and I will find the states that count you'); nav.push({ name: 'domicile' }); }
@@ -77,8 +96,8 @@ export function CounsellorCard() {
         <p className="cn-lead">{q.topic === 'matters' && name ? `Hi ${name}. ` : ''}{q.lead}</p>
         <strong>{q.ask}</strong>
         {q.topic === 'matters'
-          ? <><PrefPicker p={p} /><span className="cn-end">{any && <button className="btn btn-primary btn-sm" onClick={() => { quietToday(); remember(); setOpen(null); setDone('Thanks, that helps. My picks for you now start from there.'); }}>Done</button>}{!any && <button className="link small" onClick={() => { skip('matters'); setOpen(null); }}>Not now</button>}</span></>
-          : <><Choices list={q.choices} onPick={pick} /><span className="cn-end"><button className="link small" onClick={() => { skip(q.topic); setOpen(null); }}>Not now</button></span></>}
+          ? <><PrefPicker p={p} best={q.choices.filter((x) => x.best).map((x) => x.a)} /><span className="cn-end">{any && <button className="btn btn-primary btn-sm" onClick={() => { quietToday(); remember(); setOpen(null); setDone(outcomeLine(s)); }}>Done</button>}{!any && <button className="link small" onClick={() => { skip('matters'); setOpen(null); }}>Not now</button>}</span></>
+          : <><Choices list={q.choices} multi={q.multi} live={(a) => liveLine(s, q, a)} onPick={pick} /><span className="cn-end"><button className="link small" onClick={() => { skip(q.topic); setOpen(null); }}>Not now</button></span></>}
       </div>
     </div>
   );

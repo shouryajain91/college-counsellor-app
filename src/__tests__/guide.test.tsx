@@ -10,7 +10,10 @@ import { admissionGuide } from '../lib/admission';
 import { collegeById, cutoffsByCollege, data } from '../lib/data';
 import { doorsInto, easiestWay } from '../lib/easiestWay';
 import { alertDue, collegeGuide, examGuide, homeGuide, nextSet, type Ctx } from '../lib/guide';
-import { hear, understand } from '../lib/know';
+import { answerQuestion } from '../lib/answer';
+import { affinityTraits } from '../lib/affinity';
+import { dressed, liveLine, openTo, outcome, withAnswer } from '../lib/options';
+import { hear, questionOn, understand } from '../lib/know';
 import { ease, insteadFor } from '../lib/worry';
 import { setExamStage } from '../lib/progress';
 import { getSignals, setAffinityOff } from '../lib/signals';
@@ -158,8 +161,28 @@ describe('what worries them', () => {
     const c = [...data.colleges].filter((x) => x.fee4yLakh != null && x.feeConf !== 'estimate').sort((a, b) => b.fee4yLakh! - a.fee4yLakh!)[3];
     as({ heard: [said('still', 'fees', c.id)] }); const x = ctx(), p = getState().profile!, alt = insteadFor('fees', p, c, x.u, x.matches);
     expect(alt!.c.fee4yLakh!).toBeLessThan(c.fee4yLakh!);
-    expect(collegeGuide(alt!.c, x).verdict!.you).toMatch(/^Fees were on your mind\. This one costs about .*less than /);
+    expect(collegeGuide(alt!.c, x).verdict!.you).toMatch(/^You had a concern about fees\. This one costs about .*less than /);
     const home = homeGuide(x); expect(home.say).toMatch(/You asked me about the fees at /); expect(home.recs.find((r) => r.id.startsWith('again:'))!.w).toBeGreaterThan(80);
     as(); expect(homeGuide(ctx()).say).toMatch(/only just met/);
+  });
+});
+
+describe('the options of a question', () => {
+  const ask = (t: 'budget' | 'place' | 'goal') => { const s = getState(); return dressed(questionOn(t, s, understand(s), ctx().matches)!, s.profile!); };
+  it('say how many colleges fall in each, and one is suggested with a reason', () => {
+    as({ scores: {} }); const q = collegeGuide(dtu() ?? data.colleges[0], ctx()).recs.find((r) => r.id === 'pref:matters')!;
+    const pool = openTo(getState().profile!), low = q.choices!.find((c) => c.a === 'fee:low')!;
+    expect(low.n).toBe(pool.filter((c) => affinityTraits(c, getState().profile!).fee === 'fee:low').length);
+    expect(q.choices!.filter((c) => c.best)).toHaveLength(1); expect(q.why).toMatch(/^I would start with /);
+  });
+  it('can be picked together, and what they leave is counted before and after', () => {
+    as({ scores: {} }); const s = getState(), q = ask('place'), few = outcome(s, withAnswer(s.profile!, q, ['home'])).n, more = outcome(s, withAnswer(s.profile!, q, ['home', 'near'])).n;
+    expect(q.multi).toBe(true); expect(more).toBeGreaterThan(few); expect(liveLine(s, q, ['home', 'near'])).toMatch(new RegExp(`^${more.toLocaleString('en-IN')} colleges out of .* fit these`));
+    expect(answerQuestion(q, ['home', 'near'])).toMatch(new RegExp(`^Thank you\\. ${more.toLocaleString('en-IN')} of the `));
+    answerQuestion(ask('budget'), ['5', '10']); expect(understand(getState()).fees.ok).toBe(10);
+    answerQuestion(ask('goal'), ['placements', 'ms']); expect(getState().profile!.goals).toEqual(['placements', 'ms']);
+  });
+  it('never use a word that sounds casual', () => {
+    as(); const x = ctx(); for (const c of data.colleges.slice(0, 40)) expect(JSON.stringify(collegeGuide(c, x))).not.toMatch(/honest|worr(y|ied)|frankly/i);
   });
 });

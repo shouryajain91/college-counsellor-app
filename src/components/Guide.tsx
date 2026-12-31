@@ -10,6 +10,7 @@ import { reply } from '../lib/chat';
 import { collegeById } from '../lib/data';
 import type { EasiestWay } from '../lib/easiestWay';
 import { shortlistQuiet, toggleFollow } from '../lib/follow';
+import { liveLine } from '../lib/options';
 import { alertDue, collegeGuide, examGuide, homeGuide, lookAt, nextSet, type Alert, type Guidance, type On, type Rec } from '../lib/guide';
 import { hear } from '../lib/know';
 import { useLiveStatus } from '../lib/live';
@@ -113,7 +114,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
       hear({ t: 'worry', s: a, x: c.id, a: a === 'none' ? 'ok' : 'asked' });
       if (a === 'none') { onward(rec, "Good. Then let's take the next step."); return; }
       const say = ease(a as WorryKind, s.profile!, c, { u, trust, schemes, ...g.tips });
-      toChat(`I am worried about ${worryAt(a as WorryKind, shortName(c), true)}.`, [`${say.head}.`, ...say.lines]);
+      toChat(`I have a concern about ${worryAt(a as WorryKind, shortName(c), true)}.`, [`${say.head}.`, ...say.lines]);
       setStep({ t: 'eased', rec, k: a, say }); return;
     }
     if (rec.act.t === 'doubt') {
@@ -131,7 +132,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
       setDone([...done, x.rec.id]);
       if (yes && add) { setNote("Good. Then let's put it on your plan."); setStep({ t: 'do', rec: add }); return; }
       restQuestion(`rec:add:${a.exam}`, 7); setDone([...done, x.rec.id, `add:${a.exam}`]); setIds(null);
-      setNote(easier ? 'Fair enough. Then this one may suit you better.' : 'Fair enough. We can come back to it.'); setStep(easier ? { t: 'do', rec: easier } : null); return;
+      setNote(easier ? 'Understood. This one may suit you better.' : 'Understood. We can come back to it.'); setStep(easier ? { t: 'do', rec: easier } : null); return;
     }
     if (!c) return;
     const k = x.k as WorryKind;
@@ -141,15 +142,16 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
     if (k === 'fees' && c.fee4yLakh) hear({ t: 'cost', a: 'bit', x: Math.round(c.fee4yLakh * 10) / 10 });
     if (k === 'far') hear({ t: 'more', a: 'no', s: c.state });
     const other = insteadFor(k, getState().profile!, c, u, lean.matches);
-    setIds(null); setDone([...done, x.rec.id]); setNote(`I understand. I'll keep ${WORRY_WORD[k]} in mind with every college I show you.`);
-    setStep({ t: 'do', rec: other ? lookAt(other.c, other.why) : { id: `talk-on:${c.id}`, kind: 'question', w: 0, title: "Let's talk it through", why: 'Tell me a little more, and we can work out what would settle it.', cta: 'Open the chat', act: { t: 'chat', text: `I am still worried about ${worryAt(k, shortName(c), true)}. What should I do?` } } });
+    setIds(null); setDone([...done, x.rec.id]); setNote(`Understood. I'll keep ${WORRY_WORD[k]} in mind with every college I show you.`);
+    setStep({ t: 'do', rec: other ? lookAt(other.c, other.why) : { id: `talk-on:${c.id}`, kind: 'question', w: 0, title: "Let's talk it through", why: 'Tell me a little more, and we can work out what would settle it.', cta: 'Open the chat', act: { t: 'chat', text: `I still have a concern about ${worryAt(k, shortName(c), true)}. What should I do?` } } });
   };
-  const choose = (rec: Rec, a: string) => {
+  const choose = (rec: Rec, picked: string[]) => {
+    const a = picked[0];
     const x = rec.act;
     if (x.t === 'worry' || x.t === 'doubt') { setNote(null); worry(rec, a); return; }
     start(rec);
-    if (x.t === 'topic') { let said = answerQuestion(x.q, a); if (c && a !== 'unsure' && x.q.topic !== 'score') said = 'Thanks. I looked at this college again with that in mind.'; if (x.q.topic === 'school' && a === 'no') { finish(rec, said); nav.push({ name: 'domicile' }); return; } finish(rec, said); }
-    if (x.t === 'hereAsk') finish(rec, answerHere(x.q, a));
+    if (x.t === 'topic') { const said = answerQuestion(x.q, picked, c); if (x.q.topic === 'school' && a === 'no') { finish(rec, said); nav.push({ name: 'domicile' }); return; } finish(rec, said); }
+    if (x.t === 'hereAsk') finish(rec, answerHere(x.q, a, c));
     if (x.t === 'first') { if (a === 'unsure') restQuestion('rec:first', 30); else hear({ t: 'first', a }); finish(rec, a === 'college' ? 'Got it. I will look for a way into the college first.' : a === 'branch' ? 'Got it. I will put your course first when I suggest colleges.' : "That's fine. I will show you both."); }
     if (x.t === 'status') { if (a) { saveApplication(x.id, { status: a as AppStatus }); finish(rec, a === 'offer' ? 'That is wonderful news. Well done!' : a === 'rejected' ? "I'm sorry. Let's look at what is still open for you." : 'Thanks. I have noted it.'); } else { restQuestion(`rec:${rec.id}`, 14); finish(rec, "Okay. I'll ask again in two weeks."); } }
   };
@@ -176,7 +178,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
       {step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
         <div className="gd-body" role="status">
           <strong className="gd-q">{step.rec.after!.ask}</strong>
-          <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={() => { const r = step.rec, f = r.after!; if (f.exam) setExamStage(f.exam, 'registered'); if (f.college) saveApplication(f.college, { status: 'applied' }); finish(r, 'Well done. That is one less thing to worry about.'); }}>Yes, done</button>
+          <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={() => { const r = step.rec, f = r.after!; if (f.exam) setExamStage(f.exam, 'registered'); if (f.college) saveApplication(f.college, { status: 'applied' }); finish(r, 'Well done. That is an important step complete.'); }}>Yes, done</button>
             <button className="btn btn-soft btn-sm" onClick={() => { restQuestion(`rec:${step.rec.id}`, 2); finish(step.rec, "No problem. I'll bring it up again in two days."); }}>Not yet</button></div>
         </div>
       ) : step?.t === 'eased' ? (
@@ -185,7 +187,7 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
           <div className="gd-said">{step.say.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
           {step.k === 'family' && c && <button className="btn btn-soft btn-sm gd-share" onClick={() => { const x = payloadFor(getState(), { college: c }); openWhatsApp(shareText(x)); }}><MessageCircle size={15} /> Send it to them on WhatsApp</button>}
           <div className="gd-acts"><button className="btn btn-primary btn-sm" onClick={() => settled(step, true)}>{step.k === 'family' ? 'Thanks, what next?' : 'That helps'}</button>
-            <button className="btn btn-soft btn-sm" onClick={() => settled(step, false)}>{step.k === 'family' ? 'They are still unsure' : 'Still worried'}</button></div>
+            <button className="btn btn-soft btn-sm" onClick={() => settled(step, false)}>{step.k === 'family' ? 'They are still unsure' : 'Still a concern'}</button></div>
         </div>
       ) : step?.t === 'do' ? (
         <div className="gd-body">
@@ -211,12 +213,13 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
 }
 
 /** One suggestion at a time: what, why in a line, and the one thing to tap. "Not now" brings the next. */
-function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; onChoose: (a: string) => void; onLater?: () => void }) {
+function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; onChoose: (a: string[]) => void; onLater?: () => void }) {
+  const q = rec.act.t === 'topic' ? rec.act.q : null;
   return (
     <div className="gd-item is-open" role="group" aria-label={rec.title}>
       <strong>{rec.title}</strong>
       {rec.why && <p>{rec.why}</p>}
-      {rec.choices ? <Choices list={rec.choices} onPick={onChoose} /> : null}
+      {rec.choices ? <Choices list={rec.choices} multi={q?.multi} live={q ? (a) => liveLine(getState(), q, a) : undefined} onPick={onChoose} /> : null}
       <div className="gd-acts">{!rec.choices && <button className="btn btn-primary btn-sm" onClick={onRun}>{rec.cta} {rec.act.t === 'link' ? <ExternalLink size={15} /> : null}</button>}
         {onLater && <button className="link small" onClick={onLater}>Not now</button>}</div>
     </div>

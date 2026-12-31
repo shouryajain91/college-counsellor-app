@@ -70,24 +70,24 @@ export function ease(k: WorryKind, p: Profile, c: College, x: EaseWith): Eased {
     const pred = predictCollege(p, c.id);
     if (pred) { const ok = chanceOk(pred); return { ok, head: ok ? 'Your chances look good here' : pred.chance === 'Reach' ? 'It is a stretch, but not out of reach' : 'It will be hard on last year\'s cutoffs', next: ['apply:', 'form:', 'save:'], lines: [
       `A typical seat went at ${fmtNum(pred.closing)} last year, and you have ${fmtNum(pred.mine)}.`, x.easy ?? '', ok ? '' : 'Keep it on your list, with two colleges beside it that you are surer of.'].filter(Boolean) }; }
-    return { ok: true, head: 'It is too early to rule it out', next: ['score:', 'how:', 'add:'], lines: [x.aim || x.enter || 'It publishes no cutoff, so nobody can give you an honest number.', x.easy ?? '', 'Tell me roughly where you see yourself, and I can say how close you are.'].filter(Boolean) };
+    return { ok: true, head: 'It is too early to rule it out', next: ['score:', 'how:', 'add:'], lines: [x.aim || x.enter || 'It publishes no cutoff, so there is no reliable number to go by.', x.easy ?? '', 'Tell me roughly where you see yourself, and I can say how close you are.'].filter(Boolean) };
   }
   if (k === 'far') {
     const near = nearbyStates(homes).includes(c.state);
-    return { ok: near, head: near ? 'It is closer than it sounds' : 'It is a real move, so take this seriously', next: ['save:'], lines: [
+    return { ok: near, head: near ? 'It is closer than it sounds' : 'It is a long way from home, so plan for it', next: ['save:'], lines: [
       near ? `${name} is in ${c.state}, right next to ${homes[0]}.` : `${name} is in ${c.state}, so think of coming home in the long breaks, not at weekends.`, hostelLine,
       near ? '' : 'Before you decide, visit once with your family or talk to a student from your state there.'].filter(Boolean) };
   }
   if (k === 'jobs') {
     const good = !!pay && !!m.pay && pay >= m.pay, low = !!pay && !!m.pay && pay < 0.55 * m.pay, pct = c.placementPct != null && c.placementPct <= 100 ? Math.round(c.placementPct) : null;
-    return { ok: !!pay && !low, head: !pay ? 'I cannot answer this one well yet' : good ? 'Jobs are a strong point here' : low ? 'This is a fair worry' : 'Jobs here are about what I would expect', next: ['save:'], lines: [
+    return { ok: !!pay && !low, head: !pay ? 'I do not have enough figures to say yet' : good ? 'Jobs are a strong point here' : low ? 'This is a fair concern' : 'Jobs here are about what I would expect', next: ['save:'], lines: [
       pay ? `The middle graduate earns about ${lac(pay)} a year${good ? ', more than at three out of four colleges I have figures for' : low ? ', which is on the lower side' : ''}.` : 'I do not have pay figures for it.', pct != null ? `About ${pct}% of the students who sat for placements got a job.` : '',
       good ? '' : 'Ask the college how many in your course tried last year, and how many got one.'].filter(Boolean) };
   }
   const badge = nirfOf(c.id, stream)?.badge, naac = x.trust?.naac, proof = [badge ? `it is ${badge} in the government's ranking` : '', runByGovt(c) ? 'the government runs it' : '', naac ? `NAAC, which checks colleges for the government, gave it ${naac.grade}` : ''].filter(Boolean), cap = (t: string) => t[0].toUpperCase() + t.slice(1);
   if (k === 'trust') return proof.length
     ? { ok: true, head: 'There is good proof that it is', next: ['save:'], lines: [`${cap(andList(proof.slice(0, 3)))}.`, officialSite(c.id) ? 'Its official site is on this page, so you can check for yourself.' : ''].filter(Boolean) }
-    : { ok: false, head: 'I cannot vouch for it yet', next: ['save:'], lines: ['I found no government ranking or grade for it.', 'Ask to see its approval letter, last year\'s placement list with names, and the fee for every year in writing.'] };
+    : { ok: false, head: 'I could not confirm this yet', next: ['save:'], lines: ['I found no government ranking or grade for it.', 'Ask to see its approval letter, last year\'s placement list with names, and the fee for every year in writing.'] };
   return { ok: true, head: 'Here is what families usually ask', next: ['save:'], lines: [
     fee != null ? `Cost: about ${lac(fee)} for the whole course. ${hostelLine}`.trim() : hostelLine, proof.length ? `Trust: ${andList(proof.slice(0, 2))}.` : '', pay ? `Jobs: the middle graduate earns about ${lac(pay)} a year.` : '', `Place: ${homes.includes(c.state) ? `in ${c.state}, your own state` : c.state}.`].filter(Boolean) };
 }
@@ -112,8 +112,8 @@ export function minded(p: Profile, c: College): { kind: WorryKind; say: string }
     const other = collegeById.get(w.cid), fee = firm(c), was = other && firm(other);
     if (w.kind === 'fees' && fee != null) { // In words, because the college page may show a newer fee than the lists.
       const r = was ? fee / was : 1, than = r <= 0.6 ? 'much less than' : r <= 0.9 ? 'less than' : r >= 1.6 ? 'much more than' : r >= 1.1 ? 'more than' : '', name = other && (shortName(other).length > 30 ? 'the last one' : shortName(other));
-      return { kind: 'fees', say: `Fees were on your mind. This one costs about ${lac(fee)}${than && name ? `, ${than} ${name}` : ''}.` }; }
-    if (w.kind === 'far' && c.state && homes.length) return { kind: 'far', say: `You did not want to be far from home. This one is in ${homes.includes(c.state) ? 'your own state' : nearbyStates(homes).includes(c.state) ? `${c.state}, next to ${homes[0]}` : `${c.state}, so think about that first`}.` };
+      return { kind: 'fees', say: `You had a concern about fees. This one costs about ${lac(fee)}${than && name ? `, ${than} ${name}` : ''}.` }; }
+    if (w.kind === 'far' && c.state && homes.length) return { kind: 'far', say: `You prefer to be closer to home. This one is in ${homes.includes(c.state) ? 'your own state' : nearbyStates(homes).includes(c.state) ? `${c.state}, next to ${homes[0]}` : `${c.state}, so think about that first`}.` };
     if (w.kind === 'jobs' && placementsMatter(stream) && c.salaryLpa != null) return { kind: 'jobs', say: `You asked about jobs before. The middle graduate here earns about ${lac(c.salaryLpa)} a year.` };
     if (w.kind === 'trust' && nirfOf(c.id, stream)) return { kind: 'trust', say: `You wanted to be sure a college is good. This one is ${nirfOf(c.id, stream)!.badge}.` };
   }

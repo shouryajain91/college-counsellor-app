@@ -18,7 +18,7 @@ import { doorsInto, easiestWay, share, type EasiestWay } from './easiestWay';
 import { admissionGuide, modeShort } from './admission';
 import { placesOf } from './collegeVersus';
 import { readFit, toldCount } from './fit';
-import { prefChoices } from './prefs';
+import { dressed, dressedHere } from './options';
 import { insteadFor, minded, talkedAbout, worriesOf, worryAt, worryChoices } from './worry';
 import { starterFor } from './starter';
 import { exampleColleges, examTileLine } from './examInfo';
@@ -116,7 +116,7 @@ function scoreRec(exams: string[], ctx: Ctx, today: string, what: string): Rec |
   if (!exam) return null;
   const q = nextQuestion(ctx.s, { ...ctx.u, score: { ...ctx.u.score, conf: 0 } }, [], today, { ...ctx.sig, rest: {} }, true);
   const rough = q?.topic === 'score' && q.exam === exam;
-  return { id: `score:${exam}`, kind: 'profile', w: 82, title: rough ? `Where do you see yourself in ${exam}?` : `Add the ${exam} score you expect`, why: `A rough idea is enough. I can then tell you ${what}.`, cta: 'Add it', ...(rough ? { act: { t: 'topic', q: q! }, choices: q!.choices } : { act: { t: 'score' } }), alert: examAlert(exam) };
+  return { id: `score:${exam}`, kind: 'profile', w: 82, title: rough ? `Where do you see yourself in ${exam}?` : `Add the ${exam} score you expect`, why: rough ? dressed(q!, p).lead : `A rough idea is enough. I can then tell you ${what}.`, cta: 'Add it', ...(rough ? { act: { t: 'topic', q: dressed(q!, p) }, choices: dressed(q!, p).choices } : { act: { t: 'score' } }), alert: examAlert(exam) };
 }
 /** The preference whose answer would help most, as a recommendation. */
 function preferenceRec(ctx: Ctx, today: string): Rec | null {
@@ -125,8 +125,8 @@ function preferenceRec(ctx: Ctx, today: string): Rec | null {
   let q = nextQuestion(ctx.s, ctx.u, ctx.matches, today, ctx.sig, true);
   // The rough score has a card of its own, so the next most useful one is asked here.
   if (q?.topic === 'score') q = nextQuestion(ctx.s, ctx.u, ctx.matches, today, { ...ctx.sig, rest: { ...ctx.sig.rest, 'ask:score': '2999-12-31' } }, true);
-  if (q?.topic === 'matters') q = { ...q, lead: "Then I can tell you which colleges suit you, even before there is a score.", choices: [...prefChoices(ctx.s.profile!).slice(0, 5).map((x) => ({ a: x.k, label: x.label })), { a: 'unsure', label: 'Not sure yet' }] };
   if (!q) return null;
+  q = dressed(q, ctx.s.profile!);
   return { id: `pref:${q.topic}`, kind: 'preference', w, title: q.ask, why: q.lead, cta: '', act: { t: 'topic', q }, choices: q.choices };
 }
 
@@ -183,7 +183,7 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   if (!listed && !out) recs.push({ id: `save:${id}`, kind: 'here', w: pred && (pred.chance === 'Safe' || pred.chance === 'Good') ? 72 : 60, title: `Keep ${name} on your list`, why: pred ? 'It is worth holding on to while you compare.' : 'I can then watch its dates and weigh it against the others.', cta: 'Save it', act: { t: 'save', id }, alert: collegeAlert(c) });
 
   // --- what we'd like to know
-  const ask = askAbout(c, s, u, today, { ...ctx.sig, rest: { ...ctx.sig.rest, 'ask:here': '' } });
+  const plain = askAbout(c, s, u, today, { ...ctx.sig, rest: { ...ctx.sig.rest, 'ask:here': '' } }), ask = plain && dressedHere(plain, c, p, u);
   if (ask) recs.push({ id: `here:${ask.t}`, kind: 'preference', w: ask.t === 'over' ? 86 : 66, title: ask.ask, why: ask.lead, cta: '', act: { t: 'hereAsk', q: ask }, choices: ask.choices });
   if (!ask || read) { const q = preferenceRec(ctx, today); if (q && (!ask || q.w > 66)) recs.push(q); }
   if (pred && branch && !got && inside.length && !first) recs.push({ id: 'first', kind: 'thought', w: 74, title: `What matters more to you: ${branchName(stream, branch)}, or ${name}?`, why: `You can get ${name} with another ${word}, or ${branchName(stream, branch)} at another college.`, cta: '', act: { t: 'first' },
@@ -208,7 +208,7 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   if (fits[0]) recs.push({ id: `q:or:${id}`, kind: 'question', w: 46, title: `${name} or ${shortName(fits[0].c)}: which suits me better?`, why: 'We can talk it through in the chat.', cta: 'Ask in the chat', act: { t: 'chat', text: `${name} or ${shortName(fits[0].c)}: which suits me better${branch ? ` for ${branchName(stream, branch)}` : ''}?` } });
 
   // --- after the advice: what holds them back, before asking them to do anything about it
-  if (!sent && !talkedAbout(p, id)) recs.push({ id: `talk:${id}`, kind: 'question', w: 96.2, title: `Does anything worry you about ${name}?`, why: 'Tell me honestly, and we can look at it together.', cta: '', act: { t: 'worry', id }, choices: worryChoices(p, c) });
+  if (!sent && !talkedAbout(p, id)) recs.push({ id: `talk:${id}`, kind: 'question', w: 96.2, title: `Do you have a concern about ${name}?`, why: 'Tell me which one, and I will check the facts for you.', cta: '', act: { t: 'worry', id }, choices: worryChoices(p, c) });
 
   const verdict = verdictOf(), mind = sent ? null : minded(p, c), same = { fees: 'fees', far: 'place', jobs: 'placements' }[mind?.kind as string];
   if (verdict && mind && !(same && read?.off.some((o) => o.word === same))) verdict.you = mind.say;
@@ -303,7 +303,7 @@ export function homeGuide(ctx: Ctx): Guidance {
   recs.push({ id: 'q:exams', kind: 'question', w: 37, title: 'Which exams should I take?', why: '', cta: 'Tell me', act: { t: 'answer', text: 'Which exams should I take?' } });
   // What still worries them somewhere is taken up again here, with a college that is better on just that.
   const open = worriesOf(p).find((w) => w.a === 'still'), at = open && collegeById.get(open.cid), alt = at && insteadFor(open.kind, p, at, u, ctx.matches);
-  if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You were worried about ${worryAt(open.kind, shortName(at))}. ${open.kind === 'fees' ? alt.why.replace(/, against .*/, '.') : alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
+  if (open && at && alt && !seen.has(alt.c.id)) recs.push({ id: `again:${at.id}`, kind: 'college', w: 86, title: `Look at ${shortName(alt.c)}`, why: `You had a concern about ${worryAt(open.kind, shortName(at))}. ${open.kind === 'fees' ? alt.why.replace(/, against .*/, '.') : alt.why}`, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: alt.c.id } }, alert: collegeAlert(alt.c) });
   return { verdict: null, way: null, recs, say: knownSoFar(p, u) };
 }
 /** The step for a college found because of a worry. */
@@ -313,7 +313,7 @@ function knownSoFar(p: Profile, u: Understanding): string {
   const known = [u.place, u.budget, u.goal, u.kind, u.branch].filter((k) => k.line && k.conf >= 0.3).sort((a, b) => b.conf - a.conf).slice(0, 2).map((k) => `${k.line!.replace(/^After college: (.+)$/, 'You want $1 after college')}.`);
   const w = worriesOf(p)[0], at = w && collegeById.get(w.cid);
   if (at) known.splice(1, 1, `You asked me about ${worryAt(w.kind, shortName(at))}.`);
-  return known.length ? known.join(' ') : 'We have only just met, so my advice is general for now. Each thing you tell me makes it more yours.';
+  return known.length ? known.join(' ') : 'My advice is general for now. Each preference you share narrows it to the colleges that suit you.';
 }
 /** Why it is on their Home: what it has of what they asked for, else how they get in. */
 function suitLine(p: Profile, c: College, u: Understanding): string {
