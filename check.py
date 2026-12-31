@@ -4,7 +4,7 @@ import json, sys, re, html, time, urllib.request, urllib.error, urllib.parse
 shard, n = int(sys.argv[1]), int(sys.argv[2])
 urls = json.load(open('urls.json'))[shard::n]
 UA = 'Mozilla/5.0 (compatible; CollegeSiteCheck/1.0)'
-BAD = re.compile(r'\b(slot\w*|casino\w*|gacor|judi|togel|betting|sbobet|poker|jackpot\w*|porn\w*|xxx|viagra|escorts?|satta|situs|1win|pin-?up|mostbet|jojobet|\w*bahis\w*|\w*bet giri[sş]\w*|hacklink|toto|rummy|aviator)\b', re.I)
+BAD = re.compile(r'\b(slot\w*|casino\w*|gacor|judi|togel|betting|sbobet|poker|jackpot\w*|porn\w*|xxx|viagra|escorts?|satta|situs|1win|cialis|sildenafil|tadalafil|levitra|kamagra|zenegra|vardenafil|tramadol|xanax|ivermectin|online pharmacy|buy \w+ online|payday loans?|pin-?up|mostbet|jojobet|\w*bahis\w*|\w*bet giri[sş]\w*|hacklink|toto|rummy|aviator)\b', re.I)
 clean = lambda x: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x))).strip()
 
 def read(f, cap=600000, secs=25):
@@ -33,7 +33,9 @@ def words(b, ct):
     body = clean(re.sub(r'<title.*?</title>', ' ', re.sub(r'<(script|style|noscript)\b.*?</\1>', ' ', s, flags=re.S | re.I), flags=re.S | re.I))
     plain = clean(re.sub(r'<(script|style)\b.*?</\1>', ' ', s, flags=re.S | re.I)) + ' ' + ' '.join(re.findall(r'href=["\']([^"\']+)', s, re.I))
     bad = [plain[max(0, m.start() - 30):m.end() + 30] for m in BAD.finditer(plain)]
-    return dict(title=clean(t.group(1))[:200] if t else '', meta=clean(meta)[:500], alt=clean(alt)[:400], text=body[:1500], end=body[-500:] if len(body) > 1500 else '', n=len(body), nbad=len(bad), bad=bad[:6], go=go.group(1)[:300] if go else '')
+    links = [[h[:160], clean(a)[:80]] for h, a in re.findall(r'<a\b[^>]*?href=["\']\s*(https?://[^"\'\s]+)[^>]*>(.*?)</a>', s, re.S | re.I)]
+    seen = set(); links = [x for x in links if not (x[0] in seen or seen.add(x[0]))][:150]
+    return dict(links=links, title=clean(t.group(1))[:200] if t else '', meta=clean(meta)[:500], alt=clean(alt)[:400], text=body[:12000], end=body[-1500:] if len(body) > 12000 else '', n=len(body), nbad=len(bad), bad=bad[:6], go=go.group(1)[:300] if go else '')
 
 def one(u):
     host = u.split('/')[0]; forms = [u] if host.count('.') > 3 else [u, 'www.' + u]; errs = []; out = dict(u=u)
