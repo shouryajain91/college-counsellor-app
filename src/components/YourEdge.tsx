@@ -10,7 +10,9 @@ import { jeeMainPercentile } from '../lib/scores';
 import type { Profile } from '../lib/types';
 import { useNav } from './ui';
 
-const up = (t: string) => t[0].toUpperCase() + t.slice(1), SHOWN = 3;
+const up = (t: string) => t[0].toUpperCase() + t.slice(1);
+/** Four fit at a glance; with more, the first three and a tap for the rest. */
+const shown = (n: number) => (n > 4 ? 3 : n);
 export function YourEdge({ g, p }: { g: Edge[]; p: Profile }) {
   const nav = useNav(), [all, setAll] = useState(false), e = g[0], pct = p.category === 'OPEN' && e.exam === 'JEE Main' ? jeeMainPercentile(e.mine) : null;
   const how = `${seatsWord(g)}${g.length === 1 && pct ? ` ${fmtNum(e.mine)} is about ${pct.toFixed(1)} percentile in JEE Main.` : ` You get in through ${e.exam}.`}`;
@@ -20,12 +22,12 @@ export function YourEdge({ g, p }: { g: Edge[]; p: Profile }) {
       <div className="edge edge-many">
         <p>{how}</p>
         <div className="edge-cols" aria-hidden><span>{up(words.size === 1 ? rankWord(e, p) : 'rank')} of the last {e.branch} seat{sameYear ? `, ${e.year}` : ''}</span><b>You</b><span>Others</span></div>
-        {(all ? g : g.slice(0, SHOWN)).map((x) => (
+        {(all ? g : g.slice(0, shown(g.length))).map((x) => (
           <button key={x.c.id} className="edge-row" onClick={() => nav.push({ name: 'college', id: x.c.id })} aria-label={`${shortName(x.c)}: ${rankWord(x, p)} ${fmtNum(x.mine)} for you, ${fmtNum(x.others)} for others. Open it`}>
             <span>{shortName(x.c)}<ChevronRight size={14} />{(words.size > 1 || !sameYear) && <small>{[words.size > 1 ? up(rankWord(x, p)) : '', sameYear ? '' : x.year].filter(Boolean).join(', ')}</small>}</span><b>{fmtNum(x.mine)}</b><span>{fmtNum(x.others)}</span>
           </button>
         ))}
-        {!all && g.length > SHOWN && <button className="gd-more" onClick={() => setAll(true)}>Show {g.length - SHOWN} more</button>}
+        {!all && g.length > shown(g.length) && <button className="gd-more" onClick={() => setAll(true)}>Show {g.length - shown(g.length)} more</button>}
       </div>
     );
   }

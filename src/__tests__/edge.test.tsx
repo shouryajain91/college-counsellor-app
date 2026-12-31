@@ -70,7 +70,7 @@ describe('your edge', () => {
     as(p); const h = home(), t = guide();
     expect(t.verdict!.head).toMatch(/^(Two|Three|Four|Five|Six) Delhi colleges are easier for you to get into than for most/);
     expect(t.aidAt!.map((c) => c.id)).toEqual(g.map((e) => e.c.id));
-    expect(h.match(/class="edge-row"/g)).toHaveLength(Math.min(3, g.length)); for (const e of g.slice(0, 3)) expect(h).toContain(`${shortName(e.c)}: `);
+    expect(h.match(/class="edge-row"/g)).toHaveLength(g.length > 4 ? 3 : g.length); for (const e of g.slice(0, 3)) expect(h).toContain(`${shortName(e.c)}: `);
     expect(h).toContain('who pass Class 12 in Delhi'); expect(h).not.toContain('Show another');
     for (const e of g) expect(t.recs.map((r) => r.id)).not.toContain(`see:${e.c.id}`);
   });

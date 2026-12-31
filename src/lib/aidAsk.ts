@@ -15,7 +15,7 @@ export function aidResult(p: Profile, s: Scholarship | null, c?: College): strin
   if (r.group === 'likely') return `You are likely to get ${name}.${worth}`;
   if (r.group === 'apply') return `Yes, you can apply for ${name}.${worth} The scheme chooses among those who apply.`;
   if (r.group === 'later') return `You fit ${name}, but this year's round has closed.`;
-  if (r.group === 'no') return `${name} is not open to you. ${whyNot((r.no ?? []).slice(0, 1))}. ${total(p)}`;
+  if (r.group === 'no') return `You do not qualify for ${name}. ${whyNot((r.no ?? []).slice(0, 1))}. ${total(p)}`;
   return `You may still get ${name}. ${r.why ? `What is left to check: ${r.why}.` : 'One of its rules has to be checked with the college.'}`;
 }
 export const checkAid = (a: Pick<AidLead, 's' | 'asks'>, c?: College) => askHere({ ids: a.asks, result: (p) => aidResult(p, a.s, c) });

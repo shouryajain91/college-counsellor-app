@@ -50,7 +50,12 @@ await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'ri
     delete steps.title;
     for (let k = 0; k < 4 && !(await page.locator('.gd-home').count()); k++) await back();
     if (!(await page.locator('.gd, .pg-check').count())) bad(`${key}: nothing from the counsellor on Home`);
-    steps.push(['HOME', ...(await text('.gd-item'))]); await shot('3-home', true); { const go = page.locator('.gd-item .btn-primary').filter({ hasText: 'Open it' }); if (await go.count()) { await go.first().click(); await page.waitForTimeout(700); steps.push(['THEN', ...(await text('.gd-top'))]); await shot('5-then'); await back(); } }
+    steps.push(['HOME', ...(await text('.gd-item'))]); await shot('3-home', true);
+    // "Check if I qualify" asks right here and says what it found; Home stays under it.
+    { const q = page.locator('.aidc-link').filter({ hasText: 'Check if I qualify' }); if (await q.count()) { await q.click(); await page.waitForSelector('.ah'); await shot('4-ask-1'); let k = 0;
+      for (; k < 9 && !(await page.locator('.ah-end').count()); k++) { const num = page.locator('.ah .sc-num input'); if (await num.count()) { await num.fill('88'); await page.locator('.ah .sc-num button').click(); } else if (await page.locator('.ah .sc-income').count()) await page.locator('.ah .sc-opt').nth(1).click(); else if (await page.locator('.ah .sc-opt').count()) await page.locator('.ah .sc-opt').last().click(); else await page.locator('.ah .btn-primary').first().click(); await page.waitForTimeout(250); if (k === 0) await shot('4-ask-2'); }
+      steps.push(['CHECKED', ...(await text('.ah-end'))]); if (!(await page.locator('.ah-end').count())) bad(`${key}: no answer after the questions`); await shot('4-ask-3'); await page.locator('.ah .btn-primary').click(); await page.waitForTimeout(300);
+      if (await page.locator('.sheet').count() || !(await page.locator('.gd-home, .gd').count())) bad(`${key}: the questions did not return to Home`); steps.push(['AFTER', ...(await text('.aidc'))]); await shot('4-ask-after'); } } { const go = page.locator('.gd-item .btn-primary').filter({ hasText: 'Open it' }); if (await go.count()) { await go.first().click(); await page.waitForTimeout(700); steps.push(['THEN', ...(await text('.gd-top'))]); await shot('5-then'); await back(); } }
     await page.locator('.tabbar button').filter({ hasText: 'Exams' }).click(); await page.waitForTimeout(300); await page.locator('.exam-row').first().click(); await page.waitForTimeout(400); steps.push(['EXAM', ...(await text('.gd-top, .gd-item'))]); await shot('4-exam', true);
   } catch (e) { bad(`${key}: ${String(e).slice(0, 300)}`); await page.screenshot({ path: path.join(out, `${key}-stuck.png`) }); }
   await ctx.close();

@@ -38,6 +38,6 @@ describe('asking in place', () => {
     setState((s) => ({ ...s, profile: P })); const p = { ...P, incomeInr: 200000, class12Pct: 92 };
     expect(aidResult(p, null)).toMatch(/^You can go for (one scholarship|\d+ scholarships)/);
     const seen = data.scholarships.map((x) => aidResult(p, x)); for (const t of seen) { expect(t).toMatch(/[.]$/); expect(t).not.toMatch(/undefined|\.\.|null/); }
-    expect(seen.some((t) => /^Yes, /.test(t))).toBe(true); expect(seen.some((t) => /is not open to you/.test(t))).toBe(true);
+    expect(seen.some((t) => /^Yes, /.test(t))).toBe(true); expect(seen.some((t) => /You do not qualify/.test(t))).toBe(true);
   });
 });

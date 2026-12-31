@@ -85,7 +85,7 @@ const COUNT = ['', '', 'Two', 'Three', 'Four', 'Five', 'Six'];
 export function edgeWords(g: Edge[], p: Profile, many = false): { head: string; line: string } {
   const e = g[0], one = g.length === 1, by = !many ? '' : e.girls ? ', through seats kept for girls' : `, through ${e.exam}`;
   return { head: `${one ? shortName(e.c) : `${COUNT[g.length]} ${e.c.state} colleges`} ${one ? 'is' : 'are'} easier for you to get into than for most${by}`,
-    line: one ? `The last ${e.branch} seat in ${e.year} went to ${rankWord(e, p)} ${fmtNum(e.mine)} for ${groupOf(e, p)}, and ${fmtNum(e.others)} for ${e.girls ? 'other states, on seats open to all' : 'students from other states'}.` : seatsWord(g) };
+    line: one ? `The last ${e.branch} seat in ${e.year} went to ${rankWord(e, p)} ${fmtNum(e.mine)} for ${groupOf(e, p)}, and ${fmtNum(e.others)} for ${e.girls ? 'other states, on seats open to all' : 'students from other states'}.` : `${g.map((x) => shortName(x.c)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. ${seatsWord(g)}` };
 }
 /** Why it is easier: the seats, and who they are for. */
 export const seatsWord = (g: Edge[]) => `Some seats are only for ${g[0].girls ? 'girls' : 'students'} ${g.every((e) => bySchool(e.route)) ? `who pass Class 12 in ${g[0].c.state}` : `of ${g[0].c.state}`}.`;
