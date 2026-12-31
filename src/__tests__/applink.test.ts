@@ -31,8 +31,8 @@ describe('Open in app links from WhatsApp', () => {
     expect(screensForLink(`${SITE}/app/college/${enc('Nowhere Institute')}`)).toEqual([{ name: 'colleges', mode: 'foryou' }]);
   });
 
-  it('opens Prep only when the Prep tab shows', () => {
-    expect(screensForLink(`${SITE}/app/prep`, true)).toEqual([{ name: 'prep' }]);
+  it('opens Prep over Home, only for students it is for', () => {
+    expect(screensForLink(`${SITE}/app/prep`, true)).toEqual([{ name: 'home' }, { name: 'prep', from: 'home' }]);
     expect(screensForLink(`${SITE}/app/prep`, false)).toEqual([{ name: 'home' }]);
   });
 

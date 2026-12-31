@@ -40,7 +40,7 @@ export function screensForLink(url: string, prepShown = false): Screen[] | null 
   }
   if (screen === 'colleges') return [{ name: 'colleges', mode: 'foryou' }];
   if (screen === 'domicile') return [{ name: 'home' }, { name: 'domicile' }];
-  if (screen === 'prep') return [prepShown ? { name: 'prep' } : { name: 'home' }];
+  if (screen === 'prep') return prepShown ? [{ name: 'home' }, { name: 'prep', from: 'home' }] : [{ name: 'home' }];
   if (ROOT_TABS.has(screen)) return [{ name: screen } as Screen];
   return [{ name: 'home' }];
 }

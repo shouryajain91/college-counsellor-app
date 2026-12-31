@@ -4,7 +4,7 @@ name: Back, links and chat walk (smoother-nav and college-answers only)
 # checks on preview-smoother-nav. android-apk.yml builds only main, so students never get any of this.
 on:
   push:
-    branches: [smoother-nav, college-answers, counsellor-page]
+    branches: [smoother-nav, college-answers, counsellor-page, tell-more]
   workflow_dispatch:
 
 concurrency:

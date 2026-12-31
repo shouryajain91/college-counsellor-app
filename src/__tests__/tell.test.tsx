@@ -8,6 +8,7 @@ import { forServer } from '../lib/ai';
 import { getSignals } from '../lib/signals';
 import { freshState, getState, resetState, setState } from '../lib/store';
 import { clean, dropNote, keepNote, needsCare, readTold, tookWords } from '../lib/tell';
+import { pushed, showsTabs, tabbed } from '../lib/trail';
 import type { Profile } from '../lib/types';
 import { Home } from '../screens/Home';
 import { Noticed } from '../screens/Noticed';
@@ -91,6 +92,13 @@ describe('where it shows', () => {
     expect(html(<Noticed />)).toContain('In your own words');
     expect(html(<Noticed />)).toContain('I love music');
     expect(html(<Home />)).toContain('Anything else I should know?');
+  });
+  it('is a tab of its own, and a page with a Back arrow when opened from another one', () => {
+    put();
+    expect(html(<Noticed tab />)).toContain('Your preferences'); expect(html(<Noticed tab />)).not.toContain('aria-label="Back"');
+    expect(html(<Noticed />)).toContain('What I know about you'); expect(html(<Noticed />)).toContain('aria-label="Back"');
+    const st = tabbed([{ name: 'home', tab: true }], { name: 'noticed' });
+    expect(showsTabs(st)).toBe(true); expect(showsTabs(pushed(st, { name: 'prep', from: 'home' }))).toBe(false);
   });
   it('lists only details they have not given', () => {
     const ids = (p: Partial<Profile>) => detailsFor({ ...P, ...p }).map((a) => a.id);

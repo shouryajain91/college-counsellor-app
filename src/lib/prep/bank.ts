@@ -55,7 +55,7 @@ export function prepSubjects(available: string[]): string[] {
   return mine.length ? mine : subjectsFor(getState().profile?.stream, available);
 }
 
-/** The Prep tab shows for students in class 11 and 12 once practice questions are in the app,
+/** Links to Prep open for students in class 11 and 12 once practice questions are in the app,
  *  and on phones with admin on, to try loaded questions. */
 export const showPrepTab = (classLevel: string | undefined, admin = adminOn()) =>
   hasPrep() && (classLevel === '11' || classLevel === '12' || admin);

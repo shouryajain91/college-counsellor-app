@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { BookOpenCheck, GraduationCap, House, MessageCircle, NotebookPen, Wallet } from 'lucide-react';
+import { GraduationCap, House, MessageCircle, NotebookPen, SlidersHorizontal, Wallet } from 'lucide-react';
 import { NavContext, type Nav, type Screen } from './components/ui';
 import { refreshLive, routesKeyFor, useLiveStatus } from './lib/live';
 import { listenForReminderTaps, showNow, syncReminders } from './lib/notify';
@@ -52,18 +52,19 @@ const Review = STAFF ? lazy(() => import('./screens/Review').then((m) => ({ defa
 const PrepImport = STAFF ? lazy(() => import('./screens/prep/PrepImport').then((m) => ({ default: m.PrepImport }))) : null;
 const staffOnly = (C: ComponentType | null) => (C ? <Suspense fallback={null}><C /></Suspense> : <Home />);
 
-type TabName = 'home' | 'colleges' | 'exams' | 'scholarships' | 'prep' | 'chat';
+type TabName = 'home' | 'colleges' | 'chat' | 'exams' | 'scholarships' | 'noticed';
 const ALL_TABS: { name: TabName; label: string; Icon: typeof House }[] = [
   { name: 'home', label: 'Home', Icon: House },
   { name: 'colleges', label: 'Colleges', Icon: GraduationCap },
+  { name: 'chat', label: 'Counsellor', Icon: MessageCircle },
   { name: 'exams', label: 'Exams', Icon: NotebookPen },
   { name: 'scholarships', label: 'Scholarships', Icon: Wallet },
-  { name: 'prep', label: 'Prep', Icon: BookOpenCheck },
-  { name: 'chat', label: 'Counsellor', Icon: MessageCircle },
+  { name: 'noticed', label: 'Preferences', Icon: SlidersHorizontal },
 ];
 
-/** Five tabs: Prep takes the place of Scholarships when it shows (Scholarships stays a tile on Home). */
-const tabsFor = (prep: boolean) => ALL_TABS.filter((t) => (prep ? t.name !== 'scholarships' : t.name !== 'prep'));
+/** Five tabs with the counsellor in the centre (Shourya, 31 Dec 2026). Preferences took the place of Prep, which opens from Home.
+ *  Older profiles that finished class 12 keep the Scholarships tab they had, and reach their preferences from Home. */
+const tabsFor = (done: boolean) => ALL_TABS.filter((t) => t.name !== (done ? 'noticed' : 'scholarships'));
 
 /** One line about a tab, shown on the student's first visit to it after onboarding. Home and the counsellor explain
  *  themselves. It sits above the bar and blocks nothing (it was a five-step guide over Home until 26 Dec). */
@@ -71,10 +72,10 @@ const TIP: Partial<Record<TabName, string>> = {
   colleges: 'Where you can get in, with your chances. Search any college, even by a short name like DTU.',
   exams: 'Dates for every exam. Follow one to get reminders before each deadline.',
   scholarships: 'The schemes you qualify for and how much each one pays.',
-  prep: 'Practice questions with full solutions. Do the Daily 10 and watch your scores climb.',
+  noticed: 'What I know about you, and what you like. Change anything, or tell me more, any time.',
 };
 
-function render(s: Screen) {
+function render(s: Entry) {
   switch (s.name) {
     case 'home': return <Home />;
     case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} bucket={s.bucket} cluster={s.cluster} />;
@@ -105,7 +106,7 @@ function render(s: Screen) {
     case 'prepImport': return staffOnly(PrepImport);
     case 'prepChapters': return <PrepChapters />;
     case 'domicile': return <DomicileCheck />;
-    case 'noticed': return <Noticed />;
+    case 'noticed': return <Noticed tab={s.tab} />;
   }
 }
 
@@ -136,7 +137,7 @@ export default function App() {
   const hasProfile = useStore((x) => x.profile != null);
   const classLevel = useStore((x) => x.profile?.classLevel);
   usePrep((x) => x.imported);
-  const TABS = tabsFor(showPrepTab(classLevel));
+  const TABS = tabsFor(classLevel === 'other');
   const follows = useStore((x) => x.follows);
   const season = useStore((x) => x.profile?.joinYear); // a scholarship's dates go by it
   const routesKey = useStore((x) => routesKeyFor(x.profile));
@@ -237,8 +238,8 @@ export default function App() {
 
   // A link from a WhatsApp message (https://<site>/app/...) opens the matching screen, both when it starts the app
   // and when the app is already open. Before sign-up there is nothing to show, so the link is ignored.
-  const linkCtx = useRef({ hasProfile, prep: TABS.some((t) => t.name === 'prep') });
-  linkCtx.current = { hasProfile, prep: TABS.some((t) => t.name === 'prep') };
+  const linkCtx = useRef({ hasProfile, prep: showPrepTab(classLevel) });
+  linkCtx.current = { hasProfile, prep: showPrepTab(classLevel) };
   useEffect(() => {
     const open = (url: string | undefined, cold: boolean) => {
       if (!url || !linkCtx.current.hasProfile) return;
@@ -337,8 +338,8 @@ export default function App() {
         {bar && (
           <nav className="tabbar">
             {TABS.map((t) => (
-              <button key={t.name} className={rootTab === t.name ? 'on' : ''} onClick={() => { dropTip(rootTab); go((st) => tabbed(st, { name: t.name }), 'top'); }}>
-                <t.Icon size={22} strokeWidth={rootTab === t.name ? 2.4 : 1.8} aria-hidden />{t.label}
+              <button key={t.name} className={`${t.name === 'chat' ? 'tab-mid' : ''}${rootTab === t.name ? ' on' : ''}`.trim()} aria-current={rootTab === t.name ? 'page' : undefined} onClick={() => { dropTip(rootTab); go((st) => tabbed(st, { name: t.name }), 'top'); }}>
+                {t.name === 'chat' ? <span className="tab-face"><t.Icon size={24} strokeWidth={2.2} aria-hidden /></span> : <t.Icon size={22} strokeWidth={rootTab === t.name ? 2.4 : 1.8} aria-hidden />}{t.label}
               </button>
             ))}
           </nav>

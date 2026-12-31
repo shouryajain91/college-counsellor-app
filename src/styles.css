@@ -1283,7 +1283,7 @@ p { margin: 0; }
 .es-later-text { display: flex; flex-direction: column; } .es-later-text strong { font-size: 14.5px; } .es-later-text small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
 .es-later-btns { grid-column: 2; display: flex; align-items: center; gap: 14px; margin-top: 4px; } .es-later-btns .link { min-height: 36px; }
 .tab-tip {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + var(--safe-bottom)); z-index: 7; width: min(calc(100% - 24px), 520px);
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + var(--safe-bottom)); z-index: 7; width: min(calc(100% - 24px), 520px);
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; color: #fff; font-size: 13.5px; line-height: 1.4; animation: fadeIn .25s ease-out;
   background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(140deg, #2f6fb0 0%, #1b4d82 60%, #17605a 120%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 26px rgba(15, 23, 42, .26);
 }
@@ -1811,3 +1811,10 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .tm-tick.on { border-color: #8fb2e6; background: linear-gradient(115deg, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(120deg, #e2eeff 0%, #ece6ff 100%); } .tm-tick.on i { border-color: transparent; background: linear-gradient(180deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(135deg, #2f6fb8 0%, #5b4bbf 100%); }
 .tm-care p { font-size: 15.5px; line-height: 1.5; color: #23364f; } .tm-care .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; text-decoration: none; }
 .tm-note q { font-size: 15px; line-height: 1.45; color: #23364f; overflow-wrap: anywhere; quotes: '\201C' '\201D'; } .tm-note .link { align-self: flex-start; min-height: 40px; }
+
+/* The counsellor in the centre of the bottom bar, raised over it. On its own page it sits flat, clear of the box to type in. */
+.tabbar .tab-mid { justify-content: flex-end; color: #2b5fa8; font-weight: 700; }
+.tab-face { position: relative; overflow: hidden; display: grid; place-items: center; width: 52px; height: 52px; margin-top: -28px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #3f8fe0 0%, #3567c4 48%, #5b4bbf 100%); box-shadow: 0 0 0 4px #fff, 0 10px 20px -4px rgba(53, 87, 180, .55); }
+.tab-face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 48%); pointer-events: none; }
+.tabbar .tab-mid.on::before { display: none; } .tabbar .tab-mid.on { color: var(--brand); } .tab-mid.on .tab-face { width: 34px; height: 30px; margin-top: 0; border-radius: 15px; box-shadow: none; } .tab-mid.on .tab-face svg { width: 20px; height: 20px; }
+@media (max-width: 345px) { .tabbar button { font-size: 10.5px; } }

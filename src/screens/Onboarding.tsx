@@ -15,7 +15,7 @@ import { ExamsStep, PlaceStep, ScoresStep, YouStep } from './StartSteps';
 import { emptyProfile } from './questions';
 
 /** Tabs that explain themselves in one line on the student's first visit (App.tsx), in place of a guide over Home. */
-export const TIP_TABS = ['colleges', 'exams', 'scholarships', 'prep'];
+export const TIP_TABS = ['colleges', 'exams', 'scholarships', 'noticed'];
 
 /** The start: a welcome, three screens of taps (lib/start.ts), then the mobile number. */
 export function Onboarding({ onAdmin, onDone, onRestored }: { onAdmin: () => void; onDone: () => void; onRestored?: () => void }) {

@@ -10,7 +10,7 @@ export type Entry = Screen & { visit?: number; tab?: boolean; link?: boolean };
 /** Older screens than this are dropped, oldest first. */
 export const MAX_TRAIL = 25;
 
-const TAB_NAMES = new Set(['home', 'colleges', 'exams', 'scholarships', 'prep', 'chat']);
+const TAB_NAMES = new Set(['home', 'colleges', 'exams', 'scholarships', 'noticed', 'chat']);
 /** The trail always starts on a tab, so its last Back never leads nowhere: Home goes under anything else. */
 const rooted = (st: Entry[]): Entry[] => (TAB_NAMES.has(st[0].name) ? (st[0].tab ? st : [{ ...st[0], tab: true }, ...st.slice(1)]) : [{ name: 'home', visit: newVisit(), tab: true }, ...st]);
 const capped = (st: Entry[]): Entry[] => (st.length > MAX_TRAIL ? rooted(st.slice(-MAX_TRAIL + 1)) : st);

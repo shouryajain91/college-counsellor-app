@@ -22,7 +22,7 @@ const pack = (audience: 'testers' | 'everyone') => makePack(
 describe('prep tab and question bank screen', () => {
   afterEach(async () => { await removeLocalPack('local-test'); resetUi(); resetPrep(); });
 
-  it('shows the Prep tab to class 11 and 12 students now that the PCM set is in the app', () => {
+  it('is meant for class 11 and 12 students now that the PCM set is in the app', () => {
     expect(showPrepTab('12', false)).toBe(true);
     expect(showPrepTab('11', false)).toBe(true);
     expect(showPrepTab('other', false)).toBe(false);

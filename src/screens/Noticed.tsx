@@ -19,7 +19,7 @@ import { setState, useStore } from '../lib/store';
 const ORDER: Topic[] = ['score', 'budget', 'place', 'goal', 'branch', 'kind'];
 const NAME: Record<Topic, string> = { score: 'your score', budget: 'the fees that suit you', place: 'where you want to study', goal: 'your plans after college', branch: 'the course you want', kind: 'the kind of college you like' };
 
-export function Noticed() {
+export function Noticed({ tab }: { /** Opened as the Preferences tab. */ tab?: boolean } = {}) {
   const nav = useNav();
   const linked = useStore((x) => x.chatLinked === true);
   const { s, sig, lean, u } = useKnown();
@@ -37,7 +37,7 @@ export function Noticed() {
   };
   return (
     <>
-      <TopBar title="What I know about you" back sub="I use this to pick colleges and exams for you" />
+      <TopBar title={tab ? 'Your preferences' : 'What I know about you'} back={!tab} sub="I use this to pick colleges and exams for you" />
       <div className="page">
         <TellMore />
         {sig.off ? <Empty>This is off. Your lists are in the usual order.</Empty> : (

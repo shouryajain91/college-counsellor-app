@@ -22,7 +22,7 @@ import { streamInfo, streamOf } from '../lib/streams';
 import { otherBranchOnly } from '../lib/otherBranch';
 import { useMemo, useState } from 'react';
 import { ScoreSheet } from './ScoreSheet';
-import { hasPrep, showPrepTab } from '../lib/prep/bank';
+import { hasPrep } from '../lib/prep/bank';
 import { dayOf } from '../lib/prep/engine';
 import { usePrep } from '../lib/prep/store';
 import { shortName } from '../lib/names';
@@ -60,11 +60,11 @@ export function Home() {
   const predictorOn = canUse(s, 'predictor');
   // The same check the Scholarships page runs, so the two numbers agree.
   const schemes = runCheck(p, ownColleges(s, p), reachColleges(p)).openCount;
-  // Prep is open to every student from here; the bottom tab shows it only for class 11 and 12.
+  // Prep opens from here for every student: it has no tab of its own since 31 Dec.
   usePrep((x) => x.imported);
   const dailyToday = usePrep((x) => x.attempts.filter((a) => a.mode === 'daily' && dayOf(a.at) === todayISO()).length);
   const prepOn = hasPrep();
-  const openPrep = () => (showPrepTab(p.classLevel) ? nav.tab({ name: 'prep' }) : nav.push({ name: 'prep', from: 'home' }));
+  const openPrep = () => nav.push({ name: 'prep', from: 'home' });
 
   const scored = hasAnyScore(p);
   const chances = () => (scored ? nav.tab({ name: 'colleges', mode: 'foryou' }) : awaitingScore(p).length ? setScoreOpen(true) : nav.push({ name: 'profile', why: 'Pick the exams you are taking, so we can show where your rank or score gets you in.' }));
