@@ -68,7 +68,7 @@ export function CostAfterAid({ c, p }: { c: College; p: Profile }) {
       {tuitionUnknown(v) && <p className="aid-fine">Tuition waivers show as "up to" because we don't have this college's tuition on its own yet, so they aren't taken off the fee above.</p>}
       <p className="aid-fine">Worked out from each scheme's own rules and this college's fee. Government fee schemes don't add up with each other, so only the best one counts. Tap a scholarship to see what it needs.</p>
     </div>
-    {open && <SchemeSheet l={open} c={c} p={p} onClose={() => setOpen(null)} />}
+    {open && <SchemeSheet l={v.lines.find((l) => l.s.id === open.s.id) ?? open} c={c} p={p} onClose={() => setOpen(null)} />}
     </>
   );
 }

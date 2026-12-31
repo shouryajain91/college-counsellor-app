@@ -1,5 +1,6 @@
 // One scholarship in full, opened from the college page and from the scholarship check: what each level gives, every rule in
 // plain words with the student's own answer beside it, which colleges it covers, and the official notice.
+import { askHere } from '../lib/askHere';
 import { useMemo, useState } from 'react';
 import { BookOpen, CalendarDays, Check, ExternalLink, IndianRupee, Info, Repeat, School, UserCheck, X } from 'lucide-react';
 import { paysFee, questionFor, rupees, type AidLine, type Odds } from '../lib/aid';
@@ -128,14 +129,14 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
   const ruleLine = ({ cond, r }: { cond: Cond; r: ReturnType<typeof checkCond> }, i: number) => {
     const theirs = isTheirs(cond, r);
     const cls = r.note || theirs ? 'keep' : r.keep ? 'keep' : r.ok === true ? 'ok' : r.ok === false ? 'no' : 'ask';
-    const q = r.ok === null && onAnswer ? questionFor(cond, p) : null;
+    const q = r.ok === null ? questionFor(cond, p) : null;
     const rule = ruleOf(cond, p, { ...ctx, tier: mine });
     // The student's own figure, where it settles nothing yet or falls short.
     const yours = rule.yours && !r.note && !r.keep && r.ok !== true ? rule.yours : null;
     return (
       <li key={i} className={cls}>
         {r.note || theirs ? <Info size={16} /> : r.keep ? <Repeat size={16} /> : r.ok === true ? <Check size={16} strokeWidth={3} role="img" aria-label="You meet this" /> : r.ok === false ? <X size={16} strokeWidth={3} role="img" aria-label="You don't meet this" /> : <b className="rule-q" role="img" aria-label="Not checked yet">?</b>}
-        <span><strong className="rule-name">{rule.name}:</strong> <Plain text={rule.need} />{yours && <small className="rule-yours">Yours: {yours}</small>}{q && <button type="button" className="link small sc-answer" onClick={() => onAnswer!(q)}>{cond[0] === 'income_inr' ? 'Type the exact amount' : 'Answer this'}</button>}</span>
+        <span><strong className="rule-name">{rule.name}:</strong> <Plain text={rule.need} />{yours && <small className="rule-yours">Yours: {yours}</small>}{q && <button type="button" className="link small sc-answer" onClick={() => (onAnswer ? onAnswer(q) : askHere({ ids: [q] }))}>{cond[0] === 'income_inr' ? 'Type the exact amount' : 'Answer this'}</button>}</span>
       </li>
     );
   };
