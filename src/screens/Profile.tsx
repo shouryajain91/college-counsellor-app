@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Bell, ChevronRight, Crown, Heart, Info, Settings2, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { EditSheet } from '../components/EditSheet';
 import { IncomeInput } from '../components/IncomeInput';
+import { TellMore } from '../components/TellMore';
 import { Section, Sheet, TopBar, useNav } from '../components/ui';
 import { planStatus } from '../lib/plan';
 import { phoneOnly, saveAll } from '../lib/private';
@@ -183,6 +184,7 @@ export function Profile({ why }: { why?: string } = {}) {
         </div>
         {why && <p className="note profile-why">{why}</p>}
         <PlanBanner />
+        {!why && <TellMore />}
         <Section title="For your college matches"><div className="plist">{qs.flatMap((q) => (q.id === 'class' ? [q, SEASON_QUESTION] : [q])).map(row)}</div></Section>
         <div className="plist dc-plist"><button className="prow" onClick={() => nav.push({ name: 'domicile' })}><span><small>Domicile check</small><strong>{p.domicile ? 'See where you count as a home-state student' : 'Check which states count you as their student'}</strong></span><ChevronRight size={18} /></button></div>
         <Section title="For alerts"><div className="plist">{[PHONE_QUESTION, WHATSAPP_QUESTION].map(row)}</div></Section>

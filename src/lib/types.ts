@@ -203,6 +203,8 @@ export interface Profile {
   schemes?: number[];
   /** Broad answers to the counsellor's questions (lib/know.ts), newest last. */
   heard?: Heard[];
+  /** What they told us in their own words, only if they wanted to, newest last. */
+  notes?: Note[];
   /** The filters they picked on Explore, the latest of each kind. */
   picked?: PickedFilters;
   /** What the app understands from all of it, and how sure it is of each (0 to 1). Worked out again after every answer. */
@@ -236,6 +238,8 @@ export interface Profile {
  *  ones too. place: how far from home. more: more colleges in the state s. school: class 11-12 school in the home state. */
 /** first: which matters more to them, the branch or the college. */
 export interface Heard { t: 'budget' | 'cost' | 'over' | 'place' | 'more' | 'school' | 'first' | 'worry'; a: string; x?: number; s?: string; at: string }
+/** Something the student wrote about themselves under "Tell me more" (lib/tell.ts). took: what was read from it and ticked by them. */
+export interface Note { id: string; text: string; at: string; took?: string[] }
 export interface PickedFilters { state?: { v: string; at: string }; kind?: { v: string; at: string }; sort?: { v: string; at: string } }
 export type Knows = Partial<Record<'budget' | 'place' | 'goal' | 'kind' | 'branch' | 'score', { conf: number; line: string }>> & { feesOk?: number; feesStretch?: number; scope?: 'home' | 'near' | 'any' };
 

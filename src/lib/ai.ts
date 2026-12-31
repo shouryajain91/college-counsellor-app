@@ -150,7 +150,7 @@ const withAbout = (a?: ChatAbout | null) => {
 };
 
 export function forServer(profile: Profile | null): Profile | null {
-  const p = forAi(profile);
+  const q = forAi(profile), p = q?.notes?.length ? { ...q, notes: q.notes.map(({ id, text, at }) => ({ id, text, at })) } : q;
   if (!p?.streamUnsure) return p;
   return { ...p, stream: undefined, branches: [] };
 }

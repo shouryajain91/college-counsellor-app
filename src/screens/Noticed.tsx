@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Undo2 } from 'lucide-react';
 import { Choices, useKnown } from '../components/Counsellor';
+import { MyWords, TellMore } from '../components/TellMore';
 import { PrefPicker } from '../components/Prefs';
 import { Card, Empty, Section, TopBar, useNav } from '../components/ui';
 import { shortTitle } from '../lib/affinity';
@@ -38,6 +39,7 @@ export function Noticed() {
     <>
       <TopBar title="What I know about you" back sub="I use this to pick colleges and exams for you" />
       <div className="page">
+        <TellMore />
         {sig.off ? <Empty>This is off. Your lists are in the usual order.</Empty> : (
           <>
             {known.length > 0 && <div className="lean-list">
@@ -65,6 +67,7 @@ export function Noticed() {
             )}
           </>
         )}
+        <MyWords />
         {worries.length > 0 && (
           <Section title="Your concerns">
             <div className="lean-list">

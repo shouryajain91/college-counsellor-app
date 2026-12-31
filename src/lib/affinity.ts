@@ -68,6 +68,8 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
     if (k) out.push({ id: `filtered:${what}`, src: 'filtered', w: WEIGHT.filtered * fade(x.at, now), traits: [k] });
   }
   if (p.goals?.some((g) => ['mba', 'ms', 'research', 'llm', 'pg'].includes(g))) out.push({ id: 'told:study', src: 'told', w: WEIGHT.told, traits: ['study:high'], say: 'You plan to study further' });
+  // What they wrote they don't want. A preference they add later wins over it.
+  for (const n of p.notes ?? []) { const not = (n.took ?? []).filter((k) => k.startsWith('not:')).map((k) => k.slice(4)); if (not.length) out.push({ id: `told:${n.id}`, src: 'told', w: WEIGHT.told, not }); }
   for (const k of p.likes ?? []) out.push({ id: `told:${k}`, src: 'told', w: WEIGHT.told, traits: [k], say: PICKED });
   for (const a of p.applications ?? []) if (a.status !== 'rejected') { add('applied', a.c, a.status === 'planning' ? 4 : 6); }
   for (const c of s.shortlist) add('saved', c);

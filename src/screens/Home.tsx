@@ -31,6 +31,7 @@ import type { ReactNode } from 'react';
 import { ProgressCheck } from '../components/ProgressCheck';
 import { SharpenCard } from '../components/SharpenCard';
 import { Guide } from '../components/Guide';
+import { TellMore } from '../components/TellMore';
 import { laterAsk } from '../lib/start';
 import { progressChecks } from '../lib/progress';
 import { hello } from '../lib/start';
@@ -96,6 +97,7 @@ export function Home() {
         {/* Advice first, then the money, then one thing to answer: a form or result question goes before the counsellor's. */}
         {!off && <Guide on={{ home: true }} quiet={quiet || !!later} onScore={() => setScoreOpen(true)} />}
         {!quiet && (off || later) && <SharpenCard place="home" />}
+        <TellMore />
 
         {off && (top.length > 0 ? (
           <div className="hero-stat" role="button" tabIndex={0} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>
