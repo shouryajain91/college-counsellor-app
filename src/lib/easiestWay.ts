@@ -71,7 +71,8 @@ export function easiestWay(p: Profile, id: number, accepted: (string | NamedExam
     return { best, others: rest(best), sure: false, head: doors.length > 4 ? `${doors.length} exams can get you into ${name}` : `You can get into ${name} through ${orList(doors.map((d) => d.exam))}`, why };
   }
   const score = (d: Door) => (bySeats ? at.get(d.exam)!.score : rate(d.exam, stream)!), [a, b] = [...list].sort((x, y) => score(x) - score(y));
-  const word = gapWord(score(a) - score(b));
+  // A science institute's own test and CUET often lead to different degrees there (ISI), so the exams alone can't settle it.
+  const word = !bySeats && stream === 'Sciences' ? null : gapWord(score(a) - score(b));
   if (!word) {
     const own = [a, b].find((d) => d.mine) ?? [a, b].find((d) => stateOfExam(d.exam)) ?? a, other = own === a ? b : a, state = stateOfExam(own.exam);
     return { best: own, others: rest(own), sure: true, head: `${own.mine ? 'Stay with' : 'Start with'} ${own.exam} for ${name}`, why: `${other.exam} also gets you in, and is about as hard.${own.mine ? '' : state ? ` Its ${own.exam} seats are kept for ${state} students.` : ''}` };

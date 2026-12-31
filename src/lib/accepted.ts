@@ -1,7 +1,7 @@
 // Every exam a college accepts, for the "Exams that lead here" section (Shourya, 18 Dec: always show every exam route a college has).
 // The cutoff lists only name the exams with published closings; a college's own admission pages often name more (Plaksha takes JEE Main, SAT or ACT).
 import type { WayIn } from './howIn';
-import { examsOf, examStreams, openTest, otherField, type Stream } from './streams';
+import { collegeRun, examsOf, examStreams, openTest, otherField, type Stream } from './streams';
 
 /** One accepted exam from the database: e name, l in the app's exam list, n only for NRI / foreign seats,
  *  s only a step to another exam here (JEE Main at IITs, which only lets students sit JEE Advanced). */
@@ -22,18 +22,23 @@ const LATE = /special rounds|secondary channel|seats? (left|after)|vacant seats/
 /** Olympiads open a door to a handful of students, so the advice doesn't send anyone after them. */
 const OLYMPIAD = new Set(['INMO']);
 const OTHER_COURSE = /^\W*(B\.?\s?Sc|BBA|BCA|BMS|B\.?\s?Com|B\.?\s?A\b|B\.?\s?Des|B\.?\s?Arch|B\.?\s?Plan|B\.?\s?Pharm|B\.?\s?Ed|LL|M\.|MBA|MCA|Diploma|Pharm|Other|4-year|Hotel|Fashion|ITEP)/i;
-/** Does the way lead to a course of this stream? All its courses count, and the page's own stream is the student's. */
+/** Whether a course is one of this stream's degrees. */
+const degree: Record<Stream, RegExp> = { Engineering: /B\.?\s?Tech|B\.\s?E\b/i, Law: /LL\.?\s?B|law/i, Design: /des(ign|\b)|fashion/i, Commerce: /BBA|BMS|B\.?\s?Com|manage/i, Sciences: /B\.?\s?Sc|\bBS\b/i, Medical: /MBBS|BDS/i };
+/** Does the way lead to a course of this stream? All its courses count, as the page's own stream is the student's. */
 const leadsHere = (w: WayIn, stream: Stream) => {
-  // An exam that belongs to another stream (NEET, a BBA test) needs the route to name this stream's degree; CUET, SAT and ACT serve any.
-  const any = w.db === 'CUET UG' || openTest(w.db!) || examStreams(w.db!).includes(stream);
-  if (!any) return stream === 'Engineering' && w.courses.some((c) => /B\.?\s?Tech|B\.\s?E\b/i.test(c));
-  return w.allCourses || w.courses.some((c) => (stream === 'Engineering' ? /B\.?\s?Tech|B\.\s?E\b/i.test(c) || !OTHER_COURSE.test(c) : stream === 'Law' ? /LL\.?\s?B|law/i.test(c) : stream === 'Design' ? /des(ign|\b)|fashion/i.test(c) : false));
+  const own = w.courses.some((c) => degree[stream].test(c) && !/lateral/i.test(c)), mine = examStreams(w.db!).includes(stream);
+  if (own) return true;
+  // Without the degree's name on it: CUET, SAT, ACT, a university's own test or an exam of this stream, but not NEET or a BBA test for B.Tech.
+  if (!mine && w.db !== 'CUET UG' && !openTest(w.db!) && !collegeRun(w.db!)) return false;
+  return w.allCourses ? !w.courses.length || !w.courses.every((c) => /lateral/i.test(c)) : stream === 'Engineering' && (mine || w.db === 'CUET UG') && w.courses.some((c) => !OTHER_COURSE.test(c) && !/lateral/i.test(c));
 };
 /** Every exam that is a way in for the student's stream, for the advice: from its accepted exams, and from its own
  *  admission routes where they name an exam of another stream for these courses (CUET for B.Tech). Shourya, 31 Dec 2026. */
 export function doorExams(main: string[], ways: WayIn[], stream: Stream, nri: string[] = []): NamedExam[] {
   const out = new Map<string, NamedExam>();
   for (const e of main) if (!OLYMPIAD.has(e) && (otherField(e) ? openTest(e) : examStreams(e).includes(stream))) out.set(e, { e });
+  // Only for a diploma holder's second year entry: not a way in after class 12.
+  for (const w of ways) if (w.db && w.courses.length && w.courses.every((c) => /lateral/i.test(c))) out.delete(w.db);
   if (stream !== 'Medical') for (const w of ways) {
     const uses = w.uses.filter((u) => !NOT_ENTRY.test(u.use ?? ''));
     if (w.kind !== 'exam' || !w.db || OLYMPIAD.has(w.db) || nri.includes(w.db) || !uses.length || (otherField(w.db) && !openTest(w.db)) || !leadsHere(w, stream)) continue;

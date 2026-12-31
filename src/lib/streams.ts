@@ -236,6 +236,12 @@ export const otherField = (exam: string): string | null => OTHER_FIELD.get(exam)
 /** SAT and ACT: tests for any course, so where a college takes them they are a way in for every stream. */
 export const openTest = (exam: string) => otherField(exam) === 'International test';
 
+/** A test one university runs for its own courses (CUCET, SUAT), whatever stream the groups above file it under. */
+export function collegeRun(exam: string): boolean {
+  const at = STREAMS.flatMap((s) => s.groups.filter(([, list]) => list.includes(exam)).map(([label]) => label));
+  return !otherField(exam) && (at.length ? at.every((l) => /university exams$/i.test(l)) : LISTED_STREAMS.has(exam));
+}
+
 /** Every stream an exam belongs to (CUET UG serves both Sciences and Commerce). */
 export function examStreams(exam: string): Stream[] {
   const out = STREAMS.filter((s) => s.groups.some(([, list]) => list.includes(exam))).map((s) => s.id);

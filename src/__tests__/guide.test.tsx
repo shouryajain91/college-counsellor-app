@@ -95,6 +95,8 @@ describe('every way in, and the easier one', () => {
     expect(doorExams(['JEE Main'], [way({ courses: ['BBA', 'B.Sc Physics'] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
     expect(doorExams(['JEE Main'], [way({ allCourses: true, uses: [{ route: {} as never, use: 'accepted for scholarships (FAQ), not stated as admission route' }] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
     expect(doorExams(['JEE Main', 'NATA', 'INMO'], [way({ db: 'NEET UG', courses: ['Food Technology'] })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
+    expect(doorExams([], [way({ db: 'SUAT', courses: ['BA LLB'] })], 'Law').map((x) => x.e)).toEqual(['SUAT']);
+    expect(doorExams(['OJEE', 'JEE Main'], [way({ db: 'OJEE', courses: ['B.Tech Lateral Entry'], allCourses: true })], 'Engineering').map((x) => x.e)).toEqual(['JEE Main']);
     expect(doorExams(['NIFT'], [way({ db: 'SAT', courses: ['Fashion Design'] })], 'Design', ['SAT']).map((x) => x.e)).toEqual(['NIFT']);
   });
   it('says when an exam only fills the seats that are left', () => {
