@@ -43,7 +43,7 @@ const ENJOY: [RegExp, string, string][] = [
   [/\b(buildings|bridges?|construction|architecture)\b/, 'Civil', 'buildings'], [/\b(space|rockets?|planes?|aircraft|flying|isro)\b/, 'Aerospace', 'space and flying'], [/\b(biology|genetics)\b/, 'Biotech', 'biology']];
 const LIKES = /\b(love|like|enjoy|interested|interest|passion\w*|hobby|hobbies|fond|fun|build|building|built|make|making|made|fascinat\w*|pasand|shauk)\b/;
 const GOAL: [RegExp, string[]][] = [
-  [/\bmba\b/, ['mba']], [/\b(masters?|m\.?s\.? (in|abroad)|abroad|foreign university)\b/, ['ms', 'abroad', 'llm']], [/\b(research|ph\.?d|scientist)\b/, ['research']],
+  [/\bmba\b/, ['mba']], [/\b(masters?|m\.?s\.? (in|abroad)|abroad|overseas|videsh|(outside|out of) india|foreign (university|universities|college|country|degree)|(go|going|move|settle|study|studies) (to |in )?(the )?(us|usa|uk|canada|australia|germany|europe|america))\b/, ['ms', 'abroad', 'llm']], [/\b(research|ph\.?d|scientist)\b/, ['research']],
   [/\b(upsc|ias|ips|civil services?|(government|govt|sarkari) (job|naukri)|psu)\b/, ['govt']], [/\b(start ?up|(my|own|family) (own )?(business|company|studio|clinic)|entrepreneur)\b/, ['business', 'startup', 'practice']],
   [/\bneet pg\b/, ['pg']], [/\b(judge|judiciary)\b/, ['judiciary']], [/\bcorporate law\b/, ['corporate']], [/\b(litigation|practise in court|advocate)\b/, ['litigation']], [/\b(ca|chartered accountant|cfa)\b/, ['ca']]];
 

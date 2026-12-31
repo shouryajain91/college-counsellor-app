@@ -1,0 +1,425 @@
+{
+"at": "2027-01-01",
+"routes": {
+"2272": {
+"k": "degree",
+"t": "Can add a master's at Purdue or UPenn in a fifth year",
+"src": "https://plaksha.edu.in/offices/global-engagements/masters-progression-pathways"
+},
+"2257": {
+"k": "degree",
+"t": "Two years here, two at the University at Buffalo, USA",
+"src": "https://admissions.bits-pilani.ac.in/BITS-UB/downloads/Brochure_BITS-UB_Admissions_Details_2026-2027.pdf"
+},
+"2258": {
+"k": "degree",
+"t": "Two years here, two at the University at Buffalo, USA",
+"src": "https://admissions.bits-pilani.ac.in/BITS-UB/downloads/Brochure_BITS-UB_Admissions_Details_2026-2027.pdf"
+},
+"2259": {
+"k": "degree",
+"t": "Two years here, two at the University at Buffalo, USA",
+"src": "https://admissions.bits-pilani.ac.in/BITS-UB/downloads/Brochure_BITS-UB_Admissions_Details_2026-2027.pdf"
+},
+"2277": {
+"k": "degree",
+"t": "Two years here, two at a partner university abroad",
+"src": "https://admission.thapar.edu/"
+},
+"2288": {
+"k": "degree",
+"t": "Three years here, then a year or a master's abroad",
+"src": "https://www.kluniversity.in/ir/long-term-programs.html"
+},
+"2260": {
+"k": "degree",
+"t": "CSE dual degrees with ANU and Monash, Australia",
+"src": "https://www.manipal.edu/mit/overview-btech.html"
+},
+"2261": {
+"k": "degree",
+"t": "Two years here, two at Deakin, Australia",
+"src": "https://jaipur.manipal.edu/exchange-programs.php"
+},
+"2307": {
+"k": "degree",
+"t": "Part of the BTech here, the rest at a partner abroad",
+"src": "https://engineering.nmims.edu/international-linkages/"
+},
+"2303": {
+"k": "degree",
+"t": "A semester abroad, or move abroad after 1 or 2 years",
+"src": "https://www.cuchd.in/international/semester-exchange.php"
+},
+"2264": {
+"k": "degree",
+"t": "One or two semesters abroad, or a dual degree",
+"src": "https://www.amrita.edu/international/student-opportunities/study-abroad-programs/"
+},
+"2265": {
+"k": "degree",
+"t": "One or two semesters abroad, or a dual degree",
+"src": "https://www.amrita.edu/international/student-opportunities/study-abroad-programs/"
+},
+"2266": {
+"k": "degree",
+"t": "One or two semesters abroad, or a dual degree",
+"src": "https://www.amrita.edu/international/student-opportunities/study-abroad-programs/"
+},
+"2267": {
+"k": "degree",
+"t": "One or two semesters abroad, or a dual degree",
+"src": "https://www.amrita.edu/international/student-opportunities/study-abroad-programs/"
+},
+"1655": {
+"k": "degree",
+"t": "Start the BTech here, finish it in Germany",
+"src": "https://hitam.org/integrated-twinning-program/"
+},
+"1999": {
+"k": "degree",
+"t": "Joint degrees with Staffordshire University, UK",
+"src": "https://ggu.edu.in/why-ggu/"
+},
+"2360": {
+"k": "degree",
+"t": "CSE: two years here, two at Arizona State, USA",
+"src": "https://www.chitkara.edu.in/global/be-computer-science-technology/"
+},
+"2311": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2293": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2297": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2325": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2391": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2393": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2412": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2437": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"1101": {
+"k": "degree",
+"t": "Two years here, two in the USA, UK or Canada",
+"src": "https://amity.edu/globalstudy/pdf/ug-Engineering-Technology.pdf"
+},
+"2003": {
+"k": "degree",
+"t": "A semester abroad, or a transfer to a partner abroad",
+"src": "https://www.vitap.ac.in/international-relations"
+},
+"2284": {
+"k": "semester",
+"t": "A summer or a semester abroad",
+"src": "https://snu.edu.in/site/assets/files/3875/study_abroad_opportunities.pdf"
+},
+"2269": {
+"k": "semester",
+"t": "A semester abroad, with credits that count here",
+"src": "https://vit.ac.in/academics-more/semester-abroad-program-sap"
+},
+"2268": {
+"k": "semester",
+"t": "A semester abroad, with 100+ partners",
+"src": "https://www.srmist.edu.in/ir/"
+},
+"2294": {
+"k": "semester",
+"t": "A semester abroad, including at UC Berkeley",
+"src": "https://www.upes.ac.in/global-university"
+},
+"2305": {
+"k": "semester",
+"t": "Study abroad with credits that count here",
+"src": "https://www.lpu.in/international/study-abroad-programme.php"
+},
+"2290": {
+"k": "semester",
+"t": "A semester abroad for the usual tuition here",
+"src": "https://www.kalasalingam.ac.in/international-relations/"
+},
+"3693": {
+"k": "semester",
+"t": "A semester abroad for the usual tuition here",
+"src": "https://www.kalasalingam.ac.in/international-relations/"
+},
+"2271": {
+"k": "semester",
+"t": "Six months at a university abroad",
+"src": "https://www.iiitb.ac.in/exchange-program"
+},
+"9": {
+"k": "semester",
+"t": "A semester exchange abroad",
+"src": "https://ge.iitm.ac.in/programs/students/iitm/semester-exchange"
+},
+"1": {
+"k": "semester",
+"t": "A semester exchange abroad",
+"src": "http://www.ir.iitb.ac.in/outbound_exchange_student"
+},
+"25": {
+"k": "semester",
+"t": "Student exchanges in five countries",
+"src": "https://mnit.ac.in/intaffairs/"
+},
+"1996": {
+"k": "semester",
+"t": "Exchange links with Penn State and RWTH Aachen",
+"src": "https://www.mbu.asia/overview/"
+},
+"1059": {
+"k": "semester",
+"t": "A semester exchange, with credits that count here",
+"src": "https://alliance.edu.in/international-collaborations/study-abroad/semester-exchange-program"
+},
+"2548": {
+"k": "semester",
+"t": "A semester abroad, with credits that count here",
+"src": "https://www.sharda.ac.in/international/semester-exchange"
+},
+"2341": {
+"k": "semester",
+"t": "A semester at the University of Oklahoma, USA",
+"src": "https://www.pdpu.ac.in/semesterabroadexchange.html"
+},
+"2478": {
+"k": "semester",
+"t": "A semester at a partner university abroad",
+"src": "https://christuniversity.in/center/C/IS/outgoing-students"
+},
+"3059": {
+"k": "semester",
+"t": "A semester at a partner university abroad",
+"src": "https://christuniversity.in/center/C/IS/outgoing-students"
+},
+"5047": {
+"k": "semester",
+"t": "A semester at a partner university abroad",
+"src": "https://www.ashoka.edu.in/page/exchange-amp-study-abroad-opportunities-for-ashoka-students/"
+},
+"2640": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2642": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2643": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2644": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2649": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2650": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2651": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2652": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2653": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2654": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2655": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2656": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2657": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2658": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2659": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2660": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2661": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2662": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2663": {
+"k": "degree",
+"t": "A dual degree, with a year at FIT New York",
+"src": "https://nift.ac.in/academic-partnership"
+},
+"2639": {
+"k": "semester",
+"t": "A semester exchange abroad",
+"src": "https://www.nid.edu/academics/international-programmes.html"
+},
+"2849": {
+"k": "semester",
+"t": "Three to five months in Europe",
+"src": "https://iilm.edu/gurugram/global-connect/"
+},
+"3611": {
+"k": "semester",
+"t": "Three to five months in Europe",
+"src": "https://iilm.edu/gurugram/global-connect/"
+},
+"2725": {
+"k": "degree",
+"t": "Three years here, then Westminster, UK, to a master's",
+"src": "https://jgu.edu.in/jsda/international-dual-degree"
+},
+"3070": {
+"k": "semester",
+"t": "A semester exchange abroad",
+"src": "https://jgu.edu.in/jgls/admissions/ba-llbhons"
+},
+"3565": {
+"k": "semester",
+"t": "One or two semesters abroad, with credits",
+"src": "https://geu.ac.in/international-affairs/global-exchange-program-gep"
+},
+"3822": {
+"k": "semester",
+"t": "One or two semesters at a partner abroad",
+"src": "https://www.modyuniversity.ac.in/international-academic-partners/study-abroad-programs/"
+},
+"2682": {
+"k": "semester",
+"t": "A semester in France, in interaction design",
+"src": "https://karnavatiuniversity.edu.in/uid/bachelors-of-interaction-design-course/"
+},
+"3001": {
+"k": "semester",
+"t": "A semester at a partner abroad",
+"src": "https://www.thedesignvillage.org/"
+},
+"2987": {
+"k": "semester",
+"t": "A semester abroad in the fourth year",
+"src": "https://strate.in/program/"
+},
+"2992": {
+"k": "semester",
+"t": "A semester at Domus Academy, Milan",
+"src": "https://sushantuniversity.edu.in/admin-assets/uploaddata/Brochure-SOD.pdf"
+},
+"2828": {
+"k": "semester",
+"t": "A semester in Italy, after a portfolio review",
+"src": "https://www.fadacademy.com/bachelors-degree-fashion-design"
+},
+"2829": {
+"k": "semester",
+"t": "A semester in Italy, after a portfolio review",
+"src": "https://www.fadacademy.com/bachelors-degree-fashion-design"
+},
+"2688": {
+"k": "semester",
+"t": "Up to two semesters in Rome, no tuition there",
+"src": "https://www.archedu.org/HND/pdf/arch-career-guide.pdf"
+},
+"2899": {
+"k": "semester",
+"t": "A semester in South Korea, tuition waived",
+"src": "https://jeppiaaruniversity.ac.in/wp-content/uploads/2026/08/annual-report-2025-26.pdf"
+},
+"2766": {
+"k": "semester",
+"t": "A semester in the USA and one in the UK",
+"src": "https://www.amity.edu/jaipur/admissions/"
+},
+"3004": {
+"k": "semester",
+"t": "12 to 14 weeks at design hubs abroad",
+"src": "https://uid.edu.in/wp-content/uploads/2026/04/UID_MAIN-BROCHURE_MARCH-2026_9.0.pdf"
+},
+"3005": {
+"k": "semester",
+"t": "12 to 14 weeks at design hubs abroad",
+"src": "https://uid.edu.in/wp-content/uploads/2026/04/UID_MAIN-BROCHURE_MARCH-2026_9.0.pdf"
+},
+"3118": {
+"k": "semester",
+"t": "A semester in Germany, with an internship",
+"src": "https://vistas.ac.in/research/international-relation"
+},
+"6207": {
+"k": "semester",
+"t": "An exchange abroad, or an internship, in semester 6",
+"src": "https://www.iimsirmaur.ac.in/program-curriculum-bms-program"
+}
+}
+}

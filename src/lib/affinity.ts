@@ -12,7 +12,7 @@
 //    not taken, budget, branch, "not Bangalore" in a chat, "Not me" on the page that shows all this. A chance (Strong,
 //    Good, Stretch) never changes, and Explore keeps its own order, so nothing is hidden.
 import collegeExams from '../data/college-exams.json';
-import { collegeById, dataVersion } from './data';
+import { collegeById, cutoffsByCollege, dataVersion } from './data';
 import { engineeringGroup } from './courses';
 import { clustersOf, type Cluster } from './clusters';
 import { fmtNum } from './format';
@@ -22,6 +22,7 @@ import { examsForCollege } from './notify';
 import { otherBranchOnly } from './otherBranch';
 import { runByGovt, runPrivately } from './owner';
 import { streamPool } from './pool';
+import { abroadRoute, ABROAD_GOALS } from './abroad';
 import { examHomeState } from './homeStates';
 import { nearbyStates } from './nearby';
 import { formOpen } from './worth';
@@ -68,6 +69,9 @@ export function evidenceOf(s: AppState, sig: Signals, now = new Date()): Evidenc
     if (k) out.push({ id: `filtered:${what}`, src: 'filtered', w: WEIGHT.filtered * fade(x.at, now), traits: [k] });
   }
   if (p.goals?.some((g) => ['mba', 'ms', 'research', 'llm', 'pg'].includes(g))) out.push({ id: 'told:study', src: 'told', w: WEIGHT.told, traits: ['study:high'], say: 'You plan to study further' });
+  // Going abroad is a wish of its own: a college with a route there answers it better than a rank does (Shourya, 31 Dec 2026: Plaksha never came up).
+  const away = goalOptions(streamOf(p)).find((g) => ABROAD_GOALS.includes(g.value) && p.goals?.includes(g.value));
+  if (away) out.push({ id: 'told:abroad', src: 'told', w: WEIGHT.told, traits: ['abroad:yes'], say: `After college you want: ${away.label}` });
   // What they wrote they don't want. A preference they add later wins over it.
   for (const n of p.notes ?? []) { const not = (n.took ?? []).filter((k) => k.startsWith('not:')).map((k) => k.slice(4)); if (not.length) out.push({ id: `told:${n.id}`, src: 'told', w: WEIGHT.told, not }); }
   for (const k of p.likes ?? []) out.push({ id: `told:${k}`, src: 'told', w: WEIGHT.told, traits: [k], say: PICKED });
@@ -113,7 +117,9 @@ function traitsOf(c: College, m: Marks): Record<string, string | null> {
     ...(runByGovt(c) || FAMILY.has(c.kind) ? { run: 'run:govt' } : runPrivately(c) ? { run: 'run:private' } : {}),
     ...(c.fee4yLakh != null && c.feeConf !== 'estimate' && m.fee ? { fee: c.fee4yLakh <= m.fee ? 'fee:low' : null } : {}),
     ...(c.salaryLpa != null && m.pay ? { jobs: c.salaryLpa >= m.pay ? 'jobs:high' : null } : {}),
-    study: nirfSortKey(c.id, m.stream) <= 60 ? 'study:high' : null,
+    // Or one nobody has ranked, with pay in the best quarter and a degree route abroad (Plaksha's five-year master's).
+    study: nirfSortKey(c.id, m.stream) <= 60 || (abroadRoute(c.id)?.k === 'degree' && nirfSortKey(c.id, m.stream) >= 999 && c.salaryLpa != null && c.salaryLpa >= m.pay) ? 'study:high' : null,
+    abroad: abroadRoute(c.id) ? 'abroad:yes' : null,
   };
 }
 /** The fee the cheapest third stay under, and the pay the best quarter reach, in this stream. */
@@ -177,7 +183,7 @@ export function leaningsOf(p: Profile, ev: Evidence[], opts: { not?: string[]; m
     if (!liked.has(k) && (signs < NEED || s < ENOUGH)) continue;
     // Three saved NITs also happen to be cheap and well placed. Money and pay count only when the student brought them up,
     // or when the colleges have little else in common.
-    if (k === 'study:high' && !said.length) continue; // only from the plans they told us
+    if ((k === 'study:high' || k === 'abroad:yes') && !said.length) continue; // only from the plans they told us
     if ((k === 'fee:low' || k === 'jobs:high') && !said.length) {
       const cs = from.map((id) => collegeById.get(id)!);
       if (new Set(cs.map((c) => c.state)).size < 3 || new Set(cs.map((c) => c.kind)).size < 2) continue;
@@ -210,6 +216,7 @@ function titleOf(k: string, p: Profile, m: Marks): string {
   if (k === 'run:private') return 'Private colleges';
   if (k === 'fee:low') return m.fee ? `Lower fees (up to about ₹${fmtNum(Math.round(m.fee))} lakh)` : 'Lower fees';
   if (k === 'study:high') return 'Strong for higher studies';
+  if (k === 'abroad:yes') return 'A route abroad';
   return 'Strong placements';
 }
 /** The same in the middle of a line. */
@@ -218,7 +225,7 @@ export const shortTitle = (k: string, p: Profile): string => {
   if (k.startsWith('state:')) return v;
   if (k.startsWith('kind:')) return KIND_NAME[v] ?? v;
   if (k.startsWith('branch:')) return branchName(streamOf(p), v);
-  return { 'run:govt': 'government colleges', 'run:private': 'private colleges', 'fee:low': 'lower fees', 'jobs:high': 'strong placements', 'study:high': 'colleges strong for higher studies' }[k] ?? v;
+  return { 'run:govt': 'government colleges', 'run:private': 'private colleges', 'fee:low': 'lower fees', 'jobs:high': 'strong placements', 'study:high': 'colleges strong for higher studies', 'abroad:yes': 'colleges with a route abroad' }[k] ?? v;
 };
 
 export const joinWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -263,6 +270,12 @@ export function leanClusters(p: Profile, leanings: Leaning[]): Cluster[] {
     const key = l.key === `state:${p.homeState}` ? 'home' : LEAN_GROUP[l.key];
     const had = key && base.find((g) => g.key === key);
     if (had) { first.push(had); continue; }
+    if (l.key === 'abroad:yes') {
+      // A part of the degree abroad before a term abroad, then the stronger college.
+      const away = pool.filter((c) => abroadRoute(c.id) && !tooDear(c, p)).map((c) => ({ c, v: standing(c, stream) + (abroadRoute(c.id)!.k === 'degree' ? 25 : 0) })).sort((a, b) => b.v - a.v).map((x) => x.c);
+      if (away.length >= 2) first.push({ key: 'lean:abroad', title: 'With a route abroad', note: 'Because you plan to study abroad', colleges: away });
+      continue;
+    }
     if (!/^(state|kind):/.test(l.key)) continue;
     const v = l.key.slice(l.key.indexOf(':') + 1);
     const colleges = pool.filter((c) => (l.key.startsWith('state:') ? c.state === v : c.kind === v)).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream));
@@ -291,6 +304,18 @@ export function tooFar(c: College, p: Profile): boolean {
   return [...(p.heard ?? [])].reverse().find((h) => h.t === 'more' && h.s === c.state)?.a === 'best' && nirfSortKey(c.id, streamOf(p)) > 60;
 }
 
+const peers = new Map<string, { v: number; list: { pay: number; pts: number }[] }>();
+/** How strong a college is, up to 80: its NIRF rank and its pay. Many good private universities are not in NIRF at all, so
+ *  one without a rank stands where the ranked ones with the same pay do, a little lower as nobody has ranked it. */
+export function standing(c: College, stream: Stream): number {
+  const pts = (r: number) => (r < 999 ? Math.max(0, 200 - r) / 4 : 0), r = nirfSortKey(c.id, stream), pay = c.salaryLpa != null ? Math.min(c.salaryLpa, 30) : 0;
+  if (r < 999 || !c.salaryLpa) return pts(r) + pay;
+  let had = peers.get(stream);
+  if (had?.v !== dataVersion) peers.set(stream, (had = { v: dataVersion, list: streamPool(stream).filter((x) => x.salaryLpa && nirfSortKey(x.id, stream) < 999).map((x) => ({ pay: x.salaryLpa!, pts: pts(nirfSortKey(x.id, stream)) })) }));
+  const near = had.list.filter((x) => Math.abs(x.pay - c.salaryLpa!) <= 0.2 * c.salaryLpa!).map((x) => x.pts).sort((a, b) => a - b);
+  return (near.length >= 5 ? 0.8 * near[Math.floor(near.length / 2)] : 0) + pay;
+}
+
 export interface Pick { c: College; pred?: Prediction; why: string; /** Outside the student's leanings on purpose, so the row doesn't only repeat them. */ other?: true; /** The exam it needs, which they haven't picked. */ needs?: string }
 /** Colleges the student hasn't dealt with yet that match what they lean to, best first, and one from outside it. */
 export function picksFor(s: AppState, leanings: Leaning[], matches: Prediction[], no = new Set<string>(), max = 8): Pick[] {
@@ -307,23 +332,37 @@ export function picksFor(s: AppState, leanings: Leaning[], matches: Prediction[]
   const scored = hasAnyScore(p);
   const list: { c: College; pred?: Prediction; fit: number }[] = scored
     ? matches.filter((m) => ok(m.college) && !otherBranchOnly(p, m)).map((m) => ({ c: m.college, pred: m, fit: fitScore(p, m) + (m.chance === 'Reach' ? -10 : 0) }))
-    : streamPool(stream).filter(ok).map((c) => { const r = nirfSortKey(c.id, stream); return { c, fit: (r < 999 ? Math.max(0, 200 - r) / 4 : 0) + (c.salaryLpa != null ? Math.min(c.salaryLpa, 30) : 0) }; });
-  const fits = matcher(traits, p), v = list.map((x) => { const f = fits(x.c); return { ...x, m: f.hit, v: x.fit + 60 * f.score - (overBy(x.c, p) ? 20 : 0) }; }).sort((a, b) => b.v - a.v);
-  const stateLean = traits.some((l) => l.key.startsWith('state:')), perState = new Map<string, number>(), out: Pick[] = [];
+    : streamPool(stream).filter(ok).map((c) => ({ c, fit: standing(c, stream) }));
+  const fits = matcher(traits, p), v = list.map((x) => { const f = fits(x.c); return { ...x, m: f.hit, v: x.fit + 60 * f.score + (f.hit.some((l) => l.key === 'abroad:yes') && abroadRoute(x.c.id)?.k === 'degree' ? 6 : 0) - (overBy(x.c, p) ? 20 : 0) }; }).sort((a, b) => b.v - a.v);
+  const stateLean = traits.some((l) => l.key.startsWith('state:')), perState = new Map<string, number>(), out: Pick[] = [], names: string[] = [];
   for (const x of v) {
     if (out.length >= max - 1) break;
     if (!x.m.length) continue;
     const n = perState.get(x.c.state) ?? 0;
     if (!stateLean && n >= 3) continue;
+    // One campus of a university is enough here; its page leads to the others.
+    const nm = shortName(x.c); if (names.some((y) => nm.startsWith(`${y} `) || y.startsWith(`${nm} `))) continue;
+    names.push(nm);
     perState.set(x.c.state, n + 1);
-    out.push({ c: x.c, pred: x.pred, why: whyLine(x.m, p, overBy(x.c, p)) });
+    out.push({ c: x.c, pred: x.pred, why: whyLine(x.m, p, x.c) });
   }
   if (out.length < 3) return [];
+  // With a score the list comes from cutoffs, so a strong college that publishes none would never come up. One at most, and it says so.
+  if (scored) {
+    const has = new Set(Object.keys(p.scores).filter((e) => !notTaking.has(e))), takes = collegeExams as Record<string, string[]>;
+    // It has to hold its own beside what their score already gets them, by pay where that is known.
+    const pays = out.map((x) => x.c.salaryLpa).filter((x): x is number => x != null).sort((a, b) => a - b), floor = pays.length ? 0.8 * pays[Math.floor(pays.length / 2)] : 0;
+    const best = streamPool(stream).filter((c) => !cutoffsByCollege.has(c.id) && takes[c.id]?.some((e) => has.has(e)) && ok(c) && !overBy(c, p)).map((c) => ({ c, m: fits(c).hit, s: standing(c, stream) })).filter((x) => x.m.length && x.s >= 40 && (x.c.salaryLpa ?? 0) >= floor).sort((a, b) => b.m.length - a.m.length || b.s - a.s)[0];
+    if (best) out.splice(Math.min(3, out.length), out.length >= max - 1 ? 1 : 0, { c: best.c, why: `${whyLine(best.m, p, best.c)} · No cutoff to check your score against` });
+  }
   const other = v.filter((x) => !x.m.length).sort((a, b) => b.fit - a.fit)[0];
   if (other) out.push({ c: other.c, pred: other.pred, why: 'Different from the rest, and worth a look', other: true });
   return out;
 }
-const whyLine = (m: Leaning[], p: Profile, over = 0) => {
+const whyLine = (m: Leaning[], p: Profile, c: College) => {
+  const over = overBy(c, p), away = m.some((l) => l.key === 'abroad:yes') ? abroadRoute(c.id) : null;
+  // What the college itself offers says more than a label.
+  if (away) return away.t + (over ? ` · ₹${fmtNum(over)} lakh above your range` : '');
   const s = m.find((l) => l.key.startsWith('state:')), rest = m.filter((l) => l !== s).map((l) => ({ 'run:govt': 'Government', 'run:private': 'Private', 'fee:low': 'Lower fees', 'jobs:high': 'Strong placements', 'study:high': 'Strong for higher studies' }[l.key] ?? (l.key.startsWith('kind:') ? l.key.slice(5) : shortTitle(l.key, p))));
   return [...(s ? [`In ${s.key.slice(6)}`] : []), ...rest].slice(0, 3).join(' · ') + (over ? ` · ₹${fmtNum(over)} lakh above your range` : '');
 };

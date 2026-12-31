@@ -1,6 +1,7 @@
 // What an answer would do, shown on the options themselves (Shourya, 31 Dec 2026: "we need to communicate that these
 // preferences will change the outcome": how many colleges fall in each, more than one pick, and the counsellor's own
 // suggestion). Every count and every reason here comes from the colleges this student can choose among today.
+import { ABROAD_GOALS } from './abroad';
 import { streamMarks, traitsFor } from './affinity';
 import { placementsMatter } from './clusters';
 import { cutoffsByCollege, data, dataVersion } from './data';
@@ -139,7 +140,7 @@ function dressUp(q: Question, p: Profile): Question {
       case 'matters': return count(has(a));
       case 'budget': { const i = FEE_BANDS.findIndex((x) => x.a === a), hi = FEE_BANDS[i]?.ok, lo = i > 0 ? FEE_BANDS[i - 1].ok : 0; return hi ? count((c) => c.fee4yLakh != null && c.fee4yLakh <= hi && c.fee4yLakh > (i ? lo : -1)) : pool.length; }
       case 'place': return a === 'home' ? count((c) => homes.includes(c.state)) : a === 'near' ? count((c) => near.includes(c.state)) : count((c) => !homes.includes(c.state) && !near.includes(c.state));
-      case 'goal': return a === 'placements' ? (placementsMatter(stream) ? count(has('jobs:high')) : undefined) : STUDY.has(a) ? count(has('study:high')) : undefined;
+      case 'goal': return a === 'placements' ? (placementsMatter(stream) ? count(has('jobs:high')) : undefined) : ABROAD_GOALS.includes(a) && count(has('abroad:yes')) ? count((c) => has('abroad:yes')(c) || has('study:high')(c)) : STUDY.has(a) ? count(has('study:high')) : undefined;
       case 'branch': return count((c) => teaches(c, p, a));
       default: return undefined;
     }
