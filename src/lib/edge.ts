@@ -15,6 +15,7 @@ import { branchName, pickedBranches } from './similar';
 import { hasNumber } from './scores';
 import { routeInStream, streamInfo, streamOf } from './streams';
 import type { College, Course, Profile } from './types';
+import { womenOnly } from './women';
 
 export interface Edge {
   c: College; route: string; exam: string; /** The branch in the student's words, and the course the numbers are for. */ branch: string; course: string | null; year: number;
@@ -23,7 +24,6 @@ export interface Edge {
 }
 /** How much later the seats must close before it is worth saying (the same bar as the first list, lib/starter.ts). */
 const EDGE = 1.25;
-const WOMEN = /\b(women|girls|mahila)\b/i;
 /** Where the state a student counts for is where they pass class 12, not where they live. */
 export const bySchool = (route: string) => /^(JoSAA|JAC Delhi|GGSIPU)/.test(route);
 
@@ -67,11 +67,11 @@ function build(p: Profile): Edge[] {
   if (scored(p)) return [];
   const homes = homeStates(p), stream = streamOf(p), rank = (id: number) => nirfSortKey(id, stream), worth = (e: Edge) => (rank(e.c.id) <= 100 ? 10 : 0) + Math.log(e.mine / e.others) / (1 + rank(e.c.id) / 100);
   // An easy seat at a college with no rank to its name is no news, and a women's college is only for girls.
-  return data.colleges.filter((c) => homes.includes(c.state) && rank(c.id) <= 300 && (p.gender === 'female' || !WOMEN.test(c.name)) && !tooFar(c, p) && !(c.fee4yLakh != null && tooDear(c, p)))
+  return data.colleges.filter((c) => homes.includes(c.state) && rank(c.id) <= 300 && (p.gender === 'female' || !womenOnly(c)) && !tooFar(c, p) && !(c.fee4yLakh != null && tooDear(c, p)))
     .flatMap((c) => { const e = edgeAt(c, p); return e ? [e] : []; }).sort((a, b) => worth(b) - worth(a)).slice(0, 3);
 }
 /** The edge at one college they already chose or that fits what they told me, if there is one. */
-export const edgeOf = (c: College, p: Profile): Edge | null => (scored(p) || !homeStates(p).includes(c.state) || (p.gender !== 'female' && WOMEN.test(c.name)) ? null : edgeAt(c, p));
+export const edgeOf = (c: College, p: Profile): Edge | null => (scored(p) || !homeStates(p).includes(c.state) || (p.gender !== 'female' && womenOnly(c)) ? null : edgeAt(c, p));
 const scored = (p: Profile) => Object.values(p.scores).some(hasNumber);
 
 /** Said in a sentence, for whoever reads the advice without the bars. */

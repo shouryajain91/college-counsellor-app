@@ -13,6 +13,7 @@ import { streamPool } from './pool';
 import { STATE_ROUTE } from './stateSeats';
 import { routeInStream, streamInfo, streamOf } from './streams';
 import type { College, Profile } from './types';
+import { notForThem, womenOnly } from './women';
 import { worthFor } from './worth';
 
 export interface Start { c: College; why: string; kind: 'edge' | 'worth' | 'home' | 'exam' | 'near' | 'women' | 'top' }
@@ -43,7 +44,7 @@ export function starterFor(p: Profile, skip = new Set<number>(), max = 8): Start
 function build(p: Profile, skip: Set<number>, max: number): Start[] {
   if (hasAnyScore(p)) return [];
   const stream = streamOf(p), homes = homeStates(p), mine = Object.keys(p.scores), no = new Set(p.notTaking ?? []);
-  const pool = streamPool(stream).filter((c) => !skip.has(c.id) && (c.fee4yLakh == null || !tooDear(c, p)) && !tooFar(c, p)
+  const pool = streamPool(stream).filter((c) => !skip.has(c.id) && !notForThem(c, p) && (c.fee4yLakh == null || !tooDear(c, p)) && !tooFar(c, p)
     && (!examsForCollege(c.id).length || examsForCollege(c.id).some((e) => !no.has(e)))).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream));
   const takes = (c: College) => { const ex = examsForCollege(c.id); return !ex.length || ex.some((e) => mine.includes(e)); };
   const home = pool.filter((c) => homes.includes(c.state)), edge: Start[] = [], state: Start[] = [];
@@ -56,7 +57,7 @@ function build(p: Profile, skip: Set<number>, max: number): Start[] {
   // The best ranked in their state, whatever its seats.
   const ranked = (c: College) => nirfSortKey(c.id, stream) < 999, first = streamPool(stream).filter((c) => homes.includes(c.state) && ranked(c)).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream))[0];
   const top: Start[] = home.filter((c) => ranked(c) && takes(c)).map((c) => ({ c, why: c === first ? `Highest NIRF rank in ${c.state}` : `NIRF ranked, and in ${c.state}`, kind: 'top' }));
-  const women: Start[] = p.gender === 'female' ? home.filter((c) => /\bwomen\b/i.test(c.name) && ranked(c) && takes(c)).map((c) => ({ c, why: 'Only for women students, in your state', kind: 'women' })) : [];
+  const women: Start[] = p.gender === 'female' ? home.filter((c) => womenOnly(c) && ranked(c) && takes(c)).map((c) => ({ c, why: 'Only for women students, in your state', kind: 'women' })) : [];
   // One college for each exam they picked besides the stream's biggest, which leads everywhere anyway, then the best that
   // take the biggest one.
   const big = mine.includes(streamInfo(stream).main[0]) ? streamInfo(stream).main[0] : mine[0];

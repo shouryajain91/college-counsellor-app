@@ -11,6 +11,8 @@ import { understand } from '../lib/know';
 import { getSignals } from '../lib/signals';
 import { getState, resetState, setState } from '../lib/store';
 import { nirfSortKey } from '../lib/nirf';
+import { starterFor } from '../lib/starter';
+import { womenOnly } from '../lib/women';
 import { shortName } from '../lib/names';
 import type { Course, Profile } from '../lib/types';
 
@@ -62,6 +64,13 @@ describe('your edge', () => {
     expect(g.recs.map((r) => r.id)).not.toContain(`see:${top.c.id}`);
     expect(h).toContain('Students from Odisha, like you'); expect(h).toContain('who pass Class 12 in Odisha'); expect(h).toContain(`See ${shortName(top.c)}`);
     expect(h.match(/like you/g)).toHaveLength(1);
+  });
+  it('never opens Home for a boy with a college only for women, also where there is no edge', () => {
+    for (const homeState of ['Rajasthan', 'Delhi', 'Tamil Nadu', 'Maharashtra', 'Telangana']) for (const likes of [[], ['state:' + homeState]]) {
+      as({ ...P, homeState, likes }); const g = guide(); if (g.first) expect(womenOnly(g.first), g.first.name).toBe(false);
+      expect(starterFor(getState().profile!).filter((x) => womenOnly(x.c)).map((x) => x.c.name).join()).toBe('');
+    }
+    const named = data.colleges.find((c) => /^Banasthali Vidyapith/.test(c.name)); if (named) expect(womenOnly(named)).toBe(true);
   });
   it('gives way to a college they saved, and shows the edge there when there is one', () => {
     const top = edgesFor(P)[0], far = data.colleges.find((c) => c.state === 'Kerala' && /National Institute of Technology/.test(c.name))!;

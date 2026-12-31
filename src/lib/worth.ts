@@ -14,6 +14,7 @@ import { streamPool } from './pool';
 import { homeStates } from './predict';
 import { examInput } from './scores';
 import { examsOf, streamOf } from './streams';
+import { notForThem } from './women';
 import type { College, Profile } from './types';
 
 /** State exams whose cutoffs in our data don't say so themselves. */
@@ -76,7 +77,7 @@ export function worthFor(p: Profile, skip = new Set<number>(), fit?: (c: College
   for (const e of exams) {
     const own = !!stateOfExam(e), rank = (c: College) => nirfSortKey(c.id, stream);
     const value = (c: College) => (rank(c) < 999 ? Math.max(0, 120 - rank(c)) : 0) + (own ? 200 : 0) + 50 * (fit?.(c) ?? 0) - (overBy(c, p) ? 25 : 0);
-    const good = (by.get(e) ?? []).filter((c) => c && !skip.has(c.id) && !tooFar(c, p) && feesFit(c, p) && rank(c) <= (own ? 300 : 100)).sort((a, b) => value(b) - value(a));
+    const good = (by.get(e) ?? []).filter((c) => c && !skip.has(c.id) && !notForThem(c, p) && !tooFar(c, p) && feesFit(c, p) && rank(c) <= (own ? 300 : 100)).sort((a, b) => value(b) - value(a));
     // One they can't reach yet. Their own state's exam still counts when all its good colleges also take an exam they picked.
     const best = good.find((c) => !reach.has(c.id)) ?? (own ? good[0] : undefined);
     if (!best) continue;

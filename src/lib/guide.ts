@@ -43,6 +43,7 @@ import { examSource } from './sources';
 import { branchName } from './similar';
 import { examsOf, streamOf } from './streams';
 import { naacOld, type Trust } from './trust';
+import { notForThem } from './women';
 import { examIdeas, formOpen, stateOfExam } from './worth';
 
 export type RecKind = 'step' | 'outside' | 'college' | 'exam' | 'profile' | 'preference' | 'thought' | 'here' | 'question';
@@ -351,8 +352,8 @@ function startAt(ctx: Ctx): Begin | null {
   if (toldCount(u) || p.likes?.length) {
     // Only one that has something they asked for and nothing against it is said to fit, so low fees never bring up a dear one.
     const mark = (c: College) => { const f = readFit(p, c, u); return f.off.length ? 0 : f.good.length; }, stream = streamOf(p), mine = (c: College) => { const ex = examsForCollege(c.id); return !ex.length || ex.some((e) => e in p.scores); };
-    const known = streamPool(stream).filter(mine).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream)).slice(0, 80);
-    const best = [...new Set([...(ctx.picks ?? []), ...known])].map((c) => ({ c, n: mark(c) })).sort((a, b) => b.n - a.n)[0];
+    const known = streamPool(stream).filter((c) => mine(c) && !notForThem(c, p)).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream)).slice(0, 80);
+    const best = [...new Set([...(ctx.picks ?? []).filter((c) => !notForThem(c, p)), ...known])].map((c) => ({ c, n: mark(c) })).sort((a, b) => b.n - a.n)[0];
     if (best?.n) return { c: best.c, why: suitLine(p, best.c, u), how: 'told' };
   }
   const x = [...starterFor(p)].sort((a, b) => FIRST.indexOf(a.kind) - FIRST.indexOf(b.kind))[0];
