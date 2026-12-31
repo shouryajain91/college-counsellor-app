@@ -361,8 +361,8 @@ function startAt(ctx: Ctx): Begin | null {
 /** The step for a college found because of a worry. */
 export const lookAt = (c: College, why: string): Rec => ({ id: `see:${c.id}`, kind: 'college', w: 0, title: `Look at ${shortName(c)}`, why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: c.id } }, alert: collegeAlert(c) });
 /** Home opens with what I know about them, so it grows from general to personal as they talk to me. */
-function knownSoFar(p: Profile, u: Understanding, /** The advice above is already theirs alone. */ edge = false): string | undefined {
-  const known = [u.place, u.budget, u.goal, u.kind, u.branch].filter((k) => k.line && k.conf >= 0.3).sort((a, b) => b.conf - a.conf).slice(0, 2).map((k) => `${k.line!.replace(/^After college: (.+)$/, 'You want $1 after college')}.`);
+function knownSoFar(p: Profile, u: Understanding, /** The advice above is already theirs alone, and names their branch. */ edge = false): string | undefined {
+  const known = [u.place, u.budget, u.goal, u.kind, ...(edge ? [] : [u.branch])].filter((k) => k.line && k.conf >= 0.3).sort((a, b) => b.conf - a.conf).slice(0, 2).map((k) => `${k.line!.replace(/^After college: (.+)$/, 'You want $1 after college')}.`);
   const w = worriesOf(p)[0], at = w && collegeById.get(w.cid);
   if (at) known.splice(1, 1, `You asked me about ${worryAt(w.kind, shortName(at))}.`);
   return known.length ? known.join(' ') : edge ? undefined : 'My advice is general for now. Tell me what you prefer, and it becomes yours.';
