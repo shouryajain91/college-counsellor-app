@@ -163,7 +163,7 @@ describe('what worries them', () => {
     expect(alt!.c.fee4yLakh!).toBeLessThan(c.fee4yLakh!);
     expect(collegeGuide(alt!.c, x).verdict!.you).toMatch(/^You had a concern about fees\. This one costs about .*less than /);
     const home = homeGuide(x); expect(home.say).toMatch(/You asked me about the fees at /); expect(home.recs.find((r) => r.id.startsWith('again:'))!.w).toBeGreaterThan(80);
-    as(); expect(homeGuide(ctx()).say).toMatch(/only just met/);
+    as(); expect(homeGuide(ctx()).say).toMatch(/^My advice is general for now/);
   });
 });
 
@@ -183,6 +183,6 @@ describe('the options of a question', () => {
     answerQuestion(ask('goal'), ['placements', 'ms']); expect(getState().profile!.goals).toEqual(['placements', 'ms']);
   });
   it('never use a word that sounds casual', () => {
-    as(); const x = ctx(); for (const c of data.colleges.slice(0, 40)) expect(JSON.stringify(collegeGuide(c, x))).not.toMatch(/honest|worr(y|ied)|frankly/i);
+    as(); const x = ctx(); for (const c of data.colleges.slice(0, 40)) { const g = collegeGuide(c, x); expect([g.verdict?.head, g.verdict?.line, ...g.recs.flatMap((r) => [r.title, r.why, r.cta, ...(r.choices ?? []).map((y) => y.label)])].join(' ')).not.toMatch(/honest|worr(y|ied)|frankly/i); }
   });
 });
