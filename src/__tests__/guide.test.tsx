@@ -320,7 +320,8 @@ describe('Home opens like a college page', () => {
     setAffinityOff(true); expect(screen(createElement(Home))).not.toContain('gd-home');
   });
   it('ties the scholarship to a college the advice names, and says when it is for many', () => {
-    for (const p of [{}, { scores: { 'JEE Main': { status: 'taken' as const, rank: 9000 } } }, { scores: { 'JEE Main': { status: 'taken' as const, rank: 60000 } }, branches: ['Computer Science'], homeState: 'Karnataka' }, { likes: ['fee:low'] }, { stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' as const } } }]) {
+    const students: Partial<Profile>[] = [{}, { scores: { 'JEE Main': { status: 'taken' as const, rank: 9000 } } }, { scores: { 'JEE Main': { status: 'taken' as const, rank: 60000 } }, branches: ['Computer Science'], homeState: 'Karnataka' }, { likes: ['fee:low'] }, { stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' as const } } }];
+    for (const p of students) {
       as(p); const g = homeGuide(ctx()); expect(g.aidAt).toBeDefined();
       for (const c of g.aidAt!) expect(`${g.verdict!.head} ${g.verdict!.line}`).toContain(shortName(c));
     }
