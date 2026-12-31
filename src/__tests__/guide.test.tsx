@@ -3,8 +3,10 @@
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AidCard } from '../components/AidCard';
 import { Guide } from '../components/Guide';
 import { NavContext, type Nav } from '../components/ui';
+import { aidLead } from '../lib/aidLead';
 import { affinityNow } from '../lib/affinityNow';
 import { admissionGuide } from '../lib/admission';
 import { collegeById, cutoffsByCollege, data } from '../lib/data';
@@ -16,6 +18,8 @@ import { dressed, liveLine, openTo, outcome, withAnswer } from '../lib/options';
 import { hear, questionOn, understand } from '../lib/know';
 import { ease, insteadFor } from '../lib/worry';
 import { setExamStage } from '../lib/progress';
+import { keepBoth, toggleScheme } from '../lib/follow';
+import { Saved } from '../screens/Saved';
 import { getSignals, setAffinityOff } from '../lib/signals';
 import { getState, resetState, setState } from '../lib/store';
 import type { Profile } from '../lib/types';
@@ -190,5 +194,43 @@ describe('the options of a question', () => {
   });
   it('never use a word that sounds casual', () => {
     as(); const x = ctx(); for (const c of data.colleges.slice(0, 40)) { const g = collegeGuide(c, x); expect([g.verdict?.head, g.verdict?.line, ...g.recs.flatMap((r) => [r.title, r.why, r.cta, ...(r.choices ?? []).map((y) => y.label)])].join(' ')).not.toMatch(/honest|worr(y|ied)|frankly/i); }
+  });
+});
+
+// Shourya, 31 Dec 2026: "scholarship bit should come out and not hide behind the cost question".
+describe('scholarships lead the college page', () => {
+  it('says money only as far as the rules allow, and asks only for what would settle it', () => {
+    for (const more of [{}, { incomeInr: 300000, class12Pct: 90 }] as Partial<Profile>[]) {
+      as(more);
+      let some = 0;
+      for (const c of data.colleges.slice(0, 120)) {
+        const a = aidLead(c, getState().profile!); if (!a) continue;
+        some++;
+        expect(`${a.was ?? ''} ${a.big} ${a.what} ${a.why}`).not.toMatch(/undefined|NaN|null|  \w.*undefined|I need/);
+        if (/you may get/.test(a.what)) { expect(a.ask).toBe(true); expect(a.why).toMatch(/^Tell me .*(income|marks|graduate).*check it for you\.$/); }
+        if (more.incomeInr) expect(a.why).not.toMatch(/income/);
+      }
+      expect(some).toBeGreaterThan(50);
+    }
+  });
+  it('keeps the college and the scholarship with one tap, on My list, and lets them go again', () => {
+    as({ incomeInr: 300000, class12Pct: 90 });
+    const c = data.colleges.find((x) => aidLead(x, getState().profile!)?.s)!, a = aidLead(c, getState().profile!)!, card = () => screen(<AidCard a={a} c={c} name="it" onAll={() => {}} />);
+    expect(card()).toContain('Save it with it');
+    keepBoth(c.id, a.s);
+    expect(getState().shortlist).toContain(c.id);
+    expect(getState().profile!.schemes).toEqual([a.s!.id]);
+    expect(card()).toContain('Both are on your list.');
+    expect(screen(<Saved />)).toContain('Saved scholarships (1)');
+    keepBoth(c.id, a.s);
+    expect(getState().profile!.schemes).toEqual([a.s!.id]);
+    toggleScheme(a.s!);
+    expect(getState().profile!.schemes).toEqual([]);
+    expect(getState().follows.scholarships ?? []).not.toContain(a.s!.id);
+    expect(getState().shortlist).toContain(c.id);
+  });
+  it('is not suggested a second time by the counsellor below it', () => {
+    as();
+    for (const c of data.colleges.slice(0, 60)) expect(collegeGuide(c, { ...ctx(), schemes: 3 }).recs.some((r) => r.id === 'income' || r.id.startsWith('aid:'))).toBe(false);
   });
 });

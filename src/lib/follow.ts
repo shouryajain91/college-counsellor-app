@@ -1,6 +1,8 @@
 import { canUse } from './plan';
 import { getState, setState } from './store';
-import type { AppState } from './types';
+import { canFollow } from './schemeDates';
+import { joinYear } from './season';
+import type { AppState, Scholarship } from './types';
 
 type Kind = 'exams' | 'colleges' | 'scholarships';
 const listOf = (s: AppState, kind: Kind) => (s.follows[kind] ?? []) as (string | number)[];
@@ -35,6 +37,21 @@ export function toggleShortlist(id: number): boolean {
   setState((x) => ({ ...x, shortlist: on ? [...x.shortlist, id] : x.shortlist.filter((k) => k !== id) }));
   if (on) followOn('colleges', id); else followOff('colleges', id);
   return on;
+}
+
+/** Keeps a scholarship on the student's list or takes it off. Like a college's heart, it brings its date alerts along, and
+ *  taking it off stops them. Returns whether it is now on the list. */
+export function toggleScheme(s: Scholarship): boolean {
+  const on = !(getState().profile?.schemes ?? []).includes(s.id), told = () => (getState().follows.scholarships ?? []).includes(s.id);
+  setState((x) => (x.profile ? { ...x, profile: { ...x.profile, schemes: on ? [...(x.profile.schemes ?? []), s.id] : (x.profile.schemes ?? []).filter((k) => k !== s.id) } } : x));
+  if (on ? !told() && canFollow(s, joinYear(getState().profile)) : told()) toggleFollow('scholarships', s.id);
+  return on;
+}
+
+/** One tap for both (Shourya, 31 Dec 2026): the college and the scholarship that could pay for it. */
+export function keepBoth(id: number, s: Scholarship | null): void {
+  if (!getState().shortlist.includes(id)) toggleShortlist(id);
+  if (s && !(getState().profile?.schemes ?? []).includes(s.id)) toggleScheme(s);
 }
 
 /** Shortlists a college and leaves its alerts as they are, for a place that asks about them next (components/Guide.tsx). */

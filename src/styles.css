@@ -1341,7 +1341,7 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .yg { margin: 2px 0 0; display: grid; gap: 7px; } .yg:empty { display: none; } .yg dt { font-size: 12px; font-weight: 700; color: #0d6b4b; } .yg dd { margin: -5px 0 0; padding-bottom: 8px; font-size: 14px; line-height: 1.45; color: #23344a; border-bottom: 1px solid rgba(29, 158, 117, .16); } .yg dd:last-child { border: 0; padding-bottom: 0; }
 .yg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .yg li small { display: block; font-size: 12.5px; color: #4b5d73; }
 .yg-know li { position: relative; padding-left: 14px; } .yg-know li::before { content: ''; position: absolute; left: 1px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(145deg, #4fd0a4, #0a6146); }
-.aid-sheet-top .fs-bell { position: static; margin: -6px -8px -6px auto; flex: none; }
+.aid-sheet-top .fs-bell { position: static; margin: -6px -8px -6px auto; flex: none; } .aid-sheet-top .fs-bell + .fs-bell { margin-left: 0; }
 .aid-needs { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .aid-needs li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 7px 10px; border-radius: 10px; background: linear-gradient(180deg, #fff, #f6f9fd); border: 1px solid rgba(55, 138, 221, .12); }
 .aid-needs li svg { flex-shrink: 0; margin-top: 2px; }
@@ -1741,6 +1741,17 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .gd-way { margin-top: 12px; } .gd-way p { margin: 0 0 9px; font-size: 14px; } .gd-way > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .gd-door { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 5px 13px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .4); color: #fff; text-align: left; background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .1) 100%); }
 .gd-door b { font-size: 13.5px; } .gd-door small { font-size: 12px; color: #dcebff; } .gd-door svg { flex-shrink: 0; }
+/* Scholarships lead under the advice: the money first (Shourya, 31 Dec) */
+.aidc { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 16px; color: #10392c;
+  background: radial-gradient(90% 120% at 96% 0%, rgba(255, 214, 110, .62) 0%, rgba(255, 214, 110, 0) 58%), linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, 0) 40%), linear-gradient(125deg, #bfeedb 0%, #dcf7ea 52%, #fdf3d3 100%); }
+.aidc-main { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.aidc-main small { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: #0c5a41; }
+.aidc-money { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; } .aidc-money b { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -.03em; color: #0a4a36; } .aidc-money s { font-size: 18px; font-weight: 700; color: #4c6e61; text-decoration-thickness: 2px; }
+.aidc-one strong { display: block; font-size: 15.5px; font-weight: 800; line-height: 1.3; } .aidc-one p, .aidc-kept { margin: 2px 0 0; font-size: 14.5px; line-height: 1.42; color: #24503f; }
+.aidc-kept { display: flex; gap: 7px; font-weight: 700; color: #0b5d42; } .aidc-kept svg { flex-shrink: 0; margin-top: 2px; }
+.aidc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 2px; }
+.aidc-acts .btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 18px; border: 0; color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(125deg, #0f7f5b 0%, #0b5f63 100%); box-shadow: 0 8px 16px -10px rgba(8, 82, 62, .8), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.aidc-link { min-height: 44px; padding: 0; border: 0; background: none; color: #0c5a41; font: inherit; font-size: 14.5px; font-weight: 700; }
 .gd-body { scroll-margin-top: 76px; padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
 .gd-note { display: flex; gap: 7px; align-items: flex-start; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #0b6b4c; } .gd-note svg { flex-shrink: 0; margin-top: 2px; }
 .gd-item strong, .gd-q { display: block; font-size: 18px; line-height: 1.3; font-weight: 800; letter-spacing: -.012em; color: #14243b; text-wrap: balance; }

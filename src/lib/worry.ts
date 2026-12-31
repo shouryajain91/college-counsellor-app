@@ -59,7 +59,7 @@ export function ease(k: WorryKind, p: Profile, c: College, x: EaseWith): Eased {
   const hostel = x.trust?.hostel.length ? Math.min(...x.trust.hostel.map((h) => h.total)) : facts?.hostel ?? null, hostelLine = hostel ? `Hostel is about ${lac(hostel / 1e5)} a year.` : '';
   if (k === 'fees') {
     const r = fee && pay ? fee / pay : null, cap = x.u.fees.cap ? x.u.fees.ok : undefined, over = cap != null && fee != null && fee > cap * 1.05, ok = !over && (r != null ? r <= 1.8 : fee != null && (fee < 6 || (!!m.fee && fee <= 2 * m.fee)));
-    return { ok, head: ok ? 'I think these fees are fair' : 'You are right to think about the fees', next: ['income', 'aid:'], lines: [
+    return { ok, head: ok ? 'I think these fees are fair' : 'You are right to think about the fees', next: ['save:'], lines: [
       fee != null ? `The whole course costs about ${lac(fee)}${firm(c) == null ? ', by my estimate' : ''}, or ${lac(fee / years)} a year over ${fmtYears(years)} years.` : 'I do not have its fees yet.',
       r != null ? (r <= 1.8 ? `The middle graduate earns about ${lac(pay!)} a year, so the fees come back quickly.` : `The middle graduate earns about ${lac(pay!)} a year, so it takes about ${fmtNum(Math.max(2, Math.round(r)))} years of full pay to earn it back.`) : '',
       over ? `It is above the ₹${fmtNum(cap!)} lakh that suits you.` : '',

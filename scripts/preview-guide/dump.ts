@@ -11,6 +11,7 @@ import { resetState, setState, getState } from '../../src/lib/store';
 import { streamOf } from '../../src/lib/streams';
 import { ease, insteadFor, minded, worryChoices, type WorryKind } from '../../src/lib/worry';
 import { STUDENTS } from './students';
+import { aidLead } from '../../src/lib/aidLead';
 import { applyLive } from '../../src/lib/live';
 import { readFileSync } from 'node:fs';
 applyLive(JSON.parse(readFileSync('scripts/preview-guide/recorded.json', 'utf8')).payload);
@@ -25,7 +26,7 @@ for (const st of STUDENTS) {
   const s = getState(), a = affinityNow(), ctx = { s, u: understand(s, a.leanings), sig: { v: 1 as const, not: [], rest: {} }, matches: a.matches, picks: a.picks.map((x) => x.c), schemes: 2 };
   console.log(`\n\n######## ${st.pick}`);
   const pool = [...streamPool(streamOf(s.profile!))].sort((x, y) => nirfSortKey(x.id, streamOf(s.profile!)) - nirfSortKey(y.id, streamOf(s.profile!)));
-  for (const id of new Set([st.college, ...[0, 7, 23, 45, 90, 180, 400].map((i) => pool[i]?.id).filter(Boolean)])) { const c = collegeById.get(id); if (!c) { console.log('missing', id); continue; } const t = performance.now(); const g = collegeGuide(c, ctx); slow = Math.max(slow, performance.now() - t); show(g, shortName(c)); }
+  for (const id of new Set([st.college, ...[0, 7, 23, 45, 90, 180, 400].map((i) => pool[i]?.id).filter(Boolean)])) { const c = collegeById.get(id); if (!c) { console.log('missing', id); continue; } const t = performance.now(); const g = collegeGuide(c, ctx); slow = Math.max(slow, performance.now() - t); show(g, shortName(c)); { const a = aidLead(c, s.profile!); console.log(`   AID ${a ? `${a.was ? `${a.was} -> ` : ''}${a.big} ${a.what} | ${a.s?.name ?? 'no single one'} | ${a.why} | of ${a.n}` : 'none'}`); } }
   show(homeGuide(ctx), 'HOME');
   // Every question to this student, with the counts and my suggestion.
   for (const t of ['matters', 'budget', 'place', 'goal', 'branch', 'score'] as const) { const t0 = performance.now(), raw = t === 'matters' ? { topic: t, lead: '', ask: 'What matters most to you?', choices: [] } : questionOn(t, s, ctx.u, a.matches), q = raw && dressed(raw, s.profile!); if (q) console.log(`   ASK ${t}${q.multi ? ' (several)' : ''}: ${q.ask} | ${q.lead} | ${q.choices.map((c) => `${c.best ? '*' : ''}${c.label}${c.n != null ? ` ${c.n}` : ''}`).join(' / ')}${q.multi ? ` | first two: ${liveLine(s, q, q.choices.slice(0, 2).map((c) => c.a))}` : ''} ${q.choices.some((c) => c.sub) ? ` subs: ${q.choices.map((c) => c.sub ?? '-').join(', ')}` : ''} [${Math.round(performance.now() - t0)} ms]`); }

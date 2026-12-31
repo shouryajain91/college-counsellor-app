@@ -194,6 +194,8 @@ export interface Profile {
   goals?: string[];
   /** Preferences the student added themselves (lib/prefs.ts): state:Karnataka, kind:NIT, run:govt, fee:low, jobs:high. */
   likes?: string[];
+  /** Scholarships kept on their list (ids), beside the colleges they shortlisted. */
+  schemes?: number[];
   /** Broad answers to the counsellor's questions (lib/know.ts), newest last. */
   heard?: Heard[];
   /** The filters they picked on Explore, the latest of each kind. */

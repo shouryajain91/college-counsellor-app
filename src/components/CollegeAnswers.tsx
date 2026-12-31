@@ -3,7 +3,6 @@
 // What do I do next. Each answers in one line, then opens its details on the same page, and Back returns to the spot.
 import type { ReactNode } from 'react';
 import { Award, BadgeCheck, Briefcase, Check, ChevronDown, ChevronRight, DoorOpen, ExternalLink, Gauge, Globe, IndianRupee, Info, TrendingUp, Trophy, Users } from 'lucide-react';
-import { costAfterAid } from '../lib/aid';
 import { placementsMatter } from '../lib/clusters';
 import { rowView } from '../lib/cutoffs';
 import { routeByName } from '../lib/data';
@@ -13,8 +12,6 @@ import { ownChances, ownCourseName, passes, pickRungs, rungsOf, trySpec, type Ru
 import type { CollegeFacts } from '../lib/info';
 import type { Prediction } from '../lib/predict';
 import { scoreForRoute } from '../lib/predict';
-import { roundOf } from '../lib/scholarships';
-import { joinYear } from '../lib/season';
 import { openExternal } from '../lib/sources';
 import type { Standing } from '../lib/standing';
 import type { Stream } from '../lib/streams';
@@ -23,7 +20,7 @@ import type { College, Cutoff, Profile, Unit } from '../lib/types';
 import { useKept } from '../lib/visit';
 import { CHANCE_LABEL } from '../lib/why';
 import { nextWords, RemindButton, type DateEntry } from '../screens/HowToGetIn';
-import { ChanceBadge, EstimatedTag, useNav } from './ui';
+import { ChanceBadge, EstimatedTag } from './ui';
 
 /** One question with its answer in a line. The rest opens on a tap, so a page is a short list and not a wall (Shourya, 30 Dec:
  *  "too busy UI"). What was open stays open when they come back. */
@@ -129,25 +126,18 @@ const FeeSource = ({ what, r }: { what: string; r: { source: string; official: b
   <Src ok={r.official}>{what}: {r.official ? '' : 'listed by '}{/^(college|university) website$/i.test(r.source) ? "the college's own site" : r.source}{r.year ? `, ${r.year}` : ''}{r.official ? '' : ". Not matched with the college's own site yet"}</Src>
 );
 
-/** Scholarships the student can go for at this college. The whole box opens the list (Shourya, 30 Dec). */
-export function AidBox({ c, p, own, onOpen }: { c: College; p: Profile; own: number; onOpen: () => void }) {
-  const lines = costAfterAid(c, p).lines.filter((l) => l.counted || !roundOf(l.s, new Date(), joinYear(p)).closed);
-  const go = lines.filter((l) => l.odds !== 'Check'), may = lines.length - go.length;
-  const pick = (go.length ? go : lines).map((l) => l.s.name.replace(/ \(.*\)$/, ''));
-  if (!lines.length && !own) return null;
-  const n = go.length || may;
+/** Scholarships it gives that none of the student's answers fit yet. Those they can go for lead the page (AidCard.tsx). */
+function AidBox({ own, onOpen }: { own: number; onOpen: () => void }) {
   return (
     <button className="ca-aid" onClick={onOpen}>
       <Award size={20} />
-      <span><strong>{go.length ? `${n} scholarship${n === 1 ? '' : 's'} you can go for` : may ? `${n} scholarship${n === 1 ? '' : 's'} you may get` : `${own} scholarship${own === 1 ? '' : 's'} here, none for you yet`}</strong>
-        {pick.length > 0 && <small>{pick.slice(0, 2).join(', ')}{pick.length > 2 ? ` and ${pick.length - 2} more` : ''}</small>}</span>
+      <span><strong>{own} scholarship{own === 1 ? '' : 's'} here, none for you yet</strong></span>
       <ChevronRight size={18} />
     </button>
   );
 }
 
-export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { c: College; p: Profile; facts: CollegeFacts | null; trust: Trust; stream: Stream; cost: string | null; own: number; onAll: () => void; onAid: () => void }) {
-  const nav = useNav();
+export function Cost({ c, facts, trust, stream, cost, own, onAll, onAid }: { c: College; facts: CollegeFacts | null; trust: Trust; stream: Stream; cost: string | null; own: number; onAll: () => void; onAid: () => void }) {
   const f = mainFee(trust, stream), rows = feesFor(trust, stream);
   const total = f ? f.total! / 1e5 : c.fee4yLakh ?? facts?.fee ?? null;
   const yrs = f ? f.years : c.fee4yLakh != null ? c.feeYears ?? null : facts?.feeYears ?? null;
@@ -166,8 +156,7 @@ export function Cost({ c, p, facts, trust, stream, cost, own, onAll, onAid }: { 
       <Say>{seats.length ? 'It depends on your seat' : span ? `${feeWords(span.low.total! / 1e5).replace(' lakh', '')} to ${feeWords(span.high.total! / 1e5).replace('₹', '')}${span.high.years ? ` for ${fmtYears(span.high.years)} years, by course` : ', by course'}` : total != null ? `${est ? 'About ' : ''}${feeWords(total)}${yrs ? ` for ${fmtYears(yrs)} years` : ' in all'}` : rows.length > 1 ? 'It depends on the course and seat' : 'The fee is worked out each year'}</Say>
       {(only1 || first || hostel || (cost && !seats.length)) && <p className="ca-sub">{[only1 && `This is for ${only1}.`, first && `${lakh(first)} in the first year.`, hostel, !seats.length && cost].filter(Boolean).join(' ')}</p>}
       {seats.length > 0 && <div>{seats.slice(0, 4).map((x) => <div key={x.seat} className="ca-row"><span>{x.seat}</span><strong>{x.from ? 'From ' : ''}{x.total ? `${lakh(x.total)}${x.years ? ` for ${fmtYears(x.years)} years` : ''}` : `${lakh(x.first!)} in the first year`}</strong></div>)}</div>}
-      <AidBox c={c} p={p} own={own} onOpen={onAid} />
-      {(p.incomeInr == null || p.class12Pct == null) && <button className="ca-more quiet" onClick={() => nav.push({ name: 'profile', why: 'Add your family income and class 12 marks so we can check which scholarships you qualify for. You come back to the college once it is saved.' })}>Add income and marks to check scholarships</button>}
+      {own > 0 && <AidBox own={own} onOpen={onAid} />}
       <div className="ca-srcs">
         {f || span || seats.length ? <FeeSource what="Course fee" r={f ?? span?.high ?? rows[0]} /> : total != null && feeSourceLine(c) ? <Src ok={/official|college's own/i.test(feeSourceLine(c)!)}>Course fee: {feeSourceLine(c)!.replace(/^Listed online: Third-party(?: \((.*)\))?$/i, (_m, x?: string) => (x ? `listed by ${x}` : "listed online, not on the college's own site")).replace(/^Official: Official(?: \((.*)\))?$/i, (_m, x?: string) => (x ?? 'from the college')).replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}</Src> : null}
         {hasHostel && <FeeSource what="Hostel" r={h[0]} />}

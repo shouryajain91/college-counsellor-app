@@ -20,6 +20,12 @@ await Promise.all(['isha', 'neel', 'kavya', 'zoya', 'arjun', 'meera', 'dev', 'ri
   try {
     await page.goto(`file://${path.resolve(file)}#${key}`); await page.waitForSelector('.gd', { timeout: 60000 }); await page.evaluate(() => document.fonts?.ready);
     steps.push(await text('.gd-top')); await shot('1-college'); await shot('1-college-full', true); { const f = page.locator('.ca-fold > .ca-q button'); if (await f.count() < 4) bad(`${key}: the answers are missing`); await f.first().click(); if (await page.locator('.gd-more').count()) await page.locator('.gd-more').click(); await shot('1-open', true); await f.first().click(); }
+    // Scholarships stand open under the advice, and one tap keeps the college and the scholarship.
+    { const a = page.locator('.aidc'); if (!(await a.count())) bad(`${key}: no scholarship card`); else {
+      steps.push(['AID', ...(await text('.aidc'))]);
+      if (['neel', 'kavya', 'arjun', 'dev'].includes(key)) { const save = a.locator('.aidc-acts .btn'); await save.click(); await page.waitForTimeout(300); if (!(await page.locator('.aidc-kept').count())) bad(`${key}: the save did not stick`); await shot('1-saved');
+        await save.click(); await page.waitForTimeout(500); steps.push(['LIST', ...(await text('.slim-main'))]); await shot('1-list', true); await back(); await page.waitForSelector('.aidc-kept'); }
+      if (key === 'isha') { await a.locator('.aidc-main').click(); await page.waitForTimeout(400); if (!(await page.locator('.aid-cost').isVisible())) bad('isha: the scholarships did not open'); await shot('1-aid'); await back(); } } }
     for (let i = 0; i < 9; i++) {
       const items = await text('.gd-item'); if (!items.length) { steps.push(['END', ...(await text('.gd-body'))]); break; }
       const pick = page.locator('.gd-item').nth(i % Math.min(2, items.length)); // now the first, now the second

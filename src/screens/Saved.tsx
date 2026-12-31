@@ -3,9 +3,12 @@ import { useState } from 'react';
 import { BellRing, BellOff, Columns3, Heart, ListOrdered, Plus, Search, Share2, X } from 'lucide-react';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
 import { ChanceBadge, Chip, Empty, Section, TopBar, useNav } from '../components/ui';
-import { collegeById } from '../lib/data';
-import { followOff, followOn, toggleShortlist } from '../lib/follow';
+import { collegeById, data } from '../lib/data';
+import { followOff, followOn, toggleScheme, toggleShortlist } from '../lib/follow';
 import { shortName } from '../lib/names';
+import { roundTag } from '../lib/scholarships';
+import { joinYear } from '../lib/season';
+import { plainName } from '../lib/aidLead';
 import { predictCollege } from '../lib/predict';
 import { defaultStatus } from '../lib/scores';
 import { setState, useStore } from '../lib/store';
@@ -24,6 +27,7 @@ export function Saved() {
   const [stageOpen, setStageOpen] = useState<string | null>(null);
   const apps = applicationsList(p);
   const colleges = s.shortlist.map((id) => collegeById.get(id)).filter((c) => c != null);
+  const schemes = (p.schemes ?? []).map((id) => data.scholarships.find((x) => x.id === id)).filter((x) => x != null);
   const exams = Object.keys(p.scores);
   const info = streamInfo(streamOf(p));
   const removeExam = (e: string) => {
@@ -98,6 +102,23 @@ export function Saved() {
             <button className="btn btn-soft" onClick={() => nav.push({ name: 'choices' })}><ListOrdered size={17} /> Choice list</button>
           </div>
         </Section>
+
+        {schemes.length > 0 && (
+          <Section title={`Saved scholarships (${schemes.length})`} action={<button className="link" onClick={() => nav.push({ name: 'scholarships' })}><Search size={14} /> Find more</button>}>
+            <div className="card slim-list">
+              {schemes.map((x) => (
+                <div className="slim-row" key={x.id}>
+                  <button className="slim-main" onClick={() => nav.push({ name: 'scholarships', scheme: x.id, from: 'saved' })}>
+                    <strong>{plainName(x)}</strong>
+                    <small className="muted">{roundTag(x, new Date(), joinYear(p)).text}</small>
+                  </button>
+                  {bell((s.follows.scholarships ?? []).includes(x.id))}
+                  <button className="slim-x" aria-label={`Remove ${plainName(x)}`} onClick={() => { toggleScheme(x); nav.toast(`Removed ${plainName(x)}. Its alerts are off.`); }}><X size={16} /></button>
+                </div>
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section title={`Your exams (${exams.length})`} action={<button className="link" onClick={() => setAdding(!adding)}><Plus size={14} /> {adding ? 'Done' : 'Add'}</button>}>
           {exams.length > 0 && (

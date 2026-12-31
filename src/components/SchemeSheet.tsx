@@ -15,7 +15,7 @@ import { GLOSSARY, splitTerms } from '../lib/schemeWords';
 import { shortName } from '../lib/names';
 import { hostOf, openExternal } from '../lib/sources';
 import type { College, Cond, Profile, Scholarship } from '../lib/types';
-import { FollowBell } from './FollowScheme';
+import { FollowBell, SaveScheme } from './FollowScheme';
 import { GiverMark, giverOf } from './GiverMark';
 import { HowToApply } from './HowToApply';
 import { SchemeAwards, awardWords, countInRules } from './SchemeAwards';
@@ -148,7 +148,7 @@ export function SchemeSheet({ l, c, p, own = NONE, reach = NONE_IDS, no, back = 
         <div className="aid-sheet-top">
           <span className={`aid-odds o-${no || round.closed ? 'no' : l.odds.toLowerCase()}`}>{no ? 'Not for you' : round.closed ? 'Closed' : ODDS_WORD[l.odds]}</span>
           <GiverMark g={giverOf(l.s)} /><small className="muted">{levelWord(l.s)}{l.s.state ? `, ${l.s.state}` : ''}</small>
-          {!no && canFollow(l.s, season) && <FollowBell s={l.s} />}
+          {!no && <SaveScheme s={l.s} />}{!no && canFollow(l.s, season) && <FollowBell s={l.s} />}
         </div>
 
         <div className={`sk-grid${no ? ' no-dates' : ''}`}>

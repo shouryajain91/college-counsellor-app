@@ -38,6 +38,8 @@ import { pricedWith, useTrust } from '../lib/trust';
 import { CostAfterAid, costLine } from '../components/CostAfterAid';
 import { SchemeSheet } from '../components/SchemeSheet';
 import { costAfterAid } from '../lib/aid';
+import { aidLead } from '../lib/aidLead';
+import { AidCard } from '../components/AidCard';
 import { checkScheme } from '../lib/check';
 import { StateSeatsTag } from '../components/StateSeats';
 import { ApplicationCard, ApplicationPill } from '../components/ApplicationSheet';
@@ -135,7 +137,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
   // Central, state and college schemes that can take money off the fee here (scholarship predictor).
   const priced = pricedWith(c, trust, stream);
-  const aidCount = costAfterAid(priced, p).lines.length;
+  const aidCount = costAfterAid(priced, p).lines.length, lead = aidLead(priced, p);
   const picked = pickedBranches(p);
   const mains = mainRows(rows, p.category);
   const mainKeys = new Set(mains.map((r) => `${r.r}|${r.q}|${r.k}`));
@@ -211,7 +213,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             <div className="cp-pills"><ApplicationPill cid={id} /><StateSeatsTag collegeId={id} withCourses /></div>
           </div>
 
-          <Guide on={{ college: id }} priced={priced} accepted={exams} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))} />
+          <Guide on={{ college: id }} priced={priced} accepted={exams} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))}
+            under={lead ? <AidCard a={lead} c={c} name={short.length <= 16 ? short : 'this college'} onAll={toAid} /> : undefined} />
 
           <div className="ca-list">
           <Answer q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
@@ -242,7 +245,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             )}
           </Answer>
 
-          <Cost c={priced} p={p} facts={facts} trust={trust} stream={stream} cost={costLine(priced, p)} own={schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
+          <Cost c={priced} facts={facts} trust={trust} stream={stream} cost={costLine(priced, p)} own={lead ? 0 : schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
           <Worth c={c} facts={facts} standing={standing} stream={stream} trust={trust} />
           <CanTrust trust={trust} nirf={standing.nirf ? { line: standing.nirf, note: null } : null} site={site} today={today} />
           <NextSteps cid={id} dates={dates} today={today} elig={elig} ways={ways.map((w) => w.label)} loading={routeList == null} onAll={() => setTab('admissions')} />

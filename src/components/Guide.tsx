@@ -1,7 +1,7 @@
 // The counsellor leading on a college, an exam or Home (Shourya, 30 Dec 2026): what I'd advise, up to three things to do,
 // and after each one an offer of its alerts, then the next three. Everything is answered where it is asked; when it opens
 // another page, Back returns here to the offer (Shourya's rule, 14 Dec). lib/guide.ts decides what to recommend.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
 import { aboutName, aboutReply } from '../lib/aboutChat';
 import type { ChatAbout } from '../lib/ai';
@@ -40,8 +40,8 @@ type Step = { t: 'offer'; alert: Alert } | { t: 'back'; rec: Rec } | { t: 'answe
 let opening: Alert | null = null;
 const openingHere = (on: On): Step | null => (opening && opening.key === ('college' in on ? on.college : 'exam' in on ? on.exam : '') ? { t: 'offer', alert: opening } : null);
 
-export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void }
-export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel }: GuideProps) {
+export interface GuideProps { on: On; /** The college with the fee its page shows, so both say the same number. */ priced?: College; accepted?: string[]; dates?: DateEntry[]; trust?: Trust; schemes?: number; /** Home already asks about a form in a card of its own. */ formAsked?: boolean; onScore?: () => void; onPanel?: (p: 'fees' | 'cutoffs' | 'admissions') => void; /** Shown right under the advice, and kept when the counsellor has nothing to say. */ under?: ReactNode }
+export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, onScore, onPanel, under }: GuideProps) {
   const nav = useNav();
   const { s, sig, lean, u } = useKnown(), live = useLiveStatus();
   const [step, setStep] = useKept<Step | null>('gd-step', () => openingHere(on));
@@ -171,10 +171,11 @@ export function Guide({ on, priced, accepted, dates, trust, schemes, formAsked, 
     begun.current = true;
   }, [step, note]);
 
-  if (sig.off || (!g.verdict && !set.length && !step)) return null;
+  if (sig.off || (!g.verdict && !set.length && !step)) return under ? <section className="gd">{under}</section> : null;
   return (
     <section ref={box} className="gd" aria-label={g.verdict ? 'What I would tell you' : 'What I would do next'}>
       {g.verdict ? <Verdict {...g.verdict} way={c ? g.way : null} onExam={(e) => nav.push({ name: 'exam', exam: e })} /> : <div className="gd-hi">{g.say && <p><Face /><span>{g.say}</span></p>}<h2 className="gd-next">What I would do next</h2></div>}
+      {under}
       {step?.t === 'offer' ? <Offer key={String(step.alert.key)} alert={step.alert} note={note} onDone={(said) => { setNote(said); setStep(null); }} /> : step?.t === 'back' ? (
         <div className="gd-body" role="status">
           <strong className="gd-q">{step.rec.after!.ask}</strong>

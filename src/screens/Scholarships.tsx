@@ -108,7 +108,7 @@ const kept: { tab: Tab; q: string; kind: 'all' | 'govt' | 'trust' | 'college'; h
 const ENOUGH = 5;
 export const resetScholarshipView = () => { kept.tab = 'any'; kept.q = ''; kept.kind = 'all'; kept.hidden = false; kept.done = 0; };
 
-export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A scheme to open over the list: from an alert or a link. */ open?: number } = {}) {
+export function Scholarships({ from, open }: { from?: 'chat' | 'alerts' | 'saved'; /** A scheme to open over the list: from an alert or a link. */ open?: number } = {}) {
   const nav = useNav();
   const s = useStore((x) => x);
   const p = s.profile!;
@@ -236,7 +236,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts'; /** A s
       </div>
 
       {openC && <CollegeSheet c={openC} p={p} onClose={() => setCollege(null)} onScheme={(id) => setScheme({ id, c: openC.id })} onPage={() => { nav.push({ name: 'college', id: openC.id }); }} />}
-      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} reach={reach} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : from === 'alerts' && openRow.s.id === open ? 'Back to alerts' : 'Back to scholarships'} onClose={closeScheme} onAnswer={openAsk} listOpen={scheme?.list} onCollege={(id, list) => { setScheme({ ...scheme!, list }); nav.push({ name: 'college', id }); }} />}
+      {openRow && <SchemeSheet key={openRow.s.id} l={openRow} c={openRow.c} p={p} own={own} reach={reach} no={openRow.no} back={openC ? `Back to ${shortName(openC)}` : from === 'alerts' && openRow.s.id === open ? 'Back to alerts' : from === 'saved' && openRow.s.id === open ? 'Back to my list' : 'Back to scholarships'} onClose={closeScheme} onAnswer={openAsk} listOpen={scheme?.list} onCollege={(id, list) => { setScheme({ ...scheme!, list }); nav.push({ name: 'college', id }); }} />}
       {askNow && (
         <Sheet open onClose={() => setAsking(null)} title={askNow.title(p)}>
           <p className="q-hint">{askNow.why}</p>
