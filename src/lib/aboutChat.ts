@@ -3,7 +3,7 @@
 // These are the app's own answers, used whenever the online counsellor can't be reached: until now they forgot the page
 // and listed colleges instead. Every figure comes from what the college or exam page itself shows.
 import { shortName } from './names';
-import { cutoffsByCollege, data, collegeById, examByName, routeByName } from './data';
+import { data, collegeById, examByName, routeByName } from './data';
 import { collegeFacts } from './info';
 import { feeSourceLine, feeWords, fmtYears } from './fees';
 import { dateSure, fmtDate, fmtNum, todayISO } from './format';
