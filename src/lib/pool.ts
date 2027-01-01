@@ -6,7 +6,7 @@ import { fmtNum } from './format';
 import { hasNumber } from './scores';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import type { College, Profile } from './types';
-import { hasSection } from './sections';
+import { hasSection, mySection } from './sections';
 
 export const NOUN: Record<string, string> = { Engineering: 'engineering', Medical: 'medical', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
 
@@ -21,6 +21,8 @@ const isListed = (id: number, stream: string) => listed[id] === stream || hasSec
 export const listedStream = (id: number): string | undefined => listed[id];
 /** The section a student sees a college in: their own when it teaches it, else the one it is listed in. */
 export const sectionFor = (id: number, stream: string): string | undefined => (hasSection(id, stream) ? stream : listed[id]);
+/** Notes kept by college (how it picks, its exams) were written for the section it is listed in: they are not for its others. */
+export const ownNotes = (id: number): boolean => { const s = mySection(id); return !s || s === listed[id]; };
 
 /** True when the college has a cutoff (published or estimated) on one of this stream's routes. */
 export const hasStreamCutoff = (c: College, stream: string) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream as never));

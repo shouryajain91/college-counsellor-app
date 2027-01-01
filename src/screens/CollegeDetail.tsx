@@ -14,7 +14,7 @@ import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
 import { estimateNote, noCutoffNote } from '../lib/estimate';
-import { listedStream, sectionFor } from '../lib/pool';
+import { ownNotes, sectionFor } from '../lib/pool';
 import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from '../lib/admission';
 import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships';
 import { getState, useStore } from '../lib/store';
@@ -137,8 +137,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const rows = collegeRows(id, p);
   // Colleges with no cutoff at all that pick by their own test, an interview or marks: say how, with a rough guide.
   const cuts = cutoffsByCollege.get(id) ?? [];
-  // The guide was written for the section the college is listed in.
-  const guide = cuts.length || sectionFor(id, stream) !== listedStream(id) ? null : admissionGuide(id);
+  const guide = cuts.length ? null : admissionGuide(id);
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
   // Central, state and college schemes that can take money off the fee here (scholarship predictor).
   const priced = pricedWith(c, trust, stream);
@@ -314,7 +313,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <Section title={guide ? 'How it picks' : "Last year's cutoffs"}>
             {rows.length === 0 && (guide
               ? <AdmissionGuideCard g={guide} />
-              : <p className="empty">{noCutoffNote(id, exams.length || sectionFor(id, stream) !== 'Medical' ? exams : ['NEET UG'], cuts.length > 0)}</p>)}
+              : <p className="empty">{noCutoffNote(ownNotes(id) ? id : 0, exams.length || sectionFor(id, stream) !== 'Medical' ? exams : ['NEET UG'], cuts.length > 0)}</p>)}
             {rows.length > 0 && cutExams.length + emptyExams.length > 1 && (
               <div className="cp-seg" role="tablist" aria-label="Exam">
                 {[...cutExams, ...emptyExams].map((e) => (

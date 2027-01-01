@@ -61,10 +61,11 @@ const moved = <T extends { c: number }>(l: T[] | undefined): T[] => (l ?? []).ma
 export function joinedData<T extends Pick<Dataset, 'colleges' | 'cutoffs'>>(d: T): T {
   return { ...d, colleges: d.colleges.filter((c) => !gone(c.id)).map((c) => (TO.has(c.id) ? { ...c } : c)), cutoffs: moved(d.cutoffs) };
 }
-export function joinedPayload(p: LivePayload, seen: Seen, base: string): LivePayload {
+export function joinedPayload(p: LivePayload, seen: Seen, base: string, kept: Dataset['cutoffs']): LivePayload {
   const sections = GROUPS.flatMap((g) => g.pages.flatMap(([s, id]) => {
     const c = p.colleges.find((x) => x.id === id), usp = (seen[`${base}/rpc/college_facts?cid=${id}`] as { usp?: string[] } | undefined)?.usp;
-    const routes = [...new Set(p.cutoffs.filter((k) => k.c === id).map((k) => k.r))];
+    const read = Object.entries(seen).filter(([k]) => k.includes(`/cutoffs?`) && k.includes(`college_id=eq.${id}&`)).flatMap(([, v]) => arr(v)).map((r) => String(r.route));
+    const routes = [...new Set([...[...p.cutoffs, ...kept].filter((k) => k.c === id).map((k) => k.r), ...read])];
     return c ? [{ ...sectionRow(c, s, { usp, routes }), id: g.keep }] : [];
   }));
   const names = new Set<string>();

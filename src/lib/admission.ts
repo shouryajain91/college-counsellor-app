@@ -6,7 +6,7 @@ import { nirfSortKey } from './nirf';
 import guides from '../data/admission-guide.json';
 import { collegeById, cutoffsByCollege, data } from './data';
 import { chanceFor, softenChance } from './predict';
-import { sectionFor } from './pool';
+import { ownNotes, sectionFor } from './pool';
 import { rankFor } from './scores';
 import { streamOf } from './streams';
 import type { Chance, College, Profile } from './types';
@@ -25,7 +25,7 @@ const COMMON = /^(JEE|CUET|SAT|ACT|Class 12|NEET|MHT|GUJCET|KCET|OJEE|IPU|HSTES|
 const byId = new Map((guides as AdmissionGuide[]).map((g) => [g.id, g]));
 
 export function admissionGuide(id: number): AdmissionGuide | null {
-  return byId.get(id) ?? null;
+  return ownNotes(id) ? byId.get(id) ?? null : null;
 }
 
 /** A few words on how it picks, for a list or a compare cell. */

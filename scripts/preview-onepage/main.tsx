@@ -26,7 +26,7 @@ async function boot() {
   const { bundled } = await import('../../src/lib/data');
   const { forgetTrust } = await import('../../src/lib/trust');
   const { CollegeDetail } = await import('../../src/screens/CollegeDetail');
-  const before = { ...bundled }, after = joinedData(before), joined = joinedPayload(saved.payload, saved.seen, live.LIVE_URL);
+  const before = { ...bundled }, after = joinedData(before), joined = joinedPayload(saved.payload, saved.seen, live.LIVE_URL, before.cutoffs);
   const show = (mode: boolean, section: string) => {
     one = mode;
     wipe(); forgetTrust();

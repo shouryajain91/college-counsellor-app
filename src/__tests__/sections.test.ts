@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { applySections, hasSection, sectionUsp, setSections, setStudentSection } from '../lib/sections';
-import { noCutoffYet, sectionFor } from '../lib/pool';
+import { noCutoffYet, ownNotes, sectionFor } from '../lib/pool';
 import { feesFor, parseTrust } from '../lib/trust';
 import { collegeRows } from '../lib/similar';
+import { admissionGuide } from '../lib/admission';
 import { examsForCollege } from '../lib/notify';
 import { cutoffsByCollege, data } from '../lib/data';
 import type { College, Profile } from '../lib/types';
@@ -55,5 +56,20 @@ describe('one page for a college with several sections', () => {
     expect(feesFor(t, 'Commerce').map((f) => f.total)).toEqual([442000]);
     expect(feesFor(t, 'Law').map((f) => f.total)).toEqual([1180000]);
     expect(feesFor(t, 'Sciences')).toEqual([]);
+  });
+});
+
+describe('notes written for one section', () => {
+  it('are not shown to a student of another', () => {
+    const id = 2273; // Jamia Millia Islamia: a guide and an exam list written for B.Tech
+    setSections([{ id, section: 'Engineering' }, { id, section: 'Law' }]);
+    setStudentSection('Engineering');
+    const guide = admissionGuide(id);
+    expect(ownNotes(id)).toBe(true);
+    setStudentSection('Law');
+    expect(ownNotes(id)).toBe(false);
+    expect(admissionGuide(id)).toBeNull();
+    setSections(null);
+    expect(admissionGuide(id)).toEqual(guide);
   });
 });
