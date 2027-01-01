@@ -6,7 +6,7 @@ import listedExams from '../data/college-exams.json';
 import { abroadRoute } from './abroad';
 import { kindName, traitsFor } from './affinity';
 import { examDifficulty } from './difficulty';
-import { shortName } from './names';
+import { acronym, shortName } from './names';
 import { nirfOf, nirfSortKey } from './nirf';
 import { examsForCollege } from './notify';
 import { openTo } from './options';
@@ -108,7 +108,8 @@ export const SEATS = [[46, 26], [134, 20], [224, 20], [312, 26], [90, 76], [179,
 const EXAM_AT = [[120, 148], [238, 148], [104, 212], [254, 212], [126, 274], [232, 274]] as const;
 /** Six around the student in a ring; fewer spread out evenly. */
 export function examPlaces(exams: string[]): Map<string, { x: number; y: number }> {
-  const use = exams.length >= 5 ? [0, 1, 2, 3, 4, 5] : exams.length === 4 ? [0, 1, 4, 5] : exams.length === 3 ? [0, 1, 4] : exams.length === 2 ? [0, 5] : [1];
+  if (exams.length === 1) return new Map([[exams[0], { x: YOU.x, y: 142 }]]);
+  const use = exams.length >= 5 ? [0, 1, 2, 3, 4, 5] : exams.length === 4 ? [0, 1, 4, 5] : exams.length === 3 ? [0, 1, 4] : [0, 5];
   return new Map(exams.slice(0, 6).map((e, i) => [e, { x: EXAM_AT[use[i]][0], y: EXAM_AT[use[i]][1] }]));
 }
 export type Seated = Record<number, number>; // place in SEATS to college id
@@ -164,13 +165,18 @@ export function dust(pool: MapPool, named: number[], n = 110): { id: number; x: 
 
 // ---- words -----------------------------------------------------------------------------------------------------------
 
-/** A name that fits under its dot in two short lines, still said the way people say it: whole words, no initials of our own. */
+/** A name that fits under its dot in two short lines. A general name ("Govt Medical College") goes by its city as well. */
 export function dotName(c: College): string {
-  const s = shortName(c).replace(/^Indian Institute of Technology/, 'IIT').replace(/Institute of Engineering (and|&) Technology/, 'IET').replace(/Institute of Technology/, 'IT').replace(/Government|Govt\./, 'Govt').replace(/College of Engineering/, 'Engineering').replace(/,? \(?(Deemed|Autonomous).*$/, '');
+  const city = c.city || c.state, full = shortName(c), at = (t: string) => (t.includes(city) || `${t} ${city}`.length > 26 ? t : `${t} ${city}`);
+  const govt = /^(?:Government|Govt\.?) (Medical|Dental) College/.exec(full);
+  if (govt) return at(`Govt ${govt[1]}`);
+  const s = full.replace(/^Indian Institute of Technology/, 'IIT').replace(/Institute of Engineering (and|&) Technology/, 'IET').replace(/Institute of Science (and|&) Technology/, 'IST').replace(/Institute of Technology/, 'IT').replace(/,? \(?(Deemed|Autonomous).*$/, '');
   if (s.length <= 26) return s;
+  if (/^(Institute|College|Centre|School|Indian) /.test(s)) return at(acronym(s.split(',')[0]));
   let t = '';
-  for (const w of s.split(/,?\s+/)) { if (`${t} ${w}`.trim().length > 25) break; t = `${t} ${w}`.trim(); }
-  return t.replace(/\s+(of|and|for|the|&|in)$/i, '') || s.slice(0, 25);
+  for (const w of s.split(/,?\s+/)) { if (`${t} ${w}`.trim().length > 24) break; t = `${t} ${w}`.trim(); }
+  t = t.replace(/(\s+(of|and|for|the|&|in))+$/i, '') || s.slice(0, 24);
+  return t.length < 15 ? at(t) : t;
 }
 const or = (x: string[]) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} or ${x[x.length - 1]}`);
 /** "Through JEE Main, then JEE Advanced". Their own exams first, and the easier one first among the rest. */

@@ -156,7 +156,7 @@ export function MapArt({ p }: { p: Profile }) {
   const at = examPlaces(pool.exams), lit = litBy(p, on), small = dust(pool, Object.values(seats), 70);
   const glow = (c: College, open: boolean) => (on.length ? lit(c) === 1 : open);
   return (
-    <svg className="cm-art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
+    <svg className="cm-art" viewBox={`0 4 ${W} 262`} preserveAspectRatio="xMidYMin slice" aria-hidden>
       {small.map((d) => <circle key={d.id} className="cm-dust half" cx={d.x} cy={d.y} r={d.r} />)}
       {Object.entries(seats).flatMap(([k, id]) => { const x = pool.spots.get(id)!; return x.exams.filter((e) => at.has(e)).map((e) => <path key={`${id}${e}`} className={glow(x.c, x.open) && e in p.scores ? 'cm-lit still' : 'cm-edge'} d={curve(at.get(e)!, { x: SEATS[+k][0], y: SEATS[+k][1] })} />); })}
       {[...at].map(([e, xy]) => <path key={e} className={e in p.scores ? 'cm-lit still' : 'cm-road'} d={curve(AFTER[e] && at.has(AFTER[e]) ? at.get(AFTER[e])! : YOU, xy, 0.08)} />)}
