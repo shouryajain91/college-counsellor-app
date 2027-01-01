@@ -73,7 +73,7 @@ export function compareColleges(p: Profile, ids: number[], predictorOn: boolean)
   const unit = closes[0]?.unit ?? 'rank';
   rows.push({
     key: 'closing', label: 'Last year closing',
-    cells: closes.map((x, i) => (x ? `${x.estimated ? 'Estimated: about ' : ''}${unit === 'rank' && x.unit === 'rank' ? fmt(Math.round(x.v)) : fmt(x.v)} (${x.route}, ${x.course})` : noCutCell(cols[i]!.id))),
+    cells: closes.map((x, i) => (x ? `${x.estimated ? 'Estimated: about ' : ''}${unit === 'rank' && x.unit === 'rank' ? fmt(Math.round(x.v)) : fmt(x.v)} (${x.route}, ${x.course})` : noCutCell(cols[i]!.id, p))),
     // Easiest to get into is best: the highest closing rank, or the lowest closing score. Only like with like.
     best: oneRoute ? bestOf(closes.map((x) => x?.v ?? null), unit === 'rank' ? 'high' : 'low') : [],
   });
