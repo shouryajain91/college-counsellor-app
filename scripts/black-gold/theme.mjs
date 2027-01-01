@@ -69,6 +69,8 @@ const ROOT = `:root {
 /** The light stylesheet, in black and gold. Only declarations change, so every size and place stays as it was. */
 export function toBlack(css) {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const body = clean.replace(/([{;]\s*)([-a-z]+)(\s*:\s*)([^;{}]+)(?=[;}])/gi, (all, a, prop, c, v) => (prop.startsWith('--') ? (TOKEN[prop] ? `${a}${prop}${c}${v.replace(COLOR, (t) => TOKEN[prop](parse(t)))}` : all) : `${a}${prop}${c}${value(prop.toLowerCase(), v)}`));
+  // The accents are light here, so white words on one of them turn dark.
+  const dark = clean.replace(/\{[^{}]*\}/g, (b) => (/background(-color)?\s*:[^;}]*var\(--(brand|brand-dark|green|amber|red|purple)\)/.test(b) ? b.replace(/([{;]\s*)color\s*:\s*(#fff(fff)?|white)\b/gi, '$1--on: 1; color: var(--on-gold, #17130a)') : b));
+  const body = dark.replace(/([{;]\s*)([-a-z]+)(\s*:\s*)([^;{}]+)(?=[;}])/gi, (all, a, prop, c, v) => (prop.startsWith('--') ? (TOKEN[prop] ? `${a}${prop}${c}${v.replace(COLOR, (t) => TOKEN[prop](parse(t)))}` : all) : `${a}${prop}${c}${value(prop.toLowerCase(), v)}`));
   return `${body}\n${ROOT}\n`;
 }

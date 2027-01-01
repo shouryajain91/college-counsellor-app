@@ -48,7 +48,9 @@ export function CollegeMap({ onList }: { onList: () => void }) {
   // The exams stay where they were put when one joins the plan.
   const shown = useMemo(() => { const has = exams.filter((e) => all.exams.includes(e) || e in p.scores || [...all.spots.values()].some((x) => x.exams.includes(e))); return [...has, ...all.exams.filter((e) => !has.includes(e))].slice(0, 6); }, [exams, all, p.scores]);
   const pool = useMemo(() => ({ ...all, exams: shown }), [all, shown]);
-  const list = useMemo(() => lenses(p, pool), [pool, p.homeState]); // eslint-disable-line react-hooks/exhaustive-deps
+  // What they already told us comes first, where it can be seen; after that nothing moves while they pick.
+  const [told] = useKept<string[]>('map-told', () => p.likes ?? []);
+  const list = useMemo(() => lenses(p, pool).sort((a, b) => Number(told.includes(b.k)) - Number(told.includes(a.k))), [pool, p.homeState]); // eslint-disable-line react-hooks/exhaustive-deps
   const on = useMemo(() => list.filter((l) => p.likes?.includes(l.k)).map((l) => l.k), [list, p.likes]);
   const lean = useAffinity(), advised = (x: MapPool) => [...new Set([...s.shortlist, ...advisedFor(p, lean)])].filter((id) => x.spots.get(id)?.exams.some((e) => x.exams.includes(e))).slice(0, 6);
   const [page, setPage] = useKept('map-page', 0);
