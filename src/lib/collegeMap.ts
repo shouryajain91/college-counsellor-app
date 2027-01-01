@@ -6,7 +6,7 @@ import listedExams from '../data/college-exams.json';
 import { abroadRoute } from './abroad';
 import { kindName, traitsFor } from './affinity';
 import { examDifficulty } from './difficulty';
-import { aliasesOf, shortName } from './names';
+import { shortName } from './names';
 import { nirfOf, nirfSortKey } from './nirf';
 import { examsForCollege } from './notify';
 import { openTo } from './options';
@@ -22,6 +22,8 @@ import { formOpen, stateOfExam } from './worth';
 
 /** An exam that can only be taken after another one. */
 export const AFTER: Record<string, string> = { 'JEE Advanced': 'JEE Main' };
+/** Papers for architecture alone: no way into the courses this map is about, unless the student is writing one. */
+const ARCH = new Set(['NATA', 'JEE Main Paper 2', 'AAT']);
 const fits = (e: string, stream: Stream) => examsOf(stream).includes(e) || examStreams(e).includes(stream);
 /** Every exam we hold for a college that is a way in for this stream. `more` are those its own pages named (read live). */
 export function doorsOf(id: number, stream: Stream, more: string[] = []): string[] {
@@ -38,10 +40,11 @@ export interface MapPool { spots: Map<number, Spot>; /** Best first. */ order: n
 /** Every college the map can show: those open to this student, and the well ranked ones one more exam would open. */
 export function mapPool(p: Profile, more: Record<number, string[]> = {}): MapPool {
   const stream = streamOf(p), homes = homeStates(p), now = new Set(openTo(p).map((c) => c.id)), spots = new Map<number, Spot>(), scored = hasAnyScore(p);
-  const rank = (id: number) => nirfSortKey(id, stream);
+  // A dental college's rank is among dental colleges, so it stands behind the medical ones.
+  const rank = (id: number) => nirfSortKey(id, stream) + (stream === 'Medical' && nirfOf(id, stream)?.list === 'Dental' ? 70 : 0);
   for (const c of streamPool(stream)) {
     if (notForThem(c, p)) continue;
-    const exams = doorsOf(c.id, stream, more[c.id]).filter((e) => canTake(e, p, homes)), open = now.has(c.id) && (exams.some((e) => e in p.scores) || !Object.keys(p.scores).length);
+    const exams = doorsOf(c.id, stream, more[c.id]).filter((e) => canTake(e, p, homes) && (!ARCH.has(e) || e in p.scores)), open = now.has(c.id) && (exams.some((e) => e in p.scores) || !Object.keys(p.scores).length);
     if (!exams.length || (!open && rank(c.id) > 120 && !abroadRoute(c.id))) continue;
     spots.set(c.id, { c, exams, open, chance: scored && open ? predictCollege(p, c.id)?.chance ?? null : null });
   }
@@ -53,9 +56,9 @@ export function mapPool(p: Profile, more: Record<number, string[]> = {}): MapPoo
   const order = [...spots.keys()].sort((a, b) => v.get(b)! - v.get(a)! || a - b);
   // The exams around the student: their own first, then the ones that open the best of the rest.
   const mine = Object.keys(p.scores).filter((e) => fits(e, stream) && [...spots.values()].some((s) => s.exams.includes(e)) || Object.entries(AFTER).some(([x, y]) => y === e && order.some((id) => spots.get(id)!.exams.includes(x))));
+  // An exam is worth as much as the best college it adds, and a little for each of the others.
   const gain = new Map<string, number>();
-  order.slice(0, 120).forEach((id, i) => { const s = spots.get(id)!; if (!s.exams.some((e) => mine.includes(e))) for (const e of s.exams) gain.set(e, (gain.get(e) ?? 0) + (i < 40 ? 3 : 1)); });
-  order.slice(0, 120).forEach((id) => { for (const e of spots.get(id)!.exams) if (!gain.has(e)) gain.set(e, 0.5); });
+  order.slice(0, 160).forEach((id) => { const x = spots.get(id)!, own = x.exams.some((e) => mine.includes(e)); for (const e of x.exams) { const was = gain.get(e) ?? 0, w = v.get(id)! * (own ? 0.25 : 1); gain.set(e, was ? Math.max(was, w) + w * 0.02 : w); } });
   const rest = [...gain].filter(([e]) => !mine.includes(e)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([e]) => e);
   const exams = [...new Set([...mine.slice(0, 4), ...rest])].slice(0, 6);
   // The one before it comes along (JEE Main before JEE Advanced).
@@ -101,7 +104,7 @@ export function litBy(p: Profile, on: string[]): (c: College) => number {
 /** The drawing is this big; every place below is in it. */
 export const W = 358, H = 410, YOU = { x: 179, y: 208 };
 /** Places for a named college, far enough apart that no two names meet. */
-export const SEATS = [[46, 26], [134, 20], [224, 20], [312, 26], [90, 76], [179, 70], [268, 76], [36, 134], [322, 134], [32, 204], [326, 204], [36, 274], [322, 274], [90, 330], [179, 338], [268, 330], [134, 384], [224, 384]] as const;
+export const SEATS = [[46, 26], [134, 20], [224, 20], [312, 26], [90, 76], [179, 70], [268, 76], [38, 134], [320, 134], [38, 204], [320, 204], [38, 274], [320, 274], [90, 330], [179, 338], [268, 330], [134, 384], [224, 384]] as const;
 const EXAM_AT = [[120, 148], [238, 148], [104, 212], [254, 212], [126, 274], [232, 274]] as const;
 /** Six around the student in a ring; fewer spread out evenly. */
 export function examPlaces(exams: string[]): Map<string, { x: number; y: number }> {
@@ -153,7 +156,7 @@ export function dust(pool: MapPool, named: number[], n = 110): { id: number; x: 
   for (let i = 1, k = 0; k < Math.min(n, rest.length) && i < 1400; i++) {
     // Evenly scattered and the same every time.
     const x = ((i * 0.7548776662) % 1) * (W - 8) + 4, y = ((i * 0.5698402909) % 1) * (H - 8) + 4;
-    if (at.some((o) => Math.hypot(o.x - x, o.y - y) < 24) || SEATS.some(([sx, sy]) => Math.abs(sx - x) < 34 && y > sy - 9 && y < sy + 25)) continue;
+    if (at.some((o) => Math.hypot(o.x - x, o.y - y) < 24) || SEATS.some(([sx, sy]) => Math.abs(sx - x) < 34 && y > sy - 9 && y < sy + 36)) continue;
     out.push({ id: rest[Math.floor(k * step)], x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, r: [0.9, 1.2, 1.6][i % 3] }); k++;
   }
   return out;
@@ -161,15 +164,13 @@ export function dust(pool: MapPool, named: number[], n = 110): { id: number; x: 
 
 // ---- words -----------------------------------------------------------------------------------------------------------
 
-/** Short enough to sit under a dot. */
+/** A name that fits under its dot in two short lines, still said the way people say it: whole words, no initials of our own. */
 export function dotName(c: College): string {
-  const s = shortName(c).replace(/^Indian Institute of Technology/, 'IIT');
-  if (s.length <= 17) return s;
-  const a = aliasesOf(c).filter((x) => x.length >= 3 && x.length <= 17 && /[A-Z]/.test(x)).sort((x, y) => y.length - x.length)[0];
-  if (a) return a;
-  const words = s.split(/[\s,]+/); let t = '';
-  for (const w of words) { if ((t + ' ' + w).trim().length > 16) break; t = `${t} ${w}`.trim(); }
-  return t.replace(/\s+(of|and|for|the|&)$/i, '') || s.slice(0, 16);
+  const s = shortName(c).replace(/^Indian Institute of Technology/, 'IIT').replace(/Institute of Engineering (and|&) Technology/, 'IET').replace(/Institute of Technology/, 'IT').replace(/Government|Govt\./, 'Govt').replace(/College of Engineering/, 'Engineering').replace(/,? \(?(Deemed|Autonomous).*$/, '');
+  if (s.length <= 26) return s;
+  let t = '';
+  for (const w of s.split(/,?\s+/)) { if (`${t} ${w}`.trim().length > 25) break; t = `${t} ${w}`.trim(); }
+  return t.replace(/\s+(of|and|for|the|&|in)$/i, '') || s.slice(0, 25);
 }
 const or = (x: string[]) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} or ${x[x.length - 1]}`);
 /** "Through JEE Main, then JEE Advanced". Their own exams first, and the easier one first among the rest. */

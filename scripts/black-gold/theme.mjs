@@ -20,6 +20,8 @@ function hsl([r, g, b]) {
 /** The app's blue is its own colour, so it becomes gold; the others keep what they mean. */
 const family = ({ h, s, l }) => (s < 0.05 || (l < 0.36 && s < 0.28 && h > 190 && h < 245) ? null : h < 20 || h >= 335 ? RED : h < 65 ? AMBER : h < 185 ? GREEN : h < 242 ? GOLD : BLUE);
 
+/** Large areas stay black: gold may show in them, the other colours only hint. */
+const QUIET = (f) => (f === GOLD ? 0.8 : f === BLUE ? 0.4 : 0.6);
 function text({ c, a }) {
   const x = hsl(c), f = family(x);
   if (x.l > 0.9) return out(IVORY, a);
@@ -32,8 +34,8 @@ function surface({ c, a }, glass) {
   if (a < 0.5 && x.l < 0.4 && !f) return out([0, 0, 0], Math.min(0.72, a * 2)); // a shade behind a sheet
   if (x.l > 0.93 && x.s < 0.045) return out(x.l > 0.99 ? [24, 25, 30] : x.l > 0.965 ? [18, 19, 24] : [32, 33, 39], a);
   if (!f) return out(x.l > 0.75 ? [38, 39, 46] : x.l > 0.45 ? [58, 59, 67] : x.l > 0.2 ? [34, 33, 34] : [22, 22, 26], a);
-  if (x.l > 0.74) return out(mix([22, 23, 28], f, Math.min(0.24, 0.06 + (1 - x.l) * 0.75)), a); // a pastel: a dark surface with a breath of the colour
-  return out(mix([20, 20, 24], f, 0.26 + (x.l - 0.3) * 0.22), a); // a strong colour under white words: deep, never bright
+  if (x.l > 0.74) return out(mix([22, 23, 28], f, Math.min(0.24, 0.06 + (1 - x.l) * 0.75) * QUIET(f)), a); // a pastel: a dark surface with a breath of the colour
+  return out(mix([20, 20, 24], f, (0.26 + (x.l - 0.3) * 0.22) * QUIET(f)), a); // a strong colour under white words: deep, never bright
 }
 function line({ c, a }) {
   const x = hsl(c), f = family(x);

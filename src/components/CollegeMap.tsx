@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Heart, List, Plus, RefreshCw, X } from 'lucide-react';
 import { collegeExamChips } from '../lib/accepted';
 import { abroadRoute } from '../lib/abroad';
-import { joinWords } from '../lib/affinity';
 import { AFTER, dotName, doorsOf, dust, examPlaces, firstNames, H, hook, lenses, litBy, mapPool, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
 import { dataVersion } from '../lib/data';
 import { fmtShort, placeOf, sureTag, todayISO } from '../lib/format';
@@ -17,6 +16,9 @@ import { setExamStage } from '../lib/progress';
 import { streamOf } from '../lib/streams';
 import { useStore } from '../lib/store';
 import type { Chance, College, Profile } from '../lib/types';
+import { useAffinity, type Affinity } from '../lib/useAffinity';
+import { edgeGroups } from '../lib/edge';
+import { betterFits } from '../lib/betterFits';
 import { useKept } from '../lib/visit';
 import { CHANCE_LABEL } from '../lib/why';
 import { ChanceBadge, useNav } from './ui';
@@ -32,6 +34,9 @@ export function useMapPool(p: Profile, more: Record<number, string[]> = {}): Map
 /** A gentle curve, so that lines fan out of an exam instead of lying on each other. */
 const curve = (a: { x: number; y: number }, b: { x: number; y: number }, bend = 0.12) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, s = (a.x - W / 2) * dy - (a.y - H / 2) * dx > 0 ? 1 : -1; return `M${a.x} ${a.y}Q${(mx + dy * bend * s).toFixed(1)} ${(my - dx * bend * s).toFixed(1)} ${b.x} ${b.y}`; };
 
+/** The colleges the counsellor would name first are on the map from the start. */
+function advisedFor(p: Profile, lean: Affinity) { return [...betterFits(p, null, lean.matches).map((x) => x.c.id), ...edgeGroups(p).flat().map((x) => x.c.id).slice(0, 3), ...lean.picks.map((x) => x.c.id).slice(0, 3)]; }
+
 type Tap = { c: number } | { e: string } | null;
 
 export function CollegeMap({ onList }: { onList: () => void }) {
@@ -45,8 +50,9 @@ export function CollegeMap({ onList }: { onList: () => void }) {
   const pool = useMemo(() => ({ ...all, exams: shown }), [all, shown]);
   const list = useMemo(() => lenses(p, pool), [pool, p.homeState]); // eslint-disable-line react-hooks/exhaustive-deps
   const on = useMemo(() => list.filter((l) => p.likes?.includes(l.k)).map((l) => l.k), [list, p.likes]);
+  const lean = useAffinity(), advised = (x: MapPool) => [...new Set([...s.shortlist, ...advisedFor(p, lean)])].filter((id) => x.spots.get(id)?.exams.some((e) => x.exams.includes(e))).slice(0, 6);
   const [page, setPage] = useKept('map-page', 0);
-  const [seats, setSeats] = useKept<Seated>('map-seats', () => seat(pool, firstNames(p, pool, on)));
+  const [seats, setSeats] = useKept<Seated>('map-seats', () => seat(pool, firstNames(p, pool, on, 0, advised(pool))));
   const [tap, setTap] = useKept<Tap>('map-tap', null);
   useEffect(() => { if (shown.join() !== exams.join()) setExams(shown); }, [shown.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   // Places stay put unless a college left the list; a preference fills the quiet places with colleges that have it.
@@ -65,9 +71,11 @@ export function CollegeMap({ onList }: { onList: () => void }) {
     return () => { live = false; };
   }, [on.includes('abroad:yes')]); // eslint-disable-line react-hooks/exhaustive-deps
   const named = async (id: number) => { const x = collegeExamChips(examsForCollege(id), await loadAcceptedExams(id), stream); setOwn((o) => ({ ...o, [id]: x.own.length })); return doorsOf(id, stream, x.main); };
+  // The whole path stays in view above the card.
+  const sky = useRef<HTMLDivElement>(null), show = () => { setTimeout(() => sky.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 30); };
   const pick = (id: number) => {
     if (tap && 'c' in tap && tap.c === id) { setTap(null); return; }
-    setTap({ c: id });
+    setTap({ c: id }); show();
     void named(id).then((l) => { if (l.length > doorsOf(id, stream, more[id]).length) setMore((m) => ({ ...m, [id]: l })); }).catch(() => {});
   };
 
@@ -79,18 +87,18 @@ export function CollegeMap({ onList }: { onList: () => void }) {
   const level = (x: (typeof names)[number]): 'tap' | 'on' | 'half' | 'off' | 'open' => (tc ? (x.s === tc ? 'tap' : 'off') : te ? (x.s.exams.includes(te) ? 'on' : 'off') : on.length ? (lit(x.s.c) === 1 ? 'on' : lit(x.s.c) > 0 ? 'half' : 'off') : x.s.open ? 'open' : 'half');
   const examOn = (e: string) => (tc ? tc.exams.includes(e) || tc.exams.some((v) => AFTER[v] === e && pool.exams.includes(v)) : te ? te === e || AFTER[te] === e : on.length ? names.some((x) => level(x) === 'on' && x.s.exams.includes(e)) : mine(e));
   const total = on.length ? [...pool.spots.values()].filter((x) => lit(x.c) === 1).length : 0;
-  const words = on.map((k) => list.find((l) => l.k === k)!).map((l) => l.note ?? l.label.replace(/^Placements$/, 'strong placements').replace(/^(Near|Private|Government|Lower)/, (x) => x.toLowerCase()).replace(/^MS abroad$/, 'a route to an MS abroad').replace(/^Study abroad$/, 'a route abroad'));
+  const means = on.includes('region:state') ? " Regional means seats through a state's own exam." : '';
 
   const edges = names.flatMap((x) => x.s.exams.filter((e) => at.has(e)).map((e) => ({ k: `${x.s.c.id}:${e}`, d: curve(at.get(e)!, x), on: tc ? x.s === tc : te ? te === e : on.length ? level(x) === 'on' : false, quiet: !!(tc || te) })));
   const roads = [...at].map(([e, xy]) => ({ k: e, d: curve(AFTER[e] && at.has(AFTER[e]) ? at.get(AFTER[e])! : YOU, xy, 0.08), on: examOn(e), mine: mine(e) }));
 
   return (
-    <div className="cm">
-      <p className="cm-say" role="status">{tc || te ? 'Tap it again to see the whole map.' : !on.length ? `Each light is a college. ${colleges(pool.open)} ${pool.open === 1 ? 'is' : 'are'} open to you now${pool.more ? `, and one more exam can open ${num(pool.more)} more` : ''}.` : total ? `${colleges(total)} ${total === 1 ? 'fits' : 'fit'}: ${joinWords(words)}. The brightest have all of it.` : `No college has all of it: ${joinWords(words)}. The brighter ones come closest.`}</p>
+    <div className={`cm${tap ? ' has-tap' : ''}`}>
+      <p className="cm-say" role="status">{!on.length ? `Each light is a college. ${colleges(pool.open)} ${pool.open === 1 ? 'is' : 'are'} open to you now${pool.more ? `, and one more exam can open ${num(pool.more)} more` : ''}.` : total ? `${colleges(total)} ${total === 1 ? 'fits' : 'fit'} what you picked.${on.length > 1 ? ' The brightest have all of it.' : ' They are lit on your map.'}${means}` : `No college has all of this together. The brighter ones come closest.${means}`}</p>
       <div className="cm-lens" role="group" aria-label="What matters to you">
         {list.map((l) => { const x = on.includes(l.k); return <button key={l.k} className={`cm-chip${x ? ' on' : ''}`} aria-pressed={x} onClick={() => { setTap(null); setLike(l.k, !x); }}>{x ? <Check size={14} strokeWidth={3} /> : null}{l.label} <small>{num(l.n)}</small></button>; })}
       </div>
-      <div className={`cm-sky${tap ? ' is-tapped' : ''}`}>
+      <div ref={sky} className={`cm-sky${tap ? ' is-tapped' : ''}`}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
           <defs><radialGradient id="cm-glow"><stop offset="0" stopColor="#e9d3a0" stopOpacity=".34" /><stop offset=".55" stopColor="#d5b779" stopOpacity=".09" /><stop offset="1" stopColor="#d5b779" stopOpacity="0" /></radialGradient></defs>
           <circle cx={YOU.x} cy={YOU.y} r="120" fill="url(#cm-glow)" />
@@ -101,7 +109,7 @@ export function CollegeMap({ onList }: { onList: () => void }) {
           {roads.filter((e) => e.on).map((e) => <path key={`on${e.k}`} d={e.d} pathLength={1} className={`cm-lit road${tc || te ? ' strong' : ''}`} />)}
         </svg>
         <span className="cm-you" style={{ left: `${(YOU.x / W) * 100}%`, top: `${(YOU.y / H) * 100}%` }}>{p.name.slice(0, 1).toUpperCase() || 'You'}</span>
-        {[...at].map(([e, xy]) => <button key={e} className={`cm-exam${mine(e) ? ' mine' : ''}${examOn(e) ? ' on' : ''}${te === e ? ' tap' : ''}`} style={{ left: `${(xy.x / W) * 100}%`, top: `${(xy.y / H) * 100}%` }} aria-pressed={te === e} aria-label={`${e}${mine(e) ? ', on your plan' : ''}`} onClick={() => setTap(te === e ? null : { e })}><i /><span>{e}</span></button>)}
+        {[...at].map(([e, xy]) => <button key={e} className={`cm-exam${mine(e) ? ' mine' : ''}${examOn(e) ? ' on' : ''}${te === e ? ' tap' : ''}`} style={{ left: `${(xy.x / W) * 100}%`, top: `${(xy.y / H) * 100}%` }} aria-pressed={te === e} aria-label={`${e}${mine(e) ? ', on your plan' : ''}`} onClick={() => { setTap(te === e ? null : { e }); if (te !== e) show(); }}><i /><span>{e}</span></button>)}
         {names.map((x) => <button key={x.s.c.id} className={`cm-dot l-${level(x)}${x.s.open ? '' : ' far'}${s.shortlist.includes(x.s.c.id) ? ' kept' : ''}`} style={{ left: `${(x.x / W) * 100}%`, top: `${(x.y / H) * 100}%` }} aria-pressed={tc === x.s} aria-label={`${shortName(x.s.c)}${x.s.chance ? `, ${CHANCE_LABEL[x.s.chance].toLowerCase()}` : ''}`} onClick={() => pick(x.s.c.id)}><i /><span>{dotName(x.s.c)}</span></button>)}
       </div>
       {tc ? collegeCard(tc.c, doorsOf(tc.c.id, stream, more[tc.c.id]), own[tc.c.id] ?? 0, tc.chance) : te ? examCard(te) : (

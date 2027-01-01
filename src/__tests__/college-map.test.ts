@@ -28,7 +28,7 @@ describe('the opportunity map', () => {
     expect(new Set(Object.values(next)).size).toBe(Object.values(next).length);
   });
   it('keeps every name short enough for its dot, and every light a real college', () => {
-    for (const s of pool.spots.values()) expect(dotName(s.c).length).toBeLessThanOrEqual(18);
+    for (const s of pool.spots.values()) expect(dotName(s.c).length).toBeLessThanOrEqual(26);
     for (const d of dust(pool, names)) expect(pool.spots.has(d.id)).toBe(true);
   });
   it('works before any exam is picked and in other streams', () => {

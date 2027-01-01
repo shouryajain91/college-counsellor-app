@@ -97,7 +97,7 @@ export function Home() {
       <div className="page calm">
         {planStatus(s).tier !== 'open' && <PlanBanner />}
 
-        {BLACK && <MapHero p={p} strong={top.filter((x) => x.chance === 'Safe').length} good={top.filter((x) => x.chance === 'Good').length} schemes={schemes} />}
+        {BLACK && <MapHero p={p} schemes={schemes} />}
         <ProgressCheck />
         {/* Advice first, then the money, then one thing to answer: a form or result question goes before the counsellor's. */}
         {!off && <Guide on={{ home: true }} quiet={quiet || !!later} onScore={() => setScoreOpen(true)} />}
@@ -186,11 +186,11 @@ export function Home() {
 
 /** The next dates of every exam on their plan, with what they follow. */
 function nextDates(p: Profile, followed: ReturnType<typeof followedTimeline>) {
-  const mine = Object.keys(p.scores), from = todayISO(), all = [...followed, ...(mine.length ? mine : [streamInfo(streamOf(p)).main[0]]).flatMap((e) => examTimeline(e))].filter((i) => i.date >= from);
+  const mine = Object.keys(p.scores), from = todayISO(), all = [...followed, ...(mine.length ? mine : [streamInfo(streamOf(p)).main[0]]).flatMap((e) => examTimeline(e))].filter((i) => i.date >= from && EVENT_KIND[i.kind]);
   return all.filter((x, i) => all.findIndex((y) => y.key === x.key) === i).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** Home opens on their map: how much is open to them, and the three numbers they come back for. */
-function MapHero({ p, strong, good, schemes }: { p: Profile; strong: number; good: number; schemes: number }) {
+function MapHero({ p, schemes }: { p: Profile; schemes: number }) {
   const nav = useNav(), pool = useMapPool(p), mine = Object.keys(p.scores), n = (x: number) => x.toLocaleString('en-IN');
   const day = mine.map((e) => ({ e, d: examTimeline(e).find((i) => i.kind === 'exam' && i.date >= todayISO()) })).filter((x) => x.d).sort((a, b) => a.d!.date.localeCompare(b.d!.date))[0];
   return (
@@ -200,7 +200,7 @@ function MapHero({ p, strong, good, schemes }: { p: Profile; strong: number; goo
         <span className="mh-text">
           <small>Your map</small>
           <strong>{n(pool.open)} colleges are open to you</strong>
-          <span>{strong + good ? `${n(strong)} are a strong chance and ${n(good)} a good one. ` : ''}{pool.more ? `One more exam can open ${n(pool.more)} more.` : 'Tap to see the way to each.'}</span>
+          <span>{pool.more ? `One more exam can open ${n(pool.more)} more.` : 'Tap to see the way to each.'}</span>
           <em>Explore the map <ArrowRight size={16} /></em>
         </span>
       </button>
