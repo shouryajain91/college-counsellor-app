@@ -3,7 +3,7 @@
 // These are the app's own answers, used whenever the online counsellor can't be reached: until now they forgot the page
 // and listed colleges instead. Every figure comes from what the college or exam page itself shows.
 import { shortName } from './names';
-import { data, collegeById, examByName, routeByName } from './data';
+import { cutoffsByCollege, data, collegeById, examByName, routeByName } from './data';
 import { collegeFacts } from './info';
 import { feeSourceLine, feeWords, fmtYears } from './fees';
 import { dateSure, fmtDate, fmtNum, todayISO } from './format';
@@ -15,7 +15,6 @@ import { rowView } from './cutoffs';
 import { parse, type BotReply } from './chat';
 import { CHANCE_LABEL, fitsWithoutCutoff, whyFits } from './why';
 import { examStreams, streamOf } from './streams';
-import { cutsFor } from './pool';
 import { difficultyReply } from './difficulty';
 import type { ChatAbout } from './ai';
 import type { College, Profile, Unit } from './types';
@@ -122,7 +121,7 @@ function collegeReply(t: string, c: College, p: Profile, now: string): BotReply 
   if (has(t, DATES)) return answer([exams.length > 0 && `Next dates for ${name}:`, ...dateLines(exams, now, 4)], `I don't have upcoming dates for ${name} yet.`);
   // "Is it a good choice for me?" and anything else: the student's chance first, then the numbers that matter
   const why = pred ? whyFits(p, pred) : [];
-  const fit = !pred && !cutsFor(c.id, streamOf(p)).length ? fitsWithoutCutoff(p, c, exams) : null;
+  const fit = !pred && !(cutoffsByCollege.get(c.id) ?? []).length ? fitsWithoutCutoff(p, c, exams) : null;
   const lead = pred ? `${name}: ${CHANCE_LABEL[pred.chance].toLowerCase()} for you${pred.estimated ? ' (estimated)' : ''}.` : fit?.lead ?? `Here is what I know about ${name}.`;
   const reasons = (pred ? why : fit?.reasons ?? []).slice(0, 4).map((r) => `• ${r.text}`);
   return answer([lead, ...(reasons.length ? reasons : [...placed().slice(0, 1), ...fees().slice(0, 1)]), !has(t, GOOD) && `Ask me about ${name}'s placements, fees, cutoffs or how to get in.`], '');

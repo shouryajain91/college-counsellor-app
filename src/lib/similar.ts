@@ -4,7 +4,6 @@ import { collegeById, cutoffsByCollege, data, routeByName } from './data';
 import { branchGroup, branchHeadline, courseLabel, engineeringGroup, harder, inBranch, parseCourse } from './courses';
 import { rowView } from './cutoffs';
 import { homeStates, quotaApplies } from './predict';
-import { hasSection } from './sections';
 import { routeInStream, routeStream, streamInfo, streamOf, type Stream } from './streams';
 import type { College, Course, Cutoff, Profile, Unit } from './types';
 
@@ -15,7 +14,7 @@ export function collegeRows(id: number, p: Profile): Cutoff[] {
   const stream = streamOf(p);
   const all = cutoffsByCollege.get(id) ?? [];
   const mine = all.filter((r) => routeInStream(r.r, stream));
-  return (mine.length || hasSection(id, stream) ? mine : all)
+  return (mine.length ? mine : all)
     .filter((r) => r.k === p.category || r.k === 'OPEN')
     .filter((r) => quotaApplies(r.q, homeStates(p), c))
     .sort((a, b) => a.r.localeCompare(b.r) || (a.k === 'OPEN' ? 1 : -1));

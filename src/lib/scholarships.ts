@@ -1,6 +1,6 @@
 import { collegeById, cutoffsByCollege, data, stateName } from './data';
 import { listedStream } from './pool';
-import { sectionsOf } from './sections';
+import { mySection } from './sections';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import { seasonFor, seasonWords } from './season';
 import type { College, Cond, KindRule, Profile, Round, Scholarship, Tier } from './types';
@@ -385,14 +385,13 @@ export function evalTier(tier: Tier, p: Profile, ctx?: CondCtx): TierResult {
 /** What the scheme's rules on kinds of college say of this one: the first line that fits it. Null when none does, or when
  *  the line needs something we don't know of the college. */
 function kindFit(rules: KindRule[] | undefined, c: College, away: boolean): 'yes' | 'no' | null {
-  // One page for several sections: a scheme for any of them covers the college. The scheme's own courses decide the rest.
-  const streams = (sectionsOf(c.id).length ? sectionsOf(c.id) : [listedStream(c.id)]).flatMap((s) => (s ? [s.toLowerCase()] : []));
+  const stream = (mySection(c.id) ?? listedStream(c.id))?.toLowerCase();
   for (const r of rules ?? []) {
     if (r.at !== 'all' && away !== (r.at === 'out')) continue;
     if (r.o && !(c.own && r.o.includes(c.own))) continue;
     if (r.t && !c.tech) continue;
     if (r.q && ![...r.q].some((x) => c.q?.includes(x))) continue;
-    if (r.s && !streams.some((s) => r.s!.includes(s))) continue;
+    if (r.s && !(stream && r.s.includes(stream))) continue;
     if (r.nirf && c.nirf == null) continue;
     if (r.name && !c.name.toLowerCase().includes(r.name)) continue;
     return r.fit;

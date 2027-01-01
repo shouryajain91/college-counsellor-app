@@ -14,7 +14,7 @@ import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
 import { estimateNote, noCutoffNote } from '../lib/estimate';
-import { cutsFor, listedStream, sectionFor } from '../lib/pool';
+import { listedStream, sectionFor } from '../lib/pool';
 import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from '../lib/admission';
 import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships';
 import { getState, useStore } from '../lib/store';
@@ -46,6 +46,7 @@ import { ApplicationCard, ApplicationPill } from '../components/ApplicationSheet
 import { comingDates, HowInBody } from './HowToGetIn';
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
 import { fullName, shortName } from '../lib/names';
+import { mySection } from '../lib/sections';
 import { nirfOf } from '../lib/nirf';
 import { collegeFacts, officialSite, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
@@ -81,6 +82,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   useLiveStatus();
   const [courseState, setCourseState] = useState<'loading' | 'done'>('loading');
   const profileCat = s.profile?.category;
+  // One page for several sections: the exams, steps and dates are those of the student's own.
+  const section = mySection(id);
   useEffect(() => {
     let live = true;
     setCourseState('loading');
@@ -96,7 +99,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
     setAccepted([]);
     void loadAcceptedExams(id).then((l) => { if (live) setAccepted(l); });
     return () => { live = false; };
-  }, [id]);
+  }, [id, section]);
   // Every way in, and the college's own application dates: the Admissions tab and the next date at the top use them.
   const [routeList, setRouteList] = useState<AdmissionRoute[] | null>(null);
   const [apply, setApply] = useState<ApplyWindow[]>([]);
@@ -107,7 +110,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
     void loadAdmissionRoutes(id).then((l) => { if (live) setRouteList(l); });
     void loadApplyWindows(id).then((l) => { if (live) setApply(l); });
     return () => { live = false; };
-  }, [id]);
+  }, [id, section]);
   const c = collegeById.get(id);
   if (!c) return <><TopBar title="College" back /><div className="page"><p className="empty">This college is not in the data.</p></div></>;
   const p = s.profile!;
@@ -133,7 +136,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   // Only this stream's admissions, unless the college has none in it (then show what there is).
   const rows = collegeRows(id, p);
   // Colleges with no cutoff at all that pick by their own test, an interview or marks: say how, with a rough guide.
-  const cuts = cutsFor(id, stream);
+  const cuts = cutoffsByCollege.get(id) ?? [];
   // The guide was written for the section the college is listed in.
   const guide = cuts.length || sectionFor(id, stream) !== listedStream(id) ? null : admissionGuide(id);
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));

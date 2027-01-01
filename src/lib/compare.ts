@@ -8,7 +8,7 @@ import { collegeFacts } from './info';
 import { kmFrom, placePoints } from './geo';
 import { chanceFor, chanceForRow, CHANCE_ORDER, homeStates, predictCollege, quotaApplies, scoreForRoute } from './predict';
 import { branchCut, branchName, cutsFromCourses, cutsFromRows, inSameGroup, pickedBranches } from './similar';
-import { cutsFor, listedStream, sectionFor } from './pool';
+import { listedStream, sectionFor } from './pool';
 import { routeInStream, routeStream, streamInfo, streamOf } from './streams';
 import { data } from './data';
 import type { Chance, Course, Profile, Unit } from './types';
@@ -51,7 +51,7 @@ export function closingFor(p: Profile, id: number): ClosingFor | null {
 /** A college with no cutoff: say how it picks when we know, so the cell isn't a bare "No data". */
 function noCutCell(id: number, p: Profile): string {
   const stream = streamOf(p);
-  const g = cutsFor(id, stream).length || sectionFor(id, stream) !== listedStream(id) ? null : admissionGuide(id);
+  const g = (cutoffsByCollege.get(id) ?? []).length || sectionFor(id, stream) !== listedStream(id) ? null : admissionGuide(id);
   return g ? `No cutoff. ${modeShort(g)}` : 'No data';
 }
 

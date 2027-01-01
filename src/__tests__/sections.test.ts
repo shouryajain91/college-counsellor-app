@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { applySections, hasSection, sectionUsp, setSections, setStudentSection } from '../lib/sections';
-import { cutsFor, noCutoffYet, sectionFor } from '../lib/pool';
+import { noCutoffYet, sectionFor } from '../lib/pool';
 import { feesFor, parseTrust } from '../lib/trust';
 import { collegeRows } from '../lib/similar';
+import { examsForCollege } from '../lib/notify';
 import { cutoffsByCollege, data } from '../lib/data';
 import type { College, Profile } from '../lib/types';
 
@@ -33,8 +34,11 @@ describe('one page for a college with several sections', () => {
     expect(hasSection(c.id, 'Commerce')).toBe(true);
     expect(sectionFor(c.id, 'Commerce')).toBe('Commerce');
     expect(noCutoffYet(c, 'Commerce')).toBe(true);
-    expect(cutsFor(c.id, 'Engineering').length).toBeGreaterThan(0);
-    expect(cutsFor(c.id, 'Commerce')).toEqual([]);
+    setStudentSection('Engineering');
+    expect(cutoffsByCollege.get(c.id)?.length).toBeGreaterThan(0);
+    setStudentSection('Commerce');
+    expect((cutoffsByCollege.get(c.id) ?? []).filter((k) => !k.e)).toEqual([]);
+    expect(examsForCollege(c.id)).not.toContain('JEE Main');
     const p = { stream: 'Commerce', category: 'OPEN', homeState: c.state, scores: {}, branches: [], classLevel: '12' } as unknown as Profile;
     expect(collegeRows(c.id, p)).toEqual([]);
   });

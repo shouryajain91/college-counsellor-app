@@ -43,6 +43,10 @@ export const STATES: string[] = [];
  *  picked from ALL_STATES below, so a mix would hide a student's own colleges. */
 export function stateName(s: string): string { return /^puducherry$/i.test(s) ? 'Pondicherry' : s; }
 
+/** Which cutoffs count for this student at a college with several sections on one page (lib/sections.ts). */
+let counts: (c: Cutoff) => boolean = () => true;
+export const setCutoffFilter = (fn: (c: Cutoff) => boolean) => { counts = fn; };
+
 /** Rebuilds the lookups after the data changes (for example when live data arrives). */
 export function reindex() {
   for (const c of data.colleges) if (c.state) c.state = stateName(c.state);
@@ -54,6 +58,7 @@ export function reindex() {
   for (const e of data.exams) examByName.set(e.name, e);
   cutoffsByCollege.clear();
   for (const c of data.cutoffs) {
+    if (!counts(c)) continue;
     const list = cutoffsByCollege.get(c.c) ?? [];
     list.push(c);
     cutoffsByCollege.set(c.c, list);
@@ -62,6 +67,7 @@ export function reindex() {
   // real rows freely and the estimates are worked out again from whatever is current.
   estimatedRows = estimateAll(data.colleges, data.cutoffs, routeByName, collegeExams as Record<string, string[]>);
   for (const c of estimatedRows) {
+    if (!counts(c)) continue;
     const list = cutoffsByCollege.get(c.c) ?? [];
     if (list.some((x) => x.r === c.r && x.k === c.k && x.q === c.q)) continue;
     list.push(c);

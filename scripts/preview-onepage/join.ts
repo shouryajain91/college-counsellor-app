@@ -2,7 +2,7 @@
 // anywhere: this only lets the preview show the one page with real figures.
 import { sectionRow, type LivePayload } from '../../src/lib/live';
 import type { Dataset } from '../../src/lib/types';
-import { GROUPS, keyOf, TO, type Group } from './shared';
+import { GROUPS, keyOf, SAME_SCHEME, TO, type Group } from './shared';
 
 type Row = Record<string, unknown>;
 type Seen = Record<string, unknown>;
@@ -35,6 +35,9 @@ export function joinedAnswer(seen: Seen, url: string): unknown {
   const cid = Number(/[?&]cid=(\d+)/.exec(url)?.[1] ?? /college_id=eq\.(\d+)/.exec(url)?.[1]);
   const g = GROUPS.find((x) => x.keep === cid);
   if (!g) return seen[keyOf(url)];
+  // The student's own section's exams, steps and dates.
+  const sec = /[?&]sec=([^&]+)/.exec(url)?.[1];
+  if (sec) return seen[keyOf(url.replace(/&sec=[^&]+/, '').replace(/cid=\d+/, `cid=${g.pages.find(([s]) => s === decodeURIComponent(sec))![1]}`))];
   const all = order(g).map((id) => seen[keyOf(url.replace(/(cid=|college_id=eq\.)\d+/, `$1${id}`))]);
   if (/\/cutoffs\?/.test(url)) return all.flatMap(arr).map((r) => ({ ...r, college_id: g.keep }));
   if (/college_facts/.test(url)) {
@@ -61,12 +64,14 @@ export function joinedData<T extends Pick<Dataset, 'colleges' | 'cutoffs'>>(d: T
 export function joinedPayload(p: LivePayload, seen: Seen, base: string): LivePayload {
   const sections = GROUPS.flatMap((g) => g.pages.flatMap(([s, id]) => {
     const c = p.colleges.find((x) => x.id === id), usp = (seen[`${base}/rpc/college_facts?cid=${id}`] as { usp?: string[] } | undefined)?.usp;
-    return c ? [{ ...sectionRow(c, s, usp), id: g.keep }] : [];
+    const routes = [...new Set(p.cutoffs.filter((k) => k.c === id).map((k) => k.r))];
+    return c ? [{ ...sectionRow(c, s, { usp, routes }), id: g.keep }] : [];
   }));
   const names = new Set<string>();
   const scholarships = p.scholarships.filter((x) => {
     const id = x.college_ids?.find((i) => TO.has(i));
     if (id == null) return true;
+    if (SAME_SCHEME.includes(x.name)) return false;
     const k = `${at(id)}|${norm(x.name)}`;
     return !names.has(k) && !!names.add(k);
   }).map((x) => (x.college_ids?.some(gone) ? { ...x, college_ids: [...new Set(x.college_ids.map(at))] } : x));

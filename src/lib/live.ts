@@ -11,7 +11,7 @@ import { headlinePattern, routeInStream, setListedStreams, streamOf } from './st
 import type { About, Awards, CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
-import { applySections, setSections, type SectionRow } from './sections';
+import { applySections, mySection, setSections, type SectionRow } from './sections';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
@@ -588,13 +588,13 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
 /** Each section's own fee, salary and stand-out lines at the colleges with more than one section. Optional: without the
  *  table every college has the one set of figures it had before. */
 export async function fetchSections(f: Fetch, signal?: AbortSignal): Promise<SectionRow[]> {
-  type Row = CollegeRow & FeeRow & { section: string; usp: unknown };
+  type Row = CollegeRow & FeeRow & { section: string; usp: unknown; routes: unknown };
   try {
-    const rows = await getAll<Row>(f, `college_sections?select=id,section,median_salary_lpa,placement_pct,fee_4yr_lakh,${FEE_SELECT.replace('id,', '')},usp&order=id,section`, signal);
+    const rows = await getAll<Row>(f, `college_sections?select=id,section,median_salary_lpa,placement_pct,fee_4yr_lakh,${FEE_SELECT.replace('id,', '')},usp,routes&order=id,section`, signal);
     return rows.filter((r) => r && typeof r.id === 'number' && typeof r.section === 'string').map((r) => {
       const c = toCollege({ ...r, name: '', city: null, state: null, tier: null, nirf: null, nirf_rank: null });
       applyFees([c], [r]);
-      return sectionRow(c, r.section, Array.isArray(r.usp) ? r.usp.map(String) : undefined);
+      return sectionRow(c, r.section, { usp: Array.isArray(r.usp) ? r.usp.map(String) : undefined, routes: Array.isArray(r.routes) ? r.routes.map(String) : undefined });
     });
   } catch (err) {
     if (signal?.aborted) throw err;
@@ -602,9 +602,9 @@ export async function fetchSections(f: Fetch, signal?: AbortSignal): Promise<Sec
   }
 }
 /** A page's own figures as one section's. */
-export const sectionRow = (c: College, section: string, usp?: string[]): SectionRow => ({
+export const sectionRow = (c: College, section: string, more: Pick<SectionRow, 'usp' | 'routes'> = {}): SectionRow => ({
   id: c.id, section, fee4yLakh: c.fee4yLakh, feeConf: c.feeConf, feeYears: c.feeYears, feeSrc: c.feeSrc, feeNote: c.feeNote, tuitionYear: c.tuitionYear,
-  salaryLpa: c.salaryLpa, placementPct: c.placementPct, ...(usp?.length ? { usp } : {}),
+  salaryLpa: c.salaryLpa, placementPct: c.placementPct, ...(more.usp?.length ? { usp: more.usp } : {}), ...(more.routes ? { routes: more.routes } : {}),
 });
 
 /** Routes with seats kept for girls that a girl can use besides the open ones. */
@@ -1002,6 +1002,10 @@ export async function loadOfferedCourses(collegeId: number, opts: { f?: Fetch; n
   }
 }
 
+/** On one page for several sections, the server is asked for the student's own: its exams, steps and dates. */
+const secQuery = (id: number) => { const x = mySection(id); return x ? `&sec=${q(x)}` : ''; };
+const secKey = (id: number) => { const x = mySection(id); return x ? `${id}|${x}` : String(id); };
+
 // ---- every exam a college accepts, from its admission pages as well as its cutoff lists ------------
 
 const ACCEPTED_KEY = 'cc-accepted-v1';
@@ -1012,14 +1016,15 @@ function readAcceptedCache(): AcceptedCache {
 
 /** The college's accepted exams through a read-only function that returns only names and two flags. */
 export async function fetchAcceptedExams(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<AcceptedExam[]> {
-  const r = await getJson<AcceptedExam[] | null>(f, `rpc/college_exam_list?cid=${collegeId}`, signal);
+  const r = await getJson<AcceptedExam[] | null>(f, `rpc/college_exam_list?cid=${collegeId}${secQuery(collegeId)}`, signal);
   return Array.isArray(r) ? r.filter((x) => x && typeof x.e === 'string') : [];
 }
 
 /** The accepted exams: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
 export async function loadAcceptedExams(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<AcceptedExam[]> {
   const now = opts.now ?? new Date();
-  const cached = readAcceptedCache()[String(collegeId)];
+  const key = secKey(collegeId);
+  const cached = readAcceptedCache()[key];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
@@ -1028,7 +1033,7 @@ export async function loadAcceptedExams(collegeId: number, opts: { f?: Fetch; no
     try {
       // Keep the last 30 colleges opened.
       const all = readAcceptedCache();
-      all[String(collegeId)] = { at: now.toISOString(), list };
+      all[key] = { at: now.toISOString(), list };
       const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
       for (const k of keys.slice(30)) delete all[k];
       localStorage.setItem(ACCEPTED_KEY, JSON.stringify(all));
@@ -1052,14 +1057,15 @@ function readRoutesCache(): RoutesCache {
 
 /** The college's admission routes through a read-only function that returns route steps and rules, no links. */
 export async function fetchAdmissionRoutes(collegeId: number, f: Fetch = fetch, signal?: AbortSignal): Promise<AdmissionRoute[]> {
-  const r = await getJson<unknown>(f, `rpc/college_admission_routes?cid=${collegeId}`, signal);
+  const r = await getJson<unknown>(f, `rpc/college_admission_routes?cid=${collegeId}${secQuery(collegeId)}`, signal);
   return parseRoutes(r);
 }
 
 /** The routes: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
 export async function loadAdmissionRoutes(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<AdmissionRoute[]> {
   const now = opts.now ?? new Date();
-  const cached = readRoutesCache()[String(collegeId)];
+  const key = secKey(collegeId);
+  const cached = readRoutesCache()[key];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
@@ -1068,7 +1074,7 @@ export async function loadAdmissionRoutes(collegeId: number, opts: { f?: Fetch; 
     try {
       // Keep the last 20 colleges opened (routes carry their steps, so they are bigger than the exam list).
       const all = readRoutesCache();
-      all[String(collegeId)] = { at: now.toISOString(), list };
+      all[key] = { at: now.toISOString(), list };
       const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
       for (const k of keys.slice(20)) delete all[k];
       localStorage.setItem(ROUTES_KEY, JSON.stringify(all));
@@ -1095,12 +1101,13 @@ export async function loadApplyWindows(collegeId: number, opts: { f?: Fetch; now
   const now = opts.now ?? new Date();
   let all: Record<string, { at: string; list: ApplyWindow[] }> = {};
   try { all = JSON.parse(localStorage.getItem(APPLY_KEY) ?? '{}'); } catch { /* none saved */ }
-  const cached = all[String(collegeId)];
+  const key = secKey(collegeId);
+  const cached = all[key];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
   try {
-    const list = parseApplyWindows(await getJson<unknown>(opts.f ?? fetch, `rpc/college_application_dates?cid=${collegeId}`));
+    const list = parseApplyWindows(await getJson<unknown>(opts.f ?? fetch, `rpc/college_application_dates?cid=${collegeId}${secQuery(collegeId)}`));
     try {
-      all[String(collegeId)] = { at: now.toISOString(), list };
+      all[key] = { at: now.toISOString(), list };
       const keys = Object.keys(all).sort((a, b) => all[b].at.localeCompare(all[a].at));
       for (const k of keys.slice(40)) delete all[k];
       localStorage.setItem(APPLY_KEY, JSON.stringify(all));

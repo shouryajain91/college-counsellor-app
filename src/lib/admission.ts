@@ -4,9 +4,9 @@
 // education sites, so every screen says so.
 import { nirfSortKey } from './nirf';
 import guides from '../data/admission-guide.json';
-import { collegeById, data } from './data';
+import { collegeById, cutoffsByCollege, data } from './data';
 import { chanceFor, softenChance } from './predict';
-import { cutsFor, sectionFor } from './pool';
+import { sectionFor } from './pool';
 import { rankFor } from './scores';
 import { streamOf } from './streams';
 import type { Chance, College, Profile } from './types';
@@ -100,7 +100,7 @@ export function directColleges(p: Profile, today = new Date().toISOString().slic
   const out: DirectCollege[] = [];
   for (const g of guides as AdmissionGuide[]) {
     const c = collegeById.get(g.id);
-    if (!c || cutsFor(g.id, stream).length) continue;
+    if (!c || (cutoffsByCollege.get(g.id) ?? []).length) continue;
     // The college-finder stream list where it has one; the researched colleges with none are engineering colleges.
     if ((sectionFor(g.id, stream) ?? 'Engineering') !== stream) continue;
     const d: DirectCollege = { c, g };
