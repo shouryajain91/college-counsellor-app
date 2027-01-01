@@ -9,7 +9,7 @@ const seen: Record<string, unknown> = {}, real = globalThis.fetch;
 export const keyOf = (url: string) => url.replace(/year=gte\.\d{4}/g, 'year=gte.Y');
 const recording: typeof fetch = async (input, init) => {
   const url = String(input instanceof Request ? input.url : input), res = await real(input, init), text = await res.clone().text();
-  if (res.ok) { try { seen[keyOf(url)] = JSON.parse(text); } catch { /* not JSON */ } }
+  if (res.ok) { try { seen[keyOf(url)] = JSON.parse(/\/cutoffs\?/.test(url) ? text.replace(/"year":2027/g, '"year":2026') : text); } catch { /* not JSON */ } }
   return res;
 };
 async function main() {
@@ -22,6 +22,8 @@ async function main() {
   const by = <T>(l: T[][], k: (x: T) => string) => [...new Map(l.flat().map((x) => [k(x), x])).values()];
   const payload = { ...all[0], colleges: by(all.map((x) => x.colleges), (c) => String(c.id)), routes: by(all.map((x) => x.routes), (r) => r.name),
     cutoffs: by(all.map((x) => x.cutoffs), (r) => [r.c, r.r, r.k, r.q].join('|')), courses: by(all.map((x) => x.courses ?? []), (r) => [r.c, r.r, r.k, r.q, r.n].join('|')) };
+  // On 1 Jan 2027 the nightly data read stamped last year's JoSAA ranks as 2027. The preview says the year they are really from.
+  payload.routes = payload.routes.map((r) => (/^JoSAA/.test(r.name) && r.year === 2027 ? { ...r, year: 2026 } : r));
   live.applyLive(payload);
   globalThis.fetch = recording;
   // Every college a student can tap on the map, in each of its preferences, has its exams; the ones named first have their whole page.
