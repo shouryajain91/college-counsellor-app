@@ -42,6 +42,7 @@ jobs:
             shot $m-3-medical & shot $m-3-sciences & shot $m-4-engineering & shot $m-4-design & wait
             shot $m-5-commerce & shot $m-5-sciences & wait
           done
+          timeout 240 node scripts/preview-onepage/walk.mjs /tmp/save/page.html 2>&1 | tee /tmp/save/walk.txt || true
           cd /tmp/save && python3 - <<'P'
           import glob,re,html
           for f in glob.glob('o*-*.html')+glob.glob('now-*.html'):
