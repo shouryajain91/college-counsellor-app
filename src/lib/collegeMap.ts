@@ -47,7 +47,7 @@ export function mapPool(p: Profile, more: Record<number, string[]> = {}): MapPoo
     if (notForThem(c, p)) continue;
     const exams = doorsOf(c.id, stream, more[c.id]).filter((e) => canTake(e, p, homes) && (!ARCH.has(e) || e in p.scores)), open = now.has(c.id) && (exams.some((e) => e in p.scores) || !Object.keys(p.scores).length);
     if (!exams.length) continue;
-    const spot = { c, exams, open, chance: scored && open ? predictCollege(p, c.id)?.chance ?? null : null };
+    const spot = { c, exams, open, chance: scored && exams.some((e) => e in p.scores) ? predictCollege(p, c.id)?.chance ?? null : null };
     if (open || rank(c.id) <= 120 || abroadRoute(c.id)) spots.set(c.id, spot); else unranked.push(spot);
   }
   // Few colleges are ranked in some streams (design): a map this empty takes in what other exams open.
@@ -68,7 +68,8 @@ export function mapPool(p: Profile, more: Record<number, string[]> = {}): MapPoo
   // The one before it comes along (JEE Main before JEE Advanced).
   for (const e of [...exams]) if (AFTER[e] && !exams.includes(AFTER[e])) { exams.splice(exams.indexOf(e), 0, AFTER[e]); if (exams.length > 6) exams.pop(); }
   const open = [...spots.values()].filter((s) => s.open).length;
-  return { spots, order, exams, open, more: spots.size - open };
+  // Only a college whose exams they haven't picked is one exam away; the rest their own number doesn't reach.
+  return { spots, order, exams, open, more: [...spots.values()].filter((s) => !s.open && !s.exams.some((e) => e in p.scores)).length };
 }
 
 // ---- what makes them light up ----------------------------------------------------------------------------------------

@@ -116,7 +116,7 @@ export function CollegeMap({ onList }: { onList: () => void }) {
       </div>
       {tc ? collegeCard(tc.c, doorsOf(tc.c.id, stream, more[tc.c.id]), own[tc.c.id] ?? 0, tc.chance) : te ? examCard(te) : (
         <div className="cm-foot">
-          <div className="cm-key"><span><i className="k-open" />Open to you</span><span><i className="k-far" />Needs one more exam</span><span><i className="k-exam" />Exam</span></div>
+          <div className="cm-key"><span><i className="k-open" />Open to you</span><span><i className="k-far" />Not in reach yet</span><span><i className="k-exam" />Exam</span></div>
           <div className="cm-acts"><button className="btn btn-soft btn-sm" onClick={() => { const n = page + 1; setPage(n); setSeats(seat(pool, firstNames(p, pool, on, n, s.shortlist.filter((id) => Object.values(seats).includes(id))))); }}><RefreshCw size={15} /> Show other colleges</button>
             <button className="btn btn-soft btn-sm" onClick={onList}><List size={16} /> See as a list</button></div>
         </div>

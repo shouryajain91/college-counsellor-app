@@ -199,7 +199,7 @@ function MapHero({ p, schemes }: { p: Profile; schemes: number }) {
         <MapArt p={p} />
         <span className="mh-text">
           <small>Your map</small>
-          <strong>{n(pool.open)} colleges are open to you</strong>
+          <strong>{n(pool.open)} {pool.open === 1 ? 'college is' : 'colleges are'} open to you</strong>
           <span>{pool.more ? `One more exam can open ${n(pool.more)} more.` : 'Tap to see the way to each.'}</span>
           <em>Explore the map <ArrowRight size={16} /></em>
         </span>
