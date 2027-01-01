@@ -45,6 +45,8 @@ export function parseTrust(raw: unknown): Trust {
 }
 
 const seen = new Map<number, Trust>();
+/** Reads every college afresh next time. */
+export const forgetTrust = () => seen.clear();
 export async function loadTrust(id: number, read: (id: number) => Promise<unknown> = readTrust): Promise<Trust> {
   const had = seen.get(id);
   if (had) return had;
@@ -63,7 +65,10 @@ const PG = /^\s*(?:M\.?\s?(?:Tech|Sc|A|Com|Des|Arch|Pharm|Plan|S|D|Ch|Phil)\b|MB
 /** Fees filed under the student's own stream. Another stream's fee is never shown as theirs. */
 export function feesFor(t: Trust, stream: Stream): FeeRow[] {
   const re = TYPE[stream];
-  const all = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : t.fees;
+  // Filed under the stream first. Course names decide only for fees filed under no other stream: on a page that covers several
+  // sections, "B.Tech Computer Science" is not a science fee and "BBA LLB" is not a commerce one.
+  const typed = re ? t.fees.filter((f) => re.test(f.type)) : t.fees;
+  const all = typed.length || !re ? typed : t.fees.filter((f) => re.test(f.courses) && !(stream !== 'Engineering' && /B\.?\s?Tech|\bB\.?E\b/i.test(f.courses)) && !(stream === 'Commerce' && /LL\.?\s?B/i.test(f.courses)));
   // bachelor's courses, when there are any: a master's or diploma fee must not stand for what a class 12 student pays
   const ug = all.filter((f) => !PG.test(f.courses)), some = ug.length ? ug : all;
   // at a medical college the fee that is asked about is MBBS, not nursing or lab courses beside it

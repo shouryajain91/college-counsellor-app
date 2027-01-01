@@ -5,7 +5,8 @@ import { cutoffsByCollege, data, EXAM_INPUTS } from './data';
 import { fmtNum } from './format';
 import { hasNumber } from './scores';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
-import type { College, Profile } from './types';
+import type { College, Cutoff, Profile } from './types';
+import { hasSection } from './sections';
 
 export const NOUN: Record<string, string> = { Engineering: 'engineering', Medical: 'medical', Design: 'design', Law: 'law', Sciences: 'science', Commerce: 'commerce' };
 
@@ -14,10 +15,19 @@ const listed = listedRaw as Record<string, string>;
 
 /** Other streams a college teaches too: set when its pages in two streams were joined into one (src/data/college-also.json). */
 const also = alsoRaw as Record<string, string[]>;
-const isListed = (id: number, stream: string) => listed[id] === stream || (also[id] ?? []).includes(stream);
+const isListed = (id: number, stream: string) => listed[id] === stream || hasSection(id, stream) || (also[id] ?? []).includes(stream);
 
 /** The stream college-finder puts a college in, if any. */
 export const listedStream = (id: number): string | undefined => listed[id];
+/** The section a student sees a college in: their own when it teaches it, else the one it is listed in. */
+export const sectionFor = (id: number, stream: string): string | undefined => (hasSection(id, stream) ? stream : listed[id]);
+
+/** A college's cutoffs for the student: on one page for several sections, only their own section's count, so a B.Com student
+ *  is told there is no cutoff rather than shown that B.Tech has one. */
+export function cutsFor(id: number, stream: Stream): Cutoff[] {
+  const all = cutoffsByCollege.get(id) ?? [];
+  return hasSection(id, stream) ? all.filter((k) => routeInStream(k.r, stream)) : all;
+}
 
 /** True when the college has a cutoff (published or estimated) on one of this stream's routes. */
 export const hasStreamCutoff = (c: College, stream: string) => (cutoffsByCollege.get(c.id) ?? []).some((k) => routeInStream(k.r, stream as never));

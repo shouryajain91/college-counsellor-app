@@ -11,6 +11,7 @@ import { headlinePattern, routeInStream, setListedStreams, streamOf } from './st
 import type { About, Awards, CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
+import { applySections, setSections, type SectionRow } from './sections';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
@@ -36,6 +37,8 @@ export interface LivePayload {
   events?: CalEvent[];
   /** NIRF ranks per list (nirf_ranks). Optional: an older saved copy, or a server without the table, keeps the bundled ranks. */
   nirf?: NirfRow[];
+  /** Colleges that teach in more than one section: each section's own fee and salary (lib/sections.ts). */
+  sections?: SectionRow[];
 }
 interface Cached { at: string; payload: LivePayload }
 
@@ -566,6 +569,7 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
   await addQuality(f, colleges, signal);
   const known = new Set(colleges.map((c) => c.id));
   const nirf = await fetchNirf(f, signal);
+  const sections = await fetchSections(f, signal);
   return {
     routesKey: routesKeyFor(profile),
     colleges,
@@ -577,8 +581,31 @@ export async function fetchLive(profile: Profile | null, f: Fetch = fetch, signa
     scholarships,
     events,
     ...(nirf ? { nirf } : {}),
+    ...(sections.length ? { sections } : {}),
   };
 }
+
+/** Each section's own fee, salary and stand-out lines at the colleges with more than one section. Optional: without the
+ *  table every college has the one set of figures it had before. */
+export async function fetchSections(f: Fetch, signal?: AbortSignal): Promise<SectionRow[]> {
+  type Row = CollegeRow & FeeRow & { section: string; usp: unknown };
+  try {
+    const rows = await getAll<Row>(f, `college_sections?select=id,section,median_salary_lpa,placement_pct,fee_4yr_lakh,${FEE_SELECT.replace('id,', '')},usp&order=id,section`, signal);
+    return rows.filter((r) => r && typeof r.id === 'number' && typeof r.section === 'string').map((r) => {
+      const c = toCollege({ ...r, name: '', city: null, state: null, tier: null, nirf: null, nirf_rank: null });
+      applyFees([c], [r]);
+      return sectionRow(c, r.section, Array.isArray(r.usp) ? r.usp.map(String) : undefined);
+    });
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    return [];
+  }
+}
+/** A page's own figures as one section's. */
+export const sectionRow = (c: College, section: string, usp?: string[]): SectionRow => ({
+  id: c.id, section, fee4yLakh: c.fee4yLakh, feeConf: c.feeConf, feeYears: c.feeYears, feeSrc: c.feeSrc, feeNote: c.feeNote, tuitionYear: c.tuitionYear,
+  salaryLpa: c.salaryLpa, placementPct: c.placementPct, ...(usp?.length ? { usp } : {}),
+});
 
 /** Routes with seats kept for girls that a girl can use besides the open ones. */
 const GIRLS_ROUTES = ['JoSAA (NIT/IIIT/GFTI)', 'JAC Delhi', 'HBTU', 'MMMUT', 'UPTAC', 'MP DTE'];
@@ -653,6 +680,8 @@ export function applyLive(p: LivePayload) {
   data.exams = dated.exams;
   data.events = dated.events;
   setLiveNirf(p.nirf);
+  setSections(p.sections);
+  applySections();
   reindex();
 }
 
@@ -660,6 +689,8 @@ export function applyLive(p: LivePayload) {
 export function applyBundled() {
   Object.assign(data, bundled);
   resetNirf();
+  setSections(null);
+  applySections();
   reindex();
 }
 
@@ -828,6 +859,7 @@ export async function ensureColleges(ids: number[], f: Fetch = fetch): Promise<v
     await addFees(f, got);
     await addOwn(f, got);
     await addQuality(f, got);
+    applySections(got);
     for (const c of got) { fetchedForChat.set(c.id, c); data.colleges.push(c); collegeById.set(c.id, c); }
   } catch { /* offline: the chat shows the name without the page */ }
 }

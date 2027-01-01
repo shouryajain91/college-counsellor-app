@@ -5,6 +5,7 @@ import { nirfOf } from './nirf';
 import raw from '../data/college-info.json';
 import { hostOf, isUrl } from './sources';
 import type { Stream } from './streams';
+import { sectionUsp } from './sections';
 
 export interface Part {
   progs?: string[]; intake?: number; yrs?: number; rating?: string; feeyr?: string; feeinc?: string; plc?: string; med?: number;
@@ -105,7 +106,7 @@ export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
     feeCovers: part.feeinc ?? e.feeinc ?? null,
     placements: part.plc ?? null,
     higherStudies: part.hs != null ? String(part.hs) : null,
-    standsOut: e.usp ?? [],
+    standsOut: sectionUsp(id, stream) ?? e.usp ?? [],
     fee,
     feeYears: num(part.feeyrs) ?? num(part.yrs),
     tuition: num(part.tui),

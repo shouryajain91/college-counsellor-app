@@ -4,6 +4,7 @@ import { data } from './data';
 import { CHANCE_ORDER, homeStates, predictAll, type Prediction } from './predict';
 import { describeTier, evalScholarship } from './scholarships';
 import { streamInfo, streamOf, wantsHeadline } from './streams';
+import { listedStream, sectionFor } from './pool';
 import type { Chance, College, Profile } from './types';
 import { admissionGuide, minClass12, type AdmissionGuide, type GuideNumber } from './admission';
 import { chanceFor, softenChance } from './predict';
@@ -168,7 +169,8 @@ export function roughFit(g: AdmissionGuide, p: Profile): { chance: Chance; ref: 
  *  what the app can still say: how it picks, the student's score against any reported closing rank, its tests and
  *  class 12 rule, and the reasons that don't depend on getting in. */
 export function fitsWithoutCutoff(profile: Profile, c: College, appExams: string[]): { lead: string; reasons: Reason[] } {
-  const g = admissionGuide(c.id);
+  // The guide was written for the section the college is listed in, not for its others.
+  const g = sectionFor(c.id, streamOf(profile)) === listedStream(c.id) ? admissionGuide(c.id) : null;
   const out: Reason[] = [];
   let lead: string;
   if (g) {

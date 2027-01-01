@@ -6,7 +6,7 @@ import { nirfSortKey } from './nirf';
 import guides from '../data/admission-guide.json';
 import { collegeById, cutoffsByCollege, data } from './data';
 import { chanceFor, softenChance } from './predict';
-import { listedStream } from './pool';
+import { sectionFor } from './pool';
 import { rankFor } from './scores';
 import { streamOf } from './streams';
 import type { Chance, College, Profile } from './types';
@@ -102,7 +102,7 @@ export function directColleges(p: Profile, today = new Date().toISOString().slic
     const c = collegeById.get(g.id);
     if (!c || (cutoffsByCollege.get(g.id) ?? []).length) continue;
     // The college-finder stream list where it has one; the researched colleges with none are engineering colleges.
-    if ((listedStream(g.id) ?? 'Engineering') !== stream) continue;
+    if ((sectionFor(g.id, stream) ?? 'Engineering') !== stream) continue;
     const d: DirectCollege = { c, g };
     if (rank) { const r = roughChance(g, rank); if (r) { d.chance = r.chance; d.ref = r.ref; } }
     const min = minClass12(g);
