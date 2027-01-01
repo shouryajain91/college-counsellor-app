@@ -4,7 +4,7 @@ import json, sys, re, html, time, urllib.request, urllib.error, urllib.parse
 shard, n = int(sys.argv[1]), int(sys.argv[2])
 urls = json.load(open('urls.json'))[shard::n]
 UA = 'Mozilla/5.0 (compatible; CollegeSiteCheck/1.0)'
-BAD = re.compile(r'\b(slot\w*|casino\w*|gacor|judi|togel|betting|sbobet|poker|jackpot\w*|porn\w*|xxx|viagra|escorts?|satta|situs|1win|cialis|sildenafil|tadalafil|levitra|kamagra|zenegra|vardenafil|tramadol|xanax|ivermectin|online pharmacy|buy \w+ online|payday loans?|pin-?up|mostbet|jojobet|\w*bahis\w*|\w*bet giri[sş]\w*|hacklink|toto|rummy|aviator)\b', re.I)
+BAD = re.compile(r'\b(slot\w*|casino\w*|gacor|judi|togel|betting|sbobet|poker|jackpot\w*|porn\w*|xxx|viagra|escorts?|satta|situs|1win|cialis|sildenafil|tadalafil|levitra|kamagra|zenegra|vardenafil|tramadol|xanax|ivermectin|online pharmacy|buy \w+ online|payday loans?|pin-?up|mostbet|jojobet|\w*bahis\w*|\w*bet giri[sş]\w*|hacklink|toto|rummy|aviator|replicas?|\w*replica\w*|rolex\w*|fake (?:watch|bag|rolex|designer)\w*|superclone\w*|knockoff\w*|breitling|hublot|patek|louis vuitton|birkin|air jordan\w*|yeezy\w*|cheap (?:jerseys?|nfl)\w*|jerseys? (?:wholesale|from china)|\w*pharmacy\w*|\w*modafinil\w*|adderall|ambien|valium|diazepam|alprazolam|oxycodone|hydrocodone|phentermine|ozempic|semaglutide|steroids? (?:online|for sale)|anabolic\w*|prednisone|amoxicillin|azithromycin|doxycycline|clomid|lasix|propecia|accutane|essay writing service|write my essay|buy essays?|crypto casino|onlyfans|sex\s?(?:cam|dolls?|chat)|call girls?|dating sites?|vape shop|vapes?|replique|montres?|porno|\w*bet\d+\w*|\w+88|slotgacor)\b', re.I)
 clean = lambda x: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x))).strip()
 
 def read(f, cap=600000, secs=25):
@@ -33,9 +33,9 @@ def words(b, ct):
     body = clean(re.sub(r'<title.*?</title>', ' ', re.sub(r'<(script|style|noscript)\b.*?</\1>', ' ', s, flags=re.S | re.I), flags=re.S | re.I))
     plain = clean(re.sub(r'<(script|style)\b.*?</\1>', ' ', s, flags=re.S | re.I)) + ' ' + ' '.join(re.findall(r'href=["\']([^"\']+)', s, re.I))
     bad = [plain[max(0, m.start() - 30):m.end() + 30] for m in BAD.finditer(plain)]
-    links = [[h[:160], clean(a)[:80]] for h, a in re.findall(r'<a\b[^>]*?href=["\']\s*(https?://[^"\'\s]+)[^>]*>(.*?)</a>', s, re.S | re.I)]
-    seen = set(); links = [x for x in links if not (x[0] in seen or seen.add(x[0]))][:150]
-    return dict(links=links, title=clean(t.group(1))[:200] if t else '', meta=clean(meta)[:500], alt=clean(alt)[:400], text=body[:12000], end=body[-1500:] if len(body) > 12000 else '', n=len(body), nbad=len(bad), bad=bad[:6], go=go.group(1)[:300] if go else '')
+    links = [[h[:140], clean(a)[:60]] for h, a in re.findall(r'<a\b[^>]*?href=["\']\s*(https?://[^"\'\s]+)[^>]*>(.*?)</a>', s, re.S | re.I)]
+    seen = set(); hh = lambda h: re.sub(r'^https?://(www\.)?', '', h).split('/')[0].lower(); links = [x for x in links if not (hh(x[0]) in seen or seen.add(hh(x[0])))][:400]
+    return dict(links=links, title=clean(t.group(1))[:200] if t else '', meta=clean(meta)[:500], alt=clean(alt)[:400], text=body[:900], end=body[-300:] if len(body) > 900 else '', n=len(body), nbad=len(bad), bad=bad[:14], go=go.group(1)[:300] if go else '')
 
 def one(u):
     host = u.split('/')[0]; forms = [u] if host.count('.') > 3 else [u, 'www.' + u]; errs = []; out = dict(u=u)
@@ -66,7 +66,7 @@ if __name__ == '__main__':
         p = mp.Pool(48)
         jobs = [(u, p.apply_async(one, (u,))) for u in urls]
         for k, (u, j) in enumerate(jobs):
-            try: r = j.get(timeout=max(5, 600 - (time.time() - t)))
+            try: r = j.get(timeout=max(5, 680 - (time.time() - t)))
             except Exception as e: r = dict(u=u, err=['too slow ' + type(e).__name__])
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
             if k % 100 == 0: print(k, int(time.time() - t), flush=True)
