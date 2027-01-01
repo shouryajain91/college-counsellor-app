@@ -25,7 +25,8 @@ import { streamPool } from './pool';
 import { abroadRoute, ABROAD_GOALS } from './abroad';
 import { examHomeState } from './homeStates';
 import { nearbyStates } from './nearby';
-import { formOpen } from './worth';
+import { formOpen, stateOfExam } from './worth';
+import { BLACK } from './look';
 import { CHANCE_ORDER, hasAnyScore, homeStates, type Prediction } from './predict';
 import { shortName } from './names';
 import { readMessage } from './said';
@@ -120,6 +121,7 @@ function traitsOf(c: College, m: Marks): Record<string, string | null> {
     // Or one nobody has ranked, with pay in the best quarter and a degree route abroad (Plaksha's five-year master's).
     study: nirfSortKey(c.id, m.stream) <= 60 || (abroadRoute(c.id)?.k === 'degree' && nirfSortKey(c.id, m.stream) >= 999 && c.salaryLpa != null && c.salaryLpa >= m.pay) ? 'study:high' : null,
     abroad: abroadRoute(c.id) ? 'abroad:yes' : null,
+    ...(BLACK ? { region: examsForCollege(c.id).some((e) => stateOfExam(e)) ? 'region:state' : null } : {}),
   };
 }
 /** The fee the cheapest third stay under, and the pay the best quarter reach, in this stream. */
@@ -217,6 +219,7 @@ function titleOf(k: string, p: Profile, m: Marks): string {
   if (k === 'fee:low') return m.fee ? `Lower fees (up to about ₹${fmtNum(Math.round(m.fee))} lakh)` : 'Lower fees';
   if (k === 'study:high') return 'Strong for higher studies';
   if (k === 'abroad:yes') return 'A route abroad';
+  if (k === 'region:state') return "Seats through a state's own exam";
   return 'Strong placements';
 }
 /** The same in the middle of a line. */
@@ -225,7 +228,7 @@ export const shortTitle = (k: string, p: Profile): string => {
   if (k.startsWith('state:')) return v;
   if (k.startsWith('kind:')) return KIND_NAME[v] ?? v;
   if (k.startsWith('branch:')) return branchName(streamOf(p), v);
-  return { 'run:govt': 'government colleges', 'run:private': 'private colleges', 'fee:low': 'lower fees', 'jobs:high': 'strong placements', 'study:high': 'colleges strong for higher studies', 'abroad:yes': 'colleges with a route abroad' }[k] ?? v;
+  return { 'run:govt': 'government colleges', 'run:private': 'private colleges', 'fee:low': 'lower fees', 'jobs:high': 'strong placements', 'study:high': 'colleges strong for higher studies', 'abroad:yes': 'colleges with a route abroad', 'region:state': "a state's own exam" }[k] ?? v;
 };
 
 export const joinWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);

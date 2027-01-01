@@ -37,6 +37,9 @@ import { progressChecks } from '../lib/progress';
 import { hello } from '../lib/start';
 import { askHere } from '../lib/askHere';
 import { edgeGroups } from '../lib/edge';
+import { BLACK } from '../lib/look';
+import { MapArt, useMapPool } from '../components/CollegeMap';
+import type { Profile } from '../lib/types';
 
 export function Home() {
   const nav = useNav();
@@ -46,7 +49,7 @@ export function Home() {
   const p = s.profile!;
   const following = s.follows.exams.length + s.follows.colleges.length + (s.follows.scholarships?.length ?? 0);
   const firstExam = streamInfo(streamOf(p)).main[0];
-  const upcoming = (following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, 1);
+  const upcoming = (BLACK ? nextDates(p, followedTimeline(s)) : following ? followedTimeline(s) : examTimeline(firstExam).filter((i) => i.date >= todayISO())).slice(0, BLACK ? 3 : 1);
   const unread = s.inbox.filter((i) => !i.read).length;
   const lean = useAffinity();
   const top = lean.matches;
@@ -94,11 +97,12 @@ export function Home() {
       <div className="page calm">
         {planStatus(s).tier !== 'open' && <PlanBanner />}
 
+        {BLACK && <MapHero p={p} strong={top.filter((x) => x.chance === 'Safe').length} good={top.filter((x) => x.chance === 'Good').length} schemes={schemes} />}
         <ProgressCheck />
         {/* Advice first, then the money, then one thing to answer: a form or result question goes before the counsellor's. */}
         {!off && <Guide on={{ home: true }} quiet={quiet || !!later} onScore={() => setScoreOpen(true)} />}
         {!quiet && (off || later) && <SharpenCard place="home" />}
-        <TellMore />
+        {!BLACK && <TellMore />}
 
         {off && (top.length > 0 ? (
           <div className="hero-stat" role="button" tabIndex={0} onClick={() => nav.tab({ name: 'colleges', mode: 'foryou' })}>
@@ -144,13 +148,13 @@ export function Home() {
               {top.slice(0, predictorOn ? 6 : 2).map((m) => <RowSlide key={m.college.id}><MatchCard compact pred={m} other={otherBranchOnly(p, m)} /></RowSlide>)}
               {!predictorOn && <RowSlide><button className="card card-btn more-slide" onClick={() => nav.push({ name: 'paywall', reason: 'predictor' })}><Crown size={22} /><strong>{top.length - 2} more matches</strong><small>Unlock with Premium</small></button></RowSlide>}
             </CardRow>
-            {top.slice(0, predictorOn ? 6 : 2).some((m) => otherBranchOnly(p, m)) && <p className="muted small legend-other"><span className="dot-other" /> Purple cards: your branch is out of reach there, but another branch is within reach.</p>}
+            {top.slice(0, predictorOn ? 6 : 2).some((m) => otherBranchOnly(p, m)) && <p className="muted small legend-other"><span className="dot-other" /> {BLACK ? 'Blue' : 'Purple'} cards: your branch is out of reach there, but another branch is within reach.</p>}
           </Section>
         )}
 
         {off && <DomicileEntry />}
 
-        <Section title={following ? 'Your next date' : `Coming up for ${firstExam}`} action={<button className="link" onClick={() => nav.push({ name: 'alerts' })}>All dates</button>}>
+        <Section title={BLACK ? 'Your next dates' : following ? 'Your next date' : `Coming up for ${firstExam}`} action={<button className="link" onClick={() => nav.push({ name: 'alerts' })}>All dates</button>}>
           <div className="card dates">
             {upcoming.length === 0 && <p className="muted small">Nothing coming up yet.</p>}
             {upcoming.map((i) => (
@@ -162,6 +166,7 @@ export function Home() {
             {!following && <button className="link small" onClick={() => nav.push({ name: 'exam', exam: firstExam })}><CalendarDays size={14} /> Get reminders for {firstExam}</button>}
           </div>
         </Section>
+        {BLACK && <TellMore />}
         <Section title="What do you want to do?">
           <div className="tasks">
             {homeTasks(p.classLevel, prepOn).map((t) => {
@@ -176,6 +181,34 @@ export function Home() {
       </div>
       <ScoreSheet open={scoreOpen} only={awaitingScore(p)} onClose={() => setScoreOpen(false)} />
     </>
+  );
+}
+
+/** The next dates of every exam on their plan, with what they follow. */
+function nextDates(p: Profile, followed: ReturnType<typeof followedTimeline>) {
+  const mine = Object.keys(p.scores), from = todayISO(), all = [...followed, ...(mine.length ? mine : [streamInfo(streamOf(p)).main[0]]).flatMap((e) => examTimeline(e))].filter((i) => i.date >= from);
+  return all.filter((x, i) => all.findIndex((y) => y.key === x.key) === i).sort((a, b) => a.date.localeCompare(b.date));
+}
+/** Home opens on their map: how much is open to them, and the three numbers they come back for. */
+function MapHero({ p, strong, good, schemes }: { p: Profile; strong: number; good: number; schemes: number }) {
+  const nav = useNav(), pool = useMapPool(p), mine = Object.keys(p.scores), n = (x: number) => x.toLocaleString('en-IN');
+  const day = mine.map((e) => ({ e, d: examTimeline(e).find((i) => i.kind === 'exam' && i.date >= todayISO()) })).filter((x) => x.d).sort((a, b) => a.d!.date.localeCompare(b.d!.date))[0];
+  return (
+    <section className="mh" aria-label="Your map">
+      <button className="mh-top" onClick={() => nav.tab({ name: 'colleges', mode: 'map' })}>
+        <MapArt p={p} />
+        <span className="mh-text">
+          <small>Your map</small>
+          <strong>{n(pool.open)} colleges are open to you</strong>
+          <span>{strong + good ? `${n(strong)} are a strong chance and ${n(good)} a good one. ` : ''}{pool.more ? `One more exam can open ${n(pool.more)} more.` : 'Tap to see the way to each.'}</span>
+          <em>Explore the map <ArrowRight size={16} /></em>
+        </span>
+      </button>
+      <div className="mh-nums">
+        <button onClick={() => nav.tab({ name: 'scholarships' })}><strong>{n(schemes || data.scholarships.length)}</strong><small>{schemes ? 'scholarships you can go for' : 'scholarships to check'}</small></button>
+        {day ? <button onClick={() => nav.push({ name: 'exam', exam: day.e })}><strong>{relDays(day.d!.date)}</strong><small>{day.e} exam day{sureTag(day.d!.conf, ', ')}</small></button> : <button onClick={() => nav.tab({ name: 'exams' })}><strong>{pool.exams.length}</strong><small>exams lead to your map</small></button>}
+      </div>
+    </section>
   );
 }
 

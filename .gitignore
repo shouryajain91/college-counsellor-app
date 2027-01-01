@@ -17,3 +17,5 @@ scripts/preview-edge/recorded.json
 scripts/preview-edge/dist/
 scripts/preview-tell/recorded.json
 scripts/preview-tell/dist/
+scripts/preview-black/recorded.json
+scripts/preview-black/dist/

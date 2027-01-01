@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { AFTER, dotName, dust, examPlaces, firstNames, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
+import type { Profile } from '../lib/types';
+
+const base: Profile = { name: 'Isha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'other', scores: { 'JEE Main': { status: 'upcoming' } }, branches: [] };
+
+describe('the opportunity map', () => {
+  const pool = mapPool(base), names = firstNames(base, pool), seats = seat(pool, names);
+  it('names no college twice and gives each its own place', () => {
+    expect(new Set(names).size).toBe(names.length);
+    expect(Object.keys(seats).length).toBe(names.length);
+    expect(names.length).toBeLessThanOrEqual(SEATS.length);
+    expect(names.length).toBeGreaterThan(9);
+  });
+  it('puts every named college behind an exam that is on the map', () => {
+    for (const id of names) expect(pool.spots.get(id)!.exams.some((e) => pool.exams.includes(e))).toBe(true);
+    expect(examPlaces(pool.exams).size).toBe(pool.exams.length);
+  });
+  it('keeps JEE Main before JEE Advanced, and says both', () => {
+    if (pool.exams.includes('JEE Advanced')) expect(pool.exams).toContain(AFTER['JEE Advanced']);
+    expect(routeLine(['JEE Advanced'], base)).toBe('Through JEE Main, then JEE Advanced');
+  });
+  it('lights up colleges that have a preference, leaving lit ones where they were', () => {
+    const k = lenses(base, pool).find((l) => l.k === 'jobs:high' && l.n > 5) ?? lenses(base, pool)[0], lit = litBy(base, [k.k]), was = names.filter((id) => lit(pool.spots.get(id)!.c) === 1).length;
+    const next = relight(base, pool, seats, [k.k]), now = Object.values(next).filter((id) => lit(pool.spots.get(id)!.c) === 1).length;
+    expect(now).toBeGreaterThanOrEqual(was);
+    for (const [at, id] of Object.entries(seats)) if (lit(pool.spots.get(id)!.c) === 1) expect(next[+at]).toBe(id);
+    expect(new Set(Object.values(next)).size).toBe(Object.values(next).length);
+  });
+  it('keeps every name short enough for its dot, and every light a real college', () => {
+    for (const s of pool.spots.values()) expect(dotName(s.c).length).toBeLessThanOrEqual(18);
+    for (const d of dust(pool, names)) expect(pool.spots.has(d.id)).toBe(true);
+  });
+  it('works before any exam is picked and in other streams', () => {
+    for (const p of [{ ...base, scores: {} }, { ...base, stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' } } }, { ...base, stream: 'Law', scores: { CLAT: { status: 'upcoming' } } }] as Profile[]) {
+      const x = mapPool(p); expect(firstNames(p, x).length).toBeGreaterThan(3); expect(x.exams.length).toBeGreaterThan(0);
+    }
+  });
+});

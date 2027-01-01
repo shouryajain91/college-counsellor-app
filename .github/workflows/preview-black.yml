@@ -1,0 +1,47 @@
+name: Black and gold preview (black-gold branch only)
+
+# Builds a try-it page of the app in the black and gold look with made-up students, and saves it on a preview branch.
+# android-apk.yml builds only main, so students never get this.
+on:
+  push:
+    branches: [black-gold]
+  workflow_dispatch:
+
+concurrency:
+  group: preview-black-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Bundle the full data
+        run: |
+          npm run data
+          npx vite-node scripts/pull-full.ts && npm run data
+      - name: Build the page
+        run: |
+          mkdir -p /tmp/out
+          npx vite-node scripts/preview-black/record.ts > scripts/preview-black/recorded.json
+          ls -la scripts/preview-black/recorded.json
+          npx vite build --config scripts/preview-black/vite.config.ts
+          node scripts/preview-black/inline.mjs > /tmp/out/page.html
+          ls -la /tmp/out
+          ! grep -ohiE "shourya[a-z0-9]*" /tmp/out/page.html | grep -viE "^shouryajain91$"
+      - name: Save the page
+        run: |
+          rm -rf /tmp/save && git init -q /tmp/save && cp /tmp/out/* /tmp/save/ && cd /tmp/save
+          git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Black and gold preview from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "HEAD:refs/heads/preview-black"

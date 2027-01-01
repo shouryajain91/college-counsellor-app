@@ -1,4 +1,5 @@
 // The prompt and the note about options in branches the student didn't pick, shared by the choice list and the colleges list.
+import { BLACK } from '../lib/look';
 import type { Profile } from '../lib/types';
 
 export function OtherBranchNote({ count, branch, setting, busy, what, onSet }: {
@@ -18,7 +19,7 @@ export function OtherBranchNote({ count, branch, setting, busy, what, onSet }: {
   return (
     <div className="card other-prompt" role="alert">
       <strong>{n(count)} {count === 1 ? 'is' : 'are'} in other branches</strong>
-      <p>At {count === 1 ? 'this college' : 'these colleges'} your rank or score is unlikely to get {branch}, but it can get a seat in another branch. They're marked in purple.</p>
+      <p>At {count === 1 ? 'this college' : 'these colleges'} your rank or score is unlikely to get {branch}, but it can get a seat in another branch. They're marked in {BLACK ? 'blue' : 'purple'}.</p>
       <div className="row-btns">
         <button className="btn btn-soft" disabled={busy} onClick={() => onSet('keep')}>Keep them</button>
         <button className="btn btn-primary" disabled={busy} onClick={() => onSet('hide')}>Leave them out</button>

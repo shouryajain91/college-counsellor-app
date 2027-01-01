@@ -9,7 +9,7 @@ const KEY = 'college-counsellor:ui:v1';
 export interface ExploreFilters { q: string; kind: string; state: string; sort?: string; withinBudget?: boolean; exam: string; near?: boolean }
 export interface UiState {
   stack?: Entry[];
-  collegesTab?: 'foryou' | 'explore';
+  collegesTab?: 'map' | 'foryou' | 'explore';
   explore?: ExploreFilters;
   onboarding?: StartState;
   /** Bottom tabs that still have their one-line tip to show, each on the first visit to that tab. Set when onboarding

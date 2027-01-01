@@ -1,7 +1,9 @@
 import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Columns3, Crown, Pencil, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Columns3, Crown, Pencil, Search, SlidersHorizontal, Sparkles, Waypoints } from 'lucide-react';
+import { CollegeMap } from '../components/CollegeMap';
+import { BLACK } from '../lib/look';
 import { MatchCard } from '../components/MatchCard';
 import { CardRow, RowSlide } from '../components/CardRow';
 import { SharpenCard } from '../components/SharpenCard';
@@ -41,7 +43,7 @@ import { runByGovt, runPrivately } from '../lib/owner';
 import { useKept, useTabJumps, useVisit } from '../lib/visit';
 export { NOUN, noMatchReason, streamPool };
 
-type CollegesProps = { mode?: 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string };
+type CollegesProps = { mode?: 'map' | 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string };
 
 export function Colleges(props: CollegesProps) {
   // "See all" on a group of matches opens that group as its own screen, so Back returns to the groups.
@@ -49,10 +51,11 @@ export function Colleges(props: CollegesProps) {
   return props.bucket ? <BucketPage chance={props.bucket} /> : <CollegeTabs {...props} />;
 }
 
+type Tab = 'map' | 'foryou' | 'explore';
 function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
   // Coming back from a college page (or reopening the app) keeps the tab the student was on.
-  const [tab, setTabState] = useKept<'foryou' | 'explore'>('tab', exam ? 'explore' : mode ?? getUi().collegesTab ?? 'foryou');
-  const setTab = (t: 'foryou' | 'explore') => { setTabState(t); setUi({ collegesTab: t }); };
+  const [tab, setTabState] = useKept<Tab>('tab', exam ? 'explore' : mode ?? getUi().collegesTab ?? (BLACK ? 'map' : 'foryou'));
+  const setTab = (t: Tab) => { setTabState(t); setUi({ collegesTab: t }); };
   // "Explore all" at the foot of For you opens the other tab at its top, and Back returns to that spot.
   const jumps = useTabJumps(tab, setTab, () => window.scrollTo(0, 0));
   const { back } = useVisit();
@@ -66,10 +69,11 @@ function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
       } />
       <div className="page">
         <div className="seg">
+          {BLACK && <button className={tab === 'map' ? 'on' : ''} onClick={() => jumps.pick('map')}><Waypoints size={15} /> Map</button>}
           <button className={tab === 'foryou' ? 'on' : ''} onClick={() => jumps.pick('foryou')}><Sparkles size={15} /> For you</button>
-          <button className={tab === 'explore' ? 'on' : ''} onClick={() => jumps.pick('explore')}><Search size={15} /> Explore all</button>
+          <button className={tab === 'explore' ? 'on' : ''} onClick={() => jumps.pick('explore')}><Search size={15} /> {BLACK ? 'Search' : 'Explore all'}</button>
         </div>
-        {tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => jumps.jump('explore')} /> : <Explore exam={exam} />}
+        {BLACK && tab === 'map' ? <CollegeMap onList={() => jumps.jump('foryou')} /> : tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => jumps.jump('explore')} /> : <Explore exam={exam} />}
       </div>
     </>
   );
@@ -295,7 +299,7 @@ function useMatches(p: Profile) {
   return { all, other, free };
 }
 
-const otherLegend = <p className="muted small legend-other"><span className="dot-other" /> Purple cards: your branch is out of reach there, but another branch is within reach.</p>;
+const otherLegend = <p className="muted small legend-other"><span className="dot-other" /> {BLACK ? 'Blue' : 'Purple'} cards: your branch is out of reach there, but another branch is within reach.</p>;
 
 /** One group of matches: a heading with what it means, a sideways row of short cards, and "See all" for the full list. */
 function Bucket({ chance, items, other, unlocked, free, above }: { chance: Chance; items: Prediction[]; other: Map<number, string | null>; unlocked: boolean; free: Set<number>; /** Already shown in "More you may like" just above: still counted, and under See all. */ above?: Set<number> }) {

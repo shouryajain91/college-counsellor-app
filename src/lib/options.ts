@@ -54,6 +54,8 @@ export function fitsTold(p: Profile, u: Understanding): (c: College) => boolean 
     if (cap != null && !(c.fee4yLakh != null && c.fee4yLakh <= cap + 0.5) && !(u.fees.open === 'best' && nirfSortKey(c.id, streamOf(p)) <= 50)) return false;
     if (likes.includes('fee:low') && t.fee !== 'fee:low') return false;
     if (likes.includes('jobs:high') && t.jobs !== 'jobs:high') return false;
+    if (likes.includes('abroad:yes') && !t.abroad) return false;
+    if (likes.includes('region:state') && !t.region) return false;
     if (kinds.length && !kinds.some((k) => t.run === k || t.kind === k)) return false;
     return !(jobs || study) || (jobs && t.jobs === 'jobs:high') || (study && !!t.study);
   };
