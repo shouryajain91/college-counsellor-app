@@ -42,16 +42,16 @@ export function mapPool(p: Profile, more: Record<number, string[]> = {}): MapPoo
   const stream = streamOf(p), homes = homeStates(p), now = new Set(openTo(p).map((c) => c.id)), spots = new Map<number, Spot>(), scored = hasAnyScore(p);
   // A dental college's rank is among dental colleges, so it stands behind the medical ones.
   const rank = (id: number) => nirfSortKey(id, stream) + (stream === 'Medical' && nirfOf(id, stream)?.list === 'Dental' ? 70 : 0);
-  const rest: Spot[] = [];
+  const unranked: Spot[] = [];
   for (const c of streamPool(stream)) {
     if (notForThem(c, p)) continue;
     const exams = doorsOf(c.id, stream, more[c.id]).filter((e) => canTake(e, p, homes) && (!ARCH.has(e) || e in p.scores)), open = now.has(c.id) && (exams.some((e) => e in p.scores) || !Object.keys(p.scores).length);
     if (!exams.length) continue;
     const spot = { c, exams, open, chance: scored && open ? predictCollege(p, c.id)?.chance ?? null : null };
-    if (open || rank(c.id) <= 120 || abroadRoute(c.id)) spots.set(c.id, spot); else rest.push(spot);
+    if (open || rank(c.id) <= 120 || abroadRoute(c.id)) spots.set(c.id, spot); else unranked.push(spot);
   }
   // Few colleges are ranked in some streams (design): a map this empty takes in what other exams open.
-  if (spots.size < 16) rest.sort((a, b) => Number(homes.includes(b.c.state)) - Number(homes.includes(a.c.state)) || Number(!stateOfExam(b.exams[0])) - Number(!stateOfExam(a.exams[0])) || rank(a.c.id) - rank(b.c.id) || a.c.id - b.c.id).slice(0, 60).forEach((x) => spots.set(x.c.id, x));
+  if (spots.size < 16) unranked.sort((a, b) => Number(homes.includes(b.c.state)) - Number(homes.includes(a.c.state)) || Number(!stateOfExam(b.exams[0])) - Number(!stateOfExam(a.exams[0])) || rank(a.c.id) - rank(b.c.id) || a.c.id - b.c.id).slice(0, 60).forEach((x) => spots.set(x.c.id, x));
   const worth = (s: Spot) => {
     const r = rank(s.c.id);
     return (r < 999 ? Math.max(0, 110 - r) : 0) + (s.open ? 18 : 0) + (homes.includes(s.c.state) ? 22 : 0) + ({ Good: 16, Reach: 12, Safe: 6, Unlikely: -40 } as const)[s.chance ?? 'Safe'] + (abroadRoute(s.c.id) ? 12 : 0) + Math.min(14, (s.c.salaryLpa ?? 0) / 2);
