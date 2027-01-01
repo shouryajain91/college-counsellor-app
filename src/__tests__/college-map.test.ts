@@ -32,7 +32,7 @@ describe('the opportunity map', () => {
     for (const d of dust(pool, names)) expect(pool.spots.has(d.id)).toBe(true);
   });
   it('works before any exam is picked and in other streams', () => {
-    for (const p of [{ ...base, scores: {} }, { ...base, stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' } } }, { ...base, stream: 'Law', scores: { CLAT: { status: 'upcoming' } } }] as Profile[]) {
+    for (const p of [{ ...base, scores: {} }, { ...base, stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' } } }, { ...base, stream: 'Law', scores: { CLAT: { status: 'upcoming' } } }, { ...base, stream: 'Design', scores: { 'NID DAT': { status: 'upcoming', rank: 480 } } }] as Profile[]) {
       const x = mapPool(p); expect(firstNames(p, x).length).toBeGreaterThan(3); expect(x.exams.length).toBeGreaterThan(0);
     }
   });
