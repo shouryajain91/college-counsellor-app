@@ -144,12 +144,12 @@ describe('the list of joined colleges', () => {
       expect(ids.has(Number(h)) && ids.size > 1).toBe(true);
       for (const id of ids) { expect(seen.has(id)).toBe(false); seen.add(id); expect(pageOf(id)).toBe(Number(h)); }
     }
-    expect(Object.keys(pages).length).toBe(735);
+    expect(Object.keys(pages).length).toBe(734);
     expect([homeId(3063), sectionsOf(6080), pagesOf(0), cutoffPages(5)]).toEqual([2261, ['Engineering', 'Law', 'Commerce'], [0], [5]]);
     at('Law'); expect([sectionPage(2261), pagesOf(2261)]).toEqual([3063, [3063, 2261, 6080]]);
   });
   // Shourya, 29 Dec 2026: "Do not merge", and the pairs to keep until an official document settles them.
   it('never joins the pairs that are to stay apart', () => {
-    for (const [a, b] of [[148, 215], [226, 9117], [417, 9251], [1065, 1183], [1615, 3307], [1774, 1906], [2464, 9201], [5078, 5305], [6146, 6776], [6177, 6821], [7721, 7722], [7730, 7731], [2848, 2849], [2849, 6197], [4154, 9095], [9067, 9097], [9071, 9072], [8722, 8724]]) expect(pageOf(a)).not.toBe(pageOf(b));
+    for (const [a, b] of [[148, 215], [226, 9117], [417, 9251], [1065, 1183], [1615, 3307], [1774, 1906], [2464, 9201], [5078, 5305], [6146, 6776], [6177, 6821], [7721, 7722], [7730, 7731], [2848, 2849], [2849, 6197], [4154, 9095], [9067, 9097], [9071, 9072], [8722, 8724], [6789, 2891]]) expect(pageOf(a)).not.toBe(pageOf(b));
   });
 });
