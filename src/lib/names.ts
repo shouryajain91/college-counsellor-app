@@ -79,6 +79,9 @@ const KNOWN: [RegExp, string, string[]][] = [
   [/^International Institute of Information Technology\s*\(I.IT\)/i, 'I²IT Pune', ['I2IT', 'ISquareIT']],
 ];
 
+/** Any of them, in one look: nearly every name matches none, and the app goes through thousands as it opens. */
+const ANY_KNOWN = new RegExp(KNOWN.map(([re]) => `(?:${re.source})`).join('|'), 'i');
+
 /**
  * Colleges with more than one campus, by the short name above: other campuses get their own short name, and a
  * college whose name and city match no campus is not this college (Shri Ram College of Commerce, Jabalpur is not SRCC).
@@ -187,7 +190,7 @@ function build(c: College): { short: string; aliases: string[]; fixed: boolean }
   const name = cleanName(fullName(c));
   let short = '';
   let known = false;
-  for (const [re, s, more] of KNOWN) {
+  for (const [re, s, more] of ANY_KNOWN.test(name) ? KNOWN : []) {
     if (!re.test(name)) continue;
     const campus = CAMPUSES[s];
     const where = `${name} ${c.city}`;
