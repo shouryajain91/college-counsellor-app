@@ -21,7 +21,10 @@ const recording: typeof fetch = async (input, init) => {
 
 async function main() {
   const live = await import('../../src/lib/live');
-  const { collegeById } = await import('../../src/lib/data');
+  const { collegeById, reindex } = await import('../../src/lib/data');
+  // Read as the separate pages they are on the server.
+  const { setGroups } = await import('../../src/lib/sections');
+  setGroups(null); reindex();
   let all: LivePayload | null = null;
   // The app reads only the routes of the student's own section, so read once for each section and put them together.
   for (const s of new Set(GROUPS.flatMap((g) => g.pages.map(([x]) => x)))) {
