@@ -116,7 +116,7 @@ export function CollegeMap({ onList }: { onList: () => void }) {
       </div>
       {tc ? collegeCard(tc.c, doorsOf(tc.c.id, stream, more[tc.c.id]), own[tc.c.id] ?? 0, tc.chance) : te ? examCard(te) : (
         <div className="cm-foot">
-          <div className="cm-key"><span><i className="k-open" />Open to you</span><span><i className="k-far" />Not in reach yet</span><span><i className="k-exam" />Exam</span></div>
+          <div className="cm-key"><span><i className="k-open" />Open to you</span><span><i className="k-far" />{names.some((x) => x.s.unknown) ? 'Not in reach, or no cutoff' : 'Not in reach yet'}</span><span><i className="k-exam" />Exam</span></div>
           <div className="cm-acts"><button className="btn btn-soft btn-sm" onClick={() => { const n = page + 1; setPage(n); setSeats(seat(pool, firstNames(p, pool, on, n, s.shortlist.filter((id) => Object.values(seats).includes(id))))); }}><RefreshCw size={15} /> Show other colleges</button>
             <button className="btn btn-soft btn-sm" onClick={onList}><List size={16} /> See as a list</button></div>
         </div>
@@ -132,6 +132,7 @@ export function CollegeMap({ onList }: { onList: () => void }) {
         <div className="cm-head"><div><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></div>{chance && <ChanceBadge chance={chance} />}<button className="icon-btn" aria-label="Close" onClick={() => setTap(null)}><X size={18} /></button></div>
         <p>{hook(c, p, on)}{away && !hook(c, p, on).includes(away.t) ? ` ${away.t}.` : ''}</p>
         <p className="cm-way">{routeLine(exams, p)}{own ? ', or its own test' : ''}</p>
+        {pool.spots.get(c.id)?.unknown && <p>It publishes no closing rank, so I can't tell you your chance yet.</p>}
         <div className="cm-acts">{!have && next ? <button className="btn btn-primary btn-sm" onClick={() => add(next)}><Plus size={16} /> Add {next}</button> : <button className="btn btn-primary btn-sm" onClick={() => nav.push({ name: 'college', id: c.id })}>Open <ArrowRight size={15} /></button>}
           <button className={`btn btn-soft btn-sm${saved ? ' kept' : ''}`} onClick={() => { if (saved) { nav.push({ name: 'shortlist' }); return; } shortlistQuiet(c.id); nav.toast(`${shortName(c)} is on your list now`); }}><Heart size={15} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save'}</button>
           {!have && next && <button className="link small" onClick={() => nav.push({ name: 'college', id: c.id })}>Open</button>}</div>

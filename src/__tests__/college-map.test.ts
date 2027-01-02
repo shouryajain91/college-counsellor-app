@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AFTER, dotName, dust, examPlaces, firstNames, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
+import { AFTER, doorsOf, dotName, dust, examPlaces, firstNames, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
 import type { Profile } from '../lib/types';
 
 const base: Profile = { name: 'Isha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'other', scores: { 'JEE Main': { status: 'upcoming' } }, branches: [] };
@@ -30,6 +30,21 @@ describe('the opportunity map', () => {
   it('keeps every name short enough for its dot, and every light a real college', () => {
     for (const s of pool.spots.values()) expect(dotName(s.c).length).toBeLessThanOrEqual(26);
     for (const d of dust(pool, names)) expect(pool.spots.has(d.id)).toBe(true);
+  });
+  it('knows the exams of colleges that publish no cutoff', () => {
+    expect(doorsOf(2272, 'Engineering')).toEqual(expect.arrayContaining(['JEE Main', 'SAT'])); // Plaksha
+    for (const id of [2277, 2270, 2284]) expect(doorsOf(id, 'Engineering')).toContain('JEE Main'); // Thapar, IIIT Hyderabad, Shiv Nadar
+    expect(doorsOf(2275, 'Engineering')).not.toContain('JEE Main'); // IIST goes by JEE Advanced, JEE Main is only the step before it
+  });
+  it('names strong private colleges that NIRF leaves out, first and when they are asked for', () => {
+    const stars = pool.order.filter((id) => pool.spots.get(id)!.star), could = stars.filter((id) => pool.spots.get(id)!.exams.some((e) => pool.exams.includes(e)));
+    expect(names.filter((id) => stars.includes(id)).length).toBeGreaterThanOrEqual(Math.min(2, could.length));
+    const lit = litBy(base, ['run:private']), ask = could.filter((id) => lit(pool.spots.get(id)!.c) === 1), next = Object.values(relight(base, pool, seats, ['run:private']));
+    expect(next.filter((id) => ask.includes(id)).length).toBeGreaterThanOrEqual(Math.min(2, ask.length));
+  });
+  it('shows other colleges, not the same ones again', () => {
+    const second = firstNames(base, pool, [], 1); expect(new Set(second).size).toBe(second.length);
+    expect(second.filter((id) => !names.includes(id)).length).toBeGreaterThan(second.length / 2);
   });
   it('works before any exam is picked and in other streams', () => {
     for (const p of [{ ...base, scores: {} }, { ...base, stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' } } }, { ...base, stream: 'Law', scores: { CLAT: { status: 'upcoming' } } }, { ...base, stream: 'Design', scores: { 'NID DAT': { status: 'upcoming', rank: 480 } } }] as Profile[]) {
