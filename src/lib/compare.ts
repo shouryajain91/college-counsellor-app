@@ -130,6 +130,12 @@ export function routesWithScore(p: Profile): string[] {
   }).sort();
 }
 
+/** The counselling to open the list on: the one where their number gives the most options, JoSAA when it is even. */
+export function startRoute(p: Profile, routes: string[] = routesWithScore(p)): string | null {
+  const n = new Map(routes.map((r) => { const rc = routeCuts(p, r); return [r, [suggestChoices(rc, []).length, Number(r.startsWith('JoSAA')), rc.cuts.size]] as const; }));
+  return [...routes].sort((a, b) => { const x = n.get(a)!, y = n.get(b)!; return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]; })[0] ?? null;
+}
+
 /** Reach first, then Good, then Safe (Unlikely, if kept, before Reach). Within a band, hardest to get first. */
 export function orderChoices(items: Choice[], unit: Unit): Choice[] {
   const band = (c: Choice) => (c.chance ? ['Unlikely', 'Reach', 'Good', 'Safe'].indexOf(c.chance) : 4);

@@ -16,7 +16,7 @@ export function sheetExams(p: Profile, only?: string[]) {
  * Adds or changes ranks and scores in a sheet over the current screen, so the student never leaves the list
  * they were looking at. `only` limits it to some exams (say, the ones a college admits through).
  */
-export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onClose: () => void; only?: string[]; title?: string }) {
+export function ScoreSheet({ open, onClose, only, title, save = 'Save', onSaved }: { open: boolean; onClose: () => void; only?: string[]; title?: string; /** What the button does on this screen. */ save?: string; onSaved?: () => void }) {
   const nav = useNav();
   const profile = useStore((x) => x.profile);
   const [draft, setDraft] = useState<Profile | null>(null);
@@ -34,8 +34,8 @@ export function ScoreSheet({ open, onClose, only, title }: { open: boolean; onCl
         <button className="btn btn-primary btn-block btn-lg" onClick={() => {
           setState((x) => ({ ...x, profile: draft }));
           onClose();
-          nav.toast('Updated your college matches');
-        }}>Save</button>
+          if (onSaved) onSaved(); else nav.toast('Updated your college matches');
+        }}>{save}</button>
       )}
       {more ? <div className="chips ss-more" role="group" aria-label="What to change">{([['exams', 'Exams'], ['category', 'Category'], ['state', 'Home state']] as const).map(([id, label]) => <Chip key={id} label={label} onClick={() => change(id)} />)}</div>
         : <button className="btn btn-ghost btn-block" onClick={() => (exams.length ? setMore(true) : change('exams'))}>{exams.length ? 'Change exams, category or home state' : 'Pick my exams'}</button>}
