@@ -1,5 +1,6 @@
 // The colleges a scholarship works at: on its sheet only the count for the student's state and stream, and behind a tap the
 // whole list to search, the student's own first (Shourya, 28 Dec: "college list can be big.. hence it can be behind the click").
+import { WomenSign } from './WomenSign';
 import { useMemo, useState } from 'react';
 import { Check, ChevronRight, CircleHelp, School, Search, X } from 'lucide-react';
 import { givenAt, type CoveredCollege, type CoverSummary } from '../lib/covers';
@@ -15,7 +16,7 @@ function Row({ x, onCollege }: { x: CoveredCollege; onCollege?: (id: number) => 
   const body = (
     <>
       <span className={`sg-ic f-${x.fit}`}>{x.fit === 'yes' ? <Check size={14} strokeWidth={3} /> : x.fit === 'no' ? <X size={14} strokeWidth={3} /> : <CircleHelp size={14} />}</span>
-      <span className="sg-name"><strong>{shortName(x.c)}</strong><small>{[x.tag ? TAG[x.tag] : null, placeOf(x.c)].filter(Boolean).join(' · ')}</small></span>
+      <span className="sg-name"><strong>{shortName(x.c)}<WomenSign c={x.c} /></strong><small>{[x.tag ? TAG[x.tag] : null, placeOf(x.c)].filter(Boolean).join(' · ')}</small></span>
       <em className={`sg-fit f-${x.fit}`}>{FIT[x.fit]}</em>
       {onCollege && <ChevronRight size={16} className="sg-go" />}
     </>

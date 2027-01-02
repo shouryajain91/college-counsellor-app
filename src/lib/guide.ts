@@ -166,6 +166,9 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   const fits = betterFits(p, c, ctx.matches, { u, ...(over && !out ? { cheaper: true } : {}) }), read = pred ? null : readFit(p, c, u, ctx.trust), told = toldCount(u);
   // It publishes no cutoff: how it picks students comes from its own admission page where we have read it.
   const bare = !(cutoffsByCollege.get(id) ?? []).some((r) => !r.e), page = bare ? admissionGuide(id) : null;
+  // A boy can still land here, from a link or an older list: say it plainly, and point to colleges that take him.
+  if (notForThem(c, p)) return { verdict: { head: `${name} admits only women`, line: fits.length ? `So I'd put your time into ${andList(fits.slice(0, 2).map((x) => shortName(x.c)))} instead.` : 'So I leave it out of your lists.' }, way: null, tips: { aim: '', easy: '', enter: '' },
+    recs: fits.slice(0, 2).map((x, i) => ({ id: `see:${x.c.id}`, kind: 'college', w: 90 - i, title: `Look at ${shortName(x.c)}`, why: x.why, cta: 'Open it', act: { t: 'open', screen: { name: 'college', id: x.c.id } }, alert: collegeAlert(x.c) })) };
   const recs: Rec[] = [], sent = !!app && app.status !== 'planning';
 
   // --- a seat, an application, or neither yet

@@ -1,3 +1,4 @@
+import { setViewer } from './women';
 import { joinYear } from './season';
 import { useSyncExternalStore } from 'react';
 import { todayISO } from './format';
@@ -48,8 +49,8 @@ export function classLevelOf(v: string | undefined): '11' | '12' | 'other' {
 }
 
 let state: AppState = load();
-/** A college with several sections shows the student's own section's figures, so they are put in before anything redraws. */
-const onSection = () => { if (setSection(state.profile ? streamOf(state.profile) : null)) reindex(); };
+/** A college with several sections shows the student's own section's figures, and a boy sees no women's colleges, so both are settled before anything redraws. */
+const onSection = () => { const section = setSection(state.profile ? streamOf(state.profile) : null), viewer = setViewer(state.profile?.gender); if (section || viewer) reindex(); };
 onSection();
 const listeners = new Set<() => void>();
 

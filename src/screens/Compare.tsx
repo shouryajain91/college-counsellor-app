@@ -1,4 +1,5 @@
 // Two or three colleges side by side: chance, closing, fees, salary, rank, seats and place, with the best in each row marked.
+import { WomenSign } from '../components/WomenSign';
 import { placeOf } from '../lib/format';
 import { Check, Columns3, Lock, Plus, Search, X } from 'lucide-react';
 import { Empty, Section, TopBar, useNav } from '../components/ui';
@@ -44,7 +45,7 @@ export function Compare() {
         {cols.length >= 2 && <CollegeDifficulty profile={p} ids={cols.map((c) => c.id)} />}
         {rows.length > 0 && (
           <div className="table cmp-table" style={{ ['--cols' as string]: cols.length }}>
-            <div className="tr th"><span /> {cols.map((c) => <span key={c.id}><button className="link" onClick={() => nav.push({ name: 'college', id: c.id })}>{shortName(c)}</button></span>)}</div>
+            <div className="tr th"><span /> {cols.map((c) => <span key={c.id}><button className="link" onClick={() => nav.push({ name: 'college', id: c.id })}>{shortName(c)}<WomenSign c={c} /></button></span>)}</div>
             {rows.map((r) => (
               <div className="tr" key={r.key}>
                 <span><small>{r.label}</small></span>
@@ -69,7 +70,7 @@ export function Compare() {
             <div className="search-box"><Search size={16} /><input type="search" value={q} placeholder="Search a college" onChange={(e) => setQ(e.target.value)} /></div>
             {pool.map((c) => (
               <button key={c.id} className="card card-btn row-card" onClick={() => { add(c.id); setQ(''); }}>
-                <div className="college-top"><strong>{shortName(c)}</strong><Plus size={16} /></div>
+                <div className="college-top"><strong>{shortName(c)}<WomenSign c={c} /></strong><Plus size={16} /></div>
                 <small className="muted">{placeOf(c)}</small>
               </button>
             ))}

@@ -1,3 +1,4 @@
+import { notForThem } from './women';
 import { nirfSortKey } from './nirf';
 import { collegeById, cutoffsByCollege, data, EXAM_INPUTS, routeByName, ROUTE_EXAM } from './data';
 import { rowView } from './cutoffs';
@@ -106,7 +107,7 @@ export interface Prediction {
 export function predictCollege(profile: Profile, collegeId: number): Prediction | null {
   const college = collegeById.get(collegeId);
   const rows = cutoffsByCollege.get(collegeId);
-  if (!college || !rows) return null;
+  if (!college || !rows || notForThem(college, profile)) return null;
   const stream = streamOf(profile);
   let best: Prediction | null = null;
   for (const row of rows) {

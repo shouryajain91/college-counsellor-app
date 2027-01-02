@@ -1,3 +1,4 @@
+import { WomenSign } from '../components/WomenSign';
 import { useEffect, useMemo, useState } from 'react';
 import { Bell, BellRing, MessageCircle, CalendarDays, ChevronRight, Search } from 'lucide-react';
 import { Badge, Chip, Empty, SourceLink, TopBar, useNav } from '../components/ui';
@@ -145,7 +146,7 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
             <Answer q="What it gets you" say={examples.length ? `${examples.slice(0, 2).map(shortName).join(', ')}${n > 2 ? ` and ${(n - 2).toLocaleString('en-IN')} more` : ''}` : facts.colleges}>
               {examples.length > 0 && <>
                 <small className="ca-fine">Colleges that take it</small>
-                <div>{examples.map((c) => <button key={c.id} className="ca-go" onClick={() => openCollege(c.id)}><span><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></span><ChevronRight size={18} /></button>)}</div>
+                <div>{examples.map((c) => <button key={c.id} className="ca-go" onClick={() => openCollege(c.id)}><span><strong>{shortName(c)}<WomenSign c={c} /></strong><small>{placeOf(c)}</small></span><ChevronRight size={18} /></button>)}</div>
               </>}
               {versus && <p className="ca-sub"><strong>{versus.head}.</strong> {versus.why}</p>}
               {EXAM_INPUTS.some((x) => x.exam === exam) && examsOf(mine).includes(exam) && <More onClick={() => nav.tab({ name: 'colleges', mode: 'foryou', exam })}>My colleges through {exam}</More>}

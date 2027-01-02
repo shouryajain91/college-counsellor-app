@@ -1,3 +1,5 @@
+import { closedToViewer } from '../lib/women';
+import { WomenSign } from '../components/WomenSign';
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useKept, useVisit } from '../lib/visit';
@@ -50,6 +52,9 @@ function botFromServer(a: Extract<AiAnswer, { kind: 'ok' }>): ChatMsg {
     ...(a.open?.length ? { open: a.open } : {}),
   };
 }
+
+/** Of several colleges under an answer, the ones this student can join. One they asked about by name stays, with its sign. */
+const suitable = (ids: number[]): number[] => (ids.length < 2 ? ids : ids.filter((id) => { const c = collegeById.get(id); return !c || !closedToViewer(c); }));
 
 export function Chat({ prompt, ask, from, college, exam }: { prompt?: string; ask?: string; from?: 'alerts'; college?: ChatCollege; exam?: string }) {
   // The college or exam this chat was opened about, sent with every question until the student clears it. It belongs to
@@ -271,12 +276,12 @@ export function Chat({ prompt, ask, from, college, exam }: { prompt?: string; as
             {m.via && <span className={`via-tag ${m.via}`}>{m.via === 'whatsapp' ? 'WhatsApp' : 'Website'}{m.at && !m.est ? ` · ${new Date(m.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })}` : ''}</span>}
             {isTyping ? <Typed text={m.text} onStep={toEnd} onDone={doneTyping} /> : <span className="pre">{m.text}</span>}
             {!isTyping && m.fallback && m.fallback !== 'nophone' && <span className="fallback-note">From the app's own data. {FALLBACK_TEXT[m.fallback].split('. ')[0].replace(/, so .*/, '')}.</span>}
-            {!isTyping && [...new Set(m.colleges?.map(pageOf))].map((id) => {
+            {!isTyping && suitable([...new Set(m.colleges?.map(pageOf))]).map((id) => {
               const c = collegeById.get(id);
               const p = s.profile ? predictCollege(s.profile, id) : null;
               return c ? (
                 <button key={id} className="mini-college" onClick={() => nav.push({ name: 'college', id, from: 'chat' })}>
-                  <span><strong>{shortName(c)}</strong><small>{c.city}{c.fee4yLakh != null ? ` · ${feeChip(c)}` : ''}</small></span>
+                  <span><strong>{shortName(c)}<WomenSign c={c} /></strong><small>{c.city}{c.fee4yLakh != null ? ` · ${feeChip(c)}` : ''}</small></span>
                   {showChances && p ? <ChanceBadge chance={p.chance} estimated={!!p.estimated} /> : <ChevronRight size={16} />}
                 </button>
               ) : m.collegeNames?.[id] ? (

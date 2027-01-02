@@ -1,6 +1,7 @@
 // The student's own edge, drawn: how late the last seat went to them, against students from other states (lib/edge.ts).
 // It sits in the advice at the top of Home (components/Guide.tsx). One college gets its two bars; several with the same edge
 // share one card, a line each, because the reason is the same for all of them (Shourya, 1 Jan 2027).
+import { WomenSign } from './WomenSign';
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { groupOf, rankWord, seatsWord, type Edge } from '../lib/edge';
@@ -24,7 +25,7 @@ export function YourEdge({ g, p }: { g: Edge[]; p: Profile }) {
         <div className="edge-cols" aria-hidden><span>{up(words.size === 1 ? rankWord(e, p) : 'rank')} of the last {e.branch} seat{sameYear ? `, ${e.year}` : ''}</span><b>You</b><span>Others</span></div>
         {(all ? g : g.slice(0, shown(g.length))).map((x) => (
           <button key={x.c.id} className="edge-row" onClick={() => nav.push({ name: 'college', id: x.c.id })} aria-label={`${shortName(x.c)}: ${rankWord(x, p)} ${fmtNum(x.mine)} for you, ${fmtNum(x.others)} for others. Open it`}>
-            <span>{shortName(x.c)}<ChevronRight size={14} />{(words.size > 1 || !sameYear) && <small>{[words.size > 1 ? up(rankWord(x, p)) : '', sameYear ? '' : x.year].filter(Boolean).join(', ')}</small>}</span><b>{fmtNum(x.mine)}</b><span>{fmtNum(x.others)}</span>
+            <span>{shortName(x.c)}<WomenSign c={x.c} /><ChevronRight size={14} />{(words.size > 1 || !sameYear) && <small>{[words.size > 1 ? up(rankWord(x, p)) : '', sameYear ? '' : x.year].filter(Boolean).join(', ')}</small>}</span><b>{fmtNum(x.mine)}</b><span>{fmtNum(x.others)}</span>
           </button>
         ))}
         {!all && g.length > shown(g.length) && <button className="gd-more" onClick={() => setAll(true)}>Show {g.length - shown(g.length)} more</button>}

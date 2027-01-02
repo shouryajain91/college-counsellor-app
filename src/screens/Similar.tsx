@@ -1,3 +1,4 @@
+import { WomenSign } from '../components/WomenSign';
 import { nirfOf } from '../lib/nirf';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, ChanceBadge, TopBar, useNav } from '../components/ui';
@@ -81,7 +82,7 @@ export function Similar({ id, route, branch }: { id: number; route?: string; bra
             return (
               <button key={h.college.id} className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: h.college.id })}>
                 <div className="college-top">
-                  <strong>{shortName(h.college)}</strong>
+                  <strong>{shortName(h.college)}<WomenSign c={h.college} /></strong>
                   {ch && <ChanceBadge chance={ch} />}
                 </div>
                 <small className="muted">{h.college.city}, {h.college.state}</small>

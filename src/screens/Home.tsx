@@ -1,3 +1,4 @@
+import { WomenSign } from '../components/WomenSign';
 import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { MapPinned } from 'lucide-react';
 import { checkAll } from '../lib/domicileCheck';
@@ -136,7 +137,7 @@ export function Home() {
           <Section title={`Top ${NOUN[streamOf(p)] ?? ''} colleges`} action={<button className="link" onClick={() => nav.tab({ name: 'colleges', mode: 'explore' })}>See all {pool.length}</button>}>
             {pool.slice(0, 3).map((c) => (
               <button className="card card-btn row-card" key={c.id} onClick={() => nav.push({ name: 'college', id: c.id })}>
-                <div className="college-top"><strong>{shortName(c)}</strong></div>
+                <div className="college-top"><strong>{shortName(c)}<WomenSign c={c} /></strong></div>
                 <small className="muted">{placeOf(c)}{nirfOf(c.id, streamOf(p)) ? ` · ${nirfOf(c.id, streamOf(p))!.badge}` : ''}</small>
               </button>
             ))}

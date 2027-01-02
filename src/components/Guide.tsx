@@ -1,6 +1,7 @@
 // The counsellor leading on a college, an exam or Home (Shourya, 30 Dec 2026): what I'd advise, up to three things to do,
 // and after each one an offer of its alerts, then the next three. Everything is answered where it is asked; when it opens
 // another page, Back returns here to the offer (Shourya's rule, 14 Dec). lib/guide.ts decides what to recommend.
+import { WomenSign } from './WomenSign';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, ChevronRight, ExternalLink, MessageCircle, Sparkles } from 'lucide-react';
 import { aboutName, aboutReply } from '../lib/aboutChat';
@@ -270,7 +271,7 @@ export function HomeTop({ v, say, first, n, p, edge, onNext }: { v: { head: stri
       <h2>{e && edge.own ? edgeWords(e, p, many > 1).head : v.head}</h2>{!(e && edge.own) && <p>{v.line}</p>}
       {e && <YourEdge key={edge.at % many} g={e} p={p} />}
       {say && <p className="gd-you">{say}</p>}
-      <div className="gd-turn">{!(e && e.length > 1) && <button className="gd-more" onClick={() => (to ? nav.push({ name: 'college', id: to.id }) : nav.tab({ name: 'colleges', mode: n ? 'foryou' : 'explore' }))}>{to ? `See ${shortName(to)}` : n > 1 ? `See all ${n.toLocaleString('en-IN')} colleges open to you` : 'See the colleges'} <ChevronRight size={15} /></button>}
+      <div className="gd-turn">{!(e && e.length > 1) && <button className="gd-more" onClick={() => (to ? nav.push({ name: 'college', id: to.id }) : nav.tab({ name: 'colleges', mode: n ? 'foryou' : 'explore' }))}>{to ? <>See {shortName(to)}<WomenSign c={to} /></> : n > 1 ? `See all ${n.toLocaleString('en-IN')} colleges open to you` : 'See the colleges'} <ChevronRight size={15} /></button>}
         {many > 1 && <button className="gd-more" onClick={onNext}>See my other edge{many > 2 ? 's' : ''}</button>}</div>
     </div>
   );

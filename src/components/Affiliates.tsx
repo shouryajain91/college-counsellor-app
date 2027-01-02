@@ -1,5 +1,7 @@
 // "Affiliated colleges" on a university's page (Shourya, 29 Dec: for universities like GTU, show the affiliated
 // colleges and their data). Each row opens that college's page; Back returns to the university.
+import { WomenSign } from './WomenSign';
+import { closedToViewer } from '../lib/women';
 import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { loadAffiliates, type Affiliate } from '../lib/live';
@@ -16,7 +18,7 @@ export function Affiliates({ id, name }: { id: number; name: string }) {
     let live = true;
     setList(null);
     setAll(false);
-    void loadAffiliates(id).then((l) => { if (live) setList(l); });
+    void loadAffiliates(id).then((l) => { if (live) setList(l.filter((a) => !closedToViewer({ id: a.id, name: a.n }))); });
     return () => { live = false; };
   }, [id]);
   if (!list?.length) return null;
@@ -28,7 +30,7 @@ export function Affiliates({ id, name }: { id: number; name: string }) {
       <Card className="facts-card">
         {shown.map((a) => (
           <button key={a.id} className="fact-row affil-row" onClick={() => nav.push({ name: 'college', id: a.id })}>
-            <span>{a.n}{a.city ? <small className="muted"> · {a.city}</small> : null}</span>
+            <span>{a.n}<WomenSign c={{ id: a.id, name: a.n }} />{a.city ? <small className="muted"> · {a.city}</small> : null}</span>
             <small className="muted">
               {[a.own && a.own !== 'Private' ? 'Government or aided' : 'Private',
                 a.k ? `${a.k} course${a.k === 1 ? '' : 's'}` : null,

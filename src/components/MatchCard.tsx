@@ -1,3 +1,4 @@
+import { WomenSign } from './WomenSign';
 import { nirfOf } from '../lib/nirf';
 import { streamOf } from '../lib/streams';
 import { feeChip } from '../lib/fees';
@@ -61,7 +62,7 @@ export function MatchCard({ pred, reasons = 3, other, compact }: { pred: Predict
           {heart}
         </div>
         <div className="match-title">
-          <strong className="mc-name">{shortName(c)}</strong>
+          <strong className="mc-name">{shortName(c)}<WomenSign c={c} /></strong>
           {shortName(c) !== fullName(c) && <small className="full-name mc-full">{fullName(c)}</small>}
           <small className="muted mc-place"><MapPin size={12} /> {placeOf(c)}</small>
           {courseLine}
@@ -80,7 +81,7 @@ export function MatchCard({ pred, reasons = 3, other, compact }: { pred: Predict
         <div className="match-title">
           <ChanceBadge chance={pred.chance} estimated={!!pred.estimated} />
           <ApplicationPill cid={c.id} />
-          <strong>{shortName(c)}</strong>
+          <strong>{shortName(c)}<WomenSign c={c} /></strong>
           {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
           <small className="muted"><MapPin size={12} /> {placeOf(c)}</small>
           {courseLine}

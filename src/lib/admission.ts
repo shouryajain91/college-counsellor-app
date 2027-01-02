@@ -2,6 +2,7 @@
 // or JEE Main merit. Researched 15 Dec 2026 from each college's own pages and education sites (data/raw/admission-guide.json,
 // with links). The numbers are a rough guide to what admitted students usually had, never a cutoff, and most come from
 // education sites, so every screen says so.
+import { notForThem } from './women';
 import { nirfSortKey } from './nirf';
 import guides from '../data/admission-guide.json';
 import { collegeById, cutoffsByCollege, data } from './data';
@@ -102,7 +103,7 @@ export function directColleges(p: Profile, today = new Date().toISOString().slic
   for (const g of guides as AdmissionGuide[]) {
     // A guide was written for one section: it is shown to that section's students only.
     const id = homeId(g.id), c = collegeById.get(id);
-    if (!c || sectionPage(id) !== g.id || (cutoffsByCollege.get(id) ?? []).length) continue;
+    if (!c || notForThem(c, p) || sectionPage(id) !== g.id || (cutoffsByCollege.get(id) ?? []).length) continue;
     // The college-finder stream list where it has one; the researched colleges with none are engineering colleges.
     if ((sectionFor(id, stream) ?? 'Engineering') !== stream) continue;
     const d: DirectCollege = { c, g };

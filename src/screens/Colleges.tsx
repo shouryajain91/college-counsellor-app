@@ -1,3 +1,4 @@
+import { WomenSign } from '../components/WomenSign';
 import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -94,7 +95,7 @@ function CollegeRow({ c, p, showChance, km, from, compact }: { c: College; p: Pr
   return (
     <button className={`card card-btn row-card${compact ? ' row-compact' : ''}`} onClick={() => nav.push({ name: 'college', id: c.id })}>
       <div className="college-top">
-        <strong>{shortName(c)}</strong>
+        <strong>{shortName(c)}<WomenSign c={c} /></strong>
         {showChance && p && <ChanceBadge chance={p.chance} estimated={!!p.estimated} />}
       </div>
       {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
@@ -467,7 +468,7 @@ function DirectRow({ d, showChance }: { d: DirectCollege; showChance: boolean })
   return (
     <button className="card card-btn row-card" onClick={() => nav.push({ name: 'college', id: c.id })}>
       <div className="college-top">
-        <strong>{shortName(c)}</strong>
+        <strong>{shortName(c)}<WomenSign c={c} /></strong>
         {showChance && d.chance && <ChanceBadge chance={d.chance} estimated />}
       </div>
       {shortName(c) !== fullName(c) && <small className="full-name">{fullName(c)}</small>}
