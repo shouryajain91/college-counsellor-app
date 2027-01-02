@@ -55,8 +55,9 @@ export function mapPool(p: Profile, more: Record<number, string[]> = {}, /** Loo
   // A dental college's rank is among dental colleges, so it stands behind the medical ones.
   const rank = (id: number) => nirfSortKey(id, stream) + (stream === 'Medical' && nirfOf(id, stream)?.list === 'Dental' ? 70 : 0);
   // NIRF leaves out most newer private universities and they publish no cutoff, so going by those alone they never got a
-  // name (Shourya, 2 Jan 2027: "why does plaksha type colleges dont show"). Pay in the best quarter stands in for a rank.
-  const pay = streamMarks(stream).pay, star = (c: College) => rank(c.id) >= 999 && c.salaryLpa != null && c.salaryLpa >= pay && !hasStreamCutoff(c, stream) && !runByGovt(c);
+  // name (Shourya, 2 Jan 2027: "why does plaksha type colleges dont show"). Pay in the best quarter stands in for a rank,
+  // and for the wide last bands too: LNMIIT Jaipur and DAIICT are in 201 to 300.
+  const pay = streamMarks(stream).pay, star = (c: College) => rank(c.id) > 200 && c.salaryLpa != null && c.salaryLpa >= pay && !hasStreamCutoff(c, stream) && !runByGovt(c);
   const unranked: Spot[] = [];
   for (const c of streamPool(stream)) {
     if (notForThem(c, p)) continue;
@@ -70,7 +71,7 @@ export function mapPool(p: Profile, more: Record<number, string[]> = {}, /** Loo
   if (spots.size < 16) unranked.sort((a, b) => Number(homes.includes(b.c.state)) - Number(homes.includes(a.c.state)) || Number(!stateOfExam(b.exams[0])) - Number(!stateOfExam(a.exams[0])) || rank(a.c.id) - rank(b.c.id) || a.c.id - b.c.id).slice(0, 60).forEach((x) => spots.set(x.c.id, x));
   const worth = (s: Spot) => {
     const r = rank(s.c.id);
-    return (r < 999 ? Math.max(0, 110 - r) : s.star ? 30 + 2 * Math.min(20, s.c.salaryLpa!) : 0) + (s.open ? 18 : 0) + (homes.includes(s.c.state) ? 22 : 0) + ({ Good: 16, Reach: 12, Safe: 6, Unlikely: -40 } as const)[s.chance ?? 'Safe'] + (abroadRoute(s.c.id) ? 12 : 0) + Math.min(14, (s.c.salaryLpa ?? 0) / 2);
+    return (s.star ? 30 + 2 * Math.min(20, s.c.salaryLpa!) : r < 999 ? Math.max(0, 110 - r) : 0) + (s.open ? 18 : 0) + (homes.includes(s.c.state) ? 22 : 0) + ({ Good: 16, Reach: 12, Safe: 6, Unlikely: -40 } as const)[s.chance ?? 'Safe'] + (abroadRoute(s.c.id) ? 12 : 0) + Math.min(14, (s.c.salaryLpa ?? 0) / 2);
   };
   const v = new Map([...spots.values()].map((s) => [s.c.id, worth(s)]));
   const order = [...spots.keys()].sort((a, b) => v.get(b)! - v.get(a)! || a - b);
