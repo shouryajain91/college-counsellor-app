@@ -46,6 +46,8 @@ import { ApplicationCard, ApplicationPill } from '../components/ApplicationSheet
 import { comingDates, HowInBody } from './HowToGetIn';
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
 import { fullName, shortName } from '../lib/names';
+import { doorsOf } from '../lib/collegeMap';
+import { BLACK } from '../lib/look';
 import { mySection } from '../lib/sections';
 import { nirfOf } from '../lib/nirf';
 import { collegeFacts, officialSite, type CollegeFacts } from '../lib/info';
@@ -131,7 +133,8 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   };
   const stream = streamOf(p);
   const word = courseWord(p);
-  const examChips = collegeExamChips(examsForCollege(id), accepted, stream);
+  // Until its own pages have been read (or with no network), the exams the app was built with.
+  const examChips = collegeExamChips(BLACK && !accepted.length ? [...new Set([...examsForCollege(id), ...doorsOf(id, stream)])] : examsForCollege(id), accepted, stream);
   const exams = examChips.main;
   // Only this stream's admissions, unless the college has none in it (then show what there is).
   const rows = collegeRows(id, p);

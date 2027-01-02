@@ -28,14 +28,19 @@ async function main() {
   globalThis.fetch = recording;
   // Every college a student can tap on the map, in each of its preferences, has its exams; the ones named first have their whole page.
   const map = await import('../../src/lib/collegeMap'), { hereFor } = { hereFor: (p: Profile) => { const pool = map.mapPool(p), l = map.lenses(p, pool).map((x) => x.k), first = map.firstNames(p, pool); return { first, rest: [1, 2].flatMap((n) => map.firstNames(p, pool, [], n)).concat(l.flatMap((k) => Object.values(map.relight(p, pool, map.seat(pool, first), [k])))) }; } };
-  const jobs: (() => Promise<unknown>)[] = [], full = new Set<number>(), some = new Set<number>(), away = Object.keys((await import('../../src/data/abroad.json')).default.routes).map(Number);
+  const jobs: (() => Promise<unknown>)[] = [], full = new Set<string>(), some = new Set<string>(), away = Object.keys((await import('../../src/data/abroad.json')).default.routes).map((id) => `${id}|Engineering`);
+  // One page can hold several records, one for each section: read the one each student sees.
+  const { setSection } = await import('../../src/lib/sections'), { reindex } = await import('../../src/lib/data'), { streamOf } = await import('../../src/lib/streams');
+  const key = (id: number) => `${id}|${now}`, at2 = (k: string, f: (id: number) => Promise<unknown>) => () => { const [id, stream] = k.split('|'); setSection(stream); return f(Number(id)); };
+  let now = '';
   for (const st of STUDENTS) {
+    now = streamOf(st.profile); setSection(now); reindex();
     const { first, rest } = hereFor(st.profile);
-    for (const id of [st.college, ...(st.also ?? []), ...first]) { full.add(id); jobs.push(() => live.loadCollegeCourses(id, st.profile, { f: recording })); }
-    rest.forEach((id) => some.add(id));
+    for (const id of [st.college, ...(st.also ?? []), ...first]) { full.add(key(id)); jobs.push(at2(key(id), (x) => live.loadCollegeCourses(x, st.profile, { f: recording }))); }
+    rest.forEach((id) => some.add(key(id)));
   }
-  for (const id of new Set([...full, ...some, ...away])) jobs.push(() => live.loadAcceptedExams(id, { f: recording }));
-  for (const id of full) jobs.push(() => live.loadCollegeFacts(id, { f: recording }), () => live.loadAdmissionRoutes(id, { f: recording }), () => live.loadApplyWindows(id, { f: recording }), () => live.loadOfferedCourses(id, { f: recording }), () => readTrust(id).catch(() => null));
+  for (const k of new Set([...full, ...some, ...away])) jobs.push(at2(k, (id) => live.loadAcceptedExams(id, { f: recording })));
+  for (const k of full) jobs.push(at2(k, (id) => live.loadCollegeFacts(id, { f: recording })), at2(k, (id) => live.loadAdmissionRoutes(id, { f: recording })), at2(k, (id) => live.loadApplyWindows(id, { f: recording })), at2(k, (id) => live.loadOfferedCourses(id, { f: recording })), at2(k, (id) => readTrust(id).catch(() => null)));
   let at = 0; await Promise.all(Array.from({ length: 10 }, async () => { while (at < jobs.length) await jobs[at++]().catch(() => null); }));
   process.stderr.write(`${full.size} whole pages, ${some.size + away.length} more with their exams, ${jobs.length} reads\n`);
   process.stderr.write(`recorded ${Object.keys(seen).length} answers, ${payload.colleges.length} colleges, ${payload.cutoffs.length} cutoffs, ${payload.courses.length} courses\n`);

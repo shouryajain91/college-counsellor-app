@@ -90,7 +90,13 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
   const tc = tap && 'c' in tap ? pool.spots.get(tap.c) ?? null : null, te = tap && 'e' in tap ? tap.e : null;
   // Theirs: an exam they have taken, plan to take, or follow. Its paths are bright; any other way in is there too, but dim.
   const mine = (e: string) => e in p.scores || s.follows.exams.includes(e);
-  const xs = tc ? examsFor(pool.exams, tc.exams, mine) : pool.exams, at = examPlaces(xs);
+  const xs = useMemo(() => {
+    if (tc) return examsFor(pool.exams, tc.exams, mine);
+    if (te || !on.length) return pool.exams;
+    // The exams that lead to the lit colleges, the ones that open most of them first.
+    const n = new Map<string, number>(); for (const x of names) if (lit(x.s.c) === 1) for (const e of x.s.exams) n.set(e, (n.get(e) ?? 0) + 1);
+    return examsFor(pool.exams, [...n].sort((a, b) => b[1] - a[1]).map(([e]) => e), mine);
+  }, [tc, te, on.join(), pool, seats, p.scores, s.follows.exams]), at = examPlaces(xs); // eslint-disable-line react-hooks/exhaustive-deps
   const level = (x: (typeof names)[number]): 'tap' | 'on' | 'half' | 'off' | 'open' => (tc ? (x.s === tc ? 'tap' : 'off') : te ? (x.s.exams.includes(te) ? 'on' : 'off') : on.length ? (lit(x.s.c) === 1 ? 'on' : lit(x.s.c) > 0 ? 'half' : 'off') : x.s.open ? 'open' : 'half');
   const examOn = (e: string) => (tc ? tc.exams.includes(e) || tc.exams.some((v) => AFTER[v] === e && xs.includes(v)) : te ? te === e || AFTER[te] === e : on.length ? names.some((x) => level(x) === 'on' && x.s.exams.some((v) => v === e || AFTER[v] === e)) : mine(e));
   const total = on.length ? [...pool.spots.values()].filter((x) => lit(x.c) === 1).length : 0;
@@ -120,7 +126,7 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
         {[...at].map(([e, xy]) => <button key={e} className={`cm-exam${mine(e) ? ' mine' : ''}${examOn(e) ? ' on' : ''}${te === e ? ' tap' : ''}`} style={{ left: `${(xy.x / W) * 100}%`, top: `${(xy.y / H) * 100}%` }} aria-pressed={te === e} aria-label={`${e}${mine(e) ? ', on your plan' : ''}`} onClick={() => { setTap(te === e ? null : { e }); if (te !== e) show(); }}><i /><span>{e}</span></button>)}
         {names.map((x) => <button key={x.s.c.id} className={`cm-dot l-${level(x)}${x.s.open ? '' : ' far'}${s.shortlist.includes(x.s.c.id) ? ' kept' : ''}`} style={{ left: `${(x.x / W) * 100}%`, top: `${(x.y / H) * 100}%` }} aria-pressed={tc === x.s} aria-label={`${shortName(x.s.c)}${x.s.chance ? `, ${CHANCE_LABEL[x.s.chance].toLowerCase()}` : ''}`} onClick={() => pick(x.s.c.id)}><i /><span>{dotName(x.s.c)}</span></button>)}
       </div>
-      {tc ? collegeCard(tc.c, doorsOf(tc.c.id, stream, more[tc.c.id]), own[tc.c.id] ?? 0, tc.chance) : te ? examCard(te) : (
+      {tc ? collegeCard(tc.c, tc.exams, own[tc.c.id] ?? 0, tc.chance) : te ? examCard(te) : (
         <div className="cm-foot">
           <div className="cm-key"><span><b />Your exam's path</span><span><b className="dim" />Another way in</span><span><i className="k-open" />Open to you</span><span><i className="k-far" />{names.some((x) => x.s.unknown) ? 'Not in reach, or no cutoff' : 'Not in reach yet'}</span><span><i className="k-exam" />Exam</span></div>
           <div className="cm-acts"><button className="btn btn-soft btn-sm" onClick={() => { const n = page + 1; setPage(n); setSeats(seat(pool, firstNames(p, pool, on, n, s.shortlist.filter((id) => Object.values(seats).includes(id))))); }}><RefreshCw size={15} /> Show other colleges</button>

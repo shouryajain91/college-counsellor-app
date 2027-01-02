@@ -312,7 +312,7 @@ function WaysIn({ way, said, onExam }: { way: EasiestWay; said: boolean; onExam:
   const s = useStore((x) => x), stream = streamOf(s.profile!), mine = (e: string) => e in s.profile!.scores || s.follows.exams.includes(e), [more, setMore] = useKept('gd-ways', false);
   const all = [way.best, ...[...way.others].sort((a, b) => Number(!!a.late) - Number(!!b.late) || Number(mine(b.exam)) - Number(mine(a.exam)))], list = more || all.length <= 5 ? all : all.slice(0, 4), h = 48 * list.length, main = all.filter((d) => !d.late).length;
   const hard = (e: string) => { const d = examDifficulty(e, stream); return d?.stream === stream ? d.band : null; };
-  const words = (d: (typeof all)[number]) => [d === way.best && way.easier ? 'Easiest for you' : null, mine(d.exam) ? 'On your plan' : null, d.late ? 'For seats left after the main rounds' : d === way.best && way.easier ? null : hard(d.exam) ? (hard(d.exam) === 'Easier' ? 'An easier exam' : `${hard(d.exam)} exam`) : null].filter(Boolean).join(', ') || 'Also gets you in';
+  const words = (d: (typeof all)[number]) => [d === way.best && way.easier ? 'Easiest for you' : null, mine(d.exam) ? 'On your plan' : null, d.late ? 'For seats left after the main rounds' : d === way.best && way.easier ? null : hard(d.exam) ? (hard(d.exam) === 'Easier' ? 'An easier exam' : `${hard(d.exam)} exam`) : null].filter(Boolean).map((x, i) => (i ? x![0].toLowerCase() + x!.slice(1) : x)).join(', ') || 'Also gets you in';
   return (
     <div className="wi" role="group" aria-label="Ways into this college">
       <small>{all.length} ways in</small>
