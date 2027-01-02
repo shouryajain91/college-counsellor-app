@@ -19,7 +19,7 @@ beforeEach(() => { setState(() => freshState()); });
 
 describe('women-only colleges', () => {
   it('are told by their name, or by the checked list', () => {
-    for (const n of ["St Mira's College for Girls", 'Indira Gandhi Delhi Technical University for Women', "Women's Christian College", 'Magadh Mahila College', 'Churu Balika Mahavidyalaya']) expect(womenOnly(c(n)), n).toBe(true);
+    for (const n of ["St Mira's College for Girls", 'Indira Gandhi Delhi Technical University for Women', "Women's Christian College", 'Magadh Mahila College', 'Churu Balika Mahavidyalaya', "Maharshi Karve Stree Shikshan Samstha's Cummins College of Engineering for Women"]) expect(womenOnly(c(n)), n).toBe(true);
     expect(womenOnly(c('Stella Maris College, Chennai', 5061))).toBe(true); expect(womenOnly(c('Daulat Ram College, Delhi', 5002))).toBe(true);
     for (const n of ['Mount Carmel College, Bangalore', 'Kanyakumari Government Medical College', "Stree Shikshan Sanstha's Law College", 'The Quaide Milleth College for Men, Chennai', 'Hindu College, Delhi']) expect(womenOnly(c(n)), n).toBe(false);
   });

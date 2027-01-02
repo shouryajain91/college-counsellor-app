@@ -6,8 +6,8 @@ import type { College, Gender, Profile } from './types';
 
 const NAMED = /\b(women|womens|girls|mahila|kanya|stree|balika|vanitha)\b/i;
 const KNOWN = /^(banasthali vidyapith|(school of business, )?mody university|miranda house|gargi college, delhi|kamala nehru college, (delhi|university of delhi)|lady (shri ?ram|irwin|brabourne|hardinge|doak)|meera bai institute of technology)/i;
-// A name that has one of those words but is no women's college: the trust that runs it has the word in its name.
-const NOT = /stree shikshan|for men\b|for boys\b/i;
+// The trust that runs a college can have one of those words in its name (Stree Shikshan Sanstha's Law College): that says nothing.
+const TRUST = /stree shikshan/gi;
 const LISTED = new Set([
   2280, 3126, 6470, 2735, 3822, 6486, // Banasthali, Mody
   5002, 6031, 5008, 6793, 5029, 6034, 5031, 5032, 6153, 5033, 5034, 6038, 5080, 6771, 5081, 6772, 5084, 6152, 5085, 6035, 5086, 6036, 5088, 6154, 5101, 6806, 6768, // Delhi University
@@ -20,7 +20,7 @@ const seen = new Map<number, { name: string; only: boolean }>();
 export function womenOnly(c: Pick<College, 'id' | 'name'>): boolean {
   const had = seen.get(c.id);
   if (had?.name === c.name) return had.only;
-  const only = LISTED.has(c.id) || ((NAMED.test(c.name) || KNOWN.test(c.name)) && !NOT.test(c.name));
+  const only = LISTED.has(c.id) || NAMED.test(c.name.replace(TRUST, '')) || KNOWN.test(c.name);
   seen.set(c.id, { name: c.name, only });
   return only;
 }
