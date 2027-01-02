@@ -1,5 +1,6 @@
 import type { Screen } from '../components/ui';
 import { data } from './data';
+import { namesOf } from './sections';
 
 /**
  * Links in WhatsApp messages look like https://<site>/app/<screen>[/<name>], where <name> is the exam or college
@@ -31,7 +32,7 @@ export function screensForLink(url: string, prepShown = false): Screen[] | null 
     return e ? [{ name: 'exams' }, { name: 'exam', exam: e.name }] : [{ name: 'exams' }];
   }
   if (screen === 'college') {
-    const c = name && data.colleges.find((x) => norm(x.name) === norm(name));
+    const c = name && (data.colleges.find((x) => norm(x.name) === norm(name)) ?? data.colleges.find((x) => namesOf(x.id).some((n) => norm(n) === norm(name))));
     return c ? [{ name: 'colleges', mode: 'foryou' }, { name: 'college', id: c.id }] : [{ name: 'colleges', mode: 'foryou' }];
   }
   if (screen === 'scholarship') { // by its id

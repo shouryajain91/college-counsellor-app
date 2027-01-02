@@ -25,6 +25,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run data
+      - name: Every joined college, today's pages against the one page
+        run: |
+          mkdir -p /tmp/save
+          cp src/data/*.json /tmp/ 2>/dev/null; npx vite-node scripts/pull-full.ts && npm run data
+          npx vite-node scripts/preview-onepage/check-all.ts > /tmp/save/check.txt 2>&1 || true; head -12 /tmp/save/check.txt
+          git checkout -- src/data; rm -rf data/full; npm run data
       - run: npx vite-node scripts/preview-onepage/record.ts > scripts/preview-onepage/recorded.json && ls -la scripts/preview-onepage/recorded.json
       - name: Build the one-file page
         run: |

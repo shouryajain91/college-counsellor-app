@@ -7,6 +7,7 @@ import { collegeById, data, stateName } from './data';
 import { predictAll } from './predict';
 import { checkCond, coverageAt, ctxFor, dayScholarLevel, fitsStream, roundOf, worth } from './scholarships';
 import { joinYear } from './season';
+import { homeId, pagesOf } from './sections';
 import type { AppState, College, Profile, Scholarship, Tier } from './types';
 
 /** sure: meets every rule. likely: one thing still has to come true. apply: meets the rules, but they pick among those who
@@ -26,6 +27,9 @@ const ORDER: Record<Group, number> = { sure: 0, likely: 1, apply: 2, ask: 3, ope
 export const OPEN_TO_YOU: Group[] = ['sure', 'likely', 'apply'];
 
 const groupOf = (o: OddsView): Group => (o.odds === 'Sure' ? 'sure' : o.odds === 'Likely' ? 'likely' : o.odds === 'Apply' ? 'apply' : o.asks.length ? 'ask' : 'open');
+
+/** A list of colleges may name each section's record: the college counts once. */
+const howMany = (ids: number[]) => new Set(ids.map(homeId)).size;
 
 /** What rules a level out, or [] when nothing does. */
 function against(s: Scholarship, t: Tier, p: Profile, c?: College): string[] {
@@ -112,8 +116,8 @@ export function runCheck(p: Profile, own: number[], reach: number[], all: Schola
   const near = [...own, ...reach];
   if (near.length) for (const r of anywhere) {
     const v = r.s.cover;
-    if (!OPEN_TO_YOU.includes(r.group) || v?.scope !== 'list' || near.some((id) => v.yes.includes(id) || v.ask?.includes(id))) continue;
-    const n = v.yes.length + (v.ask?.length ?? 0);
+    if (!OPEN_TO_YOU.includes(r.group) || v?.scope !== 'list' || near.some((id) => pagesOf(id).some((x) => v.yes.includes(x) || v.ask?.includes(x)))) continue;
+    const n = howMany([...v.yes, ...(v.ask ?? [])]);
     r.group = 'open'; r.odds = 'Check'; r.asks = [];
     r.why = `whether you join a college on its list: it has ${n.toLocaleString('en-IN')}, and none is on your list or in your reach yet`;
   }
@@ -151,7 +155,7 @@ export function whereWords(s: Scholarship, own: College[]): string | null {
   const v = s.cover;
   if (!v) return null;
   // Said only where it tells one card from the next: a list, or the student's own colleges.
-  const base = v.scope === 'list' && v.yes.length ? `Only at ${v.yes.length.toLocaleString('en-IN')} listed colleges` : null;
+  const base = v.scope === 'list' && v.yes.length ? `Only at ${howMany(v.yes).toLocaleString('en-IN')} listed colleges` : null;
   const fits = own.map((c) => coverageAt(s, c));
   const yes = fits.filter((f) => f === 'yes').length, n = own.length;
   if (!n) return base;

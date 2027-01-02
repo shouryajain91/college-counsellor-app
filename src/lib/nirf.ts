@@ -3,6 +3,7 @@
 // The app shows the rank of the list that fits the stream being viewed, named with the list and year.
 // Bundled copy: src/data/nirf.json (pulled from the nirf_ranks table); live copy replaces it when fetched.
 import bundled from '../data/nirf.json';
+import { pagesOf } from './sections';
 import type { Stream } from './streams';
 
 export type NirfList = 'Engineering' | 'Medical' | 'Dental' | 'Law' | 'Management' | 'College' | 'University'
@@ -69,8 +70,9 @@ const LIST_WORD: Record<NirfList, string> = {
 
 /** The NIRF rank to show for a college in a stream, or null when NIRF doesn't rank it in any fitting list. */
 export function nirfOf(id: number, stream: Stream): NirfRank | null {
-  const entries = data.ranks[String(id)];
-  if (!entries?.length) return null;
+  // NIRF ranks the institution, so a rank kept with any of its sections is its rank.
+  const entries = pagesOf(id).flatMap((x) => data.ranks[String(x)] ?? []);
+  if (!entries.length) return null;
   const order = NIRF_ORDER[stream] ?? [];
   for (const list of order) {
     const hit = entries.find((e) => e[0] === list);

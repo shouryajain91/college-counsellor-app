@@ -11,6 +11,7 @@ import { dayLine, fromServer, mergeChat } from '../lib/chatHistory';
 import { openWhatsApp } from '../lib/share';
 import { App as CapApp } from '@capacitor/app';
 import { ensureColleges } from '../lib/live';
+import { pageOf } from '../lib/joined';
 import { PHONE_QUESTION, validPhone } from './questions';
 import { EditSheet } from '../components/EditSheet';
 import { hello } from '../lib/start';
@@ -216,8 +217,9 @@ export function Chat({ prompt, ask, from, college, exam }: { prompt?: string; as
     else nav.push({ name: 'scholarships', from: 'chat' });
   };
   const openCollege = async (id: number) => {
-    if (!collegeById.has(id)) await ensureColleges([id]);
-    if (collegeById.has(id)) nav.push({ name: 'college', id, from: 'chat' });
+    const at = pageOf(id);
+    if (!collegeById.has(at)) await ensureColleges([at]);
+    if (collegeById.has(at)) nav.push({ name: 'college', id: at, from: 'chat' });
     else nav.toast("That college's page needs the internet. Try again when you're online.");
   };
 
@@ -269,7 +271,7 @@ export function Chat({ prompt, ask, from, college, exam }: { prompt?: string; as
             {m.via && <span className={`via-tag ${m.via}`}>{m.via === 'whatsapp' ? 'WhatsApp' : 'Website'}{m.at && !m.est ? ` · ${new Date(m.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })}` : ''}</span>}
             {isTyping ? <Typed text={m.text} onStep={toEnd} onDone={doneTyping} /> : <span className="pre">{m.text}</span>}
             {!isTyping && m.fallback && m.fallback !== 'nophone' && <span className="fallback-note">From the app's own data. {FALLBACK_TEXT[m.fallback].split('. ')[0].replace(/, so .*/, '')}.</span>}
-            {!isTyping && m.colleges?.map((id) => {
+            {!isTyping && [...new Set(m.colleges?.map(pageOf))].map((id) => {
               const c = collegeById.get(id);
               const p = s.profile ? predictCollege(s.profile, id) : null;
               return c ? (

@@ -1,5 +1,6 @@
 // Short names and the everyday names students search by: DTU, IIT Delhi or IITD, BITS Pilani, SRCC.
 import { data } from './data';
+import { namesOf } from './sections';
 import type { College } from './types';
 
 const STOP = new Set(['of', 'and', 'for', 'the', 'in', 'at', '&', 'to', 'a']);
@@ -297,7 +298,7 @@ const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 export function matchesCollege(c: College, query: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
-  const text = `${c.name} ${c.city} ${c.state} ${aliasesOf(c).join(' ')}`.toLowerCase();
+  const text = `${[c.name, ...namesOf(c.id)].join(' ')} ${c.city} ${c.state} ${aliasesOf(c).join(' ')}`.toLowerCase();
   // Each word has to start a word of the name, so IITB doesn't find IIITB.
   const starts = (w: string) => text.startsWith(w) || text.includes(` ${w}`) || text.includes(`(${w}`) || text.includes(`-${w}`);
   if (needle.split(/\s+/).every(starts)) return true;

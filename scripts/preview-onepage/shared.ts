@@ -11,12 +11,6 @@ export const GROUPS: Group[] = [
   { name: 'Mount Carmel College, Bangalore', keep: 5113, pages: [['Commerce', 6252], ['Sciences', 5113]] },
 ];
 export const IDS = GROUPS.flatMap((g) => g.pages.map(([, id]) => id));
-/** Page that goes -> page that stays. */
-export const TO = new Map(GROUPS.flatMap((g) => g.pages.map(([, id]) => [id, g.keep] as [number, number])));
-
-/** Schemes read twice under two names (Manipal University Jaipur): the other page's wording, which has one scheme a line, stays. */
-export const SAME_SCHEME = ['Rajasthan, local, family, girls, disability and sports scholarships', 'Dr TMA Pai Merit scholarship (all courses, Class 12 topper)', 'BBA Hospitality & Tourism scholarship'];
-
 const BASE: Profile = { name: 'Asha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'female', scores: {}, branches: ['Any'], incomeInr: 800000, class12Pct: 88 };
 export const STUDENT: Record<string, { words: string; p: Profile }> = {
   Engineering: { words: 'JEE Main rank 30,000, wants Computer Science', p: { ...BASE, scores: { 'JEE Main': { status: 'taken', rank: 30000 } } as Profile['scores'], branches: ['Computer Science'] } },

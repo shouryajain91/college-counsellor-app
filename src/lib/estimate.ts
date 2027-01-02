@@ -15,6 +15,7 @@
 //  - model: rank routes typically within x1.35 (KEAM) to x1.7 (COMEDK); Maharashtra CAP about 12 percentile; TNEA about 13 marks.
 //    WBJEE (x2.6) and routes with too few colleges are left out.
 import collegeExams from '../data/college-exams.json';
+import { sectionPage } from './sections';
 import type { College, Cutoff, Route, Unit } from './types';
 
 export type EstimateKind = NonNullable<Cutoff['e']>;
@@ -208,7 +209,7 @@ const listOf = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -
  *  appExams: exams the app links to the college; hasOther: it has cutoffs, just none for this student's category, quota or stream. */
 export function noCutoffNote(id: number, appExams: string[], hasOther = false): string {
   if (hasOther) return 'This college has cutoffs, but only for seats that are not open to you, such as another category or another state\'s home-state seats.';
-  const listed = (collegeExams as Record<string, string[]>)[String(id)];
+  const listed = (collegeExams as Record<string, string[]>)[String(sectionPage(id))];
   if (listed) {
     const real = listed.filter((e) => e !== 'Class 12');
     if (!real.length) {

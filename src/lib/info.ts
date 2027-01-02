@@ -5,7 +5,7 @@ import { nirfOf } from './nirf';
 import raw from '../data/college-info.json';
 import { hostOf, isUrl } from './sources';
 import type { Stream } from './streams';
-import { sectionUsp } from './sections';
+import { pagesOf, sectionPage } from './sections';
 
 export interface Part {
   progs?: string[]; intake?: number; yrs?: number; rating?: string; feeyr?: string; feeinc?: string; plc?: string; med?: number;
@@ -48,7 +48,7 @@ export function setLiveFacts(id: number, e: Entry) {
 
 /** The college's official site, or null when we have none we trust. */
 export function officialSite(id: number): { url: string; host: string; label: string } | null {
-  const s = live.get(id)?.site;
+  const s = pagesOf(id).map((x) => live.get(x)?.site).find((x) => x && isUrl(x.url));
   if (!s || !isUrl(s.url)) return null;
   const host = hostOf(s.url);
   return host ? { url: s.url.trim(), host, label: s.of === 'university' ? "University's official site" : 'Official site' } : null;
@@ -88,7 +88,7 @@ function tagsOf(part: Part): string[] {
 }
 
 export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
-  const e = live.get(id) ?? all[String(id)];
+  const page = sectionPage(id), e = live.get(page) ?? all[String(page)];
   if (!e) return null;
   const k = KEY[stream];
   const part = (k ? (e[k] as Part | undefined) : undefined) ?? {};
@@ -106,7 +106,7 @@ export function collegeFacts(id: number, stream: Stream): CollegeFacts | null {
     feeCovers: part.feeinc ?? e.feeinc ?? null,
     placements: part.plc ?? null,
     higherStudies: part.hs != null ? String(part.hs) : null,
-    standsOut: sectionUsp(id, stream) ?? e.usp ?? [],
+    standsOut: e.usp ?? [],
     fee,
     feeYears: num(part.feeyrs) ?? num(part.yrs),
     tuition: num(part.tui),

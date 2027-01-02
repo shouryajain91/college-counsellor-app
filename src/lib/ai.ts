@@ -6,6 +6,7 @@
 // phone, calls go through Capacitor's native HTTP, so the web view's CORS rules can't get in the way.
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { forAi } from './private';
+import { sectionPage } from './sections';
 import type { ChatOpen, Profile } from './types';
 
 export const AI_URL = 'https://college-finder-eosin.vercel.app/api/app-chat';
@@ -146,7 +147,7 @@ export type ChatAbout = ChatCollege | { exam: string };
 const withAbout = (a?: ChatAbout | null) => {
   if (!a) return {};
   if ('exam' in a) return a.exam ? { exam: { name: a.exam.slice(0, 120) } } : {};
-  return Number.isInteger(a.id) ? { college: { id: a.id, name: a.name.slice(0, 120) } } : {};
+  return Number.isInteger(a.id) ? { college: { id: sectionPage(a.id), name: a.name.slice(0, 120) } } : {}; // the student's own section there
 };
 
 export function forServer(profile: Profile | null): Profile | null {

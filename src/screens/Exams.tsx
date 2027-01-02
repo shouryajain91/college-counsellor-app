@@ -9,6 +9,7 @@ import { hardestAndEasiest } from '../lib/collegeVersus';
 import { toggleFollow } from '../lib/follow';
 import { EVENT_KIND, examDateConf, fmtDate, fmtShort, placeOf, relDays, sureTag, todayISO } from '../lib/format';
 import { ensureColleges, loadExamOverview } from '../lib/live';
+import { pageOf } from '../lib/joined';
 import { shortName } from '../lib/names';
 import { examTimeline } from '../lib/notify';
 import { useStore } from '../lib/store';
@@ -114,8 +115,9 @@ export function ExamDetail({ exam, from }: { exam: string; from?: 'chat' | 'aler
   };
   // A college page opens on top of this one, so Back comes straight back here.
   const openCollege = async (id: number) => {
-    if (!collegeById.has(id)) await ensureColleges([id]);
-    if (collegeById.has(id)) nav.push({ name: 'college', id });
+    const at = pageOf(id);
+    if (!collegeById.has(at)) await ensureColleges([at]);
+    if (collegeById.has(at)) nav.push({ name: 'college', id: at });
     else nav.toast('Connect to the internet to open this college');
   };
   return (

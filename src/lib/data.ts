@@ -1,6 +1,7 @@
 import raw from '../data/dataset.json';
 import collegeExams from '../data/college-exams.json';
 import { estimateAll } from './estimate';
+import { collegesShown, homeId, recordsIn, rowsShown, schemesShown, sectionPage } from './sections';
 import type { College, Course, Cutoff, Dataset, Exam, Route } from './types';
 
 export const data = raw as unknown as Dataset;
@@ -30,10 +31,10 @@ function indexCourses(list: Course[]) {
 
 /** Puts one college's course cutoffs in place of any it had (read live when its page opens). */
 export function setCollegeCourses(collegeId: number, list: Course[]) {
-  const routes = new Set(list.map((c) => c.r));
-  data.courses = [...(data.courses ?? []).filter((c) => c.c !== collegeId || !routes.has(c.r)), ...list];
-  for (const key of [...coursesByRow.keys()]) if (key.startsWith(`${collegeId}|`) && routes.has(key.split('|')[1])) coursesByRow.delete(key);
-  indexCourses(list);
+  const routes = new Set(list.map((c) => c.r)), mine = rowsShown(list);
+  data.courses = rowsShown([...recordsIn(data.courses ?? []).filter((c) => c.c !== collegeId || !routes.has(c.r)), ...list]);
+  if (mine.length) for (const key of [...coursesByRow.keys()]) if (key.startsWith(`${homeId(collegeId)}|`) && routes.has(key.split('|')[1])) coursesByRow.delete(key);
+  indexCourses(mine);
   dataVersion++;
 }
 
@@ -43,13 +44,16 @@ export const STATES: string[] = [];
  *  picked from ALL_STATES below, so a mix would hide a student's own colleges. */
 export function stateName(s: string): string { return /^puducherry$/i.test(s) ? 'Pondicherry' : s; }
 
-/** Which cutoffs count for this student at a college with several sections on one page (lib/sections.ts). */
-let counts: (c: Cutoff) => boolean = () => true;
-export const setCutoffFilter = (fn: (c: Cutoff) => boolean) => { counts = fn; };
-
 /** Rebuilds the lookups after the data changes (for example when live data arrives). */
 export function reindex() {
-  for (const c of data.colleges) if (c.state) c.state = stateName(c.state);
+  // One page for a college with several sections (lib/sections.ts). The estimates are worked out from the separate records.
+  const records = recordsIn(data.colleges), cuts = recordsIn(data.cutoffs);
+  for (const c of records) if (c.state) c.state = stateName(c.state);
+  data.colleges = collegesShown(data.colleges);
+  data.cutoffs = rowsShown(data.cutoffs);
+  if (data.courses) data.courses = rowsShown(data.courses);
+  if (data.girls) data.girls = rowsShown(data.girls);
+  data.scholarships = schemesShown(data.scholarships);
   collegeById.clear();
   for (const c of data.colleges) collegeById.set(c.id, c);
   routeByName.clear();
@@ -58,16 +62,14 @@ export function reindex() {
   for (const e of data.exams) examByName.set(e.name, e);
   cutoffsByCollege.clear();
   for (const c of data.cutoffs) {
-    if (!counts(c)) continue;
     const list = cutoffsByCollege.get(c.c) ?? [];
     list.push(c);
     cutoffsByCollege.set(c.c, list);
   }
   // Estimated rows go with the real ones on every screen, but never into data.cutoffs, so live data can replace the
   // real rows freely and the estimates are worked out again from whatever is current.
-  estimatedRows = estimateAll(data.colleges, data.cutoffs, routeByName, collegeExams as Record<string, string[]>);
+  estimatedRows = rowsShown(estimateAll(records, cuts, routeByName, collegeExams as Record<string, string[]>));
   for (const c of estimatedRows) {
-    if (!counts(c)) continue;
     const list = cutoffsByCollege.get(c.c) ?? [];
     if (list.some((x) => x.r === c.r && x.k === c.k && x.q === c.q)) continue;
     list.push(c);
@@ -79,6 +81,10 @@ export function reindex() {
   STATES.splice(0, STATES.length, ...[...new Set(data.colleges.map((c) => c.state).filter(Boolean))].sort());
 }
 reindex();
+
+const takes = collegeExams as Record<string, string[]>;
+/** The exams a college's own pages say it takes, for the student's section there. */
+export const statedExams = (id: number): string[] | undefined => takes[String(sectionPage(id))];
 export const ALL_STATES = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat',
   'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Madhya Pradesh',

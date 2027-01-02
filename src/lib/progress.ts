@@ -15,6 +15,7 @@ import { dateSure, todayISO } from './format';
 import { applyDate } from './cycleDates';
 import type { ApplyWindow } from './live';
 import { shortName } from './names';
+import { nameOnServer } from './sections';
 import { confirmDue, hasNumber } from './scores';
 import { getState, setState } from './store';
 import type { Application, AppState, AppStatus, ExamScore, ExamStage, Profile } from './types';
@@ -89,6 +90,7 @@ export const appStatusInfo = (s: AppStatus) => APP_STATUS.find((x) => x.value ==
 export const SENT: AppStatus[] = ['applied', 'called', 'offer', 'waitlist', 'rejected', 'joined'];
 
 export const applicationOf = (p: Profile | null | undefined, cid: number): Application | undefined => p?.applications?.find((a) => a.c === cid);
+const nameFor = (cid: number) => { const c = collegeById.get(cid); return c ? nameOnServer(c) : undefined; };
 export const hasApplied = (p: Profile | null | undefined, cid: number) => { const a = applicationOf(p, cid); return !!a && SENT.includes(a.status); };
 
 /**
@@ -99,7 +101,7 @@ export function saveApplication(cid: number, patch: Partial<Omit<Application, 'c
   const s = getState();
   if (!s.profile) return { shortlisted: false, alerts: 'already' };
   const prev = applicationOf(s.profile, cid);
-  const next: Application = { ...prev, ...patch, c: cid, n: collegeById.get(cid)?.name ?? prev?.n, at: now.toISOString() };
+  const next: Application = { ...prev, ...patch, c: cid, n: nameFor(cid) ?? prev?.n, at: now.toISOString() };
   if (!prev?.appliedOn && SENT.includes(next.status) && !next.appliedOn) next.appliedOn = now.toISOString().slice(0, 10);
   if (next.status === 'planning') delete next.appliedOn;
   setState((x) => ({ ...x, profile: { ...x.profile!, applications: [next, ...(x.profile!.applications ?? []).filter((a) => a.c !== cid)] } }));

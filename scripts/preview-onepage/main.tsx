@@ -5,16 +5,14 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '../../src/styles.css';
 import type { LivePayload } from '../../src/lib/live';
 import recorded from './recorded.json';
-import { joinedAnswer, joinedData, joinedPayload } from './join';
 import { GROUPS, keyOf, SECTION_WORDS, STUDENT } from './shared';
 
 const saved = recorded as unknown as { at: string; payload: LivePayload; seen: Record<string, unknown> };
 const wipe = () => { try { localStorage.clear(); } catch { /* private mode */ } };
 wipe();
-let one = true;
 globalThis.fetch = (async (input: RequestInfo | URL) => {
   const url = String(input instanceof Request ? input.url : input);
-  return new Response(JSON.stringify((one ? joinedAnswer(saved.seen, url) : saved.seen[keyOf(url)]) ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
+  return new Response(JSON.stringify(saved.seen[keyOf(url)] ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
 }) as typeof fetch;
 const SCREEN: Record<string, string> = { exam: "that exam's page", compare: 'Compare', similar: 'colleges with a similar cutoff', profile: 'the profile', scholarships: 'Scholarships', paywall: 'Premium', chat: 'the Counsellor chat', alerts: 'Alerts' };
 
@@ -23,15 +21,14 @@ async function boot() {
   const live = await import('../../src/lib/live');
   const store = await import('../../src/lib/store');
   const ui = await import('../../src/components/ui');
-  const { bundled } = await import('../../src/lib/data');
+  const sections = await import('../../src/lib/sections');
   const { forgetTrust } = await import('../../src/lib/trust');
   const { CollegeDetail } = await import('../../src/screens/CollegeDetail');
-  const before = { ...bundled }, after = joinedData(before), joined = joinedPayload(saved.payload, saved.seen, live.LIVE_URL, before.cutoffs);
   const show = (mode: boolean, section: string) => {
-    one = mode;
     wipe(); forgetTrust();
-    Object.assign(bundled, mode ? after : before);
-    live.applyLive(mode ? joined : saved.payload);
+    // The app's own code joins the pages; the switch only turns that off, to show them as they are now.
+    if (mode) sections.bundledGroups(); else sections.setGroups(null);
+    live.applyLive(saved.payload);
     store.setState((s) => ({ ...s, profile: STUDENT[section].p }));
   };
   // #one-0-law or #now-0-law: the view, the college's place in the list, the section.

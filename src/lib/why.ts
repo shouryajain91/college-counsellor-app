@@ -4,7 +4,6 @@ import { data } from './data';
 import { CHANCE_ORDER, homeStates, predictAll, type Prediction } from './predict';
 import { describeTier, evalScholarship } from './scholarships';
 import { streamInfo, streamOf, wantsHeadline } from './streams';
-import { ownNotes } from './pool';
 import type { Chance, College, Profile } from './types';
 import { admissionGuide, minClass12, type AdmissionGuide, type GuideNumber } from './admission';
 import { chanceFor, softenChance } from './predict';
@@ -196,7 +195,7 @@ export function fitsWithoutCutoff(profile: Profile, c: College, appExams: string
           : { kind: 'admission', tone: 'warn', text: `It asks for ${min}% in class 12, above your ${n(profile.class12Pct)}%. Check the subjects it counts.` });
     }
   } else {
-    lead = noCutoffNote(ownNotes(c.id) ? c.id : 0, appExams);
+    lead = noCutoffNote(c.id, appExams);
     const have = appExams.filter((e) => profile.scores[e]);
     if (have.length) out.push({ kind: 'admission', tone: 'good', text: `It admits through ${listWords(have)}, which you've added a score for.` });
   }
