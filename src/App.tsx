@@ -11,6 +11,7 @@ import { refreshPremiumOpen, usePremiumOpen } from './lib/openAccess';
 import { getState, setState, useStore } from './lib/store';
 import { getUi, savedStack, setUi } from './lib/ui';
 import { screensForLink } from './lib/applink';
+import { pageOf } from './lib/joined';
 import { linked, newVisit, numbered, pushed, showsTabs, tabbed, type Entry } from './lib/trail';
 import { forgetAllVisits, forgetVisit, undoStep, VisitContext } from './lib/visit';
 import { STAFF } from './lib/staff';
@@ -80,7 +81,7 @@ function render(s: Entry) {
   switch (s.name) {
     case 'home': return <Home />;
     case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} bucket={s.bucket} cluster={s.cluster} />;
-    case 'college': return <CollegeDetail id={s.id} from={s.from} />;
+    case 'college': return <CollegeDetail id={pageOf(s.id)} from={s.from} />;
     case 'exams': return <Exams />;
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
     case 'scholarships': return <Scholarships from={s.from} open={s.scheme} />;

@@ -1,3 +1,4 @@
+import { homeId } from '../lib/sections';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NavContext } from '../components/ui';
@@ -83,11 +84,12 @@ describe('courses offered, grouped', () => {
   });
 });
 
+// Hindu College's commerce record (6004) is shown on its one page.
 describe('the course a chance is for', () => {
   it('names the course near the top of the college page (Hindu College, commerce)', () => {
     setCollegeCourses(6004, [{ c: 6004, r: 'DU CSAS B.Com (CUET UG)', k: 'OPEN', q: 'A', n: 'B.Com (Hons)', v: 214 }]);
     setState((s) => ({ ...s, profile: commerce }));
-    const html = renderToString(<NavContext.Provider value={nav}><CollegeDetail id={6004} /></NavContext.Provider>);
+    const html = renderToString(<NavContext.Provider value={nav}><CollegeDetail id={homeId(6004)} /></NavContext.Provider>);
     const at = html.indexOf('Your chance is for');
     expect(at).toBeGreaterThan(-1);
     expect(html.slice(at, at + 300)).toContain('B.Com (Hons)');
@@ -96,7 +98,7 @@ describe('the course a chance is for', () => {
   });
   it('says typical when no course name is known', () => {
     setState((s) => ({ ...s, profile: { ...commerce, branches: ['Any'] } }));
-    const html = renderToString(<NavContext.Provider value={nav}><CollegeDetail id={6004} /></NavContext.Provider>);
+    const html = renderToString(<NavContext.Provider value={nav}><CollegeDetail id={homeId(6004)} /></NavContext.Provider>);
     expect(html).toContain('A typical course here');
   });
 });
