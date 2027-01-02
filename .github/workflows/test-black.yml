@@ -64,6 +64,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk CC-Black-Gold.apk
-          gh release delete black-gold-test --yes --cleanup-tag || true
-          gh release create black-gold-test CC-Black-Gold.apk --prerelease --latest=false --target "${GITHUB_SHA}" --title "CC Black Gold (test, not for students)" \
-            --notes "Test build ${GITHUB_RUN_NUMBER} from branch black-gold, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app. It does not update the live app and takes no updates from it."
+          NOTES="Test build ${GITHUB_RUN_NUMBER} from branch black-gold, commit ${GITHUB_SHA::7}. Installs beside College Counsellor as a separate app. It does not update the live app and takes no updates from it."
+          # The download stays up while it is replaced, and GitHub having a bad minute doesn't lose it.
+          for n in 1 2 3 4 5; do
+            gh release view black-gold-test >/dev/null 2>&1 || gh release create black-gold-test --prerelease --latest=false --target "${GITHUB_SHA}" --title "CC Black Gold (test, not for students)" --notes "$NOTES" || true
+            if gh release upload black-gold-test CC-Black-Gold.apk --clobber && gh release edit black-gold-test --prerelease --notes "$NOTES"; then exit 0; fi
+            sleep $((n * 15))
+          done
+          exit 1

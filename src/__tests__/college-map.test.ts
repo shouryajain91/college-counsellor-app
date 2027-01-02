@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AFTER, doorsOf, dotName, dust, examPlaces, firstNames, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
+import { setSection } from '../lib/sections';
 import type { Profile } from '../lib/types';
 
 const base: Profile = { name: 'Isha', stream: 'Engineering', classLevel: '12', homeState: 'Delhi', category: 'OPEN', gender: 'other', scores: { 'JEE Main': { status: 'upcoming' } }, branches: [] };
@@ -32,6 +33,7 @@ describe('the opportunity map', () => {
     for (const d of dust(pool, names)) expect(pool.spots.has(d.id)).toBe(true);
   });
   it('knows the exams of colleges that publish no cutoff', () => {
+    setSection('Engineering'); // as the app does once there is a student
     expect(doorsOf(2272, 'Engineering')).toEqual(expect.arrayContaining(['JEE Main', 'SAT'])); // Plaksha
     for (const id of [2277, 2270, 2284]) expect(doorsOf(id, 'Engineering')).toContain('JEE Main'); // Thapar, IIIT Hyderabad, Shiv Nadar
     expect(doorsOf(2275, 'Engineering')).not.toContain('JEE Main'); // IIST goes by JEE Advanced, JEE Main is only the step before it
