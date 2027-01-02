@@ -1,5 +1,6 @@
 // "How hard is it?" on an exam's page: a step from Easier to Extreme, what makes it so, which courses are harder to get, and
 // how it compares with the student's other exams, all in words (lib/difficulty.ts). No score is ever shown.
+import { WomenSign } from './WomenSign';
 import { BookOpen, ChevronRight, Hourglass, Repeat, Scale, Timer, Users, type LucideIcon } from 'lucide-react';
 import { BANDS, compareWith, difficultyLine, difficultyShown, examDifficulty, examVersus, type Band, type DifficultyPart } from '../lib/difficulty';
 import { easiestFirst, pairsOf } from '../lib/collegeVersus';
@@ -93,7 +94,7 @@ export function CollegeDifficulty({ profile, ids }: { profile: Profile; ids: num
       <span className="xd-title"><span className="xd-ic"><Scale size={16} /></span><strong>Which is easier to get into?</strong></span>
       {r && <ol className="xd-order">
         {r.ids.map((id, i) => (
-          <li key={id}><span><strong>{shortName(collegeById.get(id)!)}</strong><small>{i === 0 ? 'Easiest of these' : i === r.ids.length - 1 ? 'Hardest of these' : 'In between'}</small></span>{r.bands[i] && <span className="xd-side"><span className={`xd-tag ${bandClass(r.bands[i]!)}`}>{r.bands[i]}</span><BandSteps band={r.bands[i]!} /></span>}</li>
+          <li key={id}><span><strong>{shortName(collegeById.get(id)!)}<WomenSign c={collegeById.get(id)!} /></strong><small>{i === 0 ? 'Easiest of these' : i === r.ids.length - 1 ? 'Hardest of these' : 'In between'}</small></span>{r.bands[i] && <span className="xd-side"><span className={`xd-tag ${bandClass(r.bands[i]!)}`}>{r.bands[i]}</span><BandSteps band={r.bands[i]!} /></span>}</li>
         ))}
       </ol>}
       {lines.map((v) => <p key={v.head} className="xd-because"><strong>{v.head}.</strong> {v.why}</p>)}

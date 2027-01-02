@@ -1,4 +1,5 @@
 // The choice-filling list for one counselling route: an ordered list of college and branch options, Reach first, Safe last.
+import { WomenSign } from '../components/WomenSign';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, ListOrdered, Plus, RefreshCw, Search, Share2, X } from 'lucide-react';
 import { ChanceBadge, Empty, Section, TopBar, useNav } from '../components/ui';
@@ -162,7 +163,7 @@ export function Choices() {
                 <div className="search-box"><Search size={16} /><input type="search" value={q} placeholder="Add a college" onChange={(e) => setQ(e.target.value)} /></div>
                 {hits.map((c) => (
                   <button key={c!.id} className="card card-btn row-card" onClick={() => addOne(c!.id)}>
-                    <div className="college-top"><strong>{shortName(c!)}</strong><Plus size={16} /></div>
+                    <div className="college-top"><strong>{shortName(c!)}<WomenSign c={c!} /></strong><Plus size={16} /></div>
                     <small className="muted">{rc!.cuts.get(c!.id)!.o && <span className="tag-other">Other branch</span>}{rc!.cuts.get(c!.id)!.course} · {c!.city}</small>
                   </button>
                 ))}

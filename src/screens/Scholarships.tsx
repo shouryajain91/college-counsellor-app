@@ -1,6 +1,8 @@
 // Scholarships: the check (lib/check.ts). It answers "which ones can I get?" from what the app already knows, sorted by
 // what the student can do about each, and asks one question at a time, only while the answer changes something. Nothing
 // here leaves the screen: a question, a scheme and a college's list all open over it and close back to it.
+import { WomenSign } from '../components/WomenSign';
+import { closedToViewer } from '../lib/women';
 import { useMemo, useState } from 'react';
 import { Building2, CalendarDays, ChevronDown, ChevronRight, CircleHelp, ListChecks, School, Search, Wallet } from 'lucide-react';
 import { Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
@@ -220,7 +222,7 @@ export function Scholarships({ from, open }: { from?: 'chat' | 'alerts' | 'saved
                 <div className="aid-cost-head"><Wallet size={16} /> <strong>Your colleges, after scholarships</strong></div>
                 {costs.slice(0, 6).map(({ c, v: x }) => (
                   <button key={c.id} className="aid-list-row" onClick={() => setCollege(c.id)}>
-                    <span><strong>{shortName(c)}</strong><small>{x.lines.filter((l) => l.counted && !l.replaced).map((l) => nameOf(l.s)).join(' + ') || 'Nothing comes off for sure yet'}</small></span>
+                    <span><strong>{shortName(c)}<WomenSign c={c} /></strong><small>{x.lines.filter((l) => l.counted && !l.replaced).map((l) => nameOf(l.s)).join(' + ') || 'Nothing comes off for sure yet'}</small></span>
                     <span className="aid-list-nums">{x.afterLikely! < x.fee! && <s>{rupees(x.fee!)}</s>}<strong>{rupees(x.afterLikely!)}</strong></span>
                     <ChevronRight size={16} />
                   </button>
@@ -261,7 +263,7 @@ function CollegeList({ list, own, onOpen, onFind }: { list: CollegeRows[]; own: 
       <button key={x.c.id} type="button" className="sc-card" onClick={() => onOpen(x.c.id)}>
         <GiverMark g="college" />
         <span className="sc-card-main">
-          <strong className="sc-name">{shortName(x.c)}</strong>
+          <strong className="sc-name">{shortName(x.c)}<WomenSign c={x.c} /></strong>
           <span className="sc-amt">{bestLine(x.rows)}</span>
           <small className="sc-reason">{[open ? `${open} you can go for` : null, rest ? `${rest} to settle` : null].filter(Boolean).join(' · ')}</small>
         </span>
@@ -293,6 +295,8 @@ function CollegeSheet({ c, p, onClose, onScheme, onPage }: { c: College; p: Prof
 }
 
 const PAGE = 15;
+/** A college's own scholarship, when every college that gives it is closed to this student. */
+const onlyAtClosed = (x: Scholarship) => x.level === 'college' && !!x.college_ids?.length && x.college_ids.every((id) => { const c = collegeById.get(id); return !!c && closedToViewer(c); });
 /** Look up a college or a scheme by name, among everything in the app. */
 function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) => void; onCollege: (id: number) => void }) {
   const [q, setQ] = useState(kept.q);
@@ -300,9 +304,9 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
   const [n, setN] = useKept('find-n', PAGE);
   const text = q.trim().toLowerCase();
   const withOwn = useMemo(() => new Set(data.scholarships.flatMap((x) => (x.level === 'college' ? x.college_ids ?? [] : []))), []);
-  const colleges = useMemo(() => (text.length < 2 || kind === 'govt' || kind === 'trust' ? [] : data.colleges.filter((c) => matchesCollege(c, q)).sort((a, b) => Number(withOwn.has(b.id)) - Number(withOwn.has(a.id))).slice(0, 8)), [q, kind]); // eslint-disable-line
+  const colleges = useMemo(() => (text.length < 2 || kind === 'govt' || kind === 'trust' ? [] : data.colleges.filter((c) => !closedToViewer(c) && matchesCollege(c, q)).sort((a, b) => Number(withOwn.has(b.id)) - Number(withOwn.has(a.id))).slice(0, 8)), [q, kind]); // eslint-disable-line
   const words = text.split(/\s+/).filter(Boolean);
-  const schemes = useMemo(() => data.scholarships.filter((x) => x.cover?.scope !== 'closed' && (kind === 'all' || giverOf(x) === kind || (kind === 'trust' && giverOf(x) === 'company'))
+  const schemes = useMemo(() => data.scholarships.filter((x) => x.cover?.scope !== 'closed' && !onlyAtClosed(x) && (kind === 'all' || giverOf(x) === kind || (kind === 'trust' && giverOf(x) === 'company'))
     && (!words.length ? x.level !== 'college' || kind === 'college' : words.every((w) => `${x.name} ${x.state ?? ''}`.toLowerCase().includes(w))))
     .map((x) => checkScheme(x, p)).filter((r): r is Row => !!r).sort(byUse), [q, kind, p]); // eslint-disable-line
   return (
@@ -313,7 +317,7 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
       </div>
       {colleges.length > 0 && (
         <section className="sc-group"><div className="sc-group-head"><div><h2>Colleges</h2><small>Tap one to see everything you could get there.</small></div></div>
-          {colleges.map((c) => <button key={c.id} type="button" className="sc-find-row" onClick={() => onCollege(c.id)}><School size={18} /><span><strong>{shortName(c)}</strong><small>{placeOf(c)}{withOwn.has(c.id) ? ' · has its own scholarships' : ''}</small></span><ChevronRight size={16} /></button>)}
+          {colleges.map((c) => <button key={c.id} type="button" className="sc-find-row" onClick={() => onCollege(c.id)}><School size={18} /><span><strong>{shortName(c)}<WomenSign c={c} /></strong><small>{placeOf(c)}{withOwn.has(c.id) ? ' · has its own scholarships' : ''}</small></span><ChevronRight size={16} /></button>)}
         </section>
       )}
       {schemes.length > 0 && (

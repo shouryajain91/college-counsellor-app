@@ -1,4 +1,5 @@
 // Your saved colleges and your exams in one place, with add and remove.
+import { WomenSign } from '../components/WomenSign';
 import { useState } from 'react';
 import { BellRing, BellOff, Columns3, Heart, ListOrdered, Plus, Search, Share2, X } from 'lucide-react';
 import { openWhatsApp, payloadFor, shareText } from '../lib/share';
@@ -62,7 +63,7 @@ export function Saved() {
                 return (
                   <div className="slim-row" key={a.c}>
                     <button className="slim-main pg-app-main" onClick={() => nav.push({ name: 'college', id: a.c })}>
-                      <strong>{shortName(c)}</strong>
+                      <strong>{shortName(c)}<WomenSign c={c} /></strong>
                       <small className="muted">{[a.via ? (a.via === 'own' ? 'Own form' : a.via) : null, a.course].filter(Boolean).join(' · ') || c.city}</small>
                     </button>
                     <button className={`badge b-${info.tone} pg-pill pg-pill-btn`} aria-label={`${info.label}. Tap to change`} onClick={() => setAppOpen(a.c)}>{info.short}</button>
@@ -82,7 +83,7 @@ export function Saved() {
                 return (
                   <div className="slim-row" key={c.id}>
                     <button className="slim-main" onClick={() => nav.push({ name: 'college', id: c.id })}>
-                      <strong>{shortName(c)}</strong>
+                      <strong>{shortName(c)}<WomenSign c={c} /></strong>
                       <small className="muted">{c.city}</small>
                     </button>
                     {bell(s.follows.colleges.includes(c.id))}

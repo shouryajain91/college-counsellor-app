@@ -1,5 +1,6 @@
 // The cutoffs card on a college page: which rows it shows, one number per picked branch, the other
 // branches in the same group, and other colleges whose cutoff for the same branch is close.
+import { notForThem } from './women';
 import { collegeById, cutoffsByCollege, data, routeByName } from './data';
 import { branchGroup, branchHeadline, courseLabel, engineeringGroup, harder, inBranch, parseCourse } from './courses';
 import { rowView } from './cutoffs';
@@ -132,7 +133,7 @@ export function similarColleges(
   for (const [id, cut] of cuts) {
     if (id === opts.exclude || cut.v < lo || cut.v > hi) continue;
     const college = collegeById.get(id);
-    if (!college || !quotaApplies(opts.q as Cutoff['q'], homeStates(opts.profile), college)) continue;
+    if (!college || notForThem(college, opts.profile) || !quotaApplies(opts.q as Cutoff['q'], homeStates(opts.profile), college)) continue;
     out.push({ college, v: cut.v, course: cut.course });
   }
   return out.sort((a, b) => distance(unit, a.v, target) - distance(unit, b.v, target)).slice(0, opts.limit ?? 25);

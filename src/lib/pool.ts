@@ -1,3 +1,4 @@
+import { closedToViewer } from './women';
 import { nirfSortKey } from './nirf';
 import alsoRaw from '../data/college-also.json';
 import listedRaw from '../data/college-streams.json';
@@ -30,7 +31,7 @@ export const noCutoffYet = (c: College, stream: string) => isListed(c.id, stream
 
 /** Colleges in this stream: those with at least one cutoff on its routes, and every college college-finder puts in it. */
 export function streamPool(stream: string): College[] {
-  return data.colleges.filter((c) => hasStreamCutoff(c, stream) || isListed(c.id, stream));
+  return data.colleges.filter((c) => (hasStreamCutoff(c, stream) || isListed(c.id, stream)) && !closedToViewer(c));
 }
 
 /** The stream's colleges, best NIRF first. */

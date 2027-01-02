@@ -1850,3 +1850,7 @@ button.sk-head { cursor: pointer; } button.sk-head:active { transform: scale(.98
 .calm .lean-why { font-size: 12.5px; font-weight: 500; } .calm .stat { font-weight: 500; }
 .calm .mc-name { font-size: 14.5px; font-weight: 600; } .calm .match-course { font-weight: 500; } .calm .chance, .calm .state-tag { font-size: 11.5px; font-weight: 600; } .calm .pg-check-btns .btn { font-size: 13.5px; font-weight: 600; } .calm .pg-later { font-weight: 500; }
 .ah .sc-opt strong { font-weight: 600; } .ah .btn-block { font-size: 14.5px; font-weight: 600; }
+
+/* The gender sign on a college that admits only women (Shourya, 2 Jan 2027). */
+.women-sign { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 6px; vertical-align: -4px; flex-shrink: 0; border-radius: 999px; color: #9d2463; background: linear-gradient(160deg, #fff5fa 0%, #fbdcea 55%, #f5c3da 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px #efb6d0; }
+.women-sign.ws-words { width: auto; height: auto; min-height: 28px; gap: 6px; margin: 0; padding: 3px 11px; font-size: 12.5px; font-weight: 700; vertical-align: middle; }

@@ -2,6 +2,8 @@
 // then three tabs. Overview has the student's chances, the facts, fees and scholarships; Cutoffs has last year's
 // closings, one exam at a time; Admissions has every way in with its dates, cutoff, steps, documents and fees.
 // Everything the page showed before stays: it has only moved into a tab.
+import { notForThem } from '../lib/women';
+import { WomenSign } from '../components/WomenSign';
 import { useEffect, useState } from 'react';
 import { Bell, BellRing, ChevronRight, Columns3, Heart, MessageCircle, Scale, Search, Share2 } from 'lucide-react';
 import { Badge, Card, ChanceBadge, EstimatedTag, LockCard, ReasonList, Section, TopBar, useNav } from '../components/ui';
@@ -114,7 +116,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const c = collegeById.get(id);
   if (!c) return <><TopBar title="College" back /><div className="page"><p className="empty">This college is not in the data.</p></div></>;
   const p = s.profile!;
-  const short = shortName(c);
+  const short = shortName(c), closed = notForThem(c, p);
   const predictorOn = canUse(s, 'predictor');
   const pred = predictCollege(p, id);
   const following = s.follows.colleges.includes(id);
@@ -140,7 +142,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const schemes = data.scholarships.filter((x) => x.college_ids?.includes(id));
   // Central, state and college schemes that can take money off the fee here (scholarship predictor).
   const priced = pricedWith(c, trust, stream);
-  const aidCount = costAfterAid(priced, p).lines.length, lead = aidLead(priced, p);
+  const aidCount = costAfterAid(priced, p).lines.length, lead = closed ? null : aidLead(priced, p);
   const picked = pickedBranches(p);
   const mains = mainRows(rows, p.category);
   const mainKeys = new Set(mains.map((r) => `${r.r}|${r.q}|${r.k}`));
@@ -215,14 +217,14 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
             <h2 className="detail-title cp-name">{fullName(c)}</h2>
             <p className="cp-place">{placeOf(c)}{ownerWords(c) ? `, ${ownerWords(c)!.toLowerCase()}` : ''}</p>
             {(nirfBadge || trust.naac) && <p className="cp-place cp-rank">{[nirfBadge, trust.naac && `NAAC ${trust.naac.grade}`].filter(Boolean).join(' · ')}</p>}
-            <div className="cp-pills"><ApplicationPill cid={id} /><StateSeatsTag collegeId={id} withCourses /></div>
+            <div className="cp-pills"><WomenSign c={c} words /><ApplicationPill cid={id} /><StateSeatsTag collegeId={id} withCourses /></div>
           </div>
 
           <Guide on={{ college: id }} priced={priced} accepted={doorsHere} dates={dates} trust={trust} schemes={aidCount} onScore={() => setScoreOpen(true)} onPanel={(t) => (t === 'fees' && (aidCount || schemes.length) ? toAid() : setTab(t))}
             under={lead ? <AidCard a={lead} c={c} name={short.length <= 16 ? short : 'this college'} onAll={toAid} /> : undefined} />
 
           <div className="ca-list">
-          <Answer q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
+          {closed ? <Answer q="Can I get in?" say="No, it admits only women."><p className="muted small">If your gender is wrong in the app, you can change it in My profile.</p></Answer> : <Answer q={!predictorOn || pred || !firstMain ? 'Can I get in?' : `What ${wantsNumber(firstMain)} do I need?`}>
             {!predictorOn ? (
               <LockCard title="See your chances and why it fits" body="Premium compares your rank with last year's closing ranks here and explains what works for you and what doesn't." reason="predictor" />
             ) : pred && predRow ? (
@@ -248,7 +250,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
                 <More onClick={() => toCutoffs()}>See the cutoffs it has</More>
               </>
             )}
-          </Answer>
+          </Answer>}
 
           <Cost c={priced} facts={facts} trust={trust} stream={stream} cost={costLine(priced, p)} own={lead ? 0 : schemes.length} onAll={() => setTab('fees')} onAid={toAid} />
           <Worth c={c} facts={facts} standing={standing} stream={stream} trust={trust} />

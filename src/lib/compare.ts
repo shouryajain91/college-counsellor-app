@@ -1,3 +1,4 @@
+import { notForThem } from './women';
 import { nirfOf } from './nirf';
 import { admissionGuide, modeShort } from './admission';
 // Side-by-side compare of 2 or 3 colleges, and the ordered choice list for counselling. Both reuse the
@@ -170,7 +171,7 @@ export function routeCuts(p: Profile, route: string, courses: Course[] = []): Ro
     const ids = new Set<number>([...easy.keys(), ...mapped.flatMap((m) => [...m.keys()])]);
     for (const id of ids) {
       const c = collegeById.get(id);
-      if (!c || cuts.has(id) || !quotaApplies(q, homeStates(p), c)) continue;
+      if (!c || notForThem(c, p) || cuts.has(id) || !quotaApplies(q, homeStates(p), c)) continue;
       const mineCuts = mapped.map((m) => m.get(id)).filter((x): x is { v: number; course: string } => !!x);
       const inReach = mineCuts.find((x) => reach(x.v));
       const e = easy.get(id);
@@ -185,7 +186,7 @@ export function routeCuts(p: Profile, route: string, courses: Course[] = []): Ro
       if (r.r !== route || r.k !== k || r.q !== q || cuts.has(r.c)) continue;
       if (!(cutoffsByCollege.get(r.c) ?? []).includes(r)) continue; // a published row took its place
       const c = collegeById.get(r.c);
-      if (!c || !quotaApplies(q, homeStates(p), c)) continue;
+      if (!c || notForThem(c, p) || !quotaApplies(q, homeStates(p), c)) continue;
       cuts.set(r.c, { v: r.e === 'model' ? r.m : r.a, course: r.e === 'model' ? 'typical branch' : 'easiest course', e: r.e });
     }
   }

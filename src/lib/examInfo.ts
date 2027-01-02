@@ -9,6 +9,7 @@
 //  - colleges that also take another exam: shared colleges, counted
 // The bundled copy (data/exam-overview.json, pulled 22 Dec) works offline; the read-only rpc exam_overview, when the
 // server has it, replaces it with fresh numbers (lib/live.ts loadExamOverview).
+import { closedToViewer } from './women';
 import raw from '../data/exam-overview.json';
 import { collegeById, data, EXAM_INPUTS, examByName } from './data';
 import { shortName } from './names';
@@ -100,6 +101,7 @@ export function exampleColleges(exam: string, stream: Stream, max = 4): College[
   const seen = new Set<string>();
   for (const { x } of sorted) {
     const c = asCollege(x);
+    if (closedToViewer(c)) continue;
     const key = shortName(c).toLowerCase().replace(/[^a-z0-9]/g, '');
     if (seen.has(key)) continue; // "Miranda House" and "Miranda House (W)" are one college
     seen.add(key);
