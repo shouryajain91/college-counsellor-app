@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Heart, List, Plus, RefreshCw, X } from 'lucide-react';
 import { collegeExamChips } from '../lib/accepted';
 import { abroadRoute } from '../lib/abroad';
-import { AFTER, dotName, doorsOf, dust, examPlaces, firstNames, H, hook, lenses, litBy, mapPool, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
+import { AFTER, dotName, doorsOf, dust, examPlaces, firstNames, H, HOME, homeGroups, hook, lenses, litBy, mapPool, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
 import { dataVersion } from '../lib/data';
 import { fmtShort, placeOf, sureTag, todayISO } from '../lib/format';
 import { shortlistQuiet } from '../lib/follow';
@@ -39,7 +39,7 @@ function advisedFor(p: Profile, lean: Affinity) { return [...betterFits(p, null,
 
 type Tap = { c: number } | { e: string } | null;
 
-export function CollegeMap({ onList }: { onList: () => void }) {
+export function CollegeMap({ onList, group }: { onList: () => void; /** The group tapped on Home. */ group?: string }) {
   const nav = useNav(), s = useStore((x) => x), p = s.profile!, stream = streamOf(p);
   const [more, setMore] = useState<Record<number, string[]>>({});
   const [own, setOwn] = useState<Record<number, number>>({});
@@ -49,9 +49,11 @@ export function CollegeMap({ onList }: { onList: () => void }) {
   const shown = useMemo(() => { const has = exams.filter((e) => all.exams.includes(e) || e in p.scores || [...all.spots.values()].some((x) => x.exams.includes(e))); return [...has, ...all.exams.filter((e) => !has.includes(e))].slice(0, 6); }, [exams, all, p.scores]);
   const pool = useMemo(() => ({ ...all, exams: shown }), [all, shown]);
   // What they already told us comes first, where it can be seen; after that nothing moves while they pick.
-  const [told] = useKept<string[]>('map-told', () => p.likes ?? []);
+  const [told] = useKept<string[]>('map-told', () => (group ? [group] : p.likes ?? []));
+  // A group opened from Home is lit to look at; it becomes a preference only when they pick it here.
+  const [look, setLook] = useKept<string | null>('map-look', group ?? null);
   const list = useMemo(() => lenses(p, pool).sort((a, b) => Number(told.includes(b.k)) - Number(told.includes(a.k))), [pool, p.homeState]); // eslint-disable-line react-hooks/exhaustive-deps
-  const on = useMemo(() => list.filter((l) => p.likes?.includes(l.k)).map((l) => l.k), [list, p.likes]);
+  const on = useMemo(() => list.filter((l) => (look ? l.k === look : p.likes?.includes(l.k))).map((l) => l.k), [list, p.likes, look]);
   const lean = useAffinity(), advised = (x: MapPool) => [...new Set([...s.shortlist, ...advisedFor(p, lean)])].filter((id) => x.spots.get(id)?.exams.some((e) => x.exams.includes(e))).slice(0, 6);
   const [page, setPage] = useKept('map-page', 0);
   const [seats, setSeats] = useKept<Seated>('map-seats', () => seat(pool, firstNames(p, pool, on, 0, advised(pool))));
@@ -68,7 +70,7 @@ export function CollegeMap({ onList }: { onList: () => void }) {
   // Colleges with a route abroad whose exams only their own pages name (Plaksha takes JEE Main, SAT or ACT).
   useEffect(() => {
     let live = true;
-    if (on.includes('abroad:yes')) void import('../data/abroad.json').then(({ default: raw }) => Promise.all(Object.keys(raw.routes).map(Number).filter((id) => !pool.spots.has(id)).slice(0, 8).map(async (id) => [id, await named(id).catch(() => [])] as const)))
+    if (stream !== 'Engineering' && on.includes('abroad:yes')) void import('../data/abroad.json').then(({ default: raw }) => Promise.all(Object.keys(raw.routes).map(Number).filter((id) => !pool.spots.has(id)).slice(0, 8).map(async (id) => [id, await named(id).catch(() => [])] as const)))
       .then((got) => { const add = Object.fromEntries(got.filter(([, l]) => l.length)); if (live && Object.keys(add).length) setMore((m) => ({ ...m, ...add })); });
     return () => { live = false; };
   }, [on.includes('abroad:yes')]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,9 +98,9 @@ export function CollegeMap({ onList }: { onList: () => void }) {
 
   return (
     <div className={`cm${tap ? ' has-tap' : ''}`}>
-      <p className="cm-say" role="status">{!on.length ? `Each light is a college. ${colleges(pool.open)} ${pool.open === 1 ? 'is' : 'are'} open to you now${pool.more ? `, and one more exam can open ${num(pool.more)} more` : ''}.` : total ? `${colleges(total)} ${total === 1 ? 'fits' : 'fit'} what you picked.${on.length > 1 ? ' The brightest have all of it.' : ' They are lit on your map.'}${means}` : `No college has all of this together. The brighter ones come closest.${means}`}</p>
+      <p className="cm-say" role="status">{!on.length ? `Each light is a college. ${colleges(pool.open)} ${pool.open === 1 ? 'is' : 'are'} open to you now${pool.more ? `, and one more exam can open ${num(pool.more)} more` : ''}.` : total ? `${look ? `${list.find((l) => l.k === look)!.label}: ${colleges(total)} to look at.` : `${colleges(total)} ${total === 1 ? 'fits' : 'fit'} what you picked.`}${on.length > 1 ? ' The brightest have all of it.' : ' They are lit on your map.'}${means}` : `No college has all of this together. The brighter ones come closest.${means}`}</p>
       <div className="cm-lens" role="group" aria-label="What matters to you">
-        {list.map((l) => { const x = on.includes(l.k); return <button key={l.k} className={`cm-chip${x ? ' on' : ''}`} aria-pressed={x} onClick={() => { setTap(null); setLike(l.k, !x); }}>{x ? <Check size={14} strokeWidth={3} /> : null}{l.label} <small>{num(l.n)}</small></button>; })}
+        {list.map((l) => { const x = on.includes(l.k); return <button key={l.k} className={`cm-chip${x ? ' on' : ''}`} aria-pressed={x} onClick={() => { setTap(null); if (look) { setLook(null); if (l.k !== look) setLike(l.k, true); } else setLike(l.k, !x); }}>{x ? <Check size={14} strokeWidth={3} /> : null}{l.label} <small>{num(l.n)}</small></button>; })}
       </div>
       <div ref={sky} className={`cm-sky${tap ? ' is-tapped' : ''}`}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
@@ -152,20 +154,21 @@ export function CollegeMap({ onList }: { onList: () => void }) {
   }
 }
 
-/** The same map as a picture, for Home: which colleges stand nearest, without names to read. */
-export function MapArt({ p }: { p: Profile }) {
-  const pool = useMapPool(p), on = useMemo(() => lenses(p, pool).filter((l) => p.likes?.includes(l.k)).map((l) => l.k), [pool, p.likes]); // eslint-disable-line react-hooks/exhaustive-deps
-  const seats = useMemo(() => seat(pool, firstNames(p, pool, on)), [pool, on.join()]); // eslint-disable-line react-hooks/exhaustive-deps
-  const at = examPlaces(pool.exams), lit = litBy(p, on), small = dust(pool, Object.values(seats), 70);
-  const glow = (c: College, open: boolean) => (on.length ? lit(c) === 1 : open);
+/** The map on Home: groups of colleges around the student, each with its name and how many it holds. A tap opens it on the map. */
+export function HomeMap({ p, pool, onGroup }: { p: Profile; pool: MapPool; onGroup: (k: string) => void }) {
+  const groups = useMemo(() => homeGroups(p, pool), [pool, p.likes, p.homeState]); // eslint-disable-line react-hooks/exhaustive-deps
+  const asked = groups.some((g) => g.told), pc = (v: number, of: number) => `${(v / of) * 100}%`;
   return (
-    <svg className="cm-art" viewBox={`0 4 ${W} 262`} preserveAspectRatio="xMidYMin slice" aria-hidden>
-      {small.map((d) => <circle key={d.id} className="cm-dust half" cx={d.x} cy={d.y} r={d.r} />)}
-      {Object.entries(seats).flatMap(([k, id]) => { const x = pool.spots.get(id)!; return x.exams.filter((e) => at.has(e)).map((e) => <path key={`${id}${e}`} className={glow(x.c, x.open) && e in p.scores ? 'cm-lit still' : 'cm-edge'} d={curve(at.get(e)!, { x: SEATS[+k][0], y: SEATS[+k][1] })} />); })}
-      {[...at].map(([e, xy]) => <path key={e} className={e in p.scores ? 'cm-lit still' : 'cm-road'} d={curve(AFTER[e] && at.has(AFTER[e]) ? at.get(AFTER[e])! : YOU, xy, 0.08)} />)}
-      {[...at].map(([e, xy]) => <rect key={`r${e}`} className={`cm-gem${e in p.scores ? ' on' : ''}`} x={xy.x - 5} y={xy.y - 5} width="10" height="10" rx="2" transform={`rotate(45 ${xy.x} ${xy.y})`} />)}
-      {Object.entries(seats).map(([k, id]) => { const x = pool.spots.get(id)!; return <circle key={id} className={`cm-star${glow(x.c, x.open) ? ' on' : ''}`} cx={SEATS[+k][0]} cy={SEATS[+k][1]} r={glow(x.c, x.open) ? 5.5 : 4} />; })}
-      <circle className="cm-me" cx={YOU.x} cy={YOU.y} r="11" />
-    </svg>
+    <div className="hm" role="group" aria-label="Groups of colleges on your map">
+      <svg viewBox={`0 0 ${HOME.w} ${HOME.h}`} aria-hidden>
+        <defs><radialGradient id="hm-glow"><stop offset="0" stopColor="#e9d3a0" stopOpacity=".32" /><stop offset=".55" stopColor="#d5b779" stopOpacity=".08" /><stop offset="1" stopColor="#d5b779" stopOpacity="0" /></radialGradient></defs>
+        <circle cx={HOME.x} cy={HOME.y} r="104" fill="url(#hm-glow)" />
+        {groups.map((g) => <path key={g.k} className={`hm-way${g.told || (!asked && g.open) ? ' on' : ''}`} d={curve(HOME, g.x === HOME.x && g.y < HOME.y ? { x: g.x, y: g.y + g.r + (g.label.length > 14 ? 36 : 21) } : g, 0.08)} />)}
+        {/* Its colleges, as a few small lights gathered round it. */}
+        {groups.flatMap((g) => Array.from({ length: Math.min(9, 3 + Math.round(Math.sqrt(g.n) / 3)) }, (_, i) => { const a = Math.PI + (i + 0.5) * (Math.PI / Math.min(9, 3 + Math.round(Math.sqrt(g.n) / 3))), d = g.r + 5 + ((i * 7) % 5); return <circle key={`${g.k}${i}`} className={`hm-bit${g.told || (!asked && g.open) ? ' on' : ''}`} cx={(g.x + Math.cos(a) * d).toFixed(1)} cy={(g.y + Math.sin(a) * d).toFixed(1)} r={1.1 + (i % 3) * 0.35} />; }))}
+      </svg>
+      <span className="cm-you" style={{ left: pc(HOME.x, HOME.w), top: pc(HOME.y, HOME.h) }}>{p.name.slice(0, 1).toUpperCase() || 'You'}</span>
+      {groups.map((g) => <button key={g.k} className={`hm-g${g.told ? ' told' : g.open ? '' : ' far'}`} style={{ left: pc(g.x, HOME.w), top: pc(g.y, HOME.h), ['--r' as string]: `${g.r}px` }} aria-label={`${g.label}, ${colleges(g.n)}`} onClick={() => onGroup(g.k)}><i>{num(g.n)}</i><span>{g.label}</span></button>)}
+    </div>
   );
 }

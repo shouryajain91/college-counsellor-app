@@ -115,6 +115,22 @@ export function litBy(p: Profile, on: string[]): (c: College) => number {
   };
 }
 
+// ---- Home: groups instead of single colleges --------------------------------------------------------------------------
+
+export interface Group extends Lens { x: number; y: number; r: number; /** One of theirs can be reached with the exams they are writing. */ open: boolean; /** They asked for it. */ told: boolean }
+/** Home's map is this big, with the student in the middle. */
+export const HOME = { w: 358, h: 276, x: 179, y: 130 };
+const GROUP_AT = [[66, 44], [179, 40], [292, 44], [48, 128], [310, 128], [70, 212], [179, 220], [288, 212]] as const;
+const USE = [[], [1], [3, 4], [1, 5, 7], [0, 2, 5, 7], [0, 1, 2, 5, 7], [0, 1, 2, 5, 6, 7], [0, 1, 2, 3, 4, 5, 7], [0, 1, 2, 3, 4, 5, 6, 7]];
+/** Groups a student knows by name (Shourya, 2 Jan 2027: "group of colleges in dots rather than just plain dots"), each as
+ *  big as it has colleges. What they asked for comes first. */
+export function homeGroups(p: Profile, pool: MapPool): Group[] {
+  const first = (k: string) => (p.likes?.includes(k) ? 0 : k.startsWith('kind:') ? 1 : ({ 'jobs:high': 2, 'abroad:yes': 3 } as Record<string, number>)[k] ?? (k.startsWith('state:') ? 2 : k === 'run:private' ? 4 : k === 'region:state' ? 5 : 6));
+  const traits = traitsFor(p), list = lenses(p, pool).filter((l) => l.n > 1 || p.likes?.includes(l.k)).map((l, i) => ({ l, i })).sort((a, b) => first(a.l.k) - first(b.l.k) || a.i - b.i).slice(0, 8).map((x) => x.l), most = Math.max(1, ...list.map((l) => l.n)), at = USE[list.length];
+  const has = new Map<string, boolean>(); for (const s of pool.spots.values()) if (s.open) for (const k of Object.values(traits(s.c))) if (k) has.set(k, true);
+  return list.map((l, i) => ({ ...l, x: GROUP_AT[at[i]][0], y: GROUP_AT[at[i]][1], r: Math.round(16 + 10 * Math.sqrt(l.n / most)), open: has.get(l.k) ?? false, told: !!p.likes?.includes(l.k) }));
+}
+
 // ---- which ones get a name, and where ---------------------------------------------------------------------------------
 
 /** The drawing is this big; every place below is in it. */

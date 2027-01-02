@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AFTER, doorsOf, dotName, dust, examPlaces, firstNames, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
+import { AFTER, doorsOf, dotName, dust, examPlaces, firstNames, homeGroups, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
 import { setSection } from '../lib/sections';
 import type { Profile } from '../lib/types';
 
@@ -47,6 +47,13 @@ describe('the opportunity map', () => {
   it('shows other colleges, not the same ones again', () => {
     const second = firstNames(base, pool, [], 1); expect(new Set(second).size).toBe(second.length);
     expect(second.filter((id) => !names.includes(id)).length).toBeGreaterThan(second.length / 2);
+  });
+  it('shows Home as named groups, each with the same count as on the map and its own place', () => {
+    const groups = homeGroups(base, pool), all = lenses(base, pool);
+    expect(groups.length).toBeGreaterThan(3); expect(groups.length).toBeLessThanOrEqual(8);
+    for (const g of groups) { expect(all.find((l) => l.k === g.k)!.n).toBe(g.n); expect(g.n).toBeGreaterThan(1); }
+    expect(new Set(groups.map((g) => `${g.x},${g.y}`)).size).toBe(groups.length);
+    expect(homeGroups({ ...base, likes: ['run:private'] }, pool)[0]).toMatchObject({ k: 'run:private', told: true });
   });
   it('works before any exam is picked and in other streams', () => {
     for (const p of [{ ...base, scores: {} }, { ...base, stream: 'Medical', scores: { 'NEET UG': { status: 'upcoming' } } }, { ...base, stream: 'Law', scores: { CLAT: { status: 'upcoming' } } }, { ...base, stream: 'Design', scores: { 'NID DAT': { status: 'upcoming', rank: 480 } } }] as Profile[]) {

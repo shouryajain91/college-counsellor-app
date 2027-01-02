@@ -38,7 +38,8 @@ import { hello } from '../lib/start';
 import { askHere } from '../lib/askHere';
 import { edgeGroups } from '../lib/edge';
 import { BLACK } from '../lib/look';
-import { MapArt, useMapPool } from '../components/CollegeMap';
+import { HomeMap, useMapPool } from '../components/CollegeMap';
+import { homeGroups } from '../lib/collegeMap';
 import type { Profile } from '../lib/types';
 
 export function Home() {
@@ -193,14 +194,15 @@ function nextDates(p: Profile, followed: ReturnType<typeof followedTimeline>) {
 function MapHero({ p, schemes }: { p: Profile; schemes: number }) {
   const nav = useNav(), pool = useMapPool(p), mine = Object.keys(p.scores), n = (x: number) => x.toLocaleString('en-IN');
   const day = mine.map((e) => ({ e, d: examTimeline(e).find((i) => i.kind === 'exam' && i.date >= todayISO()) })).filter((x) => x.d).sort((a, b) => a.d!.date.localeCompare(b.d!.date))[0];
+  const dim = homeGroups(p, pool).find((g) => !g.open && g.k.startsWith('kind:'))?.label;
   return (
     <section className="mh" aria-label="Your map">
+      <HomeMap p={p} pool={pool} onGroup={(group) => nav.tab({ name: 'colleges', mode: 'map', group })} />
       <button className="mh-top" onClick={() => nav.tab({ name: 'colleges', mode: 'map' })}>
-        <MapArt p={p} />
         <span className="mh-text">
           <small>Your map</small>
           <strong>{n(pool.open)} {pool.open === 1 ? 'college is' : 'colleges are'} open to you</strong>
-          <span>{pool.more ? `One more exam can open ${n(pool.more)} more.` : 'Tap to see the way to each.'}</span>
+          <span>{pool.more ? `One more exam can open ${n(pool.more)} more${dim ? `, like the ${dim}` : ''}.` : 'Tap to see the way to each.'}</span>
           <em>Explore the map <ArrowRight size={16} /></em>
         </span>
       </button>

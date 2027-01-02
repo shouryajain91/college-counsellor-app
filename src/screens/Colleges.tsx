@@ -43,7 +43,7 @@ import { runByGovt, runPrivately } from '../lib/owner';
 import { useKept, useTabJumps, useVisit } from '../lib/visit';
 export { NOUN, noMatchReason, streamPool };
 
-type CollegesProps = { mode?: 'map' | 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string };
+type CollegesProps = { mode?: 'map' | 'foryou' | 'explore'; exam?: string; fresh?: boolean; from?: 'chat'; bucket?: Chance; cluster?: string; group?: string };
 
 export function Colleges(props: CollegesProps) {
   // "See all" on a group of matches opens that group as its own screen, so Back returns to the groups.
@@ -52,7 +52,7 @@ export function Colleges(props: CollegesProps) {
 }
 
 type Tab = 'map' | 'foryou' | 'explore';
-function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
+function CollegeTabs({ mode, exam, fresh, from, group }: CollegesProps) {
   // Coming back from a college page (or reopening the app) keeps the tab the student was on.
   const [tab, setTabState] = useKept<Tab>('tab', exam ? 'explore' : mode ?? getUi().collegesTab ?? (BLACK ? 'map' : 'foryou'));
   const setTab = (t: Tab) => { setTabState(t); setUi({ collegesTab: t }); };
@@ -73,7 +73,7 @@ function CollegeTabs({ mode, exam, fresh, from }: CollegesProps) {
           <button className={tab === 'foryou' ? 'on' : ''} onClick={() => jumps.pick('foryou')}><Sparkles size={15} /> For you</button>
           <button className={tab === 'explore' ? 'on' : ''} onClick={() => jumps.pick('explore')}><Search size={15} /> {BLACK ? 'Search' : 'Explore all'}</button>
         </div>
-        {BLACK && tab === 'map' ? <CollegeMap onList={() => jumps.jump('foryou')} /> : tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => jumps.jump('explore')} /> : <Explore exam={exam} />}
+        {BLACK && tab === 'map' ? <CollegeMap group={group} onList={() => jumps.jump('foryou')} /> : tab === 'foryou' ? <ForYou fresh={fresh} onExplore={() => jumps.jump('explore')} /> : <Explore exam={exam} />}
       </div>
     </>
   );
