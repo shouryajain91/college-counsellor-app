@@ -12,6 +12,7 @@
 import raw from '../data/exam-overview.json';
 import { collegeById, data, EXAM_INPUTS, examByName } from './data';
 import { shortName } from './names';
+import { homeId } from './sections';
 import { NIRF_ORDER, nirfOf, nirfSortKey } from './nirf';
 import { examStreams, openTest, otherField, type Stream } from './streams';
 import type { College } from './types';
@@ -34,7 +35,14 @@ const live = new Map<string, ExamOverview>();
 export function setLiveOverview(exam: string, o: ExamOverview | null | undefined) {
   if (o && typeof o.n === 'number') live.set(exam, o);
 }
-export const examOverview = (exam: string): ExamOverview | null => live.get(exam) ?? bundled[exam] ?? null;
+export const examOverview = (exam: string): ExamOverview | null => onePage(live.get(exam) ?? bundled[exam] ?? null);
+/** Its colleges once each, on the page they have now. */
+function onePage(o: ExamOverview | null): ExamOverview | null {
+  if (!o?.top || o.top.every((x, i) => homeId(x.id) === x.id && o.top!.findIndex((y) => homeId(y.id) === x.id) === i)) return o;
+  const top = new Map<number, OverviewCollege>();
+  for (const x of o.top) { const id = homeId(x.id), had = top.get(id); top.set(id, had ? { ...had, ...(x.k ? { k: 1 } : {}) } : { ...x, id }); }
+  return { ...o, top: [...top.values()] };
+}
 /** Tests only. */
 export const resetLiveOverview = () => live.clear();
 

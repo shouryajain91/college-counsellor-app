@@ -6,7 +6,8 @@ import { nirfSortKey } from './nirf';
 import guides from '../data/admission-guide.json';
 import { collegeById, cutoffsByCollege, data } from './data';
 import { chanceFor, softenChance } from './predict';
-import { listedStream } from './pool';
+import { sectionFor } from './pool';
+import { homeId, sectionPage } from './sections';
 import { rankFor } from './scores';
 import { streamOf } from './streams';
 import type { Chance, College, Profile } from './types';
@@ -25,7 +26,7 @@ const COMMON = /^(JEE|CUET|SAT|ACT|Class 12|NEET|MHT|GUJCET|KCET|OJEE|IPU|HSTES|
 const byId = new Map((guides as AdmissionGuide[]).map((g) => [g.id, g]));
 
 export function admissionGuide(id: number): AdmissionGuide | null {
-  return byId.get(id) ?? null;
+  return byId.get(sectionPage(id)) ?? null;
 }
 
 /** A few words on how it picks, for a list or a compare cell. */
@@ -99,10 +100,11 @@ export function directColleges(p: Profile, today = new Date().toISOString().slic
   const rank = jeeRank(p);
   const out: DirectCollege[] = [];
   for (const g of guides as AdmissionGuide[]) {
-    const c = collegeById.get(g.id);
-    if (!c || (cutoffsByCollege.get(g.id) ?? []).length) continue;
+    // A guide was written for one section: it is shown to that section's students only.
+    const id = homeId(g.id), c = collegeById.get(id);
+    if (!c || sectionPage(id) !== g.id || (cutoffsByCollege.get(id) ?? []).length) continue;
     // The college-finder stream list where it has one; the researched colleges with none are engineering colleges.
-    if ((listedStream(g.id) ?? 'Engineering') !== stream) continue;
+    if ((sectionFor(id, stream) ?? 'Engineering') !== stream) continue;
     const d: DirectCollege = { c, g };
     if (rank) { const r = roughChance(g, rank); if (r) { d.chance = r.chance; d.ref = r.ref; } }
     const min = minClass12(g);

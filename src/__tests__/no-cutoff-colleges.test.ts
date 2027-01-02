@@ -3,6 +3,7 @@ import listed from '../data/college-streams.json';
 import streamFile from '../../data/raw/college-streams.json';
 import { collegeById, cutoffsByCollege } from '../lib/data';
 import { hasStreamCutoff, listedStream, noCutoffYet, streamPool } from '../lib/pool';
+import { hasSection, homeId } from '../lib/sections';
 import { STREAM_IDS } from '../lib/streams';
 
 const ids = Object.entries(listed as Record<string, string>).map(([id, s]) => [Number(id), s] as const);
@@ -14,19 +15,20 @@ describe('colleges with no cutoff yet', () => {
   it('lists every college in college-streams.json in its stream', () => {
     expect(ids.length).toBeGreaterThan(0);
     for (const [id, stream] of ids) {
-      const c = collegeById.get(id)!;
+      // a college with several sections is one college, in the list of each
+      const c = collegeById.get(homeId(id))!;
       expect(c).toBeTruthy();
       expect(listedStream(id)).toBe(stream);
-      expect(streamPool(stream).some((x) => x.id === id)).toBe(true);
+      expect(streamPool(stream).some((x) => x.id === homeId(id))).toBe(true);
     }
   });
   it('marks a listed college as "no cutoff yet" only when it has no cutoff in that stream', () => {
     for (const [id, stream] of ids) {
-      const c = collegeById.get(id)!;
+      const c = collegeById.get(homeId(id))!, other = stream === 'Law' ? 'Medical' : 'Law';
       expect(noCutoffYet(c, stream)).toBe(!hasStreamCutoff(c, stream));
-      expect(noCutoffYet(c, stream === 'Law' ? 'Medical' : 'Law')).toBe(false);
+      if (!hasSection(id, other)) expect(noCutoffYet(c, other)).toBe(false);
     }
-    expect(ids.some(([id, s]) => noCutoffYet(collegeById.get(id)!, s))).toBe(true);
+    expect(ids.some(([id, s]) => noCutoffYet(collegeById.get(homeId(id))!, s))).toBe(true);
   });
   it('still lists every college that has a cutoff', () => {
     const pool = new Set(streamPool('Engineering').map((c) => c.id));

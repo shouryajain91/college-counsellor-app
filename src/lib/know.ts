@@ -6,8 +6,7 @@
 // college. From SURE on, the topic is not asked about again. The next question is the one whose answer would change this
 // student's own list most (needOf): a budget matters when their colleges' fees differ a lot, a place when they are spread
 // out. Pages opened, searches and taps are never used. The filters they pick are, the latest of each kind.
-import collegeExams from '../data/college-exams.json';
-import { cutoffsByCollege, stateName } from './data';
+import { cutoffsByCollege, stateName, statedExams } from './data';
 import { fmtNum } from './format';
 import { affinityNow } from './affinityNow';
 import { kindName, shortTitle, type Leaning } from './affinity';
@@ -262,7 +261,7 @@ export function examPath(p: Profile, list: College[]): { have: { exam: string; n
   const no = new Set(p.notTaking ?? []), mine = new Set(Object.keys(p.scores)), ours = new Set(streamExams(p)), have = new Map<string, number>(), add = new Map<string, College[]>();
   let later = 0;
   for (const c of list) {
-    const ex = [...new Set([...examsOpening(c.id, [...ours]), ...((collegeExams as Record<string, string[]>)[c.id] ?? [])])].filter((e) => ours.has(e)), own = ex.filter((e) => mine.has(e));
+    const ex = [...new Set([...examsOpening(c.id, [...ours]), ...(statedExams(c.id) ?? [])])].filter((e) => ours.has(e)), own = ex.filter((e) => mine.has(e));
     own.forEach((e) => have.set(e, (have.get(e) ?? 0) + 1));
     if (own.length || !ex.length) continue;
     if (ex.includes('JEE Advanced')) { later++; continue; }

@@ -6,6 +6,8 @@ import { ensureMainExams, streamOf } from './streams';
 import type { AppState, PlanSettings } from './types';
 import { resetSignals } from './signals';
 import { resetUi } from './ui';
+import { reindex } from './data';
+import { setSection } from './sections';
 
 const KEY = 'college-counsellor:v1';
 
@@ -46,6 +48,9 @@ export function classLevelOf(v: string | undefined): '11' | '12' | 'other' {
 }
 
 let state: AppState = load();
+/** A college with several sections shows the student's own section's figures, so they are put in before anything redraws. */
+const onSection = () => { if (setSection(state.profile ? streamOf(state.profile) : null)) reindex(); };
+onSection();
 const listeners = new Set<() => void>();
 
 export function getState() {
@@ -53,6 +58,7 @@ export function getState() {
 }
 export function setState(fn: (s: AppState) => AppState) {
   state = fn(state);
+  onSection();
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {

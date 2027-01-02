@@ -11,8 +11,7 @@
 // 3. The lists use it only to choose between colleges that fit alike. What the student told us always wins: stream, exams
 //    not taken, budget, branch, "not Bangalore" in a chat, "Not me" on the page that shows all this. A chance (Strong,
 //    Good, Stretch) never changes, and Explore keeps its own order, so nothing is hidden.
-import collegeExams from '../data/college-exams.json';
-import { collegeById, cutoffsByCollege, dataVersion } from './data';
+import { collegeById, cutoffsByCollege, dataVersion, statedExams } from './data';
 import { engineeringGroup } from './courses';
 import { clustersOf, type Cluster } from './clusters';
 import { fmtNum } from './format';
@@ -352,10 +351,10 @@ export function picksFor(s: AppState, leanings: Leaning[], matches: Prediction[]
   if (out.length < 3) return [];
   // With a score the list comes from cutoffs, so a strong college that publishes none would never come up. One at most, and it says so.
   if (scored) {
-    const has = new Set(Object.keys(p.scores).filter((e) => !notTaking.has(e))), takes = collegeExams as Record<string, string[]>;
+    const has = new Set(Object.keys(p.scores).filter((e) => !notTaking.has(e)));
     // It has to hold its own beside what their score already gets them, by pay where that is known.
     const pays = out.map((x) => x.c.salaryLpa).filter((x): x is number => x != null).sort((a, b) => a - b), floor = pays.length ? 0.8 * pays[Math.floor(pays.length / 2)] : 0;
-    const best = streamPool(stream).filter((c) => !cutoffsByCollege.has(c.id) && takes[c.id]?.some((e) => has.has(e)) && ok(c) && !overBy(c, p)).map((c) => ({ c, m: fits(c).hit, s: standing(c, stream) })).filter((x) => x.m.length && x.s >= 40 && (x.c.salaryLpa ?? 0) >= floor).sort((a, b) => b.m.length - a.m.length || b.s - a.s)[0];
+    const best = streamPool(stream).filter((c) => !cutoffsByCollege.has(c.id) && statedExams(c.id)?.some((e) => has.has(e)) && ok(c) && !overBy(c, p)).map((c) => ({ c, m: fits(c).hit, s: standing(c, stream) })).filter((x) => x.m.length && x.s >= 40 && (x.c.salaryLpa ?? 0) >= floor).sort((a, b) => b.m.length - a.m.length || b.s - a.s)[0];
     if (best) out.splice(Math.min(3, out.length), out.length >= max - 1 ? 1 : 0, { c: best.c, why: `${whyLine(best.m, p, best.c)} · No cutoff to check your score against` });
   }
   const other = v.filter((x) => !x.m.length).sort((a, b) => b.fit - a.fit)[0];
@@ -384,7 +383,7 @@ export function leanAsk(s: AppState, sig: Signals, ev: Evidence[], leanings: Lea
     if (w < 2) continue;
     const ex = examsForCollege(id).filter((e) => examsOf(streamOf(p)).includes(e));
     // JEE Advanced comes after JEE Main, so it isn't a form a student can add now.
-    if (!ex.length || [...ex, ...((collegeExams as Record<string, string[]>)[id] ?? [])].some((e) => e in p.scores) || ex.includes('JEE Advanced')) continue;
+    if (!ex.length || [...ex, ...(statedExams(id) ?? [])].some((e) => e in p.scores) || ex.includes('JEE Advanced')) continue;
     for (const e of ex) if (!(p.notTaking ?? []).includes(e) && formOpen(e, p, today) && (!examHomeState(e) || homeStates(p).includes(examHomeState(e)!))) byExam.set(e, [...(byExam.get(e) ?? []), collegeById.get(id)!]);
   }
   const top = [...byExam].filter(([e, l]) => !rest(`exam:${e}`) && (l.length >= 2 || (weight.get(l[0].id) ?? 0) >= 5)).sort((a, b) => b[1].length - a[1].length)[0];

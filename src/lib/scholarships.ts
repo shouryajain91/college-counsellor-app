@@ -1,5 +1,6 @@
 import { collegeById, cutoffsByCollege, data, stateName } from './data';
 import { listedStream } from './pool';
+import { mySection, sectionPage } from './sections';
 import { examsOf, routeInStream, streamOf, type Stream } from './streams';
 import { seasonFor, seasonWords } from './season';
 import type { College, Cond, KindRule, Profile, Round, Scholarship, Tier } from './types';
@@ -384,7 +385,7 @@ export function evalTier(tier: Tier, p: Profile, ctx?: CondCtx): TierResult {
 /** What the scheme's rules on kinds of college say of this one: the first line that fits it. Null when none does, or when
  *  the line needs something we don't know of the college. */
 function kindFit(rules: KindRule[] | undefined, c: College, away: boolean): 'yes' | 'no' | null {
-  const stream = listedStream(c.id)?.toLowerCase();
+  const stream = (mySection(c.id) ?? listedStream(c.id))?.toLowerCase();
   for (const r of rules ?? []) {
     if (r.at !== 'all' && away !== (r.at === 'out')) continue;
     if (r.o && !(c.own && r.o.includes(c.own))) continue;
@@ -402,16 +403,17 @@ export function coverageAt(s: Scholarship, c: College): CoverFit | null {
   const v = s.cover;
   if (!v || s.level === 'college') return null;
   if (v.scope === 'closed') return 'no';
-  if (v.no.includes(c.id)) return 'no';
-  if (v.yes.includes(c.id)) return 'yes';
+  const page = sectionPage(c.id);
+  if (v.no.includes(page)) return 'no';
+  if (v.yes.includes(page)) return 'yes';
   const away = s.level === 'state' && !!s.state && stateName(c.state) !== stateName(s.state);
   if (away && !v.outside) return 'no';
-  const kind = v.scope === 'kind' && !v.ask.includes(c.id) ? kindFit(v.kinds, c, away) : null;
+  const kind = v.scope === 'kind' && !v.ask.includes(page) ? kindFit(v.kinds, c, away) : null;
   if (kind) return kind;
   // A state scheme that pays for study elsewhere: outside the state only the colleges its rules name are sure.
-  if (away) return v.scope === 'any' ? 'yes' : v.scope === 'list' && !v.ask.includes(c.id) ? 'no' : 'ask';
+  if (away) return v.scope === 'any' ? 'yes' : v.scope === 'list' && !v.ask.includes(page) ? 'no' : 'ask';
   if (v.scope === 'any') return 'yes';
-  if (v.scope === 'list') return v.ask.includes(c.id) ? 'ask' : 'no';
+  if (v.scope === 'list') return v.ask.includes(page) ? 'ask' : 'no';
   return 'ask';
 }
 

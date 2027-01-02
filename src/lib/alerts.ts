@@ -9,6 +9,7 @@ import { data } from './data';
 import { examsForCollege } from './notify';
 import { schemeName } from './scholarships';
 import { joinYear } from './season';
+import { nameOnServer } from './sections';
 import type { AppState } from './types';
 import { applicationOf, stageOf } from './progress';
 
@@ -51,7 +52,7 @@ export function followPayload(s: AppState) {
   const colleges = s.follows.colleges.flatMap((id) => {
     const c = data.colleges.find((x) => x.id === id);
     const app = applicationOf(s.profile, id);
-    return c ? [{ type: 'college', key: c.name, meta: { exams: examsForCollege(id).slice(0, 10), ...(app ? { applied: app.status } : {}) } }] : [];
+    return c ? [{ type: 'college', key: nameOnServer(c), meta: { exams: examsForCollege(id).slice(0, 10), ...(app ? { applied: app.status } : {}) } }] : [];
   });
   // A scholarship goes by its id, with the year the student joins college in, whose dates they are told of.
   const season = joinYear(s.profile);

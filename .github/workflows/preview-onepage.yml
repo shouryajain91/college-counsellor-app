@@ -1,0 +1,70 @@
+name: Preview one page per college (one-page branch only)
+
+# Builds the one-file preview with live data, read only, and saves it with pictures on preview-one-page. Never main: no app
+# build and no update for students.
+on:
+  push:
+    branches: [one-page]
+
+concurrency:
+  group: preview-one-page
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  # Every joined college, today's pages against the one page, on the data a real build ships with.
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vite-node scripts/pull-full.ts && npm run data
+      - run: npx vite-node scripts/preview-onepage/check-all.ts
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - run: npx vite-node scripts/preview-onepage/record.ts > scripts/preview-onepage/recorded.json && ls -la scripts/preview-onepage/recorded.json
+      - name: Build the one-file page
+        run: |
+          mkdir -p /tmp/save
+          npx tsc --noEmit 2>&1 | tee /tmp/save/types.txt || true
+          npx vite build --config scripts/preview-onepage/vite.config.ts
+          node scripts/preview-onepage/inline.mjs > /tmp/save/page.html
+          ls -la /tmp/save
+      - name: Pictures and text of every view
+        run: |
+          shot() { google-chrome --headless=new --no-sandbox --disable-gpu --user-data-dir=/tmp/ch-$1 --virtual-time-budget=8000 --window-size=412,3000 --screenshot=/tmp/save/$1.png "file:///tmp/save/page.html#$1" 2>/dev/null; google-chrome --headless=new --no-sandbox --disable-gpu --user-data-dir=/tmp/ch-$1 --virtual-time-budget=8000 --dump-dom "file:///tmp/save/page.html#$1" 2>/dev/null > /tmp/save/$1.html; }
+          for m in one now; do
+            shot $m-0-engineering & shot $m-0-law & shot $m-0-commerce & wait
+            shot $m-1-engineering & shot $m-1-law & shot $m-2-commerce & shot $m-2-sciences & wait
+            shot $m-3-medical & shot $m-3-sciences & shot $m-4-engineering & shot $m-4-design & wait
+            shot $m-5-commerce & shot $m-5-sciences & wait
+          done
+          timeout 240 node scripts/preview-onepage/walk.mjs /tmp/save/page.html 2>&1 | tee /tmp/save/walk.txt || true
+          cd /tmp/save && python3 - <<'P'
+          import glob,re,html
+          for f in glob.glob('o*-*.html')+glob.glob('now-*.html'):
+              s=open(f).read(); i=s.rfind('<div id="root">'); s=s[i:]; s=re.sub(r'<(script|style|svg)[\s\S]*?</\1>','',s)
+              t=html.unescape(re.sub(r'\s*\n\s*','\n',re.sub(r'<[^>]+>','\n',s))); open(f[:-5]+'.txt','w').write(t)
+          P
+          rm -f one-*.html now-*.html
+      - name: Save it
+        run: |
+          cd /tmp/save && git init -q . && git config user.name "preview-bot" && git config user.email "preview-bot@users.noreply.github.com"
+          git add . && git commit -qm "Preview of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/preview-one-page

@@ -11,6 +11,7 @@ import { headlinePattern, routeInStream, setListedStreams, streamOf } from './st
 import type { About, Awards, CalEvent, Category, College, Coverage, FeeConf, Cond, Course, Cutoff, Exam, HowTo, Profile, Round, Route, Scholarship, Tier, Unit } from './types';
 import { isUrl } from './sources';
 import { setLiveFacts, type Entry } from './info';
+import { collegesShown, cutoffPages, homeId, pagesOf, recordsIn, rowsShown, sectionPage } from './sections';
 import { routesOfExam, setLiveOverview, type ExamOverview, type OverviewCollege } from './examInfo';
 
 export const LIVE_URL = 'https://usubowynpmomnllpubok.supabase.co/rest/v1';
@@ -645,7 +646,7 @@ export function applyLive(p: LivePayload) {
   data.routes = [...bundled.routes.filter((r) => !liveRoutes.has(r.name)), ...p.routes];
   data.cutoffs = [...bundled.cutoffs.filter((c) => !liveRoutes.has(c.r)), ...p.cutoffs];
   // Keep course lists read for single college pages on other routes; the payload's own replace the rest.
-  data.courses = [...(data.courses ?? []).filter((c) => !liveRoutes.has(c.r)), ...(p.courses ?? [])];
+  data.courses = [...recordsIn(data.courses ?? []).filter((c) => !liveRoutes.has(c.r)), ...(p.courses ?? [])];
   data.girls = p.girls ?? [];
   data.scholarships = p.scholarships;
   // An older saved copy may have no dates; then the bundled dates stay.
@@ -751,6 +752,11 @@ export async function fetchCollegeCourses(collegeId: number, profile: Profile | 
 
 /** Makes sure a college page can name each course. Uses a copy saved in the last day; never throws. */
 export function loadCollegeCourses(collegeId: number, profile: Profile | null, opts: { f?: Fetch; now?: Date } = {}): Promise<void> {
+  // A college with several sections: the student's own section's courses.
+  const pages = cutoffPages(collegeId);
+  return pages.length > 1 ? Promise.all(pages.map((x) => loadRecordCourses(x, profile, opts))).then(() => undefined) : loadRecordCourses(pages[0], profile, opts);
+}
+function loadRecordCourses(collegeId: number, profile: Profile | null, opts: { f?: Fetch; now?: Date }): Promise<void> {
   const now = opts.now ?? new Date();
   const key = courseKey(collegeId, profile);
   const cached = readCourseCache()[key];
@@ -820,7 +826,7 @@ const fetchedForChat = new Map<number, College>();
  * college, while the app holds only those on the student's routes. Reads the missing ones; never throws.
  */
 export async function ensureColleges(ids: number[], f: Fetch = fetch): Promise<void> {
-  const missing = [...new Set(ids)].filter((id) => Number.isInteger(id) && !collegeById.has(id)).slice(0, 10);
+  const missing = [...new Set(ids.filter((id) => !collegeById.has(homeId(id))).flatMap(pagesOf))].filter((id) => Number.isInteger(id)).slice(0, 10);
   if (!missing.length) return;
   try {
     const rows = await getJson<CollegeRow[]>(f, `colleges?select=id,name,city,state,tier,nirf,nirf_rank,median_salary_lpa,placement_pct,fee_4yr_lakh&id=${q(inList(missing))}`);
@@ -828,12 +834,19 @@ export async function ensureColleges(ids: number[], f: Fetch = fetch): Promise<v
     await addFees(f, got);
     await addOwn(f, got);
     await addQuality(f, got);
-    for (const c of got) { fetchedForChat.set(c.id, c); data.colleges.push(c); collegeById.set(c.id, c); }
+    for (const c of got) fetchedForChat.set(c.id, c);
+    data.colleges = collegesShown([...recordsIn(data.colleges), ...got]);
+    for (const c of data.colleges) collegeById.set(c.id, c);
   } catch { /* offline: the chat shows the name without the page */ }
 }
 
 /** Makes sure a college page shows the latest fees, hostel costs and NIRF standing. Uses a copy saved in the last day; never throws. */
 export function loadCollegeFacts(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<void> {
+  // A college with several sections: each one's facts, and the official site from whichever holds it.
+  const pages = pagesOf(collegeId);
+  return pages.length > 1 ? Promise.all(pages.map((x) => loadRecordFacts(x, opts))).then(() => undefined) : loadRecordFacts(pages[0], opts);
+}
+function loadRecordFacts(collegeId: number, opts: { f?: Fetch; now?: Date }): Promise<void> {
   const now = opts.now ?? new Date();
   const cached = readFactsCache()[String(collegeId)];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) {
@@ -906,9 +919,9 @@ export function loadRouteCourses(route: string, category: Category, opts: { f?: 
   const now = opts.now ?? Date.now();
   const key = `${route}#${category}`;
   const hit = routeCoursesMemo.get(key);
-  if (hit && now - hit.at < MAX_AGE_MS) return Promise.resolve(hit.courses);
+  if (hit && now - hit.at < MAX_AGE_MS) return Promise.resolve(rowsShown(hit.courses));
   const running = routeInflight.get(key);
-  if (running) return running;
+  if (running) return running.then(rowsShown);
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
   const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : undefined;
   const p = fetchRouteCourses(route, category, opts.f ?? fetch, ctl?.signal)
@@ -922,7 +935,7 @@ export function loadRouteCourses(route: string, category: Category, opts: { f?: 
       routeInflight.delete(key);
     });
   routeInflight.set(key, p);
-  return p;
+  return p.then(rowsShown);
 }
 
 // ---- every course a college runs, with seats and fees, read when its page opens ----------------
@@ -947,6 +960,25 @@ export async function fetchOfferedCourses(collegeId: number, f: Fetch = fetch, s
 
 /** The course list: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
 export async function loadOfferedCourses(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<OfferedCourse[]> {
+  const pages = pagesOf(collegeId);
+  return pages.length > 1 ? oneList(await Promise.all(pages.map((x) => loadRecordOffered(x, opts)))) : loadRecordOffered(pages[0], opts);
+}
+/** One course list from each section's: a course listed in two comes once. The official figure wins, and what one lacks comes
+ *  from the other. */
+export function oneList(lists: OfferedCourse[][]): OfferedCourse[] {
+  const plain = (s: string | null) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''), out = new Map<string, OfferedCourse>();
+  for (const c of lists.flat()) {
+    const k = `${plain(c.d)}|${plain(c.n)}`, had = out.get(k);
+    if (!had) { out.set(k, c); continue; }
+    const o = { ...had };
+    if (had.s == null || (c.s != null && had.sc !== 'official' && c.sc === 'official')) Object.assign(o, { s: c.s, sy: c.sy, sc: c.sc, ss: c.ss });
+    const none = had.f == null && had.ft == null, has = c.f != null || c.ft != null;
+    if (none || (has && had.fc !== 'official' && c.fc === 'official')) Object.assign(o, { f: c.f, ft: c.ft, fy: c.fy, fv: c.fv, fc: c.fc, fs: c.fs });
+    out.set(k, o);
+  }
+  return [...out.values()];
+}
+async function loadRecordOffered(collegeId: number, opts: { f?: Fetch; now?: Date }): Promise<OfferedCourse[]> {
   const now = opts.now ?? new Date();
   const cached = readOfferedCache()[String(collegeId)];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
@@ -986,6 +1018,7 @@ export async function fetchAcceptedExams(collegeId: number, f: Fetch = fetch, si
 
 /** The accepted exams: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
 export async function loadAcceptedExams(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<AcceptedExam[]> {
+  collegeId = sectionPage(collegeId); // each section has its own
   const now = opts.now ?? new Date();
   const cached = readAcceptedCache()[String(collegeId)];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
@@ -1026,6 +1059,7 @@ export async function fetchAdmissionRoutes(collegeId: number, f: Fetch = fetch, 
 
 /** The routes: a copy saved in the last day, else read live. Never throws; empty when offline with no copy. */
 export async function loadAdmissionRoutes(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<AdmissionRoute[]> {
+  collegeId = sectionPage(collegeId); // each section has its own
   const now = opts.now ?? new Date();
   const cached = readRoutesCache()[String(collegeId)];
   if (cached && now.getTime() - new Date(cached.at).getTime() < MAX_AGE_MS) return cached.list;
@@ -1060,6 +1094,7 @@ export function parseApplyWindows(raw: unknown): ApplyWindow[] {
 
 /** The windows: a copy saved in the last day, else read live through a read-only function (no links). Never throws. */
 export async function loadApplyWindows(collegeId: number, opts: { f?: Fetch; now?: Date } = {}): Promise<ApplyWindow[]> {
+  collegeId = sectionPage(collegeId); // each section has its own
   const now = opts.now ?? new Date();
   let all: Record<string, { at: string; list: ApplyWindow[] }> = {};
   try { all = JSON.parse(localStorage.getItem(APPLY_KEY) ?? '{}'); } catch { /* none saved */ }
@@ -1147,6 +1182,14 @@ export interface Affiliate { id: number; n: string; city: string | null; own: st
 
 /** The university's affiliated colleges through a read-only function. Never throws; empty when offline or none. */
 export async function loadAffiliates(collegeId: number, f: Fetch = fetch): Promise<Affiliate[]> {
+  const out = new Map<number, Affiliate>(), at = homeId(collegeId);
+  for (const a of (await Promise.all(pagesOf(collegeId).map((x) => loadRecordAffiliates(x, f)))).flat()) {
+    const id = homeId(a.id), had = out.get(id);
+    if (id !== at && (!had || a.k > had.k)) out.set(id, a.id === id ? a : { ...a, id });
+  }
+  return [...out.values()];
+}
+async function loadRecordAffiliates(collegeId: number, f: Fetch): Promise<Affiliate[]> {
   const key = `cc-affil-v1-${collegeId}`;
   try {
     const c = JSON.parse(localStorage.getItem(key) ?? 'null') as { at: string; list: Affiliate[] } | null;

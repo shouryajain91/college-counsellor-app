@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { readTrust } from './live';
 import type { College } from './types';
 import type { Stream } from './streams';
+import { mySection, pagesOf } from './sections';
 
 export interface Naac { grade: string; cgpa: number | null; /** "2025-06-14" */ on: string | null; /** The grade is of the university this college is part of. */ part: boolean }
 export interface Nba { program: string; level: string; /** "2028-06-30" */ till: string | null }
@@ -45,14 +46,31 @@ export function parseTrust(raw: unknown): Trust {
 }
 
 const seen = new Map<number, Trust>();
+/** Reads every college afresh next time. */
+export const forgetTrust = () => seen.clear();
+/** A college with several sections is approved as one: grades and approvals from any of its records. Fees and hostel stay the
+ *  student's own section's, and come from the others only when theirs has none. */
+export function oneTrust(all: Trust[], stream: string | null): Trust {
+  const [mine] = all, by = new Map(all.flatMap((t) => t.nba).map((x) => [`${x.program.toLowerCase().replace(/[^a-z0-9]/g, '')}|${x.level}|${x.till}`, x]));
+  const fees = !stream || feesFor(mine, stream as Stream).length ? mine.fees : all.flatMap((t) => t.fees);
+  return { naac: (all.find((t) => t.naac && !t.naac.part) ?? all.find((t) => t.naac))?.naac ?? null, nba: [...by.values()], fees: fees.length ? fees : all.find((t) => t.fees.length)?.fees ?? [], hostel: all.find((t) => t.hostel.length)?.hostel ?? [] };
+}
+const known = (id: number): Trust => {
+  const pages = pagesOf(id);
+  return pages.length > 1 ? (pages.some((x) => seen.has(x)) ? oneTrust(pages.map((x) => seen.get(x) ?? NO_TRUST), mySection(id)) : NO_TRUST) : seen.get(id) ?? NO_TRUST;
+};
 export async function loadTrust(id: number, read: (id: number) => Promise<unknown> = readTrust): Promise<Trust> {
+  const pages = pagesOf(id);
+  return pages.length > 1 ? oneTrust(await Promise.all(pages.map((x) => loadRecord(x, read))), mySection(id)) : loadRecord(id, read);
+}
+async function loadRecord(id: number, read: (id: number) => Promise<unknown>): Promise<Trust> {
   const had = seen.get(id);
   if (had) return had;
   try { const t = parseTrust(await read(id)); seen.set(id, t); return t; } catch { return NO_TRUST; }
 }
 export function useTrust(id: number): Trust {
-  const [t, set] = useState<Trust>(() => seen.get(id) ?? NO_TRUST);
-  useEffect(() => { let on = true; set(seen.get(id) ?? NO_TRUST); void loadTrust(id).then((x) => { if (on) set(x); }); return () => { on = false; }; }, [id]);
+  const section = mySection(id), [t, set] = useState<Trust>(() => known(id));
+  useEffect(() => { let on = true; set(known(id)); void loadTrust(id).then((x) => { if (on) set(x); }); return () => { on = false; }; }, [id, section]);
   return t;
 }
 
@@ -63,7 +81,10 @@ const PG = /^\s*(?:M\.?\s?(?:Tech|Sc|A|Com|Des|Arch|Pharm|Plan|S|D|Ch|Phil)\b|MB
 /** Fees filed under the student's own stream. Another stream's fee is never shown as theirs. */
 export function feesFor(t: Trust, stream: Stream): FeeRow[] {
   const re = TYPE[stream];
-  const all = re ? t.fees.filter((f) => re.test(f.type) || re.test(f.courses)) : t.fees;
+  // Filed under the stream first. Course names decide only for fees filed under no other stream: on a page that covers several
+  // sections, "B.Tech Computer Science" is not a science fee and "BBA LLB" is not a commerce one.
+  const typed = re ? t.fees.filter((f) => re.test(f.type)) : t.fees;
+  const all = typed.length || !re ? typed : t.fees.filter((f) => re.test(f.courses) && !(stream !== 'Engineering' && /B\.?\s?Tech|\bB\.?E\b/i.test(f.courses)) && !(stream === 'Commerce' && /LL\.?\s?B/i.test(f.courses)));
   // bachelor's courses, when there are any: a master's or diploma fee must not stand for what a class 12 student pays
   const ug = all.filter((f) => !PG.test(f.courses)), some = ug.length ? ug : all;
   // at a medical college the fee that is asked about is MBBS, not nursing or lab courses beside it

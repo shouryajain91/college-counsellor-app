@@ -14,7 +14,7 @@ import { examsForCollege } from '../lib/notify';
 import { canUse } from '../lib/plan';
 import { chanceFor, chanceForRow, predictCollege, scoreForRoute } from '../lib/predict';
 import { estimateNote, noCutoffNote } from '../lib/estimate';
-import { listedStream } from '../lib/pool';
+import { sectionFor } from '../lib/pool';
 import { admissionGuide, guideSourceNote, modeShort, type AdmissionGuide } from '../lib/admission';
 import { describeTier, evalScholarship, type Verdict } from '../lib/scholarships';
 import { getState, useStore } from '../lib/store';
@@ -46,6 +46,7 @@ import { ApplicationCard, ApplicationPill } from '../components/ApplicationSheet
 import { comingDates, HowInBody } from './HowToGetIn';
 import { commonElig, routesFor, waysIn, type AdmissionRoute } from '../lib/howIn';
 import { fullName, shortName } from '../lib/names';
+import { mySection } from '../lib/sections';
 import { nirfOf } from '../lib/nirf';
 import { collegeFacts, officialSite, type CollegeFacts } from '../lib/info';
 import { placementsMatter } from '../lib/clusters';
@@ -81,14 +82,16 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   useLiveStatus();
   const [courseState, setCourseState] = useState<'loading' | 'done'>('loading');
   const profileCat = s.profile?.category;
+  // One page for several sections: the exams, steps and dates are those of the student's own.
+  const section = mySection(id);
   useEffect(() => {
     let live = true;
     setCourseState('loading');
     loadCollegeCourses(id, s.profile).finally(() => { if (live) setCourseState('done'); });
     return () => { live = false; };
-  }, [id, profileCat]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, section, profileCat]); // eslint-disable-line react-hooks/exhaustive-deps
   // Fees, hostel costs, NIRF standing and seats, as stored now.
-  useEffect(() => { void loadCollegeFacts(id); }, [id]);
+  useEffect(() => { void loadCollegeFacts(id); }, [id, section]);
   // Every exam the college accepts, from its own admission pages too, not only the exams in cutoff lists.
   const [accepted, setAccepted] = useState<AcceptedExam[]>([]);
   useEffect(() => {
@@ -96,7 +99,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
     setAccepted([]);
     void loadAcceptedExams(id).then((l) => { if (live) setAccepted(l); });
     return () => { live = false; };
-  }, [id]);
+  }, [id, section]);
   // Every way in, and the college's own application dates: the Admissions tab and the next date at the top use them.
   const [routeList, setRouteList] = useState<AdmissionRoute[] | null>(null);
   const [apply, setApply] = useState<ApplyWindow[]>([]);
@@ -107,7 +110,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
     void loadAdmissionRoutes(id).then((l) => { if (live) setRouteList(l); });
     void loadApplyWindows(id).then((l) => { if (live) setApply(l); });
     return () => { live = false; };
-  }, [id]);
+  }, [id, section]);
   const c = collegeById.get(id);
   if (!c) return <><TopBar title="College" back /><div className="page"><p className="empty">This college is not in the data.</p></div></>;
   const p = s.profile!;
@@ -175,7 +178,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
   const toCutoffs = (exam?: string | null) => { if (exam && cutExams.includes(exam)) setCut(exam); setTab('cutoffs'); };
   const toAid = () => jumps.jump('fees', () => document.getElementById(`cp-aid-${id}`)?.scrollIntoView({ block: 'start' }));
   const toAnswers = () => { if (nav.userBack) nav.userBack(); else jumps.pick('overview'); };
-  const scoreExams = exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG'];
+  const scoreExams = exams.length || sectionFor(id, stream) !== 'Medical' ? exams : ['NEET UG'];
   const leadExam = firstMain ? examOfRoute(firstMain.r) : exams[0] ?? null;
 
   const follow = () => {
@@ -309,7 +312,7 @@ export function CollegeDetail({ id, from, today = new Date() }: { id: number; fr
           <Section title={guide ? 'How it picks' : "Last year's cutoffs"}>
             {rows.length === 0 && (guide
               ? <AdmissionGuideCard g={guide} />
-              : <p className="empty">{noCutoffNote(id, exams.length || listedStream(id) !== 'Medical' ? exams : ['NEET UG'], (cutoffsByCollege.get(id) ?? []).length > 0)}</p>)}
+              : <p className="empty">{noCutoffNote(id, exams.length || sectionFor(id, stream) !== 'Medical' ? exams : ['NEET UG'], (cutoffsByCollege.get(id) ?? []).length > 0)}</p>)}
             {rows.length > 0 && cutExams.length + emptyExams.length > 1 && (
               <div className="cp-seg" role="tablist" aria-label="Exam">
                 {[...cutExams, ...emptyExams].map((e) => (
