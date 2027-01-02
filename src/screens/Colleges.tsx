@@ -1,4 +1,5 @@
 import { WomenSign } from '../components/WomenSign';
+import { closedToViewer } from '../lib/women';
 import { nirfOf, nirfSortKey } from '../lib/nirf';
 import { feeChip } from '../lib/fees';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,7 +12,7 @@ import { HomeStateAsk } from '../components/HomeStateAsk';
 import { examHomeState, shouldAskState } from '../lib/homeStates';
 import { firstBranch, otherBranchOnly } from '../lib/otherBranch';
 import { Badge, ChanceBadge, Chip, Empty, LockCard, Sheet, TopBar, useNav } from '../components/ui';
-import { cutoffsByCollege, EXAM_INPUTS, STATES } from '../lib/data';
+import { cutoffsByCollege, data, EXAM_INPUTS, STATES } from '../lib/data';
 import { fmtDate, fmtNum, placeOf, sureTag, todayISO } from '../lib/format';
 import { canUse, consume, planStatus } from '../lib/plan';
 import { CHANCE_ORDER, hasAnyScore, predictCollege, type Prediction } from '../lib/predict';
@@ -580,6 +581,8 @@ function Explore({ exam: examFilter }: { exam?: string }) {
     return list;
   }, [q, kind, state, sort, withinBudget, exam, near, profile, predictorOn, pool]);
   const nearFrom = state || q.trim();
+  // A boy who searches a women's college by its name is told why nothing comes up.
+  const womenHere = rows.length === 0 && q.trim().length > 2 ? data.colleges.find((c) => closedToViewer(c) && matchesCollege(c, q.trim().toLowerCase())) : undefined;
   // What they searched or filtered by, offered as a preference. It is read from the page as it stands and not recorded.
   const here = useMemo(() => [...new Set([...(state ? [`state:${state}`] : []), ...(q.trim().length > 2 ? readMessage(q, stream).want.filter((k) => !k.startsWith('branch:')) : []),
     ...(kind === 'Government' ? ['run:govt'] : kind === 'Private' ? ['run:private'] : kindName(kind) ? [`kind:${kind}`] : []), ...(sort === 'fee' ? ['fee:low'] : []), ...(sort === 'salary' ? ['jobs:high'] : [])])], [state, q, kind, sort, stream]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -617,7 +620,7 @@ function Explore({ exam: examFilter }: { exam?: string }) {
               None of these colleges is within your ₹{profile.budgetLakh} lakh budget.
               <br /><button className="btn btn-soft mt" onClick={() => setWithinBudget(false)}>Show colleges above my budget</button>
             </Empty>
-          ) : rows.length === 0 && <Empty>No colleges match these filters.</Empty>}
+          ) : rows.length === 0 && <Empty>{womenHere ? `${shortName(womenHere)} admits only women, so it is not in your lists.` : 'No colleges match these filters.'}</Empty>}
           {rows.slice(0, 60).map(({ c, p, km }) => <CollegeRow key={c.id} c={c} p={p} showChance={predictorOn} km={km} from={km != null ? title(nearFrom) : undefined} />)}
         </>
       )}
