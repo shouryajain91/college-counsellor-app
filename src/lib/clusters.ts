@@ -10,6 +10,7 @@ import { routeInStream, streamInfo, streamOf, type Stream } from './streams';
 import { rowView } from './cutoffs';
 import { homeStates } from './predict';
 import type { College, Cutoff, Profile } from './types';
+import { seatState } from './sections';
 
 export interface Cluster { key: string; title: string; note?: string; colleges: College[]; km?: Map<number, number> }
 
@@ -86,7 +87,7 @@ export function entryLine(c: College, p: Profile): string | null {
   if (!rows.length) return null;
   const cat = (k: Cutoff) => (k.k === p.category ? 0 : k.k === 'OPEN' ? 1 : 2);
   // A student from the college's own state gets the number for its home seats, the one that applies to them.
-  const quota = (k: Cutoff) => (k.q === 'H' && homeStates(p).includes(c.state) ? -1 : k.q === 'A' || k.q === 'O' ? 0 : 1);
+  const quota = (k: Cutoff) => (k.q === 'H' && homeStates(p).includes(seatState(c)) ? -1 : k.q === 'A' || k.q === 'O' ? 0 : 1);
   const taking = (k: Cutoff) => (p.scores[ROUTE_EXAM.get(k.r) ?? ''] ? 0 : 1);
   const row = rows.filter((k) => cat(k) < 2).sort((a, b) => taking(a) - taking(b) || quota(a) - quota(b) || cat(a) - cat(b))[0];
   if (!row) return null;

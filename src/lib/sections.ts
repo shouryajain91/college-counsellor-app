@@ -5,7 +5,7 @@
 // course list, scholarships) is put together from all of them. Nothing on the server changes.
 // src/data/sections.json: pages: the page that stays -> each section's record. schemes: a scholarship stored a second time
 // under another name -> the one that is shown. names and places: where the page that stays has its name in capitals or with a
-// street address in it, the record (or the words) the name, or the town, is taken from.
+// street address in it, the record (or the words) the name, or the town, is taken from. states: GGSIPU colleges outside Delhi.
 import raw from '../data/sections.json';
 import type { College, Scholarship } from './types';
 
@@ -15,6 +15,13 @@ const homeOf = new Map<number, number>();
 let schemes: Record<string, number> = {};
 let now: string | null = null;
 const NAMES = raw.names as unknown as Record<string, number | string>, PLACES = raw.places as unknown as Record<string, number>;
+
+const STATES = raw.states as unknown as Record<string, string>;
+/** GGSIPU keeps its home seats for Delhi students at its colleges in Haryana and Uttar Pradesh too, so the server calls them
+ *  Delhi colleges. The app shows the state the campus is in, and keeps Delhi as the state the home seats go by. */
+export function realState(c: College): void { const s = STATES[String(c.id)]; if (s) { c.state = s; c.seat = 'Delhi'; } }
+/** The state whose students get a college's home-state seats. */
+export const seatState = (c: Pick<College, 'state' | 'seat'>): string => c.seat ?? c.state;
 
 /** Puts a set of joined colleges in use. None: every record is a page of its own, as before. */
 export function setGroups(pages: Pages | null, same: Record<string, number> = {}): void {

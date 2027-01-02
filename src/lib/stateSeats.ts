@@ -2,6 +2,7 @@
 // cutoffs the app has: a Home State quota (NITs, some state colleges), or a state's own counselling whose seats
 // go mainly to that state's students.
 import { coursesByRow, cutoffsByCollege, collegeById } from './data';
+import { seatState } from './sections';
 
 /** State counselling routes in the cutoff data, and the state whose students they are mainly for. */
 export const STATE_ROUTE: Record<string, string> = {
@@ -21,6 +22,6 @@ export function stateSeatsOf(collegeId: number, withCourses = false): StateSeats
   const rows: { r: string; q: string }[] = [...(cutoffsByCollege.get(collegeId) ?? [])];
   if (withCourses) for (const [k, list] of coursesByRow) if (k.startsWith(`${collegeId}|`) && list[0]) rows.push(list[0]);
   const routes = new Set<string>();
-  for (const x of rows) if (x.q === 'H' || STATE_ROUTE[x.r] === c.state) routes.add(x.r);
-  return routes.size ? { state: c.state, routes: [...routes].sort() } : null;
+  for (const x of rows) if (x.q === 'H' || STATE_ROUTE[x.r] === seatState(c)) routes.add(x.r);
+  return routes.size ? { state: seatState(c), routes: [...routes].sort() } : null;
 }

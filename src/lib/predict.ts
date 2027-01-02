@@ -4,6 +4,7 @@ import { rowView } from './cutoffs';
 import { isExpected, rankFor } from './scores';
 import { routeInStream, streamOf } from './streams';
 import type { Chance, College, Cutoff, Profile, Unit } from './types';
+import { seatState } from './sections';
 
 export const CHANCE_ORDER: Chance[] = ['Safe', 'Good', 'Reach', 'Unlikely'];
 
@@ -59,7 +60,7 @@ export function homeStates(p: Pick<Profile, 'homeState' | 'alsoHome'>): string[]
 export function quotaApplies(q: Cutoff['q'], home: string | string[], college: College): boolean {
   if (q === 'A') return true;
   const mine = Array.isArray(home) ? home : [home];
-  return q === 'H' ? mine.includes(college.state) : !mine.includes(college.state);
+  return (q === 'H') === mine.includes(seatState(college));
 }
 
 /** The student's number for a route, or undefined if they haven't entered that exam. */

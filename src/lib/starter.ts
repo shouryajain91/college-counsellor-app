@@ -15,6 +15,7 @@ import { routeInStream, streamInfo, streamOf } from './streams';
 import type { College, Profile } from './types';
 import { notForThem, womenOnly } from './women';
 import { worthFor } from './worth';
+import { seatState } from './sections';
 
 export interface Start { c: College; why: string; kind: 'edge' | 'worth' | 'home' | 'exam' | 'near' | 'women' | 'top' }
 /** How much later home-state seats must close before it is worth saying. */
@@ -28,7 +29,7 @@ function edgeAt(c: College, p: Profile): { times: number; why: string } | null {
     const o = h.q === 'H' ? rows.find((r) => r.r === h.r && r.q === 'O') : undefined;
     if (!o) continue;
     const cse = stream === 'Engineering' && h.s != null && o.s != null, mine = cse ? h.s! : h.a, theirs = cse ? o.s! : o.a, times = mine / theirs;
-    const who = p.category === 'OPEN' ? `${c.state} students` : `${p.category} students from ${c.state}`;
+    const who = p.category === 'OPEN' ? `${seatState(c)} students` : `${p.category} students from ${seatState(c)}`;
     if (times >= EDGE && times > (best?.times ?? 0)) best = { times, why: `Last ${cse ? 'computer science ' : ''}seat in ${h.y ?? routeByName.get(h.r)?.year}: rank ${fmtNum(mine)} for ${who}, ${fmtNum(theirs)} for others` };
   }
   return best;
@@ -47,12 +48,12 @@ function build(p: Profile, skip: Set<number>, max: number): Start[] {
   const pool = streamPool(stream).filter((c) => !skip.has(c.id) && !notForThem(c, p) && (c.fee4yLakh == null || !tooDear(c, p)) && !tooFar(c, p)
     && (!examsForCollege(c.id).length || examsForCollege(c.id).some((e) => !no.has(e)))).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream));
   const takes = (c: College) => { const ex = examsForCollege(c.id); return !ex.length || ex.some((e) => mine.includes(e)); };
-  const home = pool.filter((c) => homes.includes(c.state)), edge: Start[] = [], state: Start[] = [];
-  for (const c of home) {
+  const home = pool.filter((c) => homes.includes(c.state)), seats = pool.filter((c) => homes.includes(seatState(c))), edge: Start[] = [], state: Start[] = [];
+  for (const c of seats) {
     if (!takes(c)) continue;
     const e = edgeAt(c, p);
     if (e) { edge.push({ c, why: e.why, kind: 'edge' }); continue; }
-    if ((cutoffsByCollege.get(c.id) ?? []).some((r) => !r.e && routeInStream(r.r, stream) && (r.q === 'H' || STATE_ROUTE[r.r] === c.state))) state.push({ c, why: `Keeps seats for ${c.state} students`, kind: 'home' });
+    if ((cutoffsByCollege.get(c.id) ?? []).some((r) => !r.e && routeInStream(r.r, stream) && (r.q === 'H' || STATE_ROUTE[r.r] === seatState(c)))) state.push({ c, why: `Keeps seats for ${seatState(c)} students`, kind: 'home' });
   }
   // The best ranked in their state, whatever its seats.
   const ranked = (c: College) => nirfSortKey(c.id, stream) < 999, first = streamPool(stream).filter((c) => homes.includes(c.state) && ranked(c)).sort((a, b) => nirfSortKey(a.id, stream) - nirfSortKey(b.id, stream))[0];

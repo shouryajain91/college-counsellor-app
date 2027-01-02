@@ -1,7 +1,7 @@
 import raw from '../data/dataset.json';
 import collegeExams from '../data/college-exams.json';
 import { estimateAll } from './estimate';
-import { collegesShown, homeId, recordsIn, rowsShown, schemesShown, sectionPage } from './sections';
+import { collegesShown, homeId, realState, recordsIn, rowsShown, schemesShown, sectionPage } from './sections';
 import type { College, Course, Cutoff, Dataset, Exam, Route } from './types';
 
 export const data = raw as unknown as Dataset;
@@ -48,7 +48,7 @@ export function stateName(s: string): string { return /^puducherry$/i.test(s) ? 
 export function reindex() {
   // One page for a college with several sections (lib/sections.ts). The estimates are worked out from the separate records.
   const records = recordsIn(data.colleges), cuts = recordsIn(data.cutoffs);
-  for (const c of records) if (c.state) c.state = stateName(c.state);
+  for (const c of records) { if (c.state) c.state = stateName(c.state); realState(c); }
   data.colleges = collegesShown(data.colleges);
   data.cutoffs = rowsShown(data.cutoffs);
   if (data.courses) data.courses = rowsShown(data.courses);
