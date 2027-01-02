@@ -26,6 +26,8 @@ const KNOWN: [RegExp, string, string[]][] = [
   [/^Netaji Subhas University of Technology/i, 'NSUT', ['NSIT']],
   [/^Indraprastha Institute of Information Technology/i, 'IIIT Delhi', ['IIITD']],
   [/^Indira Gandhi Delhi Technical University/i, 'IGDTUW', []],
+  [/^The LNM Institute of Information Technology/i, 'LNMIIT Jaipur', ['LNMIIT', 'LNM']],
+  [/^Dhirubhai Ambani Institute of Information/i, 'DAIICT Gandhinagar', ['DAIICT', 'DA-IICT', 'DAU', 'Dhirubhai Ambani University']],
   [/^Birla Institute of Technology (and|&) Science/i, 'BITS Pilani', ['BITS']],
   [/^Birla Institute of Technology,?\s*Mesra/i, 'BIT Mesra', []],
   [/^Vellore Institute of Technology/i, 'VIT Vellore', ['VIT']],
@@ -125,6 +127,16 @@ export function ownAbbreviation(abbr: string, name: string): boolean {
   };
   return go(0, 0);
 }
+
+/** What students call a college when its name doesn't give it away, by college id (Shourya, 2 Jan 2027: "why are colleges
+ *  like LNMIIT not showing": a search for the short name found nothing). For search only. */
+const CALLED: Record<number, string[]> = {
+  145: ['BVCOE', 'BVCOE Delhi'], 149: ['ADGITM', 'ADGIPS'], 157: ['HMRITM'], 226: ['GLBITM'], 370: ['JSSATE', 'JSSATE Noida'], 937: ['JSSATE', 'JSSATE Bangalore'],
+  608: ['DJ Sanghvi', 'DJSCE'], 609: ['FAMT'], 621: ['SPIT', 'SPIT Mumbai'], 655: ['GCOEN'], 777: ['PCCOE'], 801: ['PICT', 'PICT Pune'], 2279: ['RCOEM'], 2397: ['MIT WPU', 'MITWPU'],
+  899: ['BMSCE'], 901: ['RVCE'], 905: ['PESU'], 982: ['RNSIT'], 2382: ['NMAMIT'], 66: ['IIITDMJ'], 2289: ['IIIT Naya Raipur', 'IIITNR'],
+  1186: ['CEG', 'CEG Guindy', 'College of Engineering Guindy'], 1189: ['MIT Chennai', 'Madras Institute of Technology'], 2238: ['LDCE', 'LD College'], 2241: ['MSU Baroda'],
+  2291: ['SOA', 'ITER'], 2341: ['PDPU', 'PDEU'], 5066: ['SNIOE', 'SNU'], 6474: ['JKLU'],
+};
 
 /** Names the counselling lists printed wrongly (letters jumbled, typos, misspelt places), by college id. Display only:
  * the raw name stays the key the server knows the college by. */
@@ -232,6 +244,7 @@ function build(c: College): { short: string; aliases: string[]; fixed: boolean }
     if (ac.length >= 3) aliases.add(ac);
   }
   (FAMOUS[short] ?? []).forEach((a) => aliases.add(a));
+  (CALLED[c.id] ?? []).forEach((a) => aliases.add(a));
   aliases.add(short);
   return { short, aliases: [...aliases], fixed };
 }
@@ -308,4 +321,25 @@ export function matchesCollege(c: College, query: string): boolean {
   const sq = squash(needle);
   // Typing the start of an abbreviation (NSU for NSUT) finds it too.
   return sq.length >= 2 && aliasesOf(c).some((a) => !/\s/.test(a) && squash(a).startsWith(sq));
+}
+
+/** One letter missing, extra, wrong or swapped with the next. */
+function slip(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+/** A search with a small spelling slip ("LNIIT japiur"). Each word of it is a word of the name, short name or town, give or take a letter. */
+function nearly(c: College, words: string[]): boolean {
+  const has = new Set([...`${c.name} ${c.city}`.split(/[^A-Za-z0-9]+/), ...aliasesOf(c)].map(squash).filter((w) => w.length > 2));
+  return words.every((w) => [...has].some((h) => (w.length > 3 ? slip(w, h) : w === h)));
+}
+/** The colleges a search finds. When nothing is spelled that way, the ones that nearly are. */
+export function findColleges(list: College[], query: string): { found: College[]; /** Nothing matched as typed. */ near: boolean } {
+  const found = list.filter((c) => matchesCollege(c, query)), words = query.trim().toLowerCase().split(/\s+/).map(squash).filter(Boolean);
+  if (found.length || !words.some((w) => w.length > 3)) return { found, near: false };
+  const close = list.filter((c) => nearly(c, words));
+  return { found: close, near: close.length > 0 };
 }

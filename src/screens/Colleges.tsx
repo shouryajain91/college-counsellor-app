@@ -27,7 +27,7 @@ import { examsOf, streamOf, type Stream } from '../lib/streams';
 import { CHANCE_LABEL, CHANCE_MEANS } from '../lib/why';
 import { NOUN, noCutoffYet, noMatchReason, streamPool } from '../lib/pool';
 import { admissionGuide, directColleges, modeShort, type DirectCollege } from '../lib/admission';
-import { fullName, matchesCollege, shortName } from '../lib/names';
+import { findColleges, fullName, matchesCollege, shortName } from '../lib/names';
 import { entryLine, placementsMatter } from '../lib/clusters';
 import { firstName } from '../lib/start';
 import { joinWords, kindName, leanClusters, shortTitle, type LeanAsk } from '../lib/affinity';
@@ -559,7 +559,9 @@ function Explore({ exam: examFilter }: { exam?: string }) {
         return true;
       };
     };
-    const textOk = !needle ? () => true : near && isPlace(needle, pool) ? nearTo(needle, (c) => matchesCollege(c, needle)) : (c: College) => matchesCollege(c, needle);
+    // A spelling slip (LNIIT for LNMIIT) still finds the college.
+    const close = needle ? findColleges(pool, needle) : null, closest = close?.near ? new Set(close.found) : null;
+    const textOk = !needle ? () => true : closest ? (c: College) => closest.has(c) : near && isPlace(needle, pool) ? nearTo(needle, (c) => matchesCollege(c, needle)) : (c: College) => matchesCollege(c, needle);
     const stateOk = !state ? () => true : nearTo(state, (c) => c.state === state);
     let list: { c: College; p: Prediction | null; km?: number }[] = pool
       .filter(textOk)
