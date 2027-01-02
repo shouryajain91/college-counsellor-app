@@ -3,6 +3,7 @@
 import { collegeById, data, ROUTE_EXAM } from './data';
 import { homeStates } from './predict';
 import type { Profile } from './types';
+import { seatState } from './sections';
 
 /** The state a route's home-state seats belong to, when they all sit in one state (JoSAA's spread over many: none). */
 export function routeHomeState(route: string): string | null {
@@ -10,7 +11,7 @@ export function routeHomeState(route: string): string | null {
   for (const r of data.cutoffs) {
     if (r.r !== route || r.q !== 'H') continue;
     const c = collegeById.get(r.c);
-    if (c) states.add(c.state);
+    if (c) states.add(seatState(c));
     if (states.size > 1) return null;
   }
   return states.size === 1 ? [...states][0] : null;

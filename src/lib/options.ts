@@ -19,6 +19,7 @@ import { prefChoices } from './prefs';
 import { withRange } from './scores';
 import { routeInStream, streamOf } from './streams';
 import type { AppState, College, Heard, Profile } from './types';
+import { seatState } from './sections';
 
 const STUDY = new Set(['mba', 'ms', 'research', 'llm', 'pg', 'abroad']);
 const num = (n: number) => n.toLocaleString('en-IN');
@@ -167,7 +168,7 @@ function dressUp(q: Question, p: Profile): Question {
 function suggest(q: Question, p: Profile, pool: College[], choices: Choice[]): { picks: string[]; say: string } | null {
   const stream = streamOf(p), n = (a: string) => choices.find((x) => x.a === a)?.n ?? 0, word = reachWord(p), many = ' Choose as many as you like.';
   if (q.topic === 'matters') {
-    const home = p.homeState ? `state:${p.homeState}` : '', seats = pool.filter((c) => c.state === p.homeState && (cutoffsByCollege.get(c.id) ?? []).some((r) => r.q === 'H')).length;
+    const home = p.homeState ? `state:${p.homeState}` : '', seats = pool.filter((c) => seatState(c) === p.homeState && (cutoffsByCollege.get(c.id) ?? []).some((r) => r.q === 'H')).length;
     const fee = (f: (c: College) => boolean) => mid(pool.filter((c) => f(c) && c.fee4yLakh != null).map((c) => c.fee4yLakh!)), g = fee(runByGovt), v = fee(runPrivately);
     const govt = n('run:govt') >= 8 && g < 0.7 * v ? { picks: ['run:govt'], say: `I would start with government colleges. They cost about ₹${fmtNum(Math.round(g * 10) / 10)} lakh for the whole course, against ₹${fmtNum(Math.round(v * 10) / 10)} lakh at private ones.${many}` } : null;
     const state = seats >= 3 && n(home) >= 3 ? { picks: [home], say: `I would start with ${p.homeState}. ${seats} colleges there keep seats for students of the state, and those usually close later.${many}` } : null;

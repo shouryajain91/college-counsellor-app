@@ -12,7 +12,7 @@
 import raw from '../data/exam-overview.json';
 import { collegeById, data, EXAM_INPUTS, examByName } from './data';
 import { shortName } from './names';
-import { homeId } from './sections';
+import { pageOf } from './joined';
 import { NIRF_ORDER, nirfOf, nirfSortKey } from './nirf';
 import { examStreams, openTest, otherField, type Stream } from './streams';
 import type { College } from './types';
@@ -38,9 +38,9 @@ export function setLiveOverview(exam: string, o: ExamOverview | null | undefined
 export const examOverview = (exam: string): ExamOverview | null => onePage(live.get(exam) ?? bundled[exam] ?? null);
 /** Its colleges once each, on the page they have now. */
 function onePage(o: ExamOverview | null): ExamOverview | null {
-  if (!o?.top || o.top.every((x, i) => homeId(x.id) === x.id && o.top!.findIndex((y) => homeId(y.id) === x.id) === i)) return o;
+  if (!o?.top || o.top.every((x, i) => pageOf(x.id) === x.id && o.top!.findIndex((y) => pageOf(y.id) === x.id) === i)) return o;
   const top = new Map<number, OverviewCollege>();
-  for (const x of o.top) { const id = homeId(x.id), had = top.get(id); top.set(id, had ? { ...had, ...(x.k ? { k: 1 } : {}) } : { ...x, id }); }
+  for (const x of o.top) { const id = pageOf(x.id), had = top.get(id); top.set(id, had ? { ...had, ...(x.k ? { k: 1 } : {}) } : { ...x, id }); }
   return { ...o, top: [...top.values()] };
 }
 /** Tests only. */

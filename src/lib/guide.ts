@@ -47,6 +47,7 @@ import { examsOf, streamOf } from './streams';
 import { naacOld, type Trust } from './trust';
 import { notForThem } from './women';
 import { examIdeas, formOpen, stateOfExam } from './worth';
+import { seatState } from './sections';
 
 export type RecKind = 'step' | 'outside' | 'college' | 'exam' | 'profile' | 'preference' | 'thought' | 'here' | 'question';
 /** What a kind is called over the recommendation, in a word or two. */
@@ -201,10 +202,10 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   if (!ask || read) { const q = preferenceRec(ctx, today); if (q && (!ask || q.w > 66)) recs.push(q); }
   if (pred && branch && !got && inside.length && !first) recs.push({ id: 'first', kind: 'thought', w: 74, title: `What matters more to you: ${branchName(stream, branch)}, or ${name}?`, why: `You can get ${name} with another ${word}, or ${branchName(stream, branch)} at another college.`, cta: '', act: { t: 'first' },
     choices: [{ a: 'branch', label: `The ${word}` }, { a: 'college', label: 'The college' }, { a: 'unsure', label: 'Not sure yet' }] });
-  const homeSeats = (cutoffsByCollege.get(id) ?? []).some((r) => r.q === 'H') && homeStates(p).includes(c.state);
-  if (homeSeats && !p.domicile && !sent) recs.push({ id: 'domicile', kind: 'profile', w: 58, title: `Check that you count as a ${c.state} student`, why: `${name} keeps seats for them, and they usually close later than the others.`, cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
+  const homeSeats = (cutoffsByCollege.get(id) ?? []).some((r) => r.q === 'H') && homeStates(p).includes(seatState(c));
+  if (homeSeats && !p.domicile && !sent) recs.push({ id: 'domicile', kind: 'profile', w: 58, title: `Check that you count as a ${seatState(c)} student`, why: `${name} keeps seats for them, and they usually close later than the others.`, cta: 'Check in a minute', act: { t: 'open', screen: { name: 'domicile' } } });
   if (read && (page || (!way && admissionGuide(id)))) recs.push({ id: `how:${id}`, kind: 'here', w: 64, title: `See how ${name} picks students`, why: `${modeShort(admissionGuide(id)!)}.`, cta: 'Show me', act: { t: 'panel', panel: 'cutoffs' }, alert: collegeAlert(c) });
-  if (homeSeats && p.domicile) recs.push({ id: `papers:${c.state}`, kind: 'step', w: 44, title: `Get your ${c.state} certificate ready`, why: 'State seats are given only with the papers, and offices get busy near counselling.', cta: 'See what to keep ready', act: { t: 'panel', panel: 'admissions' }, alert: collegeAlert(c) });
+  if (homeSeats && p.domicile) recs.push({ id: `papers:${seatState(c)}`, kind: 'step', w: 44, title: `Get your ${seatState(c)} certificate ready`, why: 'State seats are given only with the papers, and offices get busy near counselling.', cta: 'See what to keep ready', act: { t: 'panel', panel: 'admissions' }, alert: collegeAlert(c) });
   // Scholarships have a card of their own right under the advice (components/AidCard.tsx), so they aren't suggested again here.
 
   // --- something to think about
@@ -263,7 +264,7 @@ function readCollege(c: College, ctx: Ctx): Guidance {
   }
   /** With no score yet: the easiest and the hardest door inside the college itself. */
   function easyEnd(): string {
-    const r = (cutoffsByCollege.get(id) ?? []).filter((x) => !x.e && x.k === (p.category ?? 'OPEN') && (x.q === 'A' || (x.q === 'H') === homeStates(p).includes(c.state))).sort((a, b) => Number(b.q !== 'O') - Number(a.q !== 'O'))[0];
+    const r = (cutoffsByCollege.get(id) ?? []).filter((x) => !x.e && x.k === (p.category ?? 'OPEN') && (x.q === 'A' || (x.q === 'H') === homeStates(p).includes(seatState(c)))).sort((a, b) => Number(b.q !== 'O') - Number(a.q !== 'O'))[0];
     if (!r) return '';
     const v = rowView(r), n = { rank: 'rank ', pct: 'percentile ', mark: '', score390: '', score250: '', score400: '' }[routeByName.get(r.r)?.unit ?? 'rank'];
     return v.an && v.sn && v.an !== v.sn && v.s != null ? `Its easiest ${word} is ${v.an}, which closed at ${n}${fmtNum(v.a)}. ${v.sn} closed at ${n}${fmtNum(v.s)}.` : '';

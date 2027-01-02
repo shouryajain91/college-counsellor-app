@@ -16,6 +16,7 @@ import { hasNumber } from './scores';
 import { routeInStream, streamInfo, streamOf } from './streams';
 import type { College, Course, Profile } from './types';
 import { womenOnly } from './women';
+import { seatState } from './sections';
 
 export interface Edge {
   c: College; route: string; exam: string; /** The branch in the student's words, and the course the numbers are for. */ branch: string; course: string | null; year: number;
@@ -41,7 +42,7 @@ function edgeAt(c: College, p: Profile): Edge | null {
   let best: Edge | null = null;
   for (const h of rows) {
     const exam = ROUTE_EXAM.get(h.r);
-    if (h.q !== 'H' || !exam || !p.scores[exam] || no.has(exam) || (bySchool(h.r) && school && school !== c.state)) continue;
+    if (h.q !== 'H' || !exam || !p.scores[exam] || no.has(exam) || (bySchool(h.r) && school && school !== seatState(c))) continue;
     const o = rows.find((r) => r.r === h.r && r.q === 'O') ?? rows.find((r) => r.r === h.r && r.q === 'A');
     if (!o) continue;
     const year = h.y ?? routeByName.get(h.r)!.year, courses = pair(coursesByRow.get(rowKey(h)) ?? [], coursesByRow.get(rowKey(o)) ?? [], p, key);
@@ -66,32 +67,32 @@ export function edgeGroups(p: Profile): Edge[][] {
 }
 export const edgesFor = (p: Profile): Edge[] => edgeGroups(p).flat();
 /** The reason behind an edge: whose seats they are, and the exam that opens them. */
-export const reasonOf = (e: Edge) => `${e.c.state}|${e.girls ? 'girls' : 'all'}|${e.exam}`;
+export const reasonOf = (e: Edge) => `${seatState(e.c)}|${e.girls ? 'girls' : 'all'}|${e.exam}`;
 function build(p: Profile): Edge[][] {
   if (scored(p)) return [];
   const homes = homeStates(p), stream = streamOf(p), rank = (id: number) => nirfSortKey(id, stream), worth = (e: Edge) => (rank(e.c.id) <= 100 ? 10 : 0) + Math.log(e.mine / e.others) / (1 + rank(e.c.id) / 100);
   // An easy seat at a college with no rank to its name is no news, and a women's college is only for girls.
-  const all = data.colleges.filter((c) => homes.includes(c.state) && rank(c.id) <= 300 && (p.gender === 'female' || !womenOnly(c)) && !tooFar(c, p) && !(c.fee4yLakh != null && tooDear(c, p)))
+  const all = data.colleges.filter((c) => homes.includes(seatState(c)) && rank(c.id) <= 300 && (p.gender === 'female' || !womenOnly(c)) && !tooFar(c, p) && !(c.fee4yLakh != null && tooDear(c, p)))
     .flatMap((c) => { const e = edgeAt(c, p); return e ? [e] : []; }).sort((a, b) => worth(b) - worth(a)), by = new Map<string, Edge[]>();
   for (const e of all) { const k = reasonOf(e), g = by.get(k); if (!g) by.set(k, [e]); else if (g.length < 6) g.push(e); }
   return [...by.values()].slice(0, 3);
 }
 /** The edge at one college they already chose or that fits what they told me, if there is one. */
-export const edgeOf = (c: College, p: Profile): Edge | null => (scored(p) || !homeStates(p).includes(c.state) || (p.gender !== 'female' && womenOnly(c)) ? null : edgeAt(c, p));
+export const edgeOf = (c: College, p: Profile): Edge | null => (scored(p) || !homeStates(p).includes(seatState(c)) || (p.gender !== 'female' && womenOnly(c)) ? null : edgeAt(c, p));
 const scored = (p: Profile) => Object.values(p.scores).some(hasNumber);
 
 const COUNT = ['', '', 'Two', 'Three', 'Four', 'Five', 'Six'];
 /** Said in a sentence. With more than one reason to show, each names its own. */
 export function edgeWords(g: Edge[], p: Profile, many = false): { head: string; line: string } {
   const e = g[0], one = g.length === 1, by = !many ? '' : e.girls ? ', through seats kept for girls' : `, through ${e.exam}`;
-  return { head: `${one ? shortName(e.c) : `${COUNT[g.length]} ${e.c.state} colleges`} ${one ? 'is' : 'are'} easier for you to get into than for most${by}`,
+  return { head: `${one ? shortName(e.c) : `${COUNT[g.length]} ${seatState(e.c)} colleges`} ${one ? 'is' : 'are'} easier for you to get into than for most${by}`,
     line: one ? `The last ${e.branch} seat in ${e.year} went to ${rankWord(e, p)} ${fmtNum(e.mine)} for ${groupOf(e, p)}, and ${fmtNum(e.others)} for ${e.girls ? 'other states, on seats open to all' : 'students from other states'}.` : `${g.map((x) => shortName(x.c)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. ${seatsWord(g)}` };
 }
 /** Why it is easier: the seats, and who they are for. */
-export const seatsWord = (g: Edge[]) => `Some seats are only for ${g[0].girls ? 'girls' : 'students'} ${g.every((e) => bySchool(e.route)) ? `who pass Class 12 in ${g[0].c.state}` : `of ${g[0].c.state}`}.`;
+export const seatsWord = (g: Edge[]) => `Some seats are only for ${g[0].girls ? 'girls' : 'students'} ${g.every((e) => bySchool(e.route)) ? `who pass Class 12 in ${seatState(g[0].c)}` : `of ${seatState(g[0].c)}`}.`;
 /** JoSAA ranks each category apart. */
 export const rankWord = (e: Edge, p: Profile) => (p.category !== 'OPEN' && e.route.startsWith('JoSAA') ? `${p.category} rank` : 'rank');
-export const groupOf = (e: Edge, p: Profile) => `${p.category === 'OPEN' ? '' : `${p.category} `}${e.girls ? 'girls' : 'students'} from ${e.c.state}`;
+export const groupOf = (e: Edge, p: Profile) => `${p.category === 'OPEN' ? '' : `${p.category} `}${e.girls ? 'girls' : 'students'} from ${seatState(e.c)}`;
 
 export interface Early { close: string; closeConf: string; result: string; resultConf: string }
 /** An exam's form that shuts before the student sees a result from the sitting before it: waiting for that result loses the next try. */

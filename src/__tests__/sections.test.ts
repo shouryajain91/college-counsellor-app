@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { bundledGroups, cutoffPages, homeId, nameOnServer, pagesOf, recordsIn, sectionPage, sectionsOf, setGroups, setSection } from '../lib/sections';
+import { bundledGroups, cutoffPages, homeId, nameOnServer, pagesOf, recordsIn, seatState, sectionPage, sectionsOf, setGroups, setSection } from '../lib/sections';
 import { onCurrentPages, pageOf } from '../lib/joined';
 import { sectionFor, streamPool } from '../lib/pool';
 import { feesFor, oneTrust, parseTrust } from '../lib/trust';
@@ -9,6 +9,9 @@ import { nirfOf, setLiveNirf } from '../lib/nirf';
 import { matchesCollege } from '../lib/names';
 import { screensForLink } from '../lib/applink';
 import { collegeById, cutoffsByCollege, data, reindex } from '../lib/data';
+import { routeHomeState } from '../lib/homeStates';
+import { quotaApplies } from '../lib/predict';
+import { stateSeatsOf } from '../lib/stateSeats';
 import { freshState } from '../lib/store';
 import type { AppState, College, Scholarship } from '../lib/types';
 import raw from '../data/sections.json';
@@ -136,6 +139,22 @@ describe('what the student saved on a page that is now part of another', () => {
   });
 });
 
+describe('a GGSIPU college outside Delhi', () => {
+  it('shows the state it is in, and its home seats are still for Delhi students', () => {
+    at('Engineering');
+    for (const [id, state] of [[148, 'Uttar Pradesh'], [152, 'Haryana'], [154, 'Uttar Pradesh'], [158, 'Uttar Pradesh'], [162, 'Haryana']] as const) {
+      const c = collegeById.get(id);
+      if (!c) continue;
+      expect([c.state, seatState(c)]).toEqual([state, 'Delhi']);
+      expect([quotaApplies('H', 'Delhi', c), quotaApplies('O', 'Delhi', c), quotaApplies('H', state, c), quotaApplies('O', state, c)]).toEqual([true, false, false, true]);
+      if ((cutoffsByCollege.get(id) ?? []).some((r) => r.q === 'H')) expect(stateSeatsOf(id)?.state).toBe('Delhi');
+    }
+    const iit = data.colleges.find((c) => c.state === 'Delhi')!;
+    expect([seatState(iit), quotaApplies('H', 'Delhi', iit)]).toEqual(['Delhi', true]);
+    expect(routeHomeState('GGSIPU')).toBe('Delhi');
+  });
+});
+
 describe('the list of joined colleges', () => {
   it('names each record once, under a page that is one of them', () => {
     const pages = raw.pages as unknown as Record<string, Record<string, number>>, seen = new Set<number>();
@@ -144,12 +163,15 @@ describe('the list of joined colleges', () => {
       expect(ids.has(Number(h)) && ids.size > 1).toBe(true);
       for (const id of ids) { expect(seen.has(id)).toBe(false); seen.add(id); expect(pageOf(id)).toBe(Number(h)); }
     }
-    expect(Object.keys(pages).length).toBe(734);
+    expect(Object.keys(pages).length).toBe(741);
     expect([homeId(3063), sectionsOf(6080), pagesOf(0), cutoffPages(5)]).toEqual([2261, ['Engineering', 'Law', 'Commerce'], [0], [5]]);
     at('Law'); expect([sectionPage(2261), pagesOf(2261)]).toEqual([3063, [3063, 2261, 6080]]);
   });
+  it('sends a repeated page to the one page of its college', () => {
+    expect([287, 2914, 4021, 5657, 6657, 3648].map(pageOf)).toEqual([374, 2915, 2849, 9108, 374, 158]);
+  });
   // Shourya, 29 Dec 2026: "Do not merge", and the pairs to keep until an official document settles them.
   it('never joins the pairs that are to stay apart', () => {
-    for (const [a, b] of [[148, 215], [226, 9117], [417, 9251], [1065, 1183], [1615, 3307], [1774, 1906], [2464, 9201], [5078, 5305], [6146, 6776], [6177, 6821], [7721, 7722], [7730, 7731], [2848, 2849], [2849, 6197], [4154, 9095], [9067, 9097], [9071, 9072], [8722, 8724], [6789, 2891]]) expect(pageOf(a)).not.toBe(pageOf(b));
+    for (const [a, b] of [[708, 2914], [260, 3170], [224, 5657], [1642, 7536], [148, 215], [226, 9117], [417, 9251], [1065, 1183], [1615, 3307], [1774, 1906], [2464, 9201], [5078, 5305], [6146, 6776], [6177, 6821], [7721, 7722], [7730, 7731], [2848, 2849], [2849, 6197], [4154, 9095], [9067, 9097], [9071, 9072], [8722, 8724], [6789, 2891]]) expect(pageOf(a)).not.toBe(pageOf(b));
   });
 });

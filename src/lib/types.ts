@@ -28,6 +28,8 @@ export interface College {
   feeNote?: string;
   /** Tuition alone, in rupees a year, when the college or its fee regulator publishes it. Most fee waivers are a share of this. */
   tuitionYear?: number;
+  /** The state whose students get the home-state seats, when that isn't the state the campus is in (lib/sections.ts, seatState). */
+  seat?: string;
 }
 export type Owner = 'C' | 'G' | 'S' | 'A' | 'P' | 'U';
 export type FeeConf = 'official' | 'listed' | 'estimate';
