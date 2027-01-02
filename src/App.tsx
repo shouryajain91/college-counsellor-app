@@ -80,7 +80,7 @@ const TIP: Partial<Record<TabName, string>> = {
 function render(s: Entry) {
   switch (s.name) {
     case 'home': return <Home />;
-    case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} bucket={s.bucket} cluster={s.cluster} />;
+    case 'colleges': return <Colleges mode={s.mode} exam={s.exam} fresh={s.fresh} from={s.from} bucket={s.bucket} cluster={s.cluster} group={s.group} />;
     case 'college': return <CollegeDetail id={pageOf(s.id)} from={s.from} />;
     case 'exams': return <Exams />;
     case 'exam': return <ExamDetail exam={s.exam} from={s.from} />;
