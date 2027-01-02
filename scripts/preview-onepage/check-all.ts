@@ -9,6 +9,7 @@ import { collegeFacts } from '../../src/lib/info';
 import { nirfOf } from '../../src/lib/nirf';
 import { examsForCollege } from '../../src/lib/notify';
 import { streamPool, streamTop } from '../../src/lib/pool';
+import { openTo } from '../../src/lib/options';
 import { predictAll, predictCollege } from '../../src/lib/predict';
 import { bundledGroups, homeId, recordsIn, setGroups, setSection } from '../../src/lib/sections';
 import { collegeStanding } from '../../src/lib/standing';
@@ -45,7 +46,7 @@ for (const s of Object.keys(STUDENT)) {
   const p = STUDENT[s].p, mine = Object.entries(PAGES).filter(([, by]) => by[s] != null);
   on(false, s);
   const before = mine.map(([, by]) => look(by[s], p, s as Stream)), had = mine.map(([, by]) => (collegeById.has(by[s]) ? schemes(by[s], p) : []));
-  const pool = new Set(streamPool(s).map((c) => homeId0(c.id))), top = streamTop(s).map((c) => homeId0(c.id)), best = predictAll(p).map((x) => `${homeId0(x.college.id)}:${x.chance}`);
+  const pool = new Set(streamPool(s).map((c) => homeId0(c.id))), top = streamTop(s).map((c) => homeId0(c.id)), best = predictAll(p).map((x) => `${homeId0(x.college.id)}:${x.chance}`), open = new Set(openTo(p).map((c) => homeId0(c.id)));
   const rest = new Map(data.colleges.map((c) => [c.id, str(c)])), cuts = new Map([...cutoffsByCollege].map(([id, l]) => [id, l.length]));
   const t0 = performance.now(); on(true, s); const ms = performance.now() - t0;
   mine.forEach(([h], i) => {
@@ -60,6 +61,8 @@ for (const s of Object.keys(STUDENT)) {
   const pool2 = new Set(streamPool(s).map((c) => c.id));
   for (const x of pool) if (!pool2.has(x)) put('left the list', `${s} ${x} ${collegeById.get(x)?.name}`);
   for (const x of pool2) if (!pool.has(x)) put('new in the list', `${s} ${x} ${collegeById.get(x)?.name}`);
+  const open2 = new Set(openTo(p).map((c) => c.id));
+  console.log(`${s}: open to the student ${open.size} -> ${open2.size}; only before ${[...open].filter((x) => !open2.has(x)).slice(0, 12).join(' ')}; only now ${[...open2].filter((x) => !open.has(x)).slice(0, 12).join(' ')}`);
   const top2 = streamTop(s).map((c) => c.id), best2 = predictAll(p).map((x) => `${x.college.id}:${x.chance}`), uniq = (l: (string | number)[]) => [...new Set(l)];
   let others = 0; for (const c of data.colleges) if (!PAGES[c.id] && (rest.get(c.id) !== str(c) || (cuts.get(c.id) ?? 0) !== (cutoffsByCollege.get(c.id)?.length ?? 0))) { others++; put('another college changed', `${s} ${c.id} ${c.name}`); }
   console.log(`${s}: ${mine.length} joined colleges, list ${pool.size} -> ${pool2.size}, top 60 by rank ${str(uniq(top).slice(0, 60)) === str(top2.slice(0, 60)) ? 'same' : 'differs: ' + top2.slice(0, 60).filter((x, i) => uniq(top)[i] !== x).length}, by chance ${best.length} -> ${best2.length} ${str(uniq(best)) === str(best2) ? 'same' : 'differs: only before ' + uniq(best).filter((x) => !best2.includes(String(x))).slice(0, 8).join(' ') + ' only now ' + best2.filter((x) => !best.includes(x)).slice(0, 8).join(' ')}, put together in ${Math.round(ms)} ms, other colleges changed ${others}`);
