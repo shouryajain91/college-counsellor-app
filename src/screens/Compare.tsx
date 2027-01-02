@@ -7,7 +7,7 @@ import { collegeById } from '../lib/data';
 import { compareColleges, MAX_COMPARE } from '../lib/compare';
 import { CollegeDifficulty } from '../components/ExamDifficulty';
 import { toggleCompare } from '../lib/follow';
-import { matchesCollege, shortName } from '../lib/names';
+import { findColleges, shortName } from '../lib/names';
 import { canUse } from '../lib/plan';
 import { useStore } from '../lib/store';
 import { streamPool } from './Colleges';
@@ -25,7 +25,7 @@ export function Compare() {
   const rows = cols.length >= 2 ? compareColleges(p, picked, predictorOn) : [];
   const full = picked.length >= MAX_COMPARE;
   const saved = s.shortlist.filter((id) => !picked.includes(id)).map((id) => collegeById.get(id)).filter((c) => c != null);
-  const pool = q.trim().length >= 2 ? streamPool(streamOf(p)).filter((c) => !picked.includes(c.id) && matchesCollege(c, q)).slice(0, 6) : [];
+  const pool = q.trim().length >= 2 ? findColleges(streamPool(streamOf(p)).filter((c) => !picked.includes(c.id)), q).found.slice(0, 6) : [];
   const add = (id: number) => { if (toggleCompare(id) === 'full') nav.toast('You can compare up to 3 colleges. Remove one first.'); };
 
   return (

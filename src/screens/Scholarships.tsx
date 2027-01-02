@@ -15,7 +15,7 @@ import { SchemeSheet } from '../components/SchemeSheet';
 import { collegeById, data } from '../lib/data';
 import { costAfterAid, rupees } from '../lib/aid';
 import { byUse, checkAt, checkScheme, OPEN_TO_YOU, ownColleges, QUICK_ID, reachColleges, runCheck, whereWords, whyNot, type CollegeRows, type Group, type Row } from '../lib/check';
-import { matchesCollege, shortName } from '../lib/names';
+import { findColleges, shortName } from '../lib/names';
 import { placeOf } from '../lib/format';
 import { canUse } from '../lib/plan';
 import { roundTag } from '../lib/scholarships';
@@ -304,7 +304,7 @@ function Find({ p, onScheme, onCollege }: { p: Profile; onScheme: (id: number) =
   const [n, setN] = useKept('find-n', PAGE);
   const text = q.trim().toLowerCase();
   const withOwn = useMemo(() => new Set(data.scholarships.flatMap((x) => (x.level === 'college' ? x.college_ids ?? [] : []))), []);
-  const colleges = useMemo(() => (text.length < 2 || kind === 'govt' || kind === 'trust' ? [] : data.colleges.filter((c) => !closedToViewer(c) && matchesCollege(c, q)).sort((a, b) => Number(withOwn.has(b.id)) - Number(withOwn.has(a.id))).slice(0, 8)), [q, kind]); // eslint-disable-line
+  const colleges = useMemo(() => (text.length < 2 || kind === 'govt' || kind === 'trust' ? [] : findColleges(data.colleges.filter((c) => !closedToViewer(c)), q).found.sort((a, b) => Number(withOwn.has(b.id)) - Number(withOwn.has(a.id))).slice(0, 8)), [q, kind]); // eslint-disable-line
   const words = text.split(/\s+/).filter(Boolean);
   const schemes = useMemo(() => data.scholarships.filter((x) => x.cover?.scope !== 'closed' && !onlyAtClosed(x) && (kind === 'all' || giverOf(x) === kind || (kind === 'trust' && giverOf(x) === 'company'))
     && (!words.length ? x.level !== 'college' || kind === 'college' : words.every((w) => `${x.name} ${x.state ?? ''}`.toLowerCase().includes(w))))
