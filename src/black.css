@@ -20,6 +20,9 @@ body, .app { background: #08090c; }
   background: var(--gold); color: var(--on-gold); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 22px rgba(213, 183, 121, .17);
 }
 .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #f8ecca 0%, #dfc389 46%, #c39e60 100%); }
+/* Sign-up, sheets and the WhatsApp link card set their own button colour in styles.css: here they are gold like the rest. */
+:is(.welcome, .wizard, .es-later, .sheet-foot, .chat-link) .btn-primary:not(.es-need) { background: var(--gold); color: var(--on-gold); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 22px rgba(213, 183, 121, .17); }
+:is(.welcome, .wizard, .es-later, .sheet-foot, .chat-link) .btn-primary:not(.es-need):hover:not(:disabled) { background: linear-gradient(135deg, #f8ecca 0%, #dfc389 46%, #c39e60 100%); }
 .btn-primary svg, .send svg, .avatar svg { color: inherit; }
 .btn-soft { background: linear-gradient(180deg, #2a2a30, #202127); color: #e6cf9c; box-shadow: inset 0 0 0 1px rgba(213, 183, 121, .24), inset 0 1px 0 rgba(255, 246, 224, .05); }
 .btn-soft.is-on { background: linear-gradient(180deg, #35211f, #271b1b); color: #ec9a95; }
