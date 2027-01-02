@@ -4,7 +4,8 @@
 // section, so a B.Com student never sees the B.Tech fee. What is the college's as a whole (approvals, national ranks,
 // course list, scholarships) is put together from all of them. Nothing on the server changes.
 // src/data/sections.json: pages: the page that stays -> each section's record. schemes: a scholarship stored a second time
-// under another name -> the one that is shown.
+// under another name -> the one that is shown. names and places: where the page that stays has its name in capitals or with a
+// street address in it, the record (or the words) the name, or the town, is taken from.
 import raw from '../data/sections.json';
 import type { College, Scholarship } from './types';
 
@@ -13,6 +14,7 @@ let groups = new Map<number, Record<string, number>>();
 const homeOf = new Map<number, number>();
 let schemes: Record<string, number> = {};
 let now: string | null = null;
+const NAMES = raw.names as unknown as Record<string, number | string>, PLACES = raw.places as unknown as Record<string, number>;
 
 /** Puts a set of joined colleges in use. None: every record is a page of its own, as before. */
 export function setGroups(pages: Pages | null, same: Record<string, number> = {}): void {
@@ -76,7 +78,9 @@ function oneCollege(h: number): College {
   // A section whose own record isn't on the phone has no figures yet: never another section's in their place.
   const mine = records.get(sectionPage(h)) ?? (mySection(h) ? bare(keep) : keep);
   const first = <K extends keyof College>(k: K) => [keep, ...all].find((c) => c[k] != null && c[k] !== '')?.[k] ?? keep[k];
-  const c: College = { ...mine, id: h, name: keep.name, city: first('city'), state: first('state'), ownership: first('ownership'), kind: keep.kind };
+  const called = NAMES[String(h)], town = records.get(PLACES[String(h)])?.city;
+  const name = typeof called === 'string' ? called : records.get(called)?.name ?? keep.name, kind = [keep, ...all].find((c) => c.kind && c.kind !== 'Other')?.kind ?? keep.kind;
+  const c: College = { ...mine, id: h, name, city: town || first('city'), state: first('state'), ownership: first('ownership'), kind };
   const own = first('own');
   if (own) c.own = own;
   return made(c, keep);
@@ -84,10 +88,13 @@ function oneCollege(h: number): College {
 export function collegesShown(list: College[]): College[] {
   const of = recordsIn(list), done = new Set<number>(), out: College[] = [];
   for (const c of of) if (homeOf.has(c.id)) records.set(c.id, c);
+  const here = new Set(of.map((c) => c.id));
   for (const c of of) {
     const h = homeOf.get(c.id);
-    if (h == null) out.push(c);
-    else if (!done.has(h)) { done.add(h); out.push(oneCollege(h)); }
+    if (h == null) { out.push(c); continue; }
+    // In the student's own section's place in the list, so lists of colleges with no rank keep their order.
+    if (done.has(h) || (here.has(sectionPage(h)) && sectionPage(h) !== c.id)) continue;
+    done.add(h); out.push(oneCollege(h));
   }
   return shown(out, of);
 }

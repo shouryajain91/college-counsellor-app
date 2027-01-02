@@ -54,7 +54,7 @@ for (const s of Object.keys(STUDENT)) {
     if (!collegeById.has(Number(h))) return;
     const now = schemes(Number(h), p), key = (x: { name: string }) => same(x.name);
     for (const x of had[i]) { const y = now.find((z) => z.id === x.id || (z.own && key(z) === key(x))); if (!y) put(x.own ? 'scheme lost' : 'govt scheme lost', `${s} ${h} ${b.name}: ${x.id} ${x.name} (${x.group})`); else if (y.group !== x.group || y.tier !== x.tier) put('scheme reads differently', `${s} ${h} ${b.name}: ${x.id} ${x.name} ${x.group} ${x.tier} => ${y.id} ${y.group} ${y.tier}`); }
-    for (const y of now) if (!had[i].some((x) => x.id === y.id || key(x) === key(y))) put(y.own ? 'scheme new here' : 'govt scheme new', `${s} ${h} ${b.name}: ${y.id} ${y.name} | ${y.tier} (${y.group})`);
+    for (const y of now) if (!had[i].some((x) => x.id === y.id || key(x) === key(y))) put(y.own ? (had[i].some((x) => x.own) ? 'scheme new beside others' : 'scheme new here') : 'govt scheme new', `${s} ${h} ${b.name}: ${y.id} ${y.name} | ${y.tier} (${y.group})`);
   });
   for (const id of gone) if (collegeById.has(id)) put('gone page still there', `${s} ${id}`);
   const pool2 = new Set(streamPool(s).map((c) => c.id));
@@ -72,4 +72,4 @@ for (const x of recordsIn(data.scholarships)) if (x.level === 'college' && x.col
 const twins = [...by.values()].filter((l) => l.length > 1), odd = twins.filter((l) => new Set(l.map((x) => str(x.tiers))).size > 1);
 console.log(`scholarships stored on more than one record ${twins.length}, with different levels ${odd.length}`);
 odd.forEach((l) => console.log('  ' + l.map((x) => `${x.id}@${x.college_ids![0]} ${x.tiers.length} levels`).join(' / ') + ' ' + l[0].name));
-for (const [k, l] of Object.entries(diff).sort((a, b) => b[1].length - a[1].length)) { console.log(`\n== ${k}: ${l.length}`); l.slice(0, 40).forEach((x) => console.log('  ' + x)); }
+for (const [k, l] of Object.entries(diff).sort((a, b) => b[1].length - a[1].length)) { console.log(`\n== ${k}: ${l.length}`); l.slice(0, /^name|^place|scheme new/.test(k) ? 250 : 40).forEach((x) => console.log('  ' + x)); }
