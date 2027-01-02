@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AFTER, doorsOf, dotName, dust, examPlaces, firstNames, homeGroups, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
+import { AFTER, byEase, doorsOf, dotName, examsFor, dust, examPlaces, firstNames, homeGroups, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
 import { setSection } from '../lib/sections';
 import type { Profile } from '../lib/types';
 
@@ -60,4 +60,17 @@ describe('the opportunity map', () => {
       const x = mapPool(p); expect(firstNames(p, x).length).toBeGreaterThan(3); expect(x.exams.length).toBeGreaterThan(0);
     }
   });
+});
+
+describe('the other paths to a college', () => {
+  const mine = (e: string) => e === 'JEE Main';
+  it('brings every exam of the open college onto the map, and keeps theirs', () => {
+    const on = examsFor(['JEE Main', 'JEE Advanced', 'BITSAT', 'SRMJEEE', 'AEEE', 'VITEEE'], ['JEE Main', 'SAT', 'ACT'], mine);
+    expect(on).toEqual(expect.arrayContaining(['JEE Main', 'SAT', 'ACT'])); expect(on.length).toBe(6); expect(on[0]).toBe('JEE Main');
+  });
+  it('brings the exam before it too, and moves nothing when all are there', () => {
+    expect(examsFor(['JEE Main', 'BITSAT'], ['JEE Advanced'], mine)).toEqual(['JEE Main', 'JEE Advanced']);
+    expect(examsFor(['JEE Main', 'BITSAT'], ['BITSAT'], mine)).toEqual(['JEE Main', 'BITSAT']);
+  });
+  it('puts their own exams first', () => { expect(byEase(['SAT', 'JEE Main'], base)[0]).toBe('JEE Main'); });
 });

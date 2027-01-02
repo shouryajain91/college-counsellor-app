@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Heart, List, Plus, RefreshCw, X } from 'lucide-react';
 import { collegeExamChips } from '../lib/accepted';
 import { abroadRoute } from '../lib/abroad';
-import { AFTER, dotName, doorsOf, dust, examPlaces, firstNames, H, HOME, homeGroups, hook, lenses, litBy, mapPool, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
+import { AFTER, byEase, dotName, doorsOf, dust, examPlaces, examsFor, firstNames, H, HOME, homeGroups, hook, lenses, litBy, mapPool, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
 import { dataVersion } from '../lib/data';
 import { fmtShort, placeOf, sureTag, todayISO } from '../lib/format';
 import { shortlistQuiet } from '../lib/follow';
@@ -18,6 +18,7 @@ import { useStore } from '../lib/store';
 import type { Chance, College, Profile } from '../lib/types';
 import { useAffinity, type Affinity } from '../lib/useAffinity';
 import { edgeGroups } from '../lib/edge';
+import { easiestWay } from '../lib/easiestWay';
 import { betterFits } from '../lib/betterFits';
 import { useKept } from '../lib/visit';
 import { CHANCE_LABEL } from '../lib/why';
@@ -84,17 +85,19 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
   };
 
   const lit = useMemo(() => litBy(p, on), [on.join(), pool]); // eslint-disable-line react-hooks/exhaustive-deps
-  const at = examPlaces(pool.exams), names = Object.entries(seats).filter(([, id]) => pool.spots.has(id)).map(([k, id]) => ({ x: SEATS[+k][0], y: SEATS[+k][1], s: pool.spots.get(id)! }));
+  const names = Object.entries(seats).filter(([, id]) => pool.spots.has(id)).map(([k, id]) => ({ x: SEATS[+k][0], y: SEATS[+k][1], s: pool.spots.get(id)! }));
   const lights = useMemo(() => dust(pool, Object.values(seats)), [pool, seats]);
   const tc = tap && 'c' in tap ? pool.spots.get(tap.c) ?? null : null, te = tap && 'e' in tap ? tap.e : null;
-  const mine = (e: string) => e in p.scores;
+  // Theirs: an exam they have taken, plan to take, or follow. Its paths are bright; any other way in is there too, but dim.
+  const mine = (e: string) => e in p.scores || s.follows.exams.includes(e);
+  const xs = tc ? examsFor(pool.exams, tc.exams, mine) : pool.exams, at = examPlaces(xs);
   const level = (x: (typeof names)[number]): 'tap' | 'on' | 'half' | 'off' | 'open' => (tc ? (x.s === tc ? 'tap' : 'off') : te ? (x.s.exams.includes(te) ? 'on' : 'off') : on.length ? (lit(x.s.c) === 1 ? 'on' : lit(x.s.c) > 0 ? 'half' : 'off') : x.s.open ? 'open' : 'half');
-  const examOn = (e: string) => (tc ? tc.exams.includes(e) || tc.exams.some((v) => AFTER[v] === e && pool.exams.includes(v)) : te ? te === e || AFTER[te] === e : on.length ? names.some((x) => level(x) === 'on' && x.s.exams.includes(e)) : mine(e));
+  const examOn = (e: string) => (tc ? tc.exams.includes(e) || tc.exams.some((v) => AFTER[v] === e && xs.includes(v)) : te ? te === e || AFTER[te] === e : on.length ? names.some((x) => level(x) === 'on' && x.s.exams.some((v) => v === e || AFTER[v] === e)) : mine(e));
   const total = on.length ? [...pool.spots.values()].filter((x) => lit(x.c) === 1).length : 0;
   const means = on.includes('region:state') ? " Regional means seats through a state's own exam." : '';
 
-  const edges = names.flatMap((x) => x.s.exams.filter((e) => at.has(e)).map((e) => ({ k: `${x.s.c.id}:${e}`, d: curve(at.get(e)!, x), on: tc ? x.s === tc : te ? te === e : on.length ? level(x) === 'on' : false, quiet: !!(tc || te) })));
-  const roads = [...at].map(([e, xy]) => ({ k: e, d: curve(AFTER[e] && at.has(AFTER[e]) ? at.get(AFTER[e])! : YOU, xy, 0.08), on: examOn(e), mine: mine(e) }));
+  const edges = names.flatMap((x) => x.s.exams.filter((e) => at.has(e)).map((e) => ({ k: `${x.s.c.id}:${e}`, d: curve(at.get(e)!, x), on: tc ? x.s === tc : te ? te === e : on.length ? level(x) === 'on' : false, mine: te === e || mine(e), soft: !tc && !te && !on.length && x.s.open && mine(e), quiet: !!(tc || te) })));
+  const roads = [...at].map(([e, xy]) => ({ k: e, d: curve(AFTER[e] && at.has(AFTER[e]) ? at.get(AFTER[e])! : YOU, xy, 0.08), on: examOn(e), mine: mine(e) || te === e }));
 
   return (
     <div className={`cm${tap ? ' has-tap' : ''}`}>
@@ -107,10 +110,11 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
           <defs><radialGradient id="cm-glow"><stop offset="0" stopColor="#e9d3a0" stopOpacity=".34" /><stop offset=".55" stopColor="#d5b779" stopOpacity=".09" /><stop offset="1" stopColor="#d5b779" stopOpacity="0" /></radialGradient></defs>
           <circle cx={YOU.x} cy={YOU.y} r="120" fill="url(#cm-glow)" />
           {lights.map((d) => { const f = tap ? 0 : on.length ? lit(pool.spots.get(d.id)!.c) : 0; return <circle key={`${d.id}`} className={`cm-dust${f === 1 ? ' on' : f > 0 ? ' half' : ''}`} cx={d.x} cy={d.y} r={f === 1 ? d.r + 0.7 : d.r} />; })}
-          {edges.map((e) => <path key={e.k} d={e.d} className={`cm-edge${e.quiet ? ' quiet' : ''}`} />)}
+          {edges.map((e) => <path key={e.k} d={e.d} className={`cm-edge${e.quiet ? ' quiet' : e.soft ? ' soft' : ''}`} />)}
           {roads.map((e) => <path key={e.k} d={e.d} className={`cm-road${e.mine ? ' mine' : ''}`} />)}
-          {edges.filter((e) => e.on).map((e) => <path key={`on${e.k}`} d={e.d} pathLength={1} className={`cm-lit${tc || te ? ' strong' : ''}`} />)}
-          {roads.filter((e) => e.on).map((e) => <path key={`on${e.k}`} d={e.d} pathLength={1} className={`cm-lit road${tc || te ? ' strong' : ''}`} />)}
+          {[...edges, ...roads].filter((e) => e.on && !e.mine).map((e) => <path key={`can${e.k}`} d={e.d} className={`cm-can${tc || te ? ' strong' : ''}`} />)}
+          {edges.filter((e) => e.on && e.mine).map((e) => <path key={`on${e.k}`} d={e.d} pathLength={1} className={`cm-lit${tc || te ? ' strong' : ''}`} />)}
+          {roads.filter((e) => e.on && e.mine).map((e) => <path key={`on${e.k}`} d={e.d} pathLength={1} className={`cm-lit road${tc || te ? ' strong' : ''}`} />)}
         </svg>
         <span className="cm-you" style={{ left: `${(YOU.x / W) * 100}%`, top: `${(YOU.y / H) * 100}%` }}>{p.name.slice(0, 1).toUpperCase() || 'You'}</span>
         {[...at].map(([e, xy]) => <button key={e} className={`cm-exam${mine(e) ? ' mine' : ''}${examOn(e) ? ' on' : ''}${te === e ? ' tap' : ''}`} style={{ left: `${(xy.x / W) * 100}%`, top: `${(xy.y / H) * 100}%` }} aria-pressed={te === e} aria-label={`${e}${mine(e) ? ', on your plan' : ''}`} onClick={() => { setTap(te === e ? null : { e }); if (te !== e) show(); }}><i /><span>{e}</span></button>)}
@@ -118,7 +122,7 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
       </div>
       {tc ? collegeCard(tc.c, doorsOf(tc.c.id, stream, more[tc.c.id]), own[tc.c.id] ?? 0, tc.chance) : te ? examCard(te) : (
         <div className="cm-foot">
-          <div className="cm-key"><span><i className="k-open" />Open to you</span><span><i className="k-far" />{names.some((x) => x.s.unknown) ? 'Not in reach, or no cutoff' : 'Not in reach yet'}</span><span><i className="k-exam" />Exam</span></div>
+          <div className="cm-key"><span><b />Your exam's path</span><span><b className="dim" />Another way in</span><span><i className="k-open" />Open to you</span><span><i className="k-far" />{names.some((x) => x.s.unknown) ? 'Not in reach, or no cutoff' : 'Not in reach yet'}</span><span><i className="k-exam" />Exam</span></div>
           <div className="cm-acts"><button className="btn btn-soft btn-sm" onClick={() => { const n = page + 1; setPage(n); setSeats(seat(pool, firstNames(p, pool, on, n, s.shortlist.filter((id) => Object.values(seats).includes(id))))); }}><RefreshCw size={15} /> Show other colleges</button>
             <button className="btn btn-soft btn-sm" onClick={onList}><List size={16} /> See as a list</button></div>
         </div>
@@ -128,17 +132,25 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
 
   function collegeCard(c: College, exams: string[], own: number, chance: Chance | null) {
     const saved = s.shortlist.includes(c.id), have = exams.some((e) => e in p.scores), away = abroadRoute(c.id);
-    const next = exams.filter((e) => !(e in p.scores)).map((e) => (AFTER[e] && !(AFTER[e] in p.scores) ? AFTER[e] : e)).find((e) => pool.exams.includes(e));
+    const next = byEase(exams, p).filter((e) => !(e in p.scores)).map((e) => (AFTER[e] && !(AFTER[e] in p.scores) ? AFTER[e] : e))[0];
     return (
       <section className="cm-card" key={c.id} aria-label={shortName(c)}>
         <div className="cm-head"><div><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></div>{chance && <ChanceBadge chance={chance} />}<button className="icon-btn" aria-label="Close" onClick={() => setTap(null)}><X size={18} /></button></div>
         <p>{hook(c, p, on)}{away && !hook(c, p, on).includes(away.t) ? ` ${away.t}.` : ''}</p>
-        <p className="cm-way">{routeLine(exams, p)}{own ? ', or its own test' : ''}</p>
+        {exams.length > 1 ? ways(c, exams, own) : <p className="cm-way">{routeLine(exams, p)}{own ? ', or its own test' : ''}</p>}
         {pool.spots.get(c.id)?.unknown && <p>I don't have a closing rank for it, so I can't tell you your chance yet.</p>}
         <div className="cm-acts">{!have && next ? <button className="btn btn-primary btn-sm" onClick={() => add(next)}><Plus size={16} /> Add {next}</button> : <button className="btn btn-primary btn-sm" onClick={() => nav.push({ name: 'college', id: c.id })}>Open <ArrowRight size={15} /></button>}
           <button className={`btn btn-soft btn-sm${saved ? ' kept' : ''}`} onClick={() => { if (saved) { nav.push({ name: 'shortlist' }); return; } shortlistQuiet(c.id); nav.toast(`${shortName(c)} is on your list now`); }}><Heart size={15} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save'}</button>
           {!have && next && <button className="link small" onClick={() => nav.push({ name: 'college', id: c.id })}>Open</button>}</div>
       </section>
+    );
+  }
+  /** Each exam that leads there, bright or dim as its path on the map, and the easiest one when that is plain. */
+  function ways(c: College, exams: string[], own: number) {
+    const way = easiestWay(p, c.id, exams), best = way?.easier && exams.includes(way.best.exam) ? way.best.exam : null, list = byEase(exams, p).sort((a, b) => Number(mine(b)) - Number(mine(a)));
+    return (
+      <div className="cm-ways"><p className="cm-way">{exams.length} exams can get you in{own ? ', and so can its own test' : ''}{best ? `. ${best} ${mine(best) ? 'is your easiest way' : 'looks like the easier way'}.` : ''}</p>
+        <div>{list.map((e) => <span key={e} className={mine(e) ? 'mine' : ''}>{mine(e) && <Check size={12} strokeWidth={3} />}{AFTER[e] ? `${e}, after ${AFTER[e]}` : e}</span>)}</div></div>
     );
   }
   function add(e: string) { setExamStage(e, 'planning', undefined, true); nav.toast(`${e} is on your plan now`); }

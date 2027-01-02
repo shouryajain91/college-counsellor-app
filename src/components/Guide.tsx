@@ -29,6 +29,9 @@ import { getState, setState, useStore } from '../lib/store';
 import { aidResult } from '../lib/aidAsk';
 import { askHere } from '../lib/askHere';
 import { edgeWords, type Edge } from '../lib/edge';
+import { examDifficulty } from '../lib/difficulty';
+import { BLACK } from '../lib/look';
+import { streamOf } from '../lib/streams';
 import type { AppStatus, College, Profile } from '../lib/types';
 import type { DateEntry } from '../screens/HowToGetIn';
 import type { Trust } from '../lib/trust';
@@ -242,13 +245,16 @@ function Item({ rec, onRun, onChoose, onLater }: { rec: Rec; onRun: () => void; 
 function Verdict({ head, line, you, way, onExam }: { head: string; line: string; you?: string; way: EasiestWay | null; onExam: (e: string) => void }) {
   const [all, setAll] = useKept('gd-all', false), [first, rest] = you ? [you, line] : splitLine(line), n = way ? way.others.length + 1 : 0;
   // Where it takes several exams and one is easier, that shows without a tap (Shourya, 31 Dec 2026).
-  const lead = way?.easier && n > 1 && head !== way.head ? way.best.exam : null;
+  // In black and gold the ways in are always on show (Shourya, 2 Jan 2027: "highlighted on college").
+  const fan = BLACK && n > 1;
+  const lead = !fan && way?.easier && n > 1 && head !== way.head ? way.best.exam : null;
   return (
     <div className="gd-top">
       <h2>{head}</h2><p className={you ? 'gd-you' : undefined}>{first}</p>
       {all && rest && <p>{rest}</p>}
-      {all && n > 1 && <Way way={way!} said={head === way!.head || line.includes(way!.head)} onExam={onExam} />}
-      {(rest || n > 1) && !all && <button className={`gd-more${lead ? ' lead' : ''}`} onClick={() => setAll(true)}>{lead ? <><Sparkles size={14} /><span>Easiest way in for you: <b>{lead}</b></span></> : n > 1 && head === way!.head ? (n === 2 ? 'See both exams' : `See the ${n} exams`) : n > 1 ? doorWords([way!.best, ...way!.others].map((d) => d.exam)) : 'Tell me more'} <ChevronDown size={15} /></button>}
+      {fan && <WaysIn way={way!} said={head === way!.head} onExam={onExam} />}
+      {all && n > 1 && !fan && <Way way={way!} said={head === way!.head || line.includes(way!.head)} onExam={onExam} />}
+      {(rest || (n > 1 && !fan)) && !all && <button className={`gd-more${lead ? ' lead' : ''}`} onClick={() => setAll(true)}>{lead ? <><Sparkles size={14} /><span>Easiest way in for you: <b>{lead}</b></span></> : !fan && n > 1 && head === way!.head ? (n === 2 ? 'See both exams' : `See the ${n} exams`) : !fan && n > 1 ? doorWords([way!.best, ...way!.others].map((d) => d.exam)) : 'Tell me more'} <ChevronDown size={15} /></button>}
     </div>
   );
 }
@@ -301,6 +307,25 @@ function Offer({ alert, note, onDone }: { alert: Alert; note: string | null; onD
   );
 }
 
+/** Black and gold: every exam that leads here, drawn as its path to the college. Theirs are bright, the others dim. */
+function WaysIn({ way, said, onExam }: { way: EasiestWay; said: boolean; onExam: (e: string) => void }) {
+  const s = useStore((x) => x), stream = streamOf(s.profile!), mine = (e: string) => e in s.profile!.scores || s.follows.exams.includes(e), [more, setMore] = useKept('gd-ways', false);
+  const all = [way.best, ...[...way.others].sort((a, b) => Number(!!a.late) - Number(!!b.late) || Number(mine(b.exam)) - Number(mine(a.exam)))], list = more || all.length <= 5 ? all : all.slice(0, 4), h = 48 * list.length, main = all.filter((d) => !d.late).length;
+  const hard = (e: string) => { const d = examDifficulty(e, stream); return d?.stream === stream ? d.band : null; };
+  const words = (d: (typeof all)[number]) => [d === way.best && way.easier ? 'Easiest for you' : null, mine(d.exam) ? 'On your plan' : null, d.late ? 'For seats left after the main rounds' : d === way.best && way.easier ? null : hard(d.exam) ? (hard(d.exam) === 'Easier' ? 'An easier exam' : `${hard(d.exam)} exam`) : null].filter(Boolean).join(', ') || 'Also gets you in';
+  return (
+    <div className="wi" role="group" aria-label="Ways into this college">
+      <small>{all.length} ways in</small>
+      <h3>{way.easier && !said ? way.head : way.easier ? 'You have an easier way in' : main > 1 ? 'You only need one of these exams' : 'You have a second chance here'}</h3>
+      {way.why && !said && <p>{splitLine(way.why)[0]}</p>}
+      <div className="wi-fan">
+        <svg viewBox={`0 0 84 ${h}`} preserveAspectRatio="none" aria-hidden>{[...list].sort((a, b) => Number(mine(a.exam)) - Number(mine(b.exam))).map((d) => { const y = 48 * list.indexOf(d) + 24; return <path key={d.exam} className={`wi-p${mine(d.exam) ? ' mine' : ''}`} d={`M0 ${y}C34 ${y} 36 ${h / 2} 68 ${h / 2}`} />; })}<circle className="wi-c" cx="70" cy={h / 2} r="7" /></svg>
+        {list.map((d) => <button key={d.exam} className={`${mine(d.exam) ? 'mine' : ''}${d === way.best && way.easier ? ' easy' : ''}`} onClick={() => onExam(d.exam)}><i /><span><b>{d.exam}</b><small>{words(d)}</small></span></button>)}
+      </div>
+      {list.length < all.length && <button className="gd-more" onClick={() => setMore(true)}>See {all.length - list.length} more <ChevronDown size={15} /></button>}
+    </div>
+  );
+}
 /** The exams that open this college, the easiest one marked. */
 function Way({ way, said, onExam }: { way: EasiestWay; said: boolean; onExam: (e: string) => void }) {
   if (!way.others.length) return null;

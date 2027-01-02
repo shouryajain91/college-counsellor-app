@@ -193,6 +193,14 @@ export function relight(p: Profile, pool: MapPool, had: Seated, on: string[], ho
   return seat(pool, [...here.filter((id) => !drop.has(id)), ...fresh].slice(0, SEATS.length), had);
 }
 
+/** The exams on the map while one college is open: every one that leads there, taking the places of exams that don't
+ *  (Shourya, 2 Jan 2027: "colleges which take more than one exam, the map should show the other path"). */
+export function examsFor(shown: string[], theirs: string[], mine: (e: string) => boolean): string[] {
+  const all = [...new Set(theirs.flatMap((e) => (AFTER[e] ? [AFTER[e], e] : [e])))], need = all.filter((e) => !shown.includes(e)).sort((a, b) => Number(mine(b)) - Number(mine(a))), out = [...shown];
+  for (const e of need) { let i = out.length - 1; while (i >= 0 && (all.includes(out[i]) || mine(out[i]))) i--; if (i >= 0) out[i] = e; else if (out.length < 6) out.push(e); else break; }
+  return out;
+}
+
 /** The rest of the colleges as small lights between the named ones, each standing for a real one. */
 export function dust(pool: MapPool, named: number[], n = 110): { id: number; x: number; y: number; r: number }[] {
   const rest = pool.order.filter((id) => !named.includes(id)), step = Math.max(1, rest.length / n), at = [...examPlaces(pool.exams).values(), YOU], out: { id: number; x: number; y: number; r: number }[] = [];
@@ -223,9 +231,11 @@ export function dotName(c: College): string {
   return t.length < 15 ? at(t) : t;
 }
 const or = (x: string[]) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} or ${x[x.length - 1]}`);
+/** Their own exams first, and the easier one first among the rest. */
+export const byEase = (exams: string[], p: Profile) => { const d = (e: string) => examDifficulty(e, streamOf(p))?.score ?? 50; return [...exams].sort((a, b) => Number(b in p.scores) - Number(a in p.scores) || d(a) - d(b)); };
 /** "Through JEE Main, then JEE Advanced". Their own exams first, and the easier one first among the rest. */
 export function routeLine(exams: string[], p: Profile): string {
-  const d = (e: string) => examDifficulty(e, streamOf(p))?.score ?? 50, list = [...exams].sort((a, b) => Number(b in p.scores) - Number(a in p.scores) || d(a) - d(b)).map((e) => (AFTER[e] ? `${AFTER[e]}, then ${e}` : e));
+  const list = byEase(exams, p).map((e) => (AFTER[e] ? `${AFTER[e]}, then ${e}` : e));
   return list.length > 4 ? `Through ${list.slice(0, 3).join(', ')} or ${list.length - 3} more` : `Through ${or(list)}`;
 }
 /** The one line that makes a student want to know more about it. */
