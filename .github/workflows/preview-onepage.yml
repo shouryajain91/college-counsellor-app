@@ -14,6 +14,19 @@ permissions:
   contents: write
 
 jobs:
+  # Every joined college, today's pages against the one page, on the data a real build ships with.
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vite-node scripts/pull-full.ts && npm run data
+      - run: npx vite-node scripts/preview-onepage/check-all.ts
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -25,12 +38,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run data
-      - name: Every joined college, today's pages against the one page
-        run: |
-          mkdir -p /tmp/save
-          cp src/data/*.json /tmp/ 2>/dev/null; npx vite-node scripts/pull-full.ts && npm run data
-          npx vite-node scripts/preview-onepage/check-all.ts > /tmp/save/check.txt 2>&1 || true; head -12 /tmp/save/check.txt
-          git checkout -- src/data; rm -rf data/full; npm run data
       - run: npx vite-node scripts/preview-onepage/record.ts > scripts/preview-onepage/recorded.json && ls -la scripts/preview-onepage/recorded.json
       - name: Build the one-file page
         run: |
