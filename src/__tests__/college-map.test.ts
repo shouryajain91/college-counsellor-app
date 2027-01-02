@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AFTER, byEase, doorsOf, dotName, examsFor, dust, examPlaces, firstNames, homeGroups, lenses, litBy, mapPool, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
+import { AFTER, byEase, doorsOf, dotName, examsFor, dust, examPlaces, firstNames, homeGroups, lenses, litBy, mapPool, putOn, relight, routeLine, seat, SEATS } from '../lib/collegeMap';
+import { streamPool } from '../lib/pool';
 import { setSection } from '../lib/sections';
 import type { Profile } from '../lib/types';
 
@@ -45,6 +46,13 @@ describe('the opportunity map', () => {
     expect(names.filter((id) => stars.includes(id)).length).toBeGreaterThanOrEqual(Math.min(2, could.length));
     const lit = litBy(base, ['run:private']), ask = could.filter((id) => lit(pool.spots.get(id)!.c) === 1), next = Object.values(relight(base, pool, seats, ['run:private']));
     expect(next.filter((id) => ask.includes(id)).length).toBeGreaterThanOrEqual(Math.min(2, ask.length));
+  });
+  it('puts a college found by name on the map, wherever it ranks, and moves no other', () => {
+    setSection('Engineering'); const c = streamPool('Engineering').find((x) => !pool.spots.has(x.id) && !names.includes(x.id) && mapPool(base, {}, [x.id]).spots.has(x.id)) ?? pool.spots.get(pool.order.find((id) => !names.includes(id))!)!.c;
+    const now = mapPool(base, {}, [c.id]), next = putOn(now, seats, c.id); expect(now.spots.has(c.id)).toBe(true);
+    expect(Object.values(next)).toContain(c.id); for (const [at, id] of Object.entries(seats)) expect(next[+at]).toBe(id);
+    let full = next; for (const id of now.order.slice(0, 40)) full = putOn(now, full, id, [c.id]);
+    expect(Object.values(full)).toContain(c.id); expect(Object.keys(full).length).toBe(SEATS.length); expect(new Set(Object.values(full)).size).toBe(SEATS.length);
   });
   it('shows other colleges, not the same ones again', () => {
     const second = firstNames(base, pool, [], 1); expect(new Set(second).size).toBe(second.length);

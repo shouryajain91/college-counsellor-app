@@ -50,7 +50,7 @@ export interface Spot { c: College; exams: string[]; /** In reach or open with t
 export interface MapPool { spots: Map<number, Spot>; /** Best first. */ order: number[]; exams: string[]; open: number; more: number }
 
 /** Every college the map can show: those open to this student, and the well ranked ones one more exam would open. */
-export function mapPool(p: Profile, more: Record<number, string[]> = {}): MapPool {
+export function mapPool(p: Profile, more: Record<number, string[]> = {}, /** Looked up by name: on the map wherever it ranks. */ found: number[] = []): MapPool {
   const stream = streamOf(p), homes = homeStates(p), now = new Set(openTo(p).map((c) => c.id)), spots = new Map<number, Spot>(), scored = hasAnyScore(p);
   // A dental college's rank is among dental colleges, so it stands behind the medical ones.
   const rank = (id: number) => nirfSortKey(id, stream) + (stream === 'Medical' && nirfOf(id, stream)?.list === 'Dental' ? 70 : 0);
@@ -64,7 +64,7 @@ export function mapPool(p: Profile, more: Record<number, string[]> = {}): MapPoo
     if (!exams.length) continue;
     const have = exams.some((e) => e in p.scores), chance = scored && have ? predictCollege(p, c.id)?.chance ?? null : null;
     const spot: Spot = { c, exams, open, chance, star: star(c), unknown: !open && scored && have && !chance };
-    if (open || rank(c.id) <= 120 || abroadRoute(c.id) || spot.star) spots.set(c.id, spot); else unranked.push(spot);
+    if (open || rank(c.id) <= 120 || abroadRoute(c.id) || spot.star || found.includes(c.id)) spots.set(c.id, spot); else unranked.push(spot);
   }
   // Few colleges are ranked in some streams (design): a map this empty takes in what other exams open.
   if (spots.size < 16) unranked.sort((a, b) => Number(homes.includes(b.c.state)) - Number(homes.includes(a.c.state)) || Number(!stateOfExam(b.exams[0])) - Number(!stateOfExam(a.exams[0])) || rank(a.c.id) - rank(b.c.id) || a.c.id - b.c.id).slice(0, 60).forEach((x) => spots.set(x.c.id, x));
@@ -179,7 +179,7 @@ export function firstNames(p: Profile, pool: MapPool, on: string[] = [], page = 
     got = new Set(turn === page ? keep : []);
     const take = (id: number) => { const s = pool.spots.get(id)!; got.add(id); kinds.set(s.c.kind, (kinds.get(s.c.kind) ?? 0) + 1); for (const e of s.exams) exam.set(e, (exam.get(e) ?? 0) + 1); };
     if (on.length) for (const id of litFirst(p, pool, from.filter((i) => lit(pool.spots.get(i)!.c) === 1), on, 3).slice(0, 9)) take(id);
-    else for (const id of from.filter((i) => pool.spots.get(i)!.star && !got.has(i) && !seen.has(i)).slice(0, 2)) take(id);
+    else for (const id of from.filter((i) => pool.spots.get(i)!.star && !got.has(i) && !seen.has(i)).slice(0, 4)) take(id);
     // Every exam on the map leads somewhere.
     for (const e of pool.exams) for (const id of from) { if ((exam.get(e) ?? 0) >= each || got.size >= size) break; if (!got.has(id) && pool.spots.get(id)!.exams.includes(e)) take(id); }
     for (const l of asks) { let n = [...got].filter((id) => has.get(id)?.has(l.k)).length; for (const id of from) { if (n >= each || got.size >= size) break; if (!got.has(id) && has.get(id)!.has(l.k)) { take(id); n++; } } }
@@ -212,15 +212,24 @@ export function relight(p: Profile, pool: MapPool, had: Seated, on: string[], ho
     good = [...fits.filter((id) => !na(id)), ...fits.filter(na).slice(0, 4)];
     fresh = [...yes, ...starsFirst(pool, more.filter(na), 2).slice(0, Math.max(0, 4 - fits.filter(na).length))];
   } else {
-    const stars = good.filter((id) => pool.spots.get(id)!.star).length, want = Math.max(11 - good.length, 2 - stars);
+    const stars = good.filter((id) => pool.spots.get(id)!.star).length, want = Math.max(11 - good.length, 2 - stars), most = on.includes('run:private') ? 5 : 3;
     if (want <= 0) return had;
-    fresh = starsFirst(pool, more, Math.max(0, 3 - stars)).slice(0, want);
+    fresh = starsFirst(pool, more, Math.max(0, most - stars)).slice(0, want);
   }
   const spare = fits.filter((id) => !good.includes(id));
   if (!fresh.length) return had;
   const rank = new Map(pool.order.map((id, i) => [id, i]));
   const drop = new Set(here.filter((id) => !good.includes(id) && !hold.includes(id)).sort((a, b) => Number(spare.includes(b)) - Number(spare.includes(a)) || (pool.spots.has(a) ? lit(pool.spots.get(a)!.c) : -1) - (pool.spots.has(b) ? lit(pool.spots.get(b)!.c) : -1) || (rank.get(b) ?? 1e9) - (rank.get(a) ?? 1e9)).slice(0, Math.max(0, fresh.length - (SEATS.length - here.length))));
   return seat(pool, [...here.filter((id) => !drop.has(id)), ...fresh].slice(0, SEATS.length), had);
+}
+
+/** Puts one college on the map by name. It takes a free place, or the place of the least known one not held. */
+export function putOn(pool: MapPool, had: Seated, id: number, hold: number[] = []): Seated {
+  if (Object.values(had).includes(id) || !pool.spots.has(id)) return had;
+  const rank = new Map(pool.order.map((x, i) => [x, i])), here = Object.entries(had).filter(([, x]) => pool.spots.has(x));
+  if (here.length >= SEATS.length) { const out = here.filter(([, x]) => !hold.includes(x)).sort((a, b) => rank.get(b[1])! - rank.get(a[1])!)[0] ?? here[0]; here.splice(here.indexOf(out), 1); }
+  const kept = Object.fromEntries(here) as Seated;
+  return seat(pool, [...Object.values(kept), id], kept);
 }
 
 /** The exams on the map while one college is open: every one that leads there, taking the places of exams that don't

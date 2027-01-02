@@ -2,16 +2,17 @@
 // on it). Tapping a college lights the way to it; picking what matters lights up every college that has it.
 import { WomenSign } from './WomenSign';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Heart, List, Plus, RefreshCw, X } from 'lucide-react';
+import { ArrowRight, Check, Heart, List, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { collegeExamChips, doorExams } from '../lib/accepted';
 import { abroadRoute } from '../lib/abroad';
-import { AFTER, byEase, cutoffNA, dotName, doorsOf, dust, examPlaces, examsFor, firstNames, H, HOME, homeGroups, hook, lenses, litBy, mapPool, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
+import { AFTER, byEase, cutoffNA, dotName, doorsOf, dust, examPlaces, examsFor, firstNames, H, HOME, homeGroups, hook, lenses, litBy, mapPool, putOn, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
 import { dataVersion } from '../lib/data';
 import { fmtShort, placeOf, sureTag, todayISO } from '../lib/format';
 import { shortlistQuiet } from '../lib/follow';
 import { loadAcceptedExams, loadAdmissionRoutes, useLiveStatus } from '../lib/live';
 import { routesFor, waysIn } from '../lib/howIn';
-import { shortName } from '../lib/names';
+import { findColleges, shortName } from '../lib/names';
+import { NOUN, streamPool } from '../lib/pool';
 import { examsForCollege, examTimeline } from '../lib/notify';
 import { closingLine, closingOf, ranges } from '../lib/percentile';
 import { setLike } from '../lib/prefs';
@@ -31,16 +32,16 @@ const num = (n: number) => n.toLocaleString('en-IN');
 const colleges = (n: number) => `${num(n)} college${n === 1 ? '' : 's'}`;
 /** What decides who is on the map. Preferences only change what is lit, so they are not in it. */
 const keyOf = (p: Profile) => JSON.stringify([dataVersion, p.stream, p.scores, p.category, p.homeState, p.alsoHome, p.notTaking, p.gender, p.classLevel]);
-export function useMapPool(p: Profile, more: Record<number, string[]> = {}): MapPool {
+export function useMapPool(p: Profile, more: Record<number, string[]> = {}, found: number[] = []): MapPool {
   const live = useLiveStatus();
-  return useMemo(() => poolFor(p, more), [keyOf(p), more, live.version]); // eslint-disable-line react-hooks/exhaustive-deps
+  return useMemo(() => poolFor(p, more, found), [keyOf(p), more, found, live.version]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 // Home and the map show the same pool, and a student goes back and forth between them: the last few are kept.
 let pools: { k: string; pool: MapPool }[] = [];
-function poolFor(p: Profile, more: Record<number, string[]>): MapPool {
-  const k = `${todayISO()}${keyOf(p)}${JSON.stringify(more)}`, had = pools.find((x) => x.k === k);
+function poolFor(p: Profile, more: Record<number, string[]>, found: number[] = []): MapPool {
+  const k = `${todayISO()}${keyOf(p)}${JSON.stringify([more, found])}`, had = pools.find((x) => x.k === k);
   if (had) return had.pool;
-  const pool = mapPool(p, more);
+  const pool = mapPool(p, more, found);
   pools = [{ k, pool }, ...pools].slice(0, 3);
   return pool;
 }
@@ -56,7 +57,8 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
   const nav = useNav(), s = useStore((x) => x), p = s.profile!, stream = streamOf(p);
   const [more, setMore] = useState<Record<number, string[]>>({});
   const [own, setOwn] = useState<Record<number, number>>({});
-  const all = useMapPool(p, more);
+  const [found, setFound] = useKept<number[]>('map-found', []), [q, setQ] = useState('');
+  const all = useMapPool(p, more, found);
   const [exams, setExams] = useKept<string[]>('map-exams', all.exams);
   // The exams stay where they were put when one joins the plan.
   const shown = useMemo(() => { const has = exams.filter((e) => all.exams.includes(e) || e in p.scores || [...all.spots.values()].some((x) => x.exams.includes(e))); return [...has, ...all.exams.filter((e) => !has.includes(e))].slice(0, 6); }, [exams, all, p.scores]);
@@ -99,6 +101,19 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
     void named(id).then((l) => { if (l.length > doorsOf(id, stream, more[id]).length) setMore((m) => ({ ...m, [id]: l })); }).catch(() => {});
   };
 
+  // A college looked up by name comes onto the map with its paths (Shourya, 2 Jan 2027: "why are colleges like LNIIT not showing").
+  const hits = useMemo(() => { if (q.trim().length < 2) return []; const at = new Map(pool.order.map((id, i) => [id, i])); return findColleges(streamPool(stream), q).found.sort((a, b) => (at.get(a.id) ?? 1e6) - (at.get(b.id) ?? 1e6)).slice(0, 5); }, [q, pool, stream]);
+  const bring = (c: College) => {
+    setQ('');
+    const now = pool.spots.has(c.id) ? pool : poolFor(p, more, [...found, c.id]);
+    // None of the exams they can still take leads there, so its own page says how it picks.
+    if (!now.spots.has(c.id)) { nav.push({ name: 'college', id: c.id }); return; }
+    if (now !== pool) setFound([...found, c.id]);
+    setSeats(putOn({ ...now, exams: shown }, seats, c.id, s.shortlist));
+    setTap({ c: c.id }); show();
+    void named(c.id).then((l) => { if (l.length > doorsOf(c.id, stream, more[c.id]).length) setMore((m) => ({ ...m, [c.id]: l })); }).catch(() => {});
+  };
+
   const lit = useMemo(() => litBy(p, on), [on.join(), pool]); // eslint-disable-line react-hooks/exhaustive-deps
   // Each named college with every exam that leads there for this student, by the same rule as its own page.
   const near = useMemo(() => new Map([...new Set([...Object.values(seats), ...(tap && 'c' in tap ? [tap.c] : [])])].flatMap((id) => { const x = pool.spots.get(id); if (!x) return []; const ways = doorsInto(p, id, x.exams).filter((d) => !d.late).map((d) => d.exam); return [[id, ways.length ? { ...x, exams: ways } : x] as const]; })), [pool, seats, tap, p.scores, p.notTaking]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -126,6 +141,11 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
   return (
     <div className={`cm${tap ? ' has-tap' : ''}`}>
       <p className="cm-say" role="status">{!on.length ? `Each light is a college. ${colleges(pool.open)} ${pool.open === 1 ? 'is' : 'are'} open to you now${pool.more ? `, and one more exam can open ${num(pool.more)} more` : ''}.` : inPct.length ? `${!total ? `No college closed in ${inPct.length > 1 ? 'these ranges' : 'this range'}` : likes.length ? `${colleges(total)} ${total === 1 ? 'fits' : 'fit'} what you picked` : `${colleges(total)} closed in ${inPct.length > 1 ? 'these ranges' : 'this range'} last year`}.${naN ? ` ${num(naN)} more ${naN === 1 ? 'has' : 'have'} no cutoff for you, so ${naN === 1 ? 'it is' : 'they are'} marked NA.` : ''}${means}` : total ? `${look ? `${list.find((l) => l.k === look)!.label}: ${colleges(total)} to look at.` : `${colleges(total)} ${total === 1 ? 'fits' : 'fit'} what you picked.`}${on.length > 1 ? ' The brightest have all of it.' : ' They are lit on your map.'}${means}` : `No college has all of this together. The brighter ones come closest.${means}`}</p>
+      <div className="cm-find">
+        <div className="search-box"><Search size={17} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a college on the map" aria-label="Find a college on the map" /></div>
+        {q.trim().length > 1 && <div className="cm-hits">{hits.map((c) => <button key={c.id} onClick={() => bring(c)}><strong>{shortName(c)}<WomenSign c={c} /></strong><small>{placeOf(c)}</small></button>)}
+          {!hits.length && <p>No {NOUN[stream]} college goes by that name here.</p>}</div>}
+      </div>
       <div className="cm-lens" role="group" aria-label="What matters to you">
         {list.map((l) => { const x = on.includes(l.k); return <button key={l.k} className={`cm-chip${x ? ' on' : ''}`} aria-pressed={x} onClick={() => { setTap(null); if (look) { setLook(null); if (l.k !== look) setLike(l.k, true); } else setLike(l.k, !x); }}>{x ? <Check size={14} strokeWidth={3} /> : null}{l.label} <small>{num(l.n)}</small></button>; })}
       </div>
