@@ -1,5 +1,5 @@
 // The choice-filling list for one counselling route: an ordered list of college and branch options, Reach first, Safe last.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, ListOrdered, Plus, RefreshCw, Search, Share2, X } from 'lucide-react';
 import { ChanceBadge, Empty, Section, TopBar, useNav } from '../components/ui';
 import { OtherBranchNote } from '../components/OtherBranch';
@@ -7,7 +7,7 @@ import { HomeStateAsk } from '../components/HomeStateAsk';
 import { routeHomeState, shouldAskState } from '../lib/homeStates';
 import { collegeById, data } from '../lib/data';
 import { homeStates } from '../lib/predict';
-import { choicesText, cutToChoice, insertChoice, moveChoice, routeCuts, routesWithScore, suggestChoices, type Choice, type ChoiceList } from '../lib/compare';
+import { choicesText, cutToChoice, insertChoice, moveChoice, routeCuts, routesWithScore, startRoute, suggestChoices, type Choice, type ChoiceList } from '../lib/compare';
 import { fmtNum, todayISO } from '../lib/format';
 import { loadRouteCourses } from '../lib/live';
 import { matchesCollege, shortName } from '../lib/names';
@@ -25,7 +25,12 @@ export function Choices() {
   const p = s.profile!;
   const routes = useMemo(() => routesWithScore(p), [p]);
   const saved = s.choices;
-  const [route, setRoute] = useKept<string | null>('route', saved && routes.includes(saved.route) ? saved.route : routes[0] ?? null);
+  // Worked out again when a score comes in on this page. It used to be set once, so a student who added a range here was left
+  // with no route and a button that did nothing (Shourya, 2 Jan 2027: "the college list dont come").
+  const [picked, setRoute] = useKept<string | null>('route', null);
+  const start = useMemo(() => (saved && routes.includes(saved.route) ? saved.route : startRoute(p, routes)), [p, routes, saved?.route]); // eslint-disable-line react-hooks/exhaustive-deps
+  const route = picked && routes.includes(picked) ? picked : start;
+  const [wanted, setWanted] = useState(false), order = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useKept('q', '');
   const [scoreOpen, setScoreOpen] = useState(false);
@@ -49,6 +54,14 @@ export function Choices() {
     save({ route, items, at: todayISO() });
     nav.toast(items.length ? `Made a list of ${items.length} options` : 'No options found for this route yet');
   };
+  // The list they added the score for comes straight away, and into view.
+  useEffect(() => {
+    if (!wanted) return;
+    setWanted(false);
+    if (!route) { nav.toast('Pick a range or add your number to make your list'); return; }
+    if (list) return;
+    void build().then(() => setTimeout(() => order.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60));
+  }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
   const update = (items: Choice[]) => list && save({ ...list, items, at: todayISO() });
   const hits = list && rc && q.trim().length >= 2
     ? [...rc.cuts.keys()].filter((id) => !list.items.some((x) => x.c === id)).map((id) => collegeById.get(id)).filter((c) => c != null && matchesCollege(c, q)).slice(0, 6)
@@ -120,6 +133,7 @@ export function Choices() {
               </button>
             )}
 
+            <div ref={order} style={{ scrollMarginTop: 84, marginBottom: -12 }} />
             {list && <OtherBranchNote count={others} branch={branch} setting={p.otherBranches} busy={busy} what="option" onSet={setOthers} />}
 
             {list && (
@@ -165,7 +179,7 @@ export function Choices() {
           </>
         )}
       </div>
-      <ScoreSheet open={scoreOpen} onClose={() => setScoreOpen(false)} title="Add your score to make your list" />
+      <ScoreSheet open={scoreOpen} onClose={() => setScoreOpen(false)} title="Add your score to make your list" save="Make my list" onSaved={() => setWanted(true)} />
     </>
   );
 }
