@@ -36,6 +36,8 @@ describe('the opportunity map', () => {
     setSection('Engineering'); // as the app does once there is a student
     expect(doorsOf(2272, 'Engineering')).toEqual(expect.arrayContaining(['JEE Main', 'SAT'])); // Plaksha
     for (const id of [2277, 2270, 2284]) expect(doorsOf(id, 'Engineering')).toContain('JEE Main'); // Thapar, IIIT Hyderabad, Shiv Nadar
+    expect(doorsOf(2284, 'Engineering')).toContain('CUET UG'); // Shiv Nadar: its own page's fifth way, so the map and the college page agree
+    expect(doorsOf(1690, 'Engineering', ['Uni-Gauge-E', 'Uni-GAUGE E']).filter((e) => /gauge/i.test(e))).toEqual(['Uni-GAUGE E']); // one test, one name
     expect(doorsOf(2275, 'Engineering')).not.toContain('JEE Main'); // IIST goes by JEE Advanced, JEE Main is only the step before it
   });
   it('names strong private colleges that NIRF leaves out, first and when they are asked for', () => {

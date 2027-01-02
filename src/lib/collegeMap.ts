@@ -30,11 +30,15 @@ const ARCH = new Set(['NATA', 'JEE Main Paper 2', 'AAT']);
 const fits = (e: string, stream: Stream) => examsOf(stream).includes(e) || examStreams(e).includes(stream);
 /** What colleges with no cutoff in our data say they take (Thapar, Shiv Nadar, IIIT Hyderabad), from their own pages. */
 const accepted = new Map<number, string[]>();
+const CUET = new Set<number>(acceptedRaw.cuet);
+/** One exam, two spellings in our sources. */
+const SAME: Record<string, string> = { 'Uni-Gauge-E': 'Uni-GAUGE E' };
 for (const [exams, ids] of Object.entries(acceptedRaw.takes)) for (const part of ids.split(',')) { const [a, b] = part.split('-').map(Number); for (let id = a; id <= (b ?? a); id++) accepted.set(id, exams.split('+')); }
 /** Every exam we hold for a college that is a way in for this stream. `more` are those its own pages named (read live). */
 export function doorsOf(id: number, stream: Stream, more: string[] = []): string[] {
   // One page can stand for several records (lib/sections.ts): the exams are the student's own section's.
-  return [...new Set([...examsForCollege(id), ...(statedExams(id) ?? []), ...(stream === 'Engineering' ? accepted.get(sectionPage(id)) ?? [] : []), ...more])].filter((e) => fits(e, stream));
+  const page = sectionPage(id), eng = stream === 'Engineering';
+  return [...new Set([...[...examsForCollege(id), ...(statedExams(id) ?? []), ...(eng ? accepted.get(page) ?? [] : [])].map((e) => SAME[e] ?? e).filter((e) => fits(e, stream)), ...(eng && CUET.has(page) ? ['CUET UG'] : []), ...more.map((e) => SAME[e] ?? e)])];
 }
 /** Whether a student can still go for an exam: not another state's own, not turned down, form not closed. */
 const canTake = (e: string, p: Profile, homes: string[]) => e in p.scores || (!(p.notTaking ?? []).includes(e) && (!stateOfExam(e) || homes.includes(stateOfExam(e)!)) && formOpen(AFTER[e] ?? e, p));

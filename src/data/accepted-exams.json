@@ -1,5 +1,5 @@
 {
-"_about": "Exams that engineering colleges with no cutoff in our data, the NIRF ranked ones, and every other one that takes more than one exam, say they take, from their own admission pages (college_course_exams in college-finder, read 2 Jan 2027; seats for NRI or foreign students and exams that are only a step to another are left out). For the opportunity map (lib/collegeMap.ts).",
+"_about": "Exams that engineering colleges with no cutoff in our data, the NIRF ranked ones, and every other one that takes more than one exam, say they take, from their own admission pages (college_course_exams in college-finder, read 2 Jan 2027; seats for NRI or foreign students and exams that are only a step to another are left out). For the opportunity map (lib/collegeMap.ts). cuet: the engineering colleges whose own pages take CUET UG for B.Tech in the main rounds, not only for other courses or left over seats.",
 "takes": {
 "ACT+CUET UG+JEE Main+SAT+SNUSAT": "2284",
 "ACT+JEE Main+SAT": "2272",
@@ -108,5 +108,22 @@
 "TG EAPCET": "2324,2326,2604,2625,9323,1609,1733",
 "VITEEE": "2269",
 "VTUEEE": "2494"
-}
+},
+"cuet": [
+2281,
+2284,
+2305,
+2321,
+2323,
+2333,
+2334,
+2343,
+2345,
+2351,
+2402,
+2411,
+2414,
+2515,
+2601
+]
 }

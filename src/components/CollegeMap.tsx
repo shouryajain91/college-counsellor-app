@@ -2,13 +2,14 @@
 // on it). Tapping a college lights the way to it; picking what matters lights up every college that has it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Heart, List, Plus, RefreshCw, X } from 'lucide-react';
-import { collegeExamChips } from '../lib/accepted';
+import { collegeExamChips, doorExams } from '../lib/accepted';
 import { abroadRoute } from '../lib/abroad';
 import { AFTER, byEase, dotName, doorsOf, dust, examPlaces, examsFor, firstNames, H, HOME, homeGroups, hook, lenses, litBy, mapPool, relight, routeLine, seat, SEATS, W, YOU, type MapPool, type Seated } from '../lib/collegeMap';
 import { dataVersion } from '../lib/data';
 import { fmtShort, placeOf, sureTag, todayISO } from '../lib/format';
 import { shortlistQuiet } from '../lib/follow';
-import { loadAcceptedExams, useLiveStatus } from '../lib/live';
+import { loadAcceptedExams, loadAdmissionRoutes, useLiveStatus } from '../lib/live';
+import { routesFor, waysIn } from '../lib/howIn';
 import { shortName } from '../lib/names';
 import { examsForCollege, examTimeline } from '../lib/notify';
 import { setLike } from '../lib/prefs';
@@ -18,7 +19,7 @@ import { useStore } from '../lib/store';
 import type { Chance, College, Profile } from '../lib/types';
 import { useAffinity, type Affinity } from '../lib/useAffinity';
 import { edgeGroups } from '../lib/edge';
-import { easiestWay } from '../lib/easiestWay';
+import { doorsInto, easiestWay } from '../lib/easiestWay';
 import { betterFits } from '../lib/betterFits';
 import { useKept } from '../lib/visit';
 import { CHANCE_LABEL } from '../lib/why';
@@ -75,7 +76,7 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
       .then((got) => { const add = Object.fromEntries(got.filter(([, l]) => l.length)); if (live && Object.keys(add).length) setMore((m) => ({ ...m, ...add })); });
     return () => { live = false; };
   }, [on.includes('abroad:yes')]); // eslint-disable-line react-hooks/exhaustive-deps
-  const named = async (id: number) => { const x = collegeExamChips(examsForCollege(id), await loadAcceptedExams(id), stream); setOwn((o) => ({ ...o, [id]: x.own.length })); return doorsOf(id, stream, x.main); };
+  const named = async (id: number) => { const [took, routes] = await Promise.all([loadAcceptedExams(id), loadAdmissionRoutes(id).catch(() => [])]), x = collegeExamChips(examsForCollege(id), took, stream); setOwn((o) => ({ ...o, [id]: x.own.length })); return doorsOf(id, stream, doorExams(x.main, waysIn(routesFor(routes, stream)), stream, x.nri).filter((e) => !e.late).map((e) => e.e)); };
   // The whole path stays in view above the card.
   const sky = useRef<HTMLDivElement>(null), show = () => { setTimeout(() => sky.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 30); };
   const pick = (id: number) => {
@@ -85,9 +86,11 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
   };
 
   const lit = useMemo(() => litBy(p, on), [on.join(), pool]); // eslint-disable-line react-hooks/exhaustive-deps
-  const names = Object.entries(seats).filter(([, id]) => pool.spots.has(id)).map(([k, id]) => ({ x: SEATS[+k][0], y: SEATS[+k][1], s: pool.spots.get(id)! }));
+  // Each named college with every exam that leads there for this student, by the same rule as its own page.
+  const near = useMemo(() => new Map([...new Set([...Object.values(seats), ...(tap && 'c' in tap ? [tap.c] : [])])].flatMap((id) => { const x = pool.spots.get(id); if (!x) return []; const ways = doorsInto(p, id, x.exams).filter((d) => !d.late).map((d) => d.exam); return [[id, ways.length ? { ...x, exams: ways } : x] as const]; })), [pool, seats, tap, p.scores, p.notTaking]); // eslint-disable-line react-hooks/exhaustive-deps
+  const names = Object.entries(seats).filter(([, id]) => pool.spots.has(id)).map(([k, id]) => ({ x: SEATS[+k][0], y: SEATS[+k][1], s: near.get(id)! }));
   const lights = useMemo(() => dust(pool, Object.values(seats)), [pool, seats]);
-  const tc = tap && 'c' in tap ? pool.spots.get(tap.c) ?? null : null, te = tap && 'e' in tap ? tap.e : null;
+  const tc = tap && 'c' in tap ? near.get(tap.c) ?? null : null, te = tap && 'e' in tap ? tap.e : null;
   // Theirs: an exam they have taken, plan to take, or follow. Its paths are bright; any other way in is there too, but dim.
   const mine = (e: string) => e in p.scores || s.follows.exams.includes(e);
   const xs = useMemo(() => {
