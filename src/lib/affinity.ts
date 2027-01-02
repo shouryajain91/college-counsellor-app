@@ -11,7 +11,7 @@
 // 3. The lists use it only to choose between colleges that fit alike. What the student told us always wins: stream, exams
 //    not taken, budget, branch, "not Bangalore" in a chat, "Not me" on the page that shows all this. A chance (Strong,
 //    Good, Stretch) never changes, and Explore keeps its own order, so nothing is hidden.
-import { collegeById, cutoffsByCollege, dataVersion, statedExams } from './data';
+import { collegeById, cutoffsByCollege, dataVersion, listVersion, statedExams } from './data';
 import { engineeringGroup } from './courses';
 import { clustersOf, type Cluster } from './clusters';
 import { fmtNum } from './format';
@@ -103,14 +103,23 @@ const marksOf = new Map<string, { v: number; m: Marks }>();
 /** What counts as a lower fee and as strong pay in this stream: the cheapest third and the best quarter of known figures. */
 function marks(stream: Stream, pool: College[]): Marks {
   const had = marksOf.get(stream);
-  if (had?.v === dataVersion) return had.m;
+  if (had?.v === listVersion) return had.m;
   const at = (xs: number[], q: number) => (xs.length < 12 ? NaN : [...xs].sort((a, b) => a - b)[Math.floor(xs.length * q)]);
   const m: Marks = { stream, fee: at(pool.filter((c) => c.fee4yLakh != null && c.feeConf !== 'estimate').map((c) => c.fee4yLakh!), 1 / 3), pay: at(pool.filter((c) => c.salaryLpa != null).map((c) => c.salaryLpa!), 3 / 4) };
-  marksOf.set(stream, { v: dataVersion, m });
+  marksOf.set(stream, { v: listVersion, m });
   return m;
 }
 /** A college's traits by dimension; a dimension it has no figure for is left out. */
 function traitsOf(c: College, m: Marks): Record<string, string | null> {
+  // The marks are new whenever the data is, so an answer worked out with the same ones still holds.
+  const had = traitsHad.get(c);
+  if (had?.m === m) return had.t;
+  const t = readTraits(c, m);
+  traitsHad.set(c, { m, t });
+  return t;
+}
+const traitsHad = new WeakMap<College, { m: Marks; t: Record<string, string | null> }>();
+function readTraits(c: College, m: Marks): Record<string, string | null> {
   return {
     ...(c.state ? { state: `state:${c.state}` } : {}),
     kind: FAMILY.has(c.kind) ? `kind:${c.kind}` : null,

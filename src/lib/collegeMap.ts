@@ -18,6 +18,7 @@ import { hasAnyScore, homeStates, predictCollege } from './predict';
 import { sectionPage } from './sections';
 import { examsOf, examStreams, streamOf, type Stream } from './streams';
 import type { Chance, College, Profile } from './types';
+import { closingOf, inRange, isRange } from './percentile';
 import { notForThem } from './women';
 import { formOpen, stateOfExam } from './worth';
 
@@ -109,15 +110,23 @@ export function lenses(p: Profile, pool: MapPool): Lens[] {
   ];
   return all.filter((x) => x.n > 0);
 }
-/** How much of what they picked a college has, 0 to 1. Kinds of college are either or; everything else adds up. */
+/** How much of what they picked a college has, 0 to 1. Kinds of college are either or, and so are percentile ranges;
+ *  everything else adds up. A college with no cutoff stays in every range, and the map marks it (cutoffNA). */
 export function litBy(p: Profile, on: string[]): (c: College) => number {
-  const traits = traitsFor(p), kinds = on.filter(ofKind), rest = on.filter((k) => !ofKind(k)), of = rest.length + (kinds.length ? 1 : 0);
+  const traits = traitsFor(p), pct = on.filter(isRange), kinds = on.filter(ofKind), rest = on.filter((k) => !ofKind(k) && !isRange(k)), of = rest.length + (kinds.length ? 1 : 0) + (pct.length ? 1 : 0), had = new Map<number, number>();
   return (c) => {
     if (!of) return 0;
-    const t = new Set(Object.values(traits(c)));
-    return (rest.filter((k) => t.has(k)).length + (kinds.some((k) => t.has(k)) ? 1 : 0)) / of;
+    let v = had.get(c.id);
+    if (v == null) {
+      const t = new Set(Object.values(traits(c))), x = pct.length ? closingOf(p, c) : null;
+      v = (rest.filter((k) => t.has(k)).length + (kinds.some((k) => t.has(k)) ? 1 : 0) + (x && (x.pct == null || inRange(pct, x)) ? 1 : 0)) / of;
+      had.set(c.id, v);
+    }
+    return v;
   };
 }
+/** Whether a percentile range is picked and this college has no cutoff to hold against it. */
+export const cutoffNA = (p: Profile, on: string[], c: College) => on.some(isRange) && closingOf(p, c).pct == null;
 
 // ---- Home: groups instead of single colleges --------------------------------------------------------------------------
 
@@ -152,6 +161,13 @@ export type Seated = Record<number, number>; // place in SEATS to college id
 
 /** Two or three of the strong private ones NIRF leaves out come first, or the ranked ones would take every place. */
 const starsFirst = (pool: MapPool, ids: number[], n: number) => { const s = ids.filter((id) => pool.spots.get(id)!.star).slice(0, n); return [...s, ...ids.filter((id) => !s.includes(id))]; };
+/** The lit ones in the order they get a name. With a percentile range, two that closed in it for each one with no cutoff. */
+function litFirst(p: Profile, pool: MapPool, ids: number[], on: string[], stars: number): number[] {
+  if (!on.some(isRange)) return starsFirst(pool, ids, stars);
+  const na = starsFirst(pool, ids.filter((id) => cutoffNA(p, on, pool.spots.get(id)!.c)), 2), yes = ids.filter((id) => !na.includes(id)), out: number[] = [];
+  while (yes.length || na.length) out.push(...yes.splice(0, 2), ...na.splice(0, 1));
+  return out;
+}
 const reachable = (pool: MapPool) => pool.order.filter((id) => pool.spots.get(id)!.exams.some((e) => pool.exams.includes(e)));
 /** The first set of names: a couple for each thing a student may ask for, then the best of the rest, no kind taking over.
  *  Each later set takes colleges not named yet, as long as there are any. */
@@ -162,7 +178,7 @@ export function firstNames(p: Profile, pool: MapPool, on: string[] = [], page = 
     const from = [...list.filter((id) => !seen.has(id)), ...list.filter((id) => seen.has(id))], kinds = new Map<string, number>(), exam = new Map<string, number>(), each = turn ? 1 : 2;
     got = new Set(turn === page ? keep : []);
     const take = (id: number) => { const s = pool.spots.get(id)!; got.add(id); kinds.set(s.c.kind, (kinds.get(s.c.kind) ?? 0) + 1); for (const e of s.exams) exam.set(e, (exam.get(e) ?? 0) + 1); };
-    if (on.length) for (const id of starsFirst(pool, from.filter((i) => lit(pool.spots.get(i)!.c) === 1), 3).slice(0, 9)) take(id);
+    if (on.length) for (const id of litFirst(p, pool, from.filter((i) => lit(pool.spots.get(i)!.c) === 1), on, 3).slice(0, 9)) take(id);
     else for (const id of from.filter((i) => pool.spots.get(i)!.star && !got.has(i) && !seen.has(i)).slice(0, 2)) take(id);
     // Every exam on the map leads somewhere.
     for (const e of pool.exams) for (const id of from) { if ((exam.get(e) ?? 0) >= each || got.size >= size) break; if (!got.has(id) && pool.spots.get(id)!.exams.includes(e)) take(id); }
@@ -188,12 +204,22 @@ export function seat(pool: MapPool, ids: number[], had: Seated = {}): Seated {
  *  Those already lit, saved or tapped stay exactly where they are, and a few quiet ones stay for contrast. */
 export function relight(p: Profile, pool: MapPool, had: Seated, on: string[], hold: number[] = []): Seated {
   if (!on.length) return had;
-  const lit = litBy(p, on), here = Object.values(had), good = here.filter((id) => pool.spots.has(id) && lit(pool.spots.get(id)!.c) === 1), stars = good.filter((id) => pool.spots.get(id)!.star).length, want = Math.max(11 - good.length, 2 - stars);
-  if (want <= 0) return had;
-  const fresh = starsFirst(pool, reachable(pool).filter((id) => !here.includes(id) && lit(pool.spots.get(id)!.c) === 1), Math.max(0, 3 - stars)).slice(0, want);
+  const lit = litBy(p, on), here = Object.values(had), fits = here.filter((id) => pool.spots.has(id) && lit(pool.spots.get(id)!.c) === 1), more = reachable(pool).filter((id) => !here.includes(id) && lit(pool.spots.get(id)!.c) === 1);
+  let good = fits, fresh: number[];
+  if (on.some(isRange)) {
+    // Mostly colleges that closed in the range, with a few that have no cutoff beside them.
+    const na = (id: number) => cutoffNA(p, on, pool.spots.get(id)!.c), yes = more.filter((id) => !na(id)).slice(0, Math.max(0, 9 - fits.filter((id) => !na(id)).length));
+    good = [...fits.filter((id) => !na(id)), ...fits.filter(na).slice(0, 4)];
+    fresh = [...yes, ...starsFirst(pool, more.filter(na), 2).slice(0, Math.max(0, 4 - fits.filter(na).length))];
+  } else {
+    const stars = good.filter((id) => pool.spots.get(id)!.star).length, want = Math.max(11 - good.length, 2 - stars);
+    if (want <= 0) return had;
+    fresh = starsFirst(pool, more, Math.max(0, 3 - stars)).slice(0, want);
+  }
+  const spare = fits.filter((id) => !good.includes(id));
   if (!fresh.length) return had;
   const rank = new Map(pool.order.map((id, i) => [id, i]));
-  const drop = new Set(here.filter((id) => !good.includes(id) && !hold.includes(id)).sort((a, b) => (pool.spots.has(a) ? lit(pool.spots.get(a)!.c) : -1) - (pool.spots.has(b) ? lit(pool.spots.get(b)!.c) : -1) || (rank.get(b) ?? 1e9) - (rank.get(a) ?? 1e9)).slice(0, Math.max(0, fresh.length - (SEATS.length - here.length))));
+  const drop = new Set(here.filter((id) => !good.includes(id) && !hold.includes(id)).sort((a, b) => Number(spare.includes(b)) - Number(spare.includes(a)) || (pool.spots.has(a) ? lit(pool.spots.get(a)!.c) : -1) - (pool.spots.has(b) ? lit(pool.spots.get(b)!.c) : -1) || (rank.get(b) ?? 1e9) - (rank.get(a) ?? 1e9)).slice(0, Math.max(0, fresh.length - (SEATS.length - here.length))));
   return seat(pool, [...here.filter((id) => !drop.has(id)), ...fresh].slice(0, SEATS.length), had);
 }
 

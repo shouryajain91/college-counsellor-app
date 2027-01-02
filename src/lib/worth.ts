@@ -3,7 +3,7 @@
 // without BITSAT). Their own state's exams come first, then exams open to all of India that lead to a well ranked college.
 // Left out: exams they said they are not taking, another state's own exam, and forms that have closed for this year.
 import { overBy, tooDear, tooFar } from './affinity';
-import { collegeById, dataVersion } from './data';
+import { collegeById, data, dataVersion, listVersion } from './data';
 import { examOverview } from './examInfo';
 import { todayISO } from './format';
 import { examHomeState } from './homeStates';
@@ -25,9 +25,17 @@ const STATE_OF: Record<string, string> = {
 };
 export const stateOfExam = (exam: string): string | null => STATE_OF[exam] ?? examHomeState(exam);
 /** Whether a form can still be filled for the year this student joins. No dates yet counts as open. */
+let closes: { v: number; exams: unknown; events: unknown; by: Map<string, string[]> } | null = null;
+/** An exam's last dates to apply, read once until the data changes: every college on a list asks for them. */
+function closing(exam: string): string[] {
+  if (!closes || closes.v !== listVersion || closes.exams !== data.exams || closes.events !== data.events) closes = { v: listVersion, exams: data.exams, events: data.events, by: new Map() };
+  const had = closes.by.get(exam) ?? examTimeline(exam).filter((i) => i.kind === 'apply_close').map((i) => i.date);
+  closes.by.set(exam, had);
+  return had;
+}
 export function formOpen(exam: string, p: Pick<Profile, 'classLevel'>, today = todayISO()): boolean {
   if (p.classLevel === '11') return true;
-  const close = examTimeline(exam).filter((i) => i.kind === 'apply_close').map((i) => i.date);
+  const close = closing(exam);
   return !close.length || close.some((d) => d >= today);
 }
 /** Goes by class 12 marks, with no test to write (TNEA). */

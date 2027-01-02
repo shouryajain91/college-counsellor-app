@@ -17,6 +17,9 @@ export const coursesByRow = new Map<string, Course[]>();
 export const rowKey = (x: { c: number; r: string; k: string; q: string }) => `${x.c}|${x.r}|${x.k}|${x.q}`;
 /** Goes up every time the data changes, so derived values can be recomputed. */
 export let dataVersion = 0;
+/** The same, but not for one college's course list, which comes in each time a college page opens. For what rests on colleges,
+ *  cutoffs, exams and dates alone. */
+export let listVersion = 0;
 /** Cutoffs the app estimated because none were published (lib/estimate.ts). */
 export let estimatedRows: Cutoff[] = [];
 
@@ -77,7 +80,7 @@ export function reindex() {
   }
   coursesByRow.clear();
   indexCourses(data.courses ?? []);
-  dataVersion++;
+  dataVersion++; listVersion++;
   STATES.splice(0, STATES.length, ...[...new Set(data.colleges.map((c) => c.state).filter(Boolean))].sort());
 }
 reindex();
