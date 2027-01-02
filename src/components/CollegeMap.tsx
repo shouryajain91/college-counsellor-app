@@ -1,5 +1,6 @@
 // The opportunity map: the student in the middle, exams around them, colleges around those (lib/collegeMap.ts decides who is
 // on it). Tapping a college lights the way to it; picking what matters lights up every college that has it.
+import { WomenSign } from './WomenSign';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Heart, List, Plus, RefreshCw, X } from 'lucide-react';
 import { collegeExamChips, doorExams } from '../lib/accepted';
@@ -145,7 +146,7 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
         </svg>
         <span className="cm-you" style={{ left: `${(YOU.x / W) * 100}%`, top: `${(YOU.y / H) * 100}%` }}>{p.name.slice(0, 1).toUpperCase() || 'You'}</span>
         {[...at].map(([e, xy]) => <button key={e} className={`cm-exam${mine(e) ? ' mine' : ''}${examOn(e) ? ' on' : ''}${te === e ? ' tap' : ''}`} style={{ left: `${(xy.x / W) * 100}%`, top: `${(xy.y / H) * 100}%` }} aria-pressed={te === e} aria-label={`${e}${mine(e) ? ', on your plan' : ''}`} onClick={() => { setTap(te === e ? null : { e }); if (te !== e) show(); }}><i /><span>{e}</span></button>)}
-        {names.map((x) => <button key={x.s.c.id} className={`cm-dot l-${level(x)}${x.s.open ? '' : ' far'}${s.shortlist.includes(x.s.c.id) ? ' kept' : ''}`} style={{ left: `${(x.x / W) * 100}%`, top: `${(x.y / H) * 100}%` }} aria-pressed={tc === x.s} aria-label={`${shortName(x.s.c)}${cutoffNA(p, inPct, x.s.c) ? ', cutoff not available' : ''}${x.s.chance ? `, ${CHANCE_LABEL[x.s.chance].toLowerCase()}` : ''}`} onClick={() => pick(x.s.c.id)}><i />{level(x) !== 'off' && cutoffNA(p, inPct, x.s.c) && <em>NA</em>}<span>{dotName(x.s.c)}</span></button>)}
+        {names.map((x) => <button key={x.s.c.id} className={`cm-dot l-${level(x)}${x.s.open ? '' : ' far'}${s.shortlist.includes(x.s.c.id) ? ' kept' : ''}`} style={{ left: `${(x.x / W) * 100}%`, top: `${(x.y / H) * 100}%` }} aria-pressed={tc === x.s} aria-label={`${shortName(x.s.c)}${cutoffNA(p, inPct, x.s.c) ? ', cutoff not available' : ''}${x.s.chance ? `, ${CHANCE_LABEL[x.s.chance].toLowerCase()}` : ''}`} onClick={() => pick(x.s.c.id)}><i />{level(x) !== 'off' && cutoffNA(p, inPct, x.s.c) && <em>NA</em>}<span>{dotName(x.s.c)}<WomenSign c={x.s.c} /></span></button>)}
       </div>
       {tc ? collegeCard(tc.c, tc.exams, own[tc.c.id] ?? 0, tc.chance) : te ? examCard(te) : (
         <div className="cm-foot">
@@ -162,7 +163,7 @@ export function CollegeMap({ onList, group }: { onList: () => void; /** The grou
     const next = byEase(exams, p).filter((e) => !(e in p.scores)).map((e) => (AFTER[e] && !(AFTER[e] in p.scores) ? AFTER[e] : e))[0];
     return (
       <section className="cm-card" key={c.id} aria-label={shortName(c)}>
-        <div className="cm-head"><div><strong>{shortName(c)}</strong><small>{placeOf(c)}</small></div>{chance && <ChanceBadge chance={chance} />}<button className="icon-btn" aria-label="Close" onClick={() => setTap(null)}><X size={18} /></button></div>
+        <div className="cm-head"><div><strong>{shortName(c)}<WomenSign c={c} /></strong><small>{placeOf(c)}</small></div>{chance && <ChanceBadge chance={chance} />}<button className="icon-btn" aria-label="Close" onClick={() => setTap(null)}><X size={18} /></button></div>
         <p>{hook(c, p, on)}{away && !hook(c, p, on).includes(away.t) ? ` ${away.t}.` : ''}</p>
         {exams.length > 1 ? ways(c, exams, own) : <p className="cm-way">{routeLine(exams, p)}{own ? ', or its own test' : ''}</p>}
         {inPct.length ? <p>{closingLine(c, closingOf(p, c))}</p> : pool.spots.get(c.id)?.unknown && <p>I don't have a closing rank for it, so I can't tell you your chance yet.</p>}
