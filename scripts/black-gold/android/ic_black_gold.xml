@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The opportunity map in small: the student in the middle, paths out to colleges. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54,57 Q44,48 36,36 M54,57 Q58,44 68,33 M54,57 Q66,56 77,62 M54,57 Q44,64 34,70 M54,57 Q56,68 62,78" android:strokeColor="#D5B779" android:strokeWidth="2" android:strokeLineCap="round" />
+    <path android:fillColor="#E9D09A" android:pathData="M54,57 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+    <path android:fillColor="#F3E4BD" android:pathData="M36,36 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 M68,33 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <path android:fillColor="#B99354" android:pathData="M77,62 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M34,70 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M62,78 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+</vector>
